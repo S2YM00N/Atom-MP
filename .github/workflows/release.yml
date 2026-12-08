@@ -60,5 +60,5 @@ jobs:
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
             --title "Atom-MP ${{ steps.version.outputs.version }} (build ${{ steps.version.outputs.build }})" \
-            --notes "" \
+            --notes-file .github/RELEASE_NOTES.md \
             --latest
