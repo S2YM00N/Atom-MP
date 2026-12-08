@@ -1,24 +1,5 @@
 <?php
 
-/*
- *
- *  ____            _        _   __  __ _                  __  __ ____
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
- * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * @author PocketMine Team
- * @link http://www.pocketmine.net/
- *
- *
- */
-
 declare(strict_types=1);
 
 namespace pocketmine\updater;
@@ -28,6 +9,11 @@ use pocketmine\utils\Internet;
 use function is_array;
 use function is_string;
 use function json_decode;
+use function str_ends_with;
+use function str_starts_with;
+use function strtolower;
+use function strtotime;
+use function substr;
 
 class UpdateCheckTask extends AsyncTask{
 	private const TLS_KEY_UPDATER = "updater";
@@ -36,48 +22,55 @@ class UpdateCheckTask extends AsyncTask{
 
 	public function __construct(
 		UpdateChecker $updater,
-		private string $endpoint,
-		private string $channel
+		private string $endpoint
 	){
 		$this->storeLocal(self::TLS_KEY_UPDATER, $updater);
 	}
 
 	public function onRun() : void{
 		$error = "";
-		$response = Internet::getURL($this->endpoint . "?channel=" . $this->channel, 4, [], $error);
-		$this->error = $error;
-
-		if($response !== null){
-			$response = json_decode($response->getBody(), true);
-			if(is_array($response)){
-				if(isset($response["error"]) && is_string($response["error"])){
-					$this->error = $response["error"];
-				}else{
-					$mapper = new \JsonMapper();
-					$mapper->bExceptionOnMissingData = true;
-					$mapper->bStrictObjectTypeChecking = true;
-					$mapper->bEnforceMapType = false;
-					try{
-						/** @var UpdateInfo $responseObj */
-						$responseObj = $mapper->map($response, new UpdateInfo());
-						$this->setResult($responseObj);
-					}catch(\JsonMapper_Exception $e){
-						$this->error = "Invalid JSON response data: " . $e->getMessage();
-					}
-				}
-			}else{
-				$this->error = "Invalid response data";
-			}
+		$response = Internet::getURL($this->endpoint, 10, ["Accept: application/vnd.github+json"], $error);
+		if($response === null){
+			$this->error = $error;
+			return;
 		}
+		if($response->getCode() !== 200){
+			$this->error = "HTTP " . $response->getCode();
+			return;
+		}
+		$data = json_decode($response->getBody(), true);
+		if(!is_array($data) || !isset($data["tag_name"]) || !is_string($data["tag_name"]) || !isset($data["assets"]) || !is_array($data["assets"])){
+			$this->error = "Invalid response data";
+			return;
+		}
+		foreach($data["assets"] as $asset){
+			if(!is_array($asset) || !isset($asset["name"], $asset["browser_download_url"]) || !is_string($asset["name"]) || !is_string($asset["browser_download_url"])){
+				continue;
+			}
+			if(!str_ends_with(strtolower($asset["name"]), ".phar")){
+				continue;
+			}
+			$digest = $asset["digest"] ?? null;
+			$date = is_string($data["published_at"] ?? null) ? strtotime($data["published_at"]) : false;
+			$this->setResult([
+				"tag" => $data["tag_name"],
+				"date" => $date === false ? 0 : $date,
+				"details_url" => is_string($data["html_url"] ?? null) ? $data["html_url"] : "",
+				"download_url" => $asset["browser_download_url"],
+				"sha256" => is_string($digest) && str_starts_with($digest, "sha256:") ? substr($digest, 7) : null
+			]);
+			return;
+		}
+		$this->error = "Release " . $data["tag_name"] . " has no .phar asset";
 	}
 
 	public function onCompletion() : void{
 		/** @var UpdateChecker $updater */
 		$updater = $this->fetchLocal(self::TLS_KEY_UPDATER);
 		if($this->hasResult()){
-			/** @var UpdateInfo $response */
-			$response = $this->getResult();
-			$updater->checkUpdateCallback($response);
+			/** @phpstan-var array{tag: string, date: int, details_url: string, download_url: string, sha256: ?string} $result */
+			$result = $this->getResult();
+			$updater->checkUpdateCallback($result);
 		}else{
 			$updater->checkUpdateError($this->error);
 		}

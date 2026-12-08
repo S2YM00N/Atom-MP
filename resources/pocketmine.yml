@@ -237,13 +237,11 @@ anonymous-statistics:
 
 auto-updater:
   enabled: true
+  repository: S2YM00N/Atom-MP
+  check-interval: 60
+  auto-install: true
   on-update:
     warn-console: true
-  #Can be development, alpha, beta or stable.
-  preferred-channel: stable
-  #If using a development version, it will suggest changing the channel
-  suggest-channels: true
-  host: update.axolotl-pm.org
 
 timings:
   #Choose the host to use for viewing your timings results.

@@ -1065,7 +1065,7 @@ class Server{
 			$this->worldManager->setAutoSave($this->configGroup->getConfigBool(ServerProperties::AUTO_SAVE, $this->worldManager->getAutoSave()));
 			$this->worldManager->setAutoSaveInterval($this->configGroup->getPropertyInt(Yml::TICKS_PER_AUTOSAVE, $this->worldManager->getAutoSaveInterval()));
 
-			$this->updater = new UpdateChecker($this, $this->configGroup->getPropertyString(Yml::AUTO_UPDATER_HOST, "update.axolotl-pm.org"));
+			$this->updater = new UpdateChecker($this, $this->configGroup->getPropertyString(Yml::AUTO_UPDATER_REPOSITORY, UpdateChecker::DEFAULT_REPOSITORY));
 
 			$this->queryInfo = new QueryInfo($this);
 
@@ -1899,6 +1899,8 @@ class Server{
 		Timings::$scheduler->stopTiming();
 
 		\pocketmine\atom\AtomGuard::getInstance()?->tick($this->tickCounter);
+
+		$this->updater->tick($this->tickCounter);
 
 		Timings::$schedulerAsync->startTiming();
 		$this->asyncPool->collectTasks();

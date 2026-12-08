@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+      - "changelogs/**"
+      - ".github/ISSUE_TEMPLATE/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@2.37.2
+        with:
+          php-version: "8.4"
+          ini-values: phar.readonly=0
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/composer/files
+            ~/.cache/composer/vcs
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - run: composer install --no-dev --prefer-dist --no-interaction --ignore-platform-reqs
+
+      - run: cp -r build/vendor-patches/. vendor/
+
+      - run: php vendor/axolotl-pm/bedrock-data/.minify_json.php
+
+      - id: version
+        run: |
+          VERSION=$(php build/dump-version-info.php base_version)
+          BUILD=${{ github.run_number }}
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          echo "tag=$VERSION-build.$BUILD" >> "$GITHUB_OUTPUT"
+
+      - run: php -dphar.readonly=0 build/server-phar.php --git ${{ github.sha }} --build ${{ steps.version.outputs.build }} --out Atom-MP.phar
+
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" Atom-MP.phar \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "Atom-MP ${{ steps.version.outputs.version }} (build ${{ steps.version.outputs.build }})" \
+            --notes "" \
+            --latest

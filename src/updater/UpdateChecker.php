@@ -1,24 +1,5 @@
 <?php
 
-/*
- *
- *  ____            _        _   __  __ _                  __  __ ____
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
- * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * @author PocketMine Team
- * @link http://www.pocketmine.net/
- *
- *
- */
-
 declare(strict_types=1);
 
 namespace pocketmine\updater;
@@ -29,141 +10,164 @@ use pocketmine\utils\VersionString;
 use pocketmine\VersionInfo;
 use pocketmine\YmlServerProperties;
 use function date;
-use function strtolower;
-use function ucfirst;
+use function defined;
+use function is_file;
+use function is_writable;
+use function max;
+use function preg_match;
+use function trim;
 
 class UpdateChecker{
+	public const DEFAULT_REPOSITORY = "S2YM00N/Atom-MP";
 
 	protected Server $server;
 	protected string $endpoint;
 	protected ?UpdateInfo $updateInfo = null;
 	private \Logger $logger;
+	private bool $enabled;
+	private bool $autoInstall;
+	private int $intervalTicks;
+	private bool $checking = false;
+	private bool $downloading = false;
+	private ?string $installedTag = null;
 
-	public function __construct(Server $server, string $endpoint){
+	public function __construct(Server $server, string $repository = self::DEFAULT_REPOSITORY){
 		$this->server = $server;
-		$this->logger = new \PrefixedLogger($server->getLogger(), "Update Checker");
-		$this->endpoint = "http://$endpoint/api/";
+		$this->logger = new \PrefixedLogger($server->getLogger(), "Updater");
+		$repository = trim($repository, "/ ");
+		if(preg_match('/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/', $repository) !== 1){
+			$repository = self::DEFAULT_REPOSITORY;
+		}
+		$this->endpoint = "https://api.github.com/repos/$repository/releases/latest";
 
-		if(false && $server->getConfigGroup()->getPropertyBool(YmlServerProperties::AUTO_UPDATER_ENABLED, true)){
+		$config = $server->getConfigGroup();
+		$this->enabled = $config->getPropertyBool(YmlServerProperties::AUTO_UPDATER_ENABLED, true);
+		$this->autoInstall = $config->getPropertyBool(YmlServerProperties::AUTO_UPDATER_AUTO_INSTALL, true);
+		$this->intervalTicks = max(0, $config->getPropertyInt(YmlServerProperties::AUTO_UPDATER_CHECK_INTERVAL, 60)) * 60 * Server::TARGET_TICKS_PER_SECOND;
+
+		if($this->enabled){
+			$this->doCheck();
+		}
+	}
+
+	public function tick(int $tick) : void{
+		if($this->enabled && $this->intervalTicks > 0 && $tick % $this->intervalTicks === 0){
 			$this->doCheck();
 		}
 	}
 
 	public function checkUpdateError(string $error) : void{
-		$this->logger->debug("Async update check failed due to \"$error\"");
+		$this->checking = false;
+		$this->logger->debug("Update check failed: $error");
 	}
 
 	/**
-	 * Callback used at the end of the update checking task
+	 * @phpstan-param array{tag: string, date: int, details_url: string, download_url: string, sha256: ?string} $release
 	 */
-	public function checkUpdateCallback(UpdateInfo $updateInfo) : void{
-		$this->checkUpdate($updateInfo);
-		if($this->hasUpdate()){
-			(new UpdateNotifyEvent($this))->call();
-			if($this->server->getConfigGroup()->getPropertyBool(YmlServerProperties::AUTO_UPDATER_ON_UPDATE_WARN_CONSOLE, true)){
-				$this->showConsoleUpdate();
-			}
-		}else{
-			if(!VersionInfo::IS_DEVELOPMENT_BUILD && $this->getChannel() !== "stable"){
-				$this->showChannelSuggestionStable();
-			}elseif(VersionInfo::IS_DEVELOPMENT_BUILD && $this->getChannel() === "stable"){
-				$this->showChannelSuggestionBeta();
-			}
+	public function checkUpdateCallback(array $release) : void{
+		$this->checking = false;
+		if(preg_match('/^v?(\d+\.\d+\.\d+)(?:[-+._]?(?:build|b)[-._]?(\d+))?$/i', $release["tag"], $m) !== 1){
+			$this->logger->debug("Ignoring release with unrecognized tag \"" . $release["tag"] . "\"");
+			return;
+		}
+		try{
+			$version = new VersionString($m[1], false, (int) ($m[2] ?? 0));
+		}catch(\InvalidArgumentException $e){
+			$this->logger->debug("Ignoring release \"" . $release["tag"] . "\": " . $e->getMessage());
+			return;
+		}
+		if(VersionInfo::VERSION()->compare($version) <= 0){
+			$this->updateInfo = null;
+			return;
+		}
+
+		$isNew = $this->updateInfo === null || $this->updateInfo->tag !== $release["tag"];
+		$this->updateInfo = new UpdateInfo($release["tag"], $version, $release["date"], $release["details_url"], $release["download_url"], $release["sha256"]);
+		if(!$isNew){
+			return;
+		}
+
+		(new UpdateNotifyEvent($this))->call();
+		if($this->server->getConfigGroup()->getPropertyBool(YmlServerProperties::AUTO_UPDATER_ON_UPDATE_WARN_CONSOLE, true)){
+			$this->showConsoleUpdate();
+		}
+		if($this->autoInstall){
+			$this->install();
 		}
 	}
 
-	/**
-	 * Returns whether there is an update available.
-	 */
 	public function hasUpdate() : bool{
 		return $this->updateInfo !== null;
 	}
 
-	/**
-	 * Posts a warning to the console to tell the user there is an update available
-	 */
 	public function showConsoleUpdate() : void{
 		if($this->updateInfo === null){
 			return;
 		}
-		$newVersion = new VersionString($this->updateInfo->base_version, $this->updateInfo->is_dev, $this->updateInfo->build);
-		$messages = [
-			"Your version of " . $this->server->getName() . " is out of date. Version " . $newVersion->getFullVersion(true) . " was released on " . date("D M j h:i:s Y", $this->updateInfo->date)
-		];
-
-		$messages[] = "Details: " . $this->updateInfo->details_url;
-		$messages[] = "Download: " . $this->updateInfo->download_url;
-
-		$this->printConsoleMessage($messages, \LogLevel::WARNING);
-	}
-
-	protected function showChannelSuggestionStable() : void{
-		$this->printConsoleMessage([
-			"You're running a Stable build, but you're receiving update notifications for " . ucfirst($this->getChannel()) . " builds.",
-			"To get notified about new Stable builds only, change 'preferred-channel' in your pocketmine.yml to 'stable'."
-		]);
-	}
-
-	protected function showChannelSuggestionBeta() : void{
-		$this->printConsoleMessage([
-			"You're running a Beta build, but you're receiving update notifications for Stable builds.",
-			"To get notified about new Beta or Development builds, change 'preferred-channel' in your pocketmine.yml to 'beta' or 'development'."
-		]);
-	}
-
-	/**
-	 * @param string[] $lines
-	 */
-	protected function printConsoleMessage(array $lines, string $logLevel = \LogLevel::INFO) : void{
+		$lines = ["New " . VersionInfo::NAME . " version available: " . $this->updateInfo->version->getFullVersion(true) . " (current: " . VersionInfo::VERSION()->getFullVersion(true) . ")"];
+		if($this->updateInfo->date > 0){
+			$lines[] = "Released: " . date("Y-m-d H:i", $this->updateInfo->date);
+		}
+		$lines[] = "Download: " . $this->updateInfo->download_url;
 		foreach($lines as $line){
-			$this->logger->log($logLevel, $line);
+			$this->logger->warning($line);
 		}
 	}
 
-	/**
-	 * Returns the last retrieved update data.
-	 */
 	public function getUpdateInfo() : ?UpdateInfo{
 		return $this->updateInfo;
 	}
 
-	/**
-	 * Schedules an AsyncTask to check for an update.
-	 */
 	public function doCheck() : void{
-		$this->server->getAsyncPool()->submitTask(new UpdateCheckTask($this, $this->endpoint, $this->getChannel()));
-	}
-
-	/**
-	 * Checks the update information against the current server version to decide if there's an update
-	 */
-	protected function checkUpdate(UpdateInfo $updateInfo) : void{
-		$currentVersion = VersionInfo::VERSION();
-		try{
-			$newVersion = new VersionString($updateInfo->base_version, $updateInfo->is_dev, $updateInfo->build);
-		}catch(\InvalidArgumentException $e){
-			 
-			$this->logger->debug("Assuming no update because \"" . $e->getMessage() . "\"");
+		if($this->checking || $this->downloading){
 			return;
 		}
+		$this->checking = true;
+		$this->server->getAsyncPool()->submitTask(new UpdateCheckTask($this, $this->endpoint));
+	}
 
-		if($currentVersion->getBuild() > 0 && $currentVersion->compare($newVersion) > 0){
-			$this->updateInfo = $updateInfo;
-		}else{
-			$this->logger->debug("API reported version is an older version or the same version (" . $newVersion->getFullVersion() . "), not showing notification");
+	public function install() : bool{
+		$info = $this->updateInfo;
+		if($info === null || $this->downloading || $this->installedTag === $info->tag){
+			return false;
 		}
+		$target = defined('pocketmine\ORIGINAL_PHAR_PATH') ? \pocketmine\ORIGINAL_PHAR_PATH : null;
+		if($target === null || !is_file($target)){
+			$this->logger->info("Not running from a phar, skipping automatic install");
+			return false;
+		}
+		if(!is_writable($target)){
+			$this->logger->warning("Cannot install update: $target is not writable");
+			return false;
+		}
+		$this->downloading = true;
+		$this->logger->info("Downloading " . $info->tag . "...");
+		$this->server->getAsyncPool()->submitTask(new UpdateDownloadTask($this, $info->download_url, $target, $info->sha256, $info->version->getBuild()));
+		return true;
 	}
 
-	/**
-	 * Returns the channel used for update checking (stable, beta, dev)
-	 */
+	public function downloadCallback(?string $error) : void{
+		$this->downloading = false;
+		$info = $this->updateInfo;
+		if($info === null){
+			return;
+		}
+		if($error !== null){
+			$this->logger->error("Failed to install " . $info->tag . ": $error");
+			return;
+		}
+		$this->installedTag = $info->tag;
+		$this->logger->notice("Installed " . $info->tag . ". Restart the server to apply the update.");
+	}
+
+	public function getInstalledTag() : ?string{
+		return $this->installedTag;
+	}
+
 	public function getChannel() : string{
-		return strtolower($this->server->getConfigGroup()->getPropertyString(YmlServerProperties::AUTO_UPDATER_PREFERRED_CHANNEL, "stable"));
+		return VersionInfo::BUILD_CHANNEL;
 	}
 
-	/**
-	 * Returns the host used for update checks.
-	 */
 	public function getEndpoint() : string{
 		return $this->endpoint;
 	}
