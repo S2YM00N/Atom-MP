@@ -170,7 +170,8 @@ function main() : void{
 		],
 		[
 			'git' => $gitHash,
-			'build' => $build
+			'build' => $build,
+			'atom_version' => \pocketmine\atom\AtomGuard::VERSION
 		],
 		Filesystem::fileGetContents(Path::join(__DIR__, 'server-phar-stub.php')) . "\n__HALT_COMPILER();",
 		\Phar::SHA1,

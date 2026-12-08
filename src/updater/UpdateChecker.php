@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace pocketmine\updater;
 
+use pocketmine\atom\AtomGuard;
 use pocketmine\event\server\UpdateNotifyEvent;
 use pocketmine\Server;
-use pocketmine\utils\VersionString;
 use pocketmine\VersionInfo;
 use pocketmine\YmlServerProperties;
 use function date;
@@ -16,6 +16,7 @@ use function is_writable;
 use function max;
 use function preg_match;
 use function trim;
+use function version_compare;
 
 class UpdateChecker{
 	public const DEFAULT_REPOSITORY = "S2YM00N/Atom-MP";
@@ -66,17 +67,12 @@ class UpdateChecker{
 	 */
 	public function checkUpdateCallback(array $release) : void{
 		$this->checking = false;
-		if(preg_match('/^v?(\d+\.\d+\.\d+)(?:[-+._]?(?:build|b)[-._]?(\d+))?$/i', $release["tag"], $m) !== 1){
+		if(preg_match('/^v?(\d+\.\d+\.\d+)$/i', $release["tag"], $m) !== 1){
 			$this->logger->debug("Ignoring release with unrecognized tag \"" . $release["tag"] . "\"");
 			return;
 		}
-		try{
-			$version = new VersionString($m[1], false, (int) ($m[2] ?? 0));
-		}catch(\InvalidArgumentException $e){
-			$this->logger->debug("Ignoring release \"" . $release["tag"] . "\": " . $e->getMessage());
-			return;
-		}
-		if(VersionInfo::VERSION()->compare($version) <= 0){
+		$version = $m[1];
+		if(version_compare($version, AtomGuard::VERSION, "<=")){
 			$this->updateInfo = null;
 			return;
 		}
@@ -104,7 +100,7 @@ class UpdateChecker{
 		if($this->updateInfo === null){
 			return;
 		}
-		$lines = ["New " . VersionInfo::NAME . " version available: " . $this->updateInfo->version->getFullVersion(true) . " (current: " . VersionInfo::VERSION()->getFullVersion(true) . ")"];
+		$lines = ["New version available: Atom v" . $this->updateInfo->version . " (current: Atom v" . AtomGuard::VERSION . ")"];
 		if($this->updateInfo->date > 0){
 			$lines[] = "Released: " . date("Y-m-d H:i", $this->updateInfo->date);
 		}
@@ -141,8 +137,8 @@ class UpdateChecker{
 			return false;
 		}
 		$this->downloading = true;
-		$this->logger->info("Downloading " . $info->tag . "...");
-		$this->server->getAsyncPool()->submitTask(new UpdateDownloadTask($this, $info->download_url, $target, $info->sha256, $info->version->getBuild()));
+		$this->logger->info("Downloading Atom v" . $info->version . "...");
+		$this->server->getAsyncPool()->submitTask(new UpdateDownloadTask($this, $info->download_url, $target, $info->sha256, $info->version));
 		return true;
 	}
 
@@ -153,11 +149,11 @@ class UpdateChecker{
 			return;
 		}
 		if($error !== null){
-			$this->logger->error("Failed to install " . $info->tag . ": $error");
+			$this->logger->error("Failed to install Atom v" . $info->version . ": $error");
 			return;
 		}
 		$this->installedTag = $info->tag;
-		$this->logger->notice("Installed " . $info->tag . ". Restart the server to apply the update.");
+		$this->logger->notice("Installed Atom v" . $info->version . ". Restart the server to apply the update.");
 	}
 
 	public function getInstalledTag() : ?string{

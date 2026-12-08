@@ -48,12 +48,26 @@ jobs:
       - run: php vendor/axolotl-pm/bedrock-data/.minify_json.php
 
       - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION=$(php build/dump-version-info.php base_version)
-          BUILD=${{ github.run_number }}
+          CODE=$(grep -oP 'const VERSION="\K[0-9]+\.[0-9]+\.[0-9]+' src/atom/AtomGuard.php)
+          LATEST=$(gh api "repos/${{ github.repository }}/releases?per_page=100" --jq '.[].tag_name' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed 's/^v//' | sort -V | tail -n1)
+          if [ -z "$LATEST" ]; then
+            VERSION=$CODE
+          else
+            IFS=. read -r MA MI PA <<< "$LATEST"
+            VERSION="$MA.$MI.$((PA + 1))"
+            if [ "$(printf '%s\n%s\n' "$VERSION" "$CODE" | sort -V | tail -n1)" = "$CODE" ]; then
+              VERSION=$CODE
+            fi
+          fi
+          sed -i -E "s/const VERSION=\"[0-9]+\.[0-9]+\.[0-9]+\"/const VERSION=\"$VERSION\"/" src/atom/AtomGuard.php
+          grep -q "const VERSION=\"$VERSION\"" src/atom/AtomGuard.php
+          echo "Atom v$VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
-          echo "tag=$VERSION-build.$BUILD" >> "$GITHUB_OUTPUT"
+          echo "build=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
 
       - run: php -dphar.readonly=0 build/server-phar.php --git ${{ github.sha }} --build ${{ steps.version.outputs.build }} --out Atom-MP.phar
 
@@ -106,6 +120,7 @@ jobs:
           cat server.log
           grep -q "Done (" server.log
           grep -q "Load level 1" server.log
+          grep -q "Atom-MP ${{ needs.build.outputs.version }}" server.log
           ! grep -qE "PHP Fatal error|Uncaught|crash dump|Crash dump" server.log
 
   publish:
@@ -126,6 +141,6 @@ jobs:
           gh release create "${{ needs.build.outputs.tag }}" Atom-MP.phar \
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
-            --title "Atom-MP ${{ needs.build.outputs.version }} (build ${{ needs.build.outputs.build }})" \
+            --title "Atom v${{ needs.build.outputs.version }}" \
             --notes-file .github/RELEASE_NOTES.md \
             --latest

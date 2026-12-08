@@ -11,7 +11,6 @@ use function hash;
 use function hash_equals;
 use function is_array;
 use function is_file;
-use function is_int;
 use function rename;
 use function strtolower;
 use function unlink;
@@ -24,7 +23,7 @@ class UpdateDownloadTask extends AsyncTask{
 		private string $url,
 		private string $target,
 		private ?string $sha256,
-		private int $build
+		private string $version
 	){
 		$this->storeLocal(self::TLS_KEY_UPDATER, $updater);
 	}
@@ -54,9 +53,9 @@ class UpdateDownloadTask extends AsyncTask{
 			$phar = new \Phar($tmp);
 			$meta = $phar->getMetadata();
 			unset($phar);
-			if($this->build > 0 && (!is_array($meta) || !isset($meta["build"]) || !is_int($meta["build"]) || $meta["build"] !== $this->build)){
+			if(!is_array($meta) || ($meta["atom_version"] ?? null) !== $this->version){
 				@unlink($tmp);
-				return "Downloaded phar has unexpected build number";
+				return "Downloaded phar has unexpected version";
 			}
 		}catch(\Throwable $e){
 			@unlink($tmp);
