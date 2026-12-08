@@ -91,6 +91,17 @@ final class YmlServerProperties{
 	public const NETWORK_ENABLE_ENCRYPTION = 'network.enable-encryption';
 	public const NETWORK_MAX_MTU_SIZE = 'network.max-mtu-size';
 	public const NETWORK_UPNP_FORWARDING = 'network.upnp-forwarding';
+	public const PERFORMANCE = 'performance';
+	public const PERFORMANCE_DYNAMIC_TICK_RADIUS = 'performance.dynamic-tick-radius';
+	public const PERFORMANCE_DYNAMIC_TICK_RADIUS_ENABLED = 'performance.dynamic-tick-radius.enabled';
+	public const PERFORMANCE_DYNAMIC_TICK_RADIUS_MIN_RADIUS = 'performance.dynamic-tick-radius.min-radius';
+	public const PERFORMANCE_DYNAMIC_VIEW_DISTANCE = 'performance.dynamic-view-distance';
+	public const PERFORMANCE_DYNAMIC_VIEW_DISTANCE_ENABLED = 'performance.dynamic-view-distance.enabled';
+	public const PERFORMANCE_DYNAMIC_VIEW_DISTANCE_MIN_DISTANCE = 'performance.dynamic-view-distance.min-distance';
+	public const PERFORMANCE_ENABLED = 'performance.enabled';
+	public const PERFORMANCE_SPREAD_AUTOSAVE = 'performance.spread-autosave';
+	public const PERFORMANCE_TPS_HIGH = 'performance.tps-high';
+	public const PERFORMANCE_TPS_LOW = 'performance.tps-low';
 	public const PLAYER = 'player';
 	public const PLAYER_SAVE_PLAYER_DATA = 'player.save-player-data';
 	public const PLAYER_VERIFY_XUID = 'player.verify-xuid';

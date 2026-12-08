@@ -184,6 +184,25 @@ debug:
   #If > 1, it will show debug messages in the console
   level: 1
 
+performance:
+  #Atom-MP load balancing for servers with many players
+  enabled: true
+  #Below this TPS the server lowers its load step by step (checked every 5 seconds)
+  tps-low: 18.0
+  #Above this TPS (for 15 seconds) the server restores settings step by step
+  tps-high: 19.5
+  dynamic-view-distance:
+    #Lower the view distance under load (fewer chunks sent and kept in memory per player)
+    enabled: true
+    #View distance will never go below this value
+    min-distance: 6
+  dynamic-tick-radius:
+    #Lower the chunk ticking radius around players under load (crops, fire, leaves etc.)
+    enabled: true
+    min-radius: 1
+  #Save player data spread over 5 seconds instead of all at once during autosave
+  spread-autosave: true
+
 player:
   #Choose whether to enable player data saving.
   save-player-data: true

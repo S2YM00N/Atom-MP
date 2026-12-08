@@ -184,6 +184,25 @@ debug:
   #Gdy > 1, pokazuje komunikaty debugowania w konsoli
   level: 1
 
+performance:
+  #Rownowazenie obciazenia Atom-MP dla serwerow z duza liczba graczy
+  enabled: true
+  #Ponizej tego TPS serwer krok po kroku zmniejsza obciazenie (sprawdzane co 5 sekund)
+  tps-low: 18.0
+  #Powyzej tego TPS (przez 15 sekund) serwer krok po kroku przywraca ustawienia
+  tps-high: 19.5
+  dynamic-view-distance:
+    #Zmniejszaj zasieg widzenia pod obciazeniem (mniej chunkow wysylanych i trzymanych w pamieci na gracza)
+    enabled: true
+    #Zasieg widzenia nigdy nie spadnie ponizej tej wartosci
+    min-distance: 6
+  dynamic-tick-radius:
+    #Zmniejszaj promien tickowania chunkow wokol graczy pod obciazeniem (uprawy, ogien, liscie itd.)
+    enabled: true
+    min-radius: 1
+  #Zapisuj dane graczy rozlozone na 5 sekund zamiast wszystkich naraz podczas autozapisu
+  spread-autosave: true
+
 player:
   #Czy zapisywac dane graczy.
   save-player-data: true
@@ -237,13 +256,14 @@ anonymous-statistics:
 
 auto-updater:
   enabled: true
+  #Repozytorium GitHub (wlasciciel/nazwa), z ktorego pobierane sa aktualizacje
+  repository: S2YM00N/Atom-MP
+  #Co ile minut sprawdzac aktualizacje, 0 = tylko przy starcie
+  check-interval: 60
+  #Pobieraj nowe wersje automatycznie, zostana zastosowane przy nastepnym restarcie
+  auto-install: true
   on-update:
     warn-console: true
-  #Moze byc development, alpha, beta lub stable.
-  preferred-channel: stable
-  #Przy wersji developerskiej zasugeruje zmiane kanalu
-  suggest-channels: true
-  host: update.axolotl-pm.org
 
 timings:
   #Host do przegladania wynikow timings.

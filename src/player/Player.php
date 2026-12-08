@@ -263,6 +263,7 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 	private array $tickingChunks = [];
 
 	protected int $viewDistance = -1;
+	protected int $requestedViewDistance = -1;
 	protected int $spawnThreshold;
 	protected int $spawnChunkLoadCount = 0;
 	protected int $chunksPerTick;
@@ -635,7 +636,12 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return $this->viewDistance;
 	}
 
+	public function getRequestedViewDistance() : int{
+		return $this->requestedViewDistance;
+	}
+
 	public function setViewDistance(int $distance) : void{
+		$this->requestedViewDistance = $distance;
 		$newViewDistance = $this->server->getAllowedViewDistance($distance);
 
 		if($newViewDistance !== $this->viewDistance){

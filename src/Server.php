@@ -245,6 +245,8 @@ class Server{
 
 	private UpdateChecker $updater;
 
+	private ?\pocketmine\atom\perf\PerformanceManager $performance = null;
+
 	private AsyncPool $asyncPool;
 
 	/** Counts the ticks since the server start */
@@ -386,7 +388,7 @@ class Server{
 	 * Returns a view distance up to the currently-allowed limit.
 	 */
 	public function getAllowedViewDistance(int $distance) : int{
-		return max(2, min($distance, $this->memoryManager->getViewDistance($this->getViewDistance())));
+		return max(2, min($distance, $this->performance?->getViewDistanceCap() ?? $distance, $this->memoryManager->getViewDistance($this->getViewDistance())));
 	}
 
 	public function getIp() : string{
@@ -440,6 +442,10 @@ class Server{
 
 	public function getUpdater() : UpdateChecker{
 		return $this->updater;
+	}
+
+	public function getPerformanceManager() : ?\pocketmine\atom\perf\PerformanceManager{
+		return $this->performance;
 	}
 
 	public function getPluginManager() : PluginManager{
@@ -1064,6 +1070,8 @@ class Server{
 			$this->worldManager = new WorldManager($this, Path::join($this->dataPath, "worlds"), $providerManager);
 			$this->worldManager->setAutoSave($this->configGroup->getConfigBool(ServerProperties::AUTO_SAVE, $this->worldManager->getAutoSave()));
 			$this->worldManager->setAutoSaveInterval($this->configGroup->getPropertyInt(Yml::TICKS_PER_AUTOSAVE, $this->worldManager->getAutoSaveInterval()));
+
+			$this->performance = new \pocketmine\atom\perf\PerformanceManager($this);
 
 			$this->updater = new UpdateChecker($this, $this->configGroup->getPropertyString(Yml::AUTO_UPDATER_REPOSITORY, UpdateChecker::DEFAULT_REPOSITORY));
 
@@ -1901,6 +1909,8 @@ class Server{
 		\pocketmine\atom\AtomGuard::getInstance()?->tick($this->tickCounter);
 
 		$this->updater->tick($this->tickCounter);
+
+		$this->performance?->tick($this->tickCounter);
 
 		Timings::$schedulerAsync->startTiming();
 		$this->asyncPool->collectTasks();

@@ -29,7 +29,9 @@ use pocketmine\event\world\WorldLoadEvent;
 use pocketmine\event\world\WorldUnloadEvent;
 use pocketmine\lang\KnownTranslationFactory;
 use pocketmine\player\ChunkSelector;
+use pocketmine\player\Player;
 use pocketmine\Server;
+use pocketmine\YmlServerProperties;
 use pocketmine\world\format\Chunk;
 use pocketmine\world\format\io\exception\CorruptedWorldException;
 use pocketmine\world\format\io\exception\UnsupportedWorldFormatException;
@@ -47,6 +49,7 @@ use function floor;
 use function implode;
 use function intdiv;
 use function iterator_to_array;
+use function max;
 use function microtime;
 use function round;
 use function sprintf;
@@ -66,6 +69,10 @@ class WorldManager{
 	private bool $autoSave = true;
 	private int $autoSaveTicks = self::TICKS_PER_AUTOSAVE;
 	private int $autoSaveTicker = 0;
+	private const PLAYER_SAVE_SPREAD_TICKS = 100;
+	/** @var Player[] */
+	private array $playerSaveQueue = [];
+	private int $playerSavesPerTick = 1;
 
 	public function __construct(
 		private Server $server,
@@ -356,6 +363,10 @@ class WorldManager{
 			}
 		}
 
+		if($this->playerSaveQueue !== []){
+			$this->drainPlayerSaveQueue($this->playerSavesPerTick);
+		}
+
 		if($this->autoSave && ++$this->autoSaveTicker >= $this->autoSaveTicks){
 			$this->autoSaveTicker = 0;
 			$this->server->getLogger()->debug("[Auto Save] Saving worlds...");
@@ -392,13 +403,30 @@ class WorldManager{
 	}
 
 	private function doAutoSave() : void{
+		$spread = $this->server->getConfigGroup()->getPropertyBool(YmlServerProperties::PERFORMANCE_SPREAD_AUTOSAVE, true);
+		if($this->playerSaveQueue !== []){
+			$this->drainPlayerSaveQueue(count($this->playerSaveQueue));
+		}
 		foreach($this->worlds as $world){
 			foreach($world->getPlayers() as $player){
 				if($player->spawned){
-					$player->save();
+					if($spread){
+						$this->playerSaveQueue[] = $player;
+					}else{
+						$player->save();
+					}
 				}
 			}
 			$world->save(false);
+		}
+		$this->playerSavesPerTick = max(1, intdiv(count($this->playerSaveQueue) + self::PLAYER_SAVE_SPREAD_TICKS - 1, self::PLAYER_SAVE_SPREAD_TICKS));
+	}
+
+	private function drainPlayerSaveQueue(int $count) : void{
+		while($count-- > 0 && ($player = array_shift($this->playerSaveQueue)) !== null){
+			if($player->isConnected() && $player->spawned){
+				$player->save();
+			}
 		}
 	}
 }

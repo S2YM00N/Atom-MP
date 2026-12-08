@@ -2,11 +2,10 @@ name: Release
 
 on:
   push:
-    branches:
-      - main
     paths-ignore:
       - "**.md"
       - "changelogs/**"
+      - "wiki/**"
       - ".github/ISSUE_TEMPLATE/**"
   workflow_dispatch:
 
@@ -14,12 +13,17 @@ permissions:
   contents: write
 
 concurrency:
-  group: release
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-24.04
+
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      build: ${{ steps.version.outputs.build }}
+      tag: ${{ steps.version.outputs.tag }}
 
     steps:
       - uses: actions/checkout@v7
@@ -53,12 +57,75 @@ jobs:
 
       - run: php -dphar.readonly=0 build/server-phar.php --git ${{ github.sha }} --build ${{ steps.version.outputs.build }} --out Atom-MP.phar
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: phar
+          path: Atom-MP.phar
+
+  test:
+    needs: build
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: phar
+
+      - uses: axolotl-pm/setup-php-action@1.0.0
+        with:
+          php-version: "8.4"
+          install-path: "./bin"
+          pm-version-major: 5
+
+      - name: Start server
+        run: |
+          mkdir -p smoke/atom
+          cp Atom-MP.phar smoke/
+          echo en > smoke/atom/.lang
+          sed -e 's/tps-low: 18.0/tps-low: 25.0/' -e 's/tps-high: 19.5/tps-high: 30.0/' resources/atom-config.en.yml > smoke/atom-config.yml
+          cd smoke
+          mkfifo console
+          php Atom-MP.phar --no-wizard --disable-ansi --data="$PWD" --plugins="$PWD/plugins" < console > server.log 2>&1 &
+          PID=$!
+          exec 3>console
+          for i in $(seq 1 180); do
+            grep -q "Done (" server.log && break
+            kill -0 $PID 2>/dev/null || break
+            sleep 1
+          done
+          sleep 20
+          echo stop >&3
+          for i in $(seq 1 60); do
+            kill -0 $PID 2>/dev/null || break
+            sleep 1
+          done
+          kill $PID 2>/dev/null || true
+          exec 3>&-
+          cat server.log
+          grep -q "Done (" server.log
+          grep -q "Load level 1" server.log
+          ! grep -qE "PHP Fatal error|Uncaught|crash dump|Crash dump" server.log
+
+  publish:
+    needs: [build, test]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: phar
+
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ steps.version.outputs.tag }}" Atom-MP.phar \
+          gh release create "${{ needs.build.outputs.tag }}" Atom-MP.phar \
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
-            --title "Atom-MP ${{ steps.version.outputs.version }} (build ${{ steps.version.outputs.build }})" \
+            --title "Atom-MP ${{ needs.build.outputs.version }} (build ${{ needs.build.outputs.build }})" \
             --notes-file .github/RELEASE_NOTES.md \
             --latest
