@@ -33,11 +33,13 @@ if [ "$PHP_BINARY" == "" ]; then
 fi
 
 if [ "$POCKETMINE_FILE" == "" ]; then
-	if [ -f ./PocketMine-MP.phar ]; then
+	if [ -f ./Atom-MP.phar ]; then
+		POCKETMINE_FILE="./Atom-MP.phar"
+	elif [ -f ./PocketMine-MP.phar ]; then
 		POCKETMINE_FILE="./PocketMine-MP.phar"
 	else
-		echo "PocketMine-MP.phar not found"
-		echo "Downloads can be found at https://github.com/pmmp/PocketMine-MP/releases"
+		echo "Atom-MP.phar not found"
+		echo "Downloads can be found at https://github.com/S2YM00N/Atom-MP/releases"
 		exit 1
 	fi
 fi

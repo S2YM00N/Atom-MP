@@ -22,11 +22,13 @@ if "%PHP_BINARY%"=="" (
 	exit 1
 )
 
-if exist PocketMine-MP.phar (
+if exist Atom-MP.phar (
+	set POCKETMINE_FILE=Atom-MP.phar
+) else if exist PocketMine-MP.phar (
 	set POCKETMINE_FILE=PocketMine-MP.phar
 ) else (
-	echo PocketMine-MP.phar not found
-	echo Downloads can be found at https://github.com/pmmp/PocketMine-MP/releases
+	echo Atom-MP.phar not found
+	echo Downloads can be found at https://github.com/S2YM00N/Atom-MP/releases
 	pause
 	exit 1
 )

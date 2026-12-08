@@ -21,11 +21,13 @@ if($php -ne ""){
 }
 
 if($file -eq ""){
-	if(Test-Path "PocketMine-MP.phar"){
+	if(Test-Path "Atom-MP.phar"){
+	    $file = "Atom-MP.phar"
+	}elseif(Test-Path "PocketMine-MP.phar"){
 	    $file = "PocketMine-MP.phar"
 	}else{
-	    echo "PocketMine-MP.phar not found"
-	    echo "Downloads can be found at https://github.com/pmmp/PocketMine-MP/releases"
+	    echo "Atom-MP.phar not found"
+	    echo "Downloads can be found at https://github.com/S2YM00N/Atom-MP/releases"
 	    pause
 	    exit 1
 	}
