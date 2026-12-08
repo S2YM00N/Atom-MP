@@ -1,0 +1,426 @@
+# Atom-MP - built-in anti-crash configuration
+# Command: /atom <alerts|reload|vl|reset|checks>
+
+# Master switch for the protection
+enabled: true
+# Colors: § codes (e.g. §c, §7)
+
+messages:
+  prefix: "§3§lAtom-MP§r §8» §7"
+  kick: "§cYou are sending suspicious packets."
+  alert: "%prefix%§d%player% §7flagged §5%check% %type% §7(%vl%/%max-vl%) §8[%info%]"
+  kick-alert: "%prefix%§d%player% §7was kicked §8(%check% %type%)"
+  alerts-on: "%prefix%§aAlerts enabled"
+  alerts-off: "%prefix%§cAlerts disabled"
+  reloaded: "%prefix%§aConfig reloaded"
+  crash-kick: "§cA server-side error occurred. If it keeps happening, contact the staff."
+  command-blocked: "§r §cNo permission §8(§4atom.commands.{command}§8)"
+  vpn-kick: "§cTurn off your VPN to join the server.\n§7Connections are only allowed from: §f{countries}"
+  antibot-attack: "§cThe server is under a bot attack.\n§7Please try again in a moment."
+  antibot-ip: "§cToo many connections from your IP address."
+  antibot-rate: "§cYou are connecting too often. Please wait a moment."
+  antibot-alert-start: "%prefix%§cBot attack detected! §7Protection mode enabled."
+  antibot-alert-end: "%prefix%§aBot attack ended. §7Blocked §f{blocked} §7connections."
+
+options:
+  # Whether players with atomguard.alerts receive alerts right after joining
+  alerts-on-join: true
+  # Kick the player when handling their packet throws an exception
+  kick-on-exception: true
+  # How often (seconds) to reset every player's VL (-1 = disabled)
+  clear-vl-delay: 300
+  # How many ms to wait between consecutive alerts for the same player/check
+  alert-cooldown: 500
+  debug: false
+
+network:
+  # Catches exceptions from packet handling (engine / plugins) that would normally shut the whole server down.
+  # Instead of a crash: log + kick the player + block the IP.
+  catch-handler-exceptions: true
+  # IP block after such an error (seconds, 0 = none)
+  block-seconds: 5
+  # Catches exceptions from plugin scheduled tasks that would normally shut the server down.
+  catch-task-exceptions: true
+  # After this many consecutive failures a task is disabled (stops log spam)
+  max-task-failures: 5
+
+logging:
+  # Store alerts in plugin_data/AtomGuard/alerts/YYYY-MM-DD.log
+  store: true
+  days: 14
+  log-cancelled: true
+
+discord:
+  enabled: false
+  url: ""
+  # embed color in HEX
+  color: "8B00FF"
+  server: "WaterPE"
+
+# Checks the raw packet size BEFORE decoding (the most important protection).
+raw:
+  enabled: true
+  punish: true
+  max-vl: 1
+  # Default byte limit for every packet
+  default-max: 65536
+  # Per-packet limits (packet class name). Packets that carry a lot of data.
+  limits:
+    LoginPacket: 4194304
+    PlayerSkinPacket: 2097152
+    ResourcePackClientResponsePacket: 4096
+    InventoryTransactionPacket: 32768
+    ItemStackRequestPacket: 32768
+    BlockActorDataPacket: 16384
+    BookEditPacket: 8192
+    TextPacket: 4096
+    CommandRequestPacket: 4096
+    ModalFormResponsePacket: 16384
+    PlayerAuthInputPacket: 16384
+    ClientCacheBlobStatusPacket: 8192
+
+checks:
+  # General packet flood
+  flood:
+    a:
+      enabled: true
+      punish: true
+      max-vl: 3
+      min-vl: 1
+      punish-commands: []
+      options:
+        # Maximum number of all packets per second
+        max-per-second: 400
+    b:
+      # Per packet-type limits (per second). Excess is cancelled.
+      enabled: true
+      punish: true
+      max-vl: 10
+      min-vl: 3
+      punish-commands: []
+      options:
+        limits:
+          AnimatePacket: 40
+          LevelSoundEventPacket: 40
+          InventoryTransactionPacket: 80
+          ItemStackRequestPacket: 80
+          MobEquipmentPacket: 60
+          InteractPacket: 40
+          PlayerActionPacket: 100
+          TextPacket: 8
+          CommandRequestPacket: 8
+          BookEditPacket: 30
+          ModalFormResponsePacket: 10
+          PlayerSkinPacket: 2
+          EmotePacket: 3
+          RequestChunkRadiusPacket: 4
+          NetworkStackLatencyPacket: 60
+          ClientCacheBlobStatusPacket: 30
+          BlockActorDataPacket: 10
+          BlockPickRequestPacket: 20
+          LecternUpdatePacket: 20
+          CommandBlockUpdatePacket: 5
+          SetLocalPlayerAsInitializedPacket: 2
+          ContainerClosePacket: 30
+          MovePlayerPacket: 60
+          PlayerAuthInputPacket: 60
+          EntityPickRequestPacket: 20
+          AnvilDamagePacket: 10
+          PacketViolationWarningPacket: 10
+          ActorEventPacket: 30
+          ResourcePackClientResponsePacket: 5
+          ResourcePackChunkRequestPacket: 200
+          RequestNetworkSettingsPacket: 2
+          LoginPacket: 2
+          ClientToServerHandshakePacket: 2
+
+  # Invalid numeric values (NaN/INF, huge coordinates, bad rotation)
+  invalid:
+    a:
+      enabled: true
+      punish: true
+      max-vl: 1
+      min-vl: 1
+      punish-commands: []
+      options:
+        max-coordinate: 30000000
+    b:
+      # Too many block actions in PlayerAuthInputPacket
+      enabled: true
+      punish: true
+      max-vl: 3
+      min-vl: 1
+      punish-commands: []
+      options:
+        max-block-actions: 64
+
+  # Items sent by the client (InventoryTransaction, MobEquipment, AuthInput)
+  item:
+    a:
+      # Item NBT size / contents
+      enabled: true
+      punish: true
+      max-vl: 1
+      min-vl: 1
+      punish-commands: []
+      options:
+        max-bytes: 8192
+        max-depth: 8
+        max-tags: 256
+        max-list-size: 128
+        max-string-length: 2048
+    b:
+      # CanPlaceOn / CanDestroy
+      enabled: true
+      punish: true
+      max-vl: 1
+      min-vl: 1
+      punish-commands: []
+      options:
+        max-entries: 64
+        max-entry-length: 128
+    c:
+      # Invalid item count
+      enabled: true
+      punish: true
+      max-vl: 3
+      min-vl: 1
+      punish-commands: []
+
+  # Inventory transactions
+  window:
+    a:
+      # Too many actions in InventoryTransactionPacket
+      enabled: true
+      punish: true
+      max-vl: 2
+      min-vl: 1
+      punish-commands: []
+      options:
+        max-actions: 64
+    b:
+      # ItemStackRequestPacket - number of requests / actions / filters
+      enabled: true
+      punish: true
+      max-vl: 2
+      min-vl: 1
+      punish-commands: []
+      options:
+        max-requests: 32
+        max-actions-per-request: 64
+        max-filter-strings: 8
+        max-filter-length: 128
+
+  # Books and lectern
+  book:
+    a:
+      enabled: true
+      punish: true
+      max-vl: 2
+      min-vl: 1
+      punish-commands: []
+      options:
+        max-page: 50
+        max-text-bytes: 1024
+        max-title-bytes: 64
+        max-author-bytes: 64
+
+  # Chat / commands / forms / sign NBT
+  text:
+    a:
+      # TextPacket
+      enabled: true
+      punish: true
+      max-vl: 3
+      min-vl: 1
+      punish-commands: []
+      options:
+        max-length: 512
+        max-parameters: 8
+        max-newlines: 4
+    b:
+      # CommandRequestPacket + CommandBlockUpdatePacket
+      enabled: true
+      punish: true
+      max-vl: 3
+      min-vl: 1
+      punish-commands: []
+      options:
+        max-length: 512
+        max-spaces: 64
+        max-newlines: 2
+    c:
+      # ModalFormResponsePacket
+      enabled: true
+      punish: true
+      max-vl: 2
+      min-vl: 1
+      punish-commands: []
+      options:
+        max-length: 8192
+        max-depth: 8
+        max-elements: 256
+    d:
+      # BlockActorDataPacket (signs etc.)
+      enabled: true
+      punish: true
+      max-vl: 2
+      min-vl: 1
+      punish-commands: []
+      options:
+        max-depth: 6
+        max-tags: 64
+        max-list-size: 32
+        max-string-length: 1024
+
+  # Skins
+  skin:
+    a:
+      enabled: true
+      punish: true
+      max-vl: 2
+      min-vl: 1
+      punish-commands: []
+      options:
+        # Skin change cooldown (ms)
+        cooldown: 3000
+        max-geometry-bytes: 1048576
+        max-resource-patch-bytes: 8192
+        max-animation-data-bytes: 65536
+        max-animations: 16
+        max-persona-pieces: 128
+        max-tint-colors: 32
+    b:
+      # LoginPacket - JWT size
+      enabled: true
+      punish: true
+      max-vl: 1
+      min-vl: 1
+      punish-commands: []
+      options:
+        max-client-data-bytes: 3145728
+        max-chain-bytes: 65536
+        # junk properties in clientData (LogDoS)
+        max-client-data-keys: 96
+        max-client-data-key-length: 64
+        max-client-data-depth: 8
+
+  # Login
+  login:
+    a:
+      # ResourcePackClientResponsePacket (repeated COMPLETED, duplicate packIds)
+      enabled: true
+      punish: true
+      max-vl: 1
+      min-vl: 1
+      punish-commands: []
+      options:
+        max-completed: 1
+        max-per-status: 2
+        max-pack-ids: 64
+        max-pack-id-length: 128
+    b:
+      # Repeated LoginPacket / RequestNetworkSettingsPacket
+      enabled: true
+      punish: true
+      max-vl: 1
+      min-vl: 1
+      punish-commands: []
+    c:
+      # Max connections from one IP (0 = disabled). Mind NAT / proxy (WaterdogPE -> set 0)
+      enabled: true
+      punish: true
+      max-vl: 1
+      min-vl: 1
+      punish-commands: []
+      options:
+        # Max simultaneous connections from one IP
+  max-per-ip: 0
+
+  # Miscellaneous
+  misc:
+    a:
+      # RequestChunkRadiusPacket
+      enabled: true
+      punish: true
+      max-vl: 3
+      min-vl: 1
+      punish-commands: []
+      options:
+        max-radius: 64
+    b:
+      # ClientCacheBlobStatusPacket
+      enabled: true
+      punish: true
+      max-vl: 2
+      min-vl: 1
+      punish-commands: []
+      options:
+        max-hashes: 4096
+    c:
+      # LecternUpdatePacket
+      enabled: true
+      punish: true
+      max-vl: 3
+      min-vl: 1
+      punish-commands: []
+      options:
+        max-page: 50
+
+# Mechanics
+mechanics:
+  # Min. interval between opening containers (ms, -1 = disabled)
+  interact-container-delay: 100
+
+# Hit registration (empty hits)
+hitreg:
+  # Instead of PocketMine's look-angle check, measures distance from the eyes to the target hitbox
+  enabled: true
+  # Reach to the opponent's hitbox (blocks)
+  max-reach: 3.6
+  # Maximum extra reach for attacker + target ping (blocks)
+  max-ping-compensation: 1.5
+  # Invulnerability after a hit, in ticks. Vanilla = 10, combo 8-9
+  attack-cooldown-ticks: 10
+
+hide-ip: false
+
+commands:
+  unknown-message: "%prefix%§cUnknown command §8(§f/{command}§8)§c. Type §f/help"
+  blocked:
+    - pl
+    - plugins
+    - version
+
+vpn-blacklist:
+  enabled: false
+  allowed-countries:
+    - PL
+    - DE
+  block-proxy: true
+  bypass-players: []
+  api-key: ""
+
+motd:
+  enabled: false
+  line-1: "§3§lAtom-MP§r §7Server"
+  line-2: "§bAtom-MP §7{online}/{max}"
+
+world-errors-once: true
+
+# Basic anti-bot (bot attacks / connection flood)
+antibot:
+  enabled: true
+  # Max simultaneous connections from one IP
+  max-per-ip: 3
+  # Max connections from one IP within ip-window (seconds); exceeding it blocks the IP
+  ip-rate: 4
+  ip-window: 10
+  # IP block in seconds
+  block-seconds: 60
+  # Connections per second that enable protection mode
+  attack-threshold: 12
+  # Protection mode duration (seconds)
+  attack-duration: 60
+  # During protection mode, let in IPs that have played on the server before
+  attack-allow-verified: true

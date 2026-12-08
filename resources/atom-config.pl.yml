@@ -1,0 +1,304 @@
+# Glowny plik konfiguracyjny Atom-MP (na bazie PocketMine-MP)
+# Ustawienia, ktorych nie da sie umiescic w server.properties
+# Czesc ustawien jest bezpieczna, inne moga zepsuc serwer przy blednej zmianie
+# Nowe ustawienia/domyslne wartosci nie pojawia sie tu automatycznie po aktualizacji.
+
+settings:
+  #Czy wysylac teksty przetlumaczone na jezyk serwera, czy zostawic to urzadzeniu klienta
+  force-language: false
+  shutdown-message: "Server closed"
+  #Zezwalaj na wyswietlanie listy pluginow przez Query
+  query-plugins: true
+  #Wlacz domyslnie profilowanie rdzenia i pluginow
+  enable-profiling: false
+  #Dodaje wyniki tylko gdy pomiar ticka jest mniejszy lub rowny podanej wartosci (domyslnie 20)
+  profile-report-trigger: 20
+  #Liczba watkow AsyncTask.
+  #Uzywane do zadan asynchronicznych pluginow, generowania swiata, kompresji i komunikacji sieciowej.
+  #Ustaw mniej wiecej na liczbe rdzeni procesora.
+  #Przy 'auto' sprobuje wykryc liczbe rdzeni (albo uzyje 2)
+  async-workers: auto
+  #Czy pozwolic na wersje developerskie. Moga crashowac, psuc pluginy, uszkodzic swiat itd.
+  #Zalecane unikanie wersji developerskich.
+  enable-dev-builds: false
+
+memory:
+  #Globalny miekki limit pamieci w MB. 0 = wylaczone
+  #Uruchamia low-memory-triggers i event zwalniania pamieci po przekroczeniu
+  global-limit: 0
+
+  #Miekki limit pamieci glownego watku w MB. 0 = wylaczone
+  #Uruchamia low-memory-triggers i event zwalniania pamieci po przekroczeniu
+  main-limit: 0
+
+  #Twardy limit pamieci glownego watku w MB. 0 = wylaczone
+  #Zatrzymuje serwer po przekroczeniu limitu
+  main-hard-limit: 1024
+
+  #Twardy limit pamieci watkow AsyncWorker w MB. 0 = wylaczone
+  #Przerywa zadanie wykonywane na watku, gdy przekroczy limit
+  #UWAGA: LIMIT DOTYCZY POJEDYNCZEGO WATKU, NIE CALEGO PROCESU.
+  async-worker-hard-limit: 256
+
+  #Co ile tickow sprawdzac pamiec (domyslnie 1 sekunda)
+  check-rate: 20
+
+  #Powtarzaj low-memory-triggers i event dopoki pamieci jest malo
+  continuous-trigger: true
+
+  #Tylko gdy memory.continuous-trigger jest wlaczone. Czestotliwosc w krokach memory.check-rate (domyslnie 30 sekund)
+  continuous-trigger-rate: 30
+
+  garbage-collection:
+    #Co ile tickow recznie uruchamiac garbage collector (domyslnie 30 minut), 0 = wylaczone
+    #Dotyczy tylko glownego watku. Inne watki czyszcza pamiec same
+    period: 36000
+
+  #Ustawienia obslugi zrzutow pamieci.
+  memory-dump:
+    #Zrzucaj pamiec takze z watkow async, nie tylko glownego. Przy segfaultach podczas zrzutu wylacz to.
+    dump-async-worker: true
+
+  max-chunks:
+    #Ogranicz maksymalny zasieg widzenia gracza przy malej pamieci. 0 = bez limitu.
+    chunk-radius: 4
+
+network:
+  #Prog grupowania pakietow w bajtach. Tylko takie pakiety beda kompresowane
+  #0 = kompresuj wszystko, -1 = wylacz.
+  batch-threshold: 256
+  #Poziom kompresji pakietow. Wyzszy = wiecej CPU, mniej transferu
+  compression-level: 6
+  #Uzyj AsyncTask do kompresji w trakcie gry. Zwieksza opoznienie, ale moze odciazyc glowny watek
+  async-compression: false
+  #Prog kompresji asynchronicznej w bajtach. Tylko wieksze pakiety beda kompresowane asynchronicznie
+  #Przez narzut AsyncTask kompresja async oplaca sie tylko dla duzych pakietow
+  async-compression-threshold: 10000
+  #Eksperymentalne. Uzyj UPnP do automatycznego przekierowania portu
+  #PRZESTARZALE: przekierowuje tylko port RakNet; zostanie usuniete razem z obsluga RakNet.
+  #NetherNet obsluguje NAT przez serwery STUN/TURN (transport.nethernet.ice-servers) oraz reverse proxy / tunele dla sygnalizacji.
+  upnp-forwarding: false
+  #Maksymalny rozmiar pakietu w bajtach (domyslnie 1492). Wieksze pakiety beda
+  #fragmentowane lub dzielone. Klienci moga zadac MTU najwyzej do tej wartosci.
+  #PRZESTARZALE: dotyczy tylko RakNet. Dla NetherNet patrz transport.nethernet.mtu.
+  max-mtu-size: 1492
+  #Wlacz szyfrowanie ruchu sieciowego. Obciaza wydajnosc, ale chroni przed kradzieza sesji i podszywaniem sie pod graczy.
+  #NIE WYLACZAJ tego, jesli nie rozumiesz ryzyka.
+  #PRZESTARZALE: to ustawienie zostanie usuniete razem z obsluga RakNet.
+  enable-encryption: true
+
+transport:
+  #Transport(y) sieciowe dla graczy. Lista po przecinku (np. raknet,nethernet), maks. 8 pozycji.
+  #Wbudowane: raknet, nethernet. Pluginy moga dodac wlasne transporty.
+  name: nethernet,raknet
+  #Ustawienia transportu NetherNet (WebRTC). Wymaga rozszerzenia PHP ext-webrtc.
+  nethernet:
+    #Sciezka do stalego klucza tozsamosci, wzgledem katalogu danych.
+    #Klienci ufaja temu kluczowi przy pierwszym wejsciu.
+    #Zmiana tego pliku wymusi ponowna weryfikacje graczy przy nastepnym polaczeniu.
+    key-file: nethernet.key
+
+    #Domena operatora lub nazwa serwera w potwierdzeniach tozsamosci wysylanych do klientow.
+    #Puste = uzyj MOTD serwera (bez kodow formatowania).
+    #Klienci zapamietuja klucz publiczny, nie nazwe, wiec jej zmiana nie wymaga ponownej weryfikacji.
+    identity-domain:
+
+    #Wlacza multipleksowanie ICE UDP - polaczenia dziela jedno gniazdo UDP.
+    #Staly port tylko gdy port-range podaje jeden port; inaczej przydzielany jest dowolny.
+    #UWAGA: nie dziala z serwerami TURN.
+    ice-udp-mux: false
+
+    #Zakres portow UDP dla polaczen.
+    #Format [min, max], np. [19132, 19140]. Puste = dowolny wolny port.
+    port-range:
+
+    #Maks. rozmiar pakietow IP w bajtach. Nie jest negocjowany - zwiekszaj tylko gdy siec kazdego klienta na to pozwala.
+    mtu: 1200
+
+    #Adresy IP ogloszone klientom zamiast lokalnie wykrytych adresow interfejsow.
+    #Przydatne za NAT 1:1 (podaj publiczne IP) lub gdy serwer ma nieosiagalne interfejsy wewnetrzne.
+    #Adresy sa ogloszone z lokalnym portem; wymagane przekierowanie portu 1:1 bez translacji.
+    #Dotyczy tylko sygnalizacji HTTP; wykrywanie LAN zawsze oglasza adresy lokalne. Puste = wszystkie wykryte adresy.
+    advertise-addresses:
+    #Przyklad:
+    #- 203.0.113.10
+
+    #Serwery ICE STUN/TURN do przechodzenia przez NAT i przekazywania ruchu.
+    #Nieosiagalne serwery opozniaja nawiazanie polaczenia do czasu timeoutu zbierania kandydatow.
+    ice-servers:
+      #port domyslnie 3478, jesli nie podano.
+      #Przyklad:
+      #- type: stun
+      #  host: stun.example.com
+      #  port: 3478
+      #- type: turn
+      #  host: turn.example.com
+      #  port: 3478
+      #  username: <username for the TURN server>
+      #  password: <password for the TURN server>
+
+    #Profil odzyskiwania SCTP dla kanalow WebRTC klienta.
+    #Dostepne: DEFAULT, BALANCED, FAST (wielkosc liter bez znaczenia)
+    #Okresla, jak szybko klient ponawia zgubione pakiety.
+    #DEFAULT: zachowanie vanilla. Najdluzej czeka z ponowieniem, najstabilniejsze, ale zgubione pakiety moga dawac krotkie przyciecia.
+    #BALANCED: szybsze ponawianie niz DEFAULT przy zachowaniu tolerancji na jitter. Mniej przyciec, prawie bez wad.
+    #FAST: ponawia i potwierdza niemal natychmiast,
+    #z krotszymi opoznieniami. Najmniej przyciec przy utracie pakietow, ale na niestabilnych laczach moze robic zbedne ponowienia i zmniejszac przepustowosc.
+    sctp-recovery-profile: DEFAULT
+
+    #Wbudowane kanaly sygnalizacji: endpoint HTTP (GET/POST /v1/join) i wykrywanie LAN.
+    builtin-signaling:
+      #Wylacz, jesli sygnalizacje obsluguje cos zewnetrznego (np. plugin uzywajacy NetherNetInterface::acceptOffer()).
+      #Wylaczone bez alternatywy = klienci nie moga sie polaczyc.
+      enabled: true
+
+      #Port TCP sygnalizacji HTTP. 0 = server-port z server.properties.
+      #Zmieniaj tylko za reverse proxy przekierowujacym sygnalizacje na inny port.
+      port: 0
+
+      #Szyfrowanie TLS endpointu sygnalizacji HTTP. Zwykle zapytania HTTP sa przekierowywane na HTTPS.
+      #Pusty certyfikat i klucz = tylko zwykly HTTP. Sciezki wzgledem katalogu danych.
+      tls:
+        #Sciezka do certyfikatu PEM lub lancucha certyfikatow.
+        certificate:
+        #Sciezka do klucza prywatnego PEM.
+        key:
+        #Opcjonalne haslo klucza prywatnego albo file:<sciezka> do odczytu z pliku.
+        passphrase:
+
+      #Wlacz, gdy sygnalizacja HTTP jest za reverse proxy (np. nginx, Caddy, Cloudflare).
+      #Pozwala odczytac prawdziwe IP klienta z naglowkow (np. dla przekaznikow TURN).
+      reverse-proxy:
+        enabled: false
+        #Naglowek z IP klienta ustawiany przez proxy (np. X-Forwarded-For, X-Real-IP, CF-Connecting-IP).
+        header: X-Forwarded-For
+        #Lista zaufanych adresow IP / blokow CIDR reverse proxy.
+        #Naglowki z innych adresow sa ignorowane (ochrona przed podszywaniem IP).
+        #Po wlaczeniu wymagany jest co najmniej jeden wpis.
+        trusted-ips:
+        #Przyklad:
+        #- 127.0.0.1
+        #- 10.0.0.2
+
+debug:
+  #Gdy > 1, pokazuje komunikaty debugowania w konsoli
+  level: 1
+
+player:
+  #Czy zapisywac dane graczy.
+  save-player-data: true
+  #Gdy true, sprawdza czy XUID wchodzacego gracza zgadza sie z zapisanym.
+  #Chroni tez przed podszywaniem sie pod nicki graczy XBL na serwerach z xbox-auth=off.
+  verify-xuid: true
+
+level-settings:
+  #Domyslny format tworzonych swiatow
+  default-format: leveldb
+
+chunk-sending:
+  #Aby zmienic zasieg widzenia, zmien view-distance w server.properties.
+  #Ile chunkow wysylac graczom na tick
+  per-tick: 4
+  #Promien chunkow wymaganych przed zespawnowaniem gracza
+  spawn-radius: 4
+
+chunk-ticking:
+  #Promien chunkow wokol gracza do tickowania
+  tick-radius: 3
+  #Ile blokow w subchunkach obszarow tickowania jest tickowanych co tick. Wyzsze wartosci przyspieszaja zdarzenia
+  #jak wzrost drzew i roslin, kosztem wydajnosci.
+  blocks-per-subchunk-per-tick: 3
+  #ID blokow, ktore nie maja byc losowo tickowane.
+  disable-block-ticking:
+    #- grass
+    #- ice
+    #- fire
+
+chunk-generation:
+  #Maks. liczba chunkow w kolejce do populacji
+  population-queue-size: 32
+
+ticks-per:
+  autosave: 6000
+
+auto-report:
+  #Wysylaj raporty o crashach do analizy
+  enabled: true
+  send-code: true
+  send-settings: true
+  send-phpinfo: false
+  use-https: true
+  host: crash.axolotl-pm.org
+
+anonymous-statistics:
+  #Wysyla anonimowe statystyki (agregacja danych, uzycie pluginow)
+  enabled: false #TODO: re-enable this when we have a new stats host
+  host: stats.pocketmine.net
+
+auto-updater:
+  enabled: true
+  on-update:
+    warn-console: true
+  #Moze byc development, alpha, beta lub stable.
+  preferred-channel: stable
+  #Przy wersji developerskiej zasugeruje zmiane kanalu
+  suggest-channels: true
+  host: update.axolotl-pm.org
+
+timings:
+  #Host do przegladania wynikow timings.
+  host: timings.axolotl-pm.org
+
+console:
+  #Czy przyjmowac komendy z konsoli. Gdy wylaczone, wpisane w konsole bedzie ignorowane.
+  #Przydatne na serwerach bez konsoli (np. hosting, Docker itp.)
+  enable-input: true
+  #Czy pokazywac statystyki serwera w tytule okna konsoli.
+  #UWAGA: ticker tytulu i tak bedzie wylaczony, gdy kolory konsoli sa wylaczone.
+  title-tick: true
+
+aliases:
+  ##Ta sekcja pozwala dodawac, usuwac i zmieniac aliasy komend.
+  ##Jeden alias moze wywolac jedna lub wiecej komend (lub aliasow).
+  ##Aliasy zdefiniowane tutaj nadpisuja aliasy pluginow i samego silnika.
+
+  ##To remove an alias, set it to [], like so (note that prefixed aliases like "pocketmine:stop" will remain and can't
+  ##be removed):
+  #stop: []
+
+  ##Commands are not removed, only their aliases. You can still refer to a command using its full (prefixed)
+  ##name, even if all its aliases are overwritten. The full name is usually something like "pocketmine:commandname" or
+  ##"pluginname:commandname".
+  #abort: [pocketmine:stop]
+
+  ##To add an alias, list the command(s) that it calls:
+  #showtheversion: [version]
+  #savestop: [save-all, stop]
+
+  ##To invoke another command with arguments, use $1 to pass the first argument, $2 for the second etc:
+  #giveadmin: [op $1] ## `giveadmin alex` -> `op alex`
+  #kill: [suicide, say "I tried to kill $1"] ## `kill alex` -> `suicide` + `say "I tried to kill alex"`
+  #giverandom: [give $1 $2, say "Someone has just received a $2!"] ## `giverandom alex diamond` -> `give alex diamond` + `say "Someone has just received a diamond!"`
+
+  ##To make arguments mandatory (so that the command fails if they are not provided), use $$, e.g. $$1, $$2:
+  #makeadmin: [op $$1] ## `makeadmin alex` -> `op alex`, `makeadmin` with no arguments = error
+
+  ##To pass through a range of arguments, put a - (hyphen) after the index:
+  #tpalias: [tp $1-] ## `tpalias 256 70 256` -> `tp 256 70 256` - this passes arguments 1 and everything after it to the `tp` command
+
+  ##To change an existing command alias and make it do something else:
+  #tp: [suicide]
+
+worlds:
+  #Te ustawienia nadpisuja generator z server.properties i pozwalaja ladowac wiele swiatow
+  #Przyklad:
+  #world:
+  # seed: 404
+  # generator: FLAT
+  # preset: 2;bedrock,59xstone,3xdirt,grass;1
+
+plugins:
+  #true = stara struktura, dane pluginow w katalogu --plugins.
+  #false = dane pluginow w plugin_data w katalogu --data.
+  #Opcja dla kompatybilnosci ze starymi instalacjami.
+  legacy-data-dir: false

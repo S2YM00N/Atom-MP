@@ -1,0 +1,2 @@
+<?php
+declare(strict_types=1);namespace pocketmine\atom\check;use pocketmine\network\mcpe\NetworkSession;use pocketmine\network\mcpe\protocol\DataPacket;use pocketmine\atom\SessionData;final class FloodA extends Check{public function getPackets():array{return[];}public function handle(DataPacket$packet,NetworkSession$session,SessionData$data):bool{$max=(int)$this->opt("max-per-second",400);if(++$data->totalPackets>$max){if(!isset($data->floodFlagged["*"])){$data->floodFlagged["*"]=true;$this->flag($session,$data,"pps>".$max);}return true;}return false;}}
