@@ -1,7 +1,7 @@
 <h1 align="center">Atom-MP</h1>
 
 <p align="center">
-	<b>Minecraft: Bedrock Edition server software with built-in anti-crash protection</b><br>
+	<b>A faster, crash-proof Minecraft: Bedrock Edition server built to handle more players</b><br>
 	Fork of <a href="https://github.com/axolotl-pm/PocketMine-MP">Axolotl-PM</a> / <a href="https://github.com/pmmp/PocketMine-MP">PocketMine-MP</a>
 </p>
 
@@ -16,7 +16,7 @@
 
 ## 🇵🇱 Polski
 
-Atom-MP to Axolotl-PM z wbudowanym w silnik anti-crashem **AtomGuard**. Działa bez dodatkowych pluginów i jest w pełni zgodny z pluginami PocketMine-MP.
+Atom-MP to fork **Axolotl-PM** stworzony dla serwerów, które mają się nie wywracać. Silnik jest lepiej zoptymalizowany i utrzyma więcej graczy niż podstawowy Axolotl-PM czy PocketMine-MP, a wbudowany anti-crash **AtomGuard** chroni serwer bez żadnych dodatkowych pluginów. Pełna zgodność z pluginami PocketMine-MP.
 
 ### Co ma Atom-MP, czego nie ma Axolotl-PM ani PocketMine-MP
 
@@ -47,7 +47,7 @@ Atom-MP to Axolotl-PM z wbudowanym w silnik anti-crashem **AtomGuard**. Działa 
 
 ## 🇬🇧 English
 
-Atom-MP is Axolotl-PM with the **AtomGuard** anti-crash built into the engine. It needs no extra plugins and is fully compatible with PocketMine-MP plugins.
+Atom-MP is a fork of **Axolotl-PM** built for servers that must not go down. The engine is better optimized and can hold more players than stock Axolotl-PM or PocketMine-MP, and the built-in **AtomGuard** anti-crash protects the server without any extra plugins. Fully compatible with PocketMine-MP plugins.
 
 ### What Atom-MP has that Axolotl-PM and PocketMine-MP don't
 

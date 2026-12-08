@@ -1,6 +1,6 @@
 ## 🇵🇱 Atom-MP
 
-Axolotl-PM / PocketMine-MP z wbudowanym anti-crashem **AtomGuard**. Zgodny z pluginami PocketMine-MP.
+Fork **Axolotl-PM**: lepiej zoptymalizowany silnik, który utrzyma więcej graczy niż podstawowy, z wbudowanym anti-crashem **AtomGuard**. Zgodny z pluginami PocketMine-MP.
 
 - **Anti-crash:** 22 checki pakietów i limit rozmiaru pakietów sprawdzany przed dekodowaniem
 - **Ochrona przed crashami:** błąd w pakiecie lub pluginie nie wyłącza serwera, tylko wyrzuca gracza i na chwilę blokuje jego IP
@@ -15,7 +15,7 @@ Axolotl-PM / PocketMine-MP z wbudowanym anti-crashem **AtomGuard**. Zgodny z plu
 
 ## 🇬🇧 Atom-MP
 
-Axolotl-PM / PocketMine-MP with the **AtomGuard** anti-crash built in. Compatible with PocketMine-MP plugins.
+A fork of **Axolotl-PM**: a better optimized engine that can hold more players than the stock one, with the **AtomGuard** anti-crash built in. Compatible with PocketMine-MP plugins.
 
 - **Anti-crash:** 22 packet checks and packet size limits checked before decoding
 - **Crash protection:** a bad packet or plugin error doesn't shut the server down, it kicks the player and briefly blocks their IP
