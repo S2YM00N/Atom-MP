@@ -10,6 +10,7 @@ Fork **Axolotl-PM**: lepiej zoptymalizowany silnik, który utrzyma więcej gracz
 - **Hitreg:** rejestracja uderzeń z kompensacją pingu
 - **Alerty** w grze, logi i powiadomienia na Discordzie
 - **`/atom`, `/tps`**, statystyki na żywo, blokowanie komend, własne MOTD
+- **Wydajność:** przy spadku TPS serwer sam zmniejsza zasięg widzenia i tick chunków, autozapis graczy rozłożony w czasie
 - **Autoupdater:** nowa wersja `.phar` pobiera się sama i działa po restarcie
 - Konfiguracja i komunikaty po polsku i angielsku
 
@@ -25,9 +26,12 @@ A fork of **Axolotl-PM**: a better optimized engine that can hold more players t
 - **Hitreg:** hit registration with ping compensation
 - **Alerts** in-game, log files and Discord notifications
 - **`/atom`, `/tps`**, live stats, command blocking, custom MOTD
+- **Performance:** when TPS drops the server lowers view distance and chunk ticking by itself, player autosave is spread over time
 - **Auto-updater:** new `.phar` versions download automatically and apply on restart
 - Polish and English config and messages
 
 **Instalacja / Installation:** pobierz / download `Atom-MP.phar`, uruchom / run `start.sh` / `start.cmd`.
+
+Wiki: https://github.com/S2YM00N/Atom-MP/wiki
 
 Autor / Author: **Leaventi** & **LionSquad**

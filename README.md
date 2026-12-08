@@ -29,19 +29,24 @@ Atom-MP to fork **Axolotl-PM** stworzony dla serwerów, które mają się nie wy
 | Lepsza rejestracja uderzeń (hitreg z kompensacją pingu) | ❌ | ❌ | ✅ |
 | Alerty w grze, logi i powiadomienia na Discordzie | ❌ | ❌ | ✅ |
 | `/tps`, statystyki na żywo, blokowanie komend, własne MOTD | ❌ | ❌ | ✅ |
+| Automatyczne zmniejszanie obciążenia przy spadku TPS (zasięg widzenia, tick chunków) | ❌ | ❌ | ✅ |
+| Rozłożony autozapis graczy (bez skoków lagu) | ❌ | ❌ | ✅ |
 | Automatyczna aktualizacja `.phar` z GitHuba | ❌ | ❌ | ✅ |
 | Konfiguracja i komunikaty po polsku i angielsku | ❌ | ❌ | ✅ |
 
 ### Najważniejsze funkcje
 - **Ochrona przed crashami.** Pakiety są sprawdzane, zanim trafią do silnika. Błąd, który zwykle wyłączyłby cały serwer, kończy się wyrzuceniem gracza i krótką blokadą jego IP.
 - **Stabilne pluginy.** Zadanie pluginu, które ciągle rzuca błędami, zostaje wyłączone zamiast wyłączać serwer.
+- **Więcej graczy.** Gdy TPS spada, serwer sam zmniejsza zasięg widzenia i tick chunków, a potem je przywraca. Szczegóły w [wiki](https://github.com/S2YM00N/Atom-MP/wiki/Wydajnosc-Performance).
 - **Mniej spamu w konsoli.** Powtarzające się błędy świata są logowane tylko raz.
 - **Konfiguracja** w pliku `atom.yml`, obsługa komendą `/atom`.
 
 ### Instalacja
 1. Pobierz `Atom-MP.phar` z [Releases](https://github.com/S2YM00N/Atom-MP/releases/latest).
 2. Użyj [binarki PHP](https://github.com/axolotl-pm/PHP-Binaries/releases) tak jak dla Axolotl-PM i uruchom serwer przez `start.sh` lub `start.cmd`.
-3. Nowe wersje są pobierane automatycznie i działają po restarcie serwera (sekcja `auto-updater` w `pocketmine.yml`).
+3. Nowe wersje są pobierane automatycznie i działają po restarcie serwera (sekcja `auto-updater` w `atom-config.yml`).
+
+Pełna dokumentacja: [Wiki](https://github.com/S2YM00N/Atom-MP/wiki).
 
 ---
 
@@ -60,19 +65,24 @@ Atom-MP is a fork of **Axolotl-PM** built for servers that must not go down. The
 | Better hit registration (hitreg with ping compensation) | ❌ | ❌ | ✅ |
 | In-game alerts, log files and Discord notifications | ❌ | ❌ | ✅ |
 | `/tps`, live stats, command blocking, custom MOTD | ❌ | ❌ | ✅ |
+| Automatic load reduction when TPS drops (view distance, chunk ticking) | ❌ | ❌ | ✅ |
+| Spread player autosave (no lag spikes) | ❌ | ❌ | ✅ |
 | Automatic `.phar` updates from GitHub | ❌ | ❌ | ✅ |
 | Polish and English config and messages | ❌ | ❌ | ✅ |
 
 ### Key features
 - **Crash protection.** Packets are checked before they reach the engine. An error that would normally shut the whole server down instead kicks the player and briefly blocks their IP.
 - **Stable plugins.** A plugin task that keeps throwing errors gets disabled instead of shutting the server down.
+- **More players.** When TPS drops, the server lowers view distance and chunk ticking by itself, then restores them. Details in the [wiki](https://github.com/S2YM00N/Atom-MP/wiki/Wydajnosc-Performance).
 - **Less console spam.** Repeated world errors are logged only once.
 - **Configuration** in `atom.yml`, managed with the `/atom` command.
 
 ### Installation
 1. Download `Atom-MP.phar` from [Releases](https://github.com/S2YM00N/Atom-MP/releases/latest).
 2. Use the same [PHP binary](https://github.com/axolotl-pm/PHP-Binaries/releases) as for Axolotl-PM and start the server with `start.sh` or `start.cmd`.
-3. New versions are downloaded automatically and applied on the next restart (the `auto-updater` section in `pocketmine.yml`).
+3. New versions are downloaded automatically and applied on the next restart (the `auto-updater` section in `atom-config.yml`).
+
+Full documentation: [Wiki](https://github.com/S2YM00N/Atom-MP/wiki).
 
 ---
 
