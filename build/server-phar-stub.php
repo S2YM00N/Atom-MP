@@ -6,6 +6,9 @@ namespace pocketmine\server_phar_stub;
 
 use function clearstatcache;
 use function copy;
+use function dirname;
+use function filesize;
+use function is_readable;
 use function define;
 use function fclose;
 use function fflush;
@@ -79,11 +82,23 @@ function cleanupPharCache(string $tmpPath) : void{
 	}
 }
 
+final class BrokenPharException extends \RuntimeException{}
+
 function convertPharToTar(string $tmpName, string $pharPath) : string{
 	$tmpPharPath = $tmpName . ".phar";
-	copy($pharPath, $tmpPharPath);
+	clearstatcache();
+	$size = @filesize($pharPath);
+	if(!@copy($pharPath, $tmpPharPath) || $size === false || @filesize($tmpPharPath) !== $size){
+		@unlink($tmpPharPath);
+		throw new \RuntimeException("Could not copy $pharPath to " . dirname($tmpPharPath) . ". Check that the disk has enough free space.");
+	}
 
-	$phar = new \Phar($tmpPharPath);
+	try{
+		$phar = new \Phar($tmpPharPath);
+	}catch(\UnexpectedValueException $e){
+		@unlink($tmpPharPath);
+		throw new BrokenPharException($e->getMessage(), 0, $e);
+	}
 	$phar->convertToData(\Phar::TAR, \Phar::NONE);
 	unset($phar);
 	\Phar::unlinkArchive($tmpPharPath);
@@ -113,14 +128,31 @@ function preparePharCache(string $tmpPath, string $pharPath) : string{
 	}
 
 	lockPharCache($tmpName . ".lock");
-	return convertPharToTar($tmpName, $pharPath);
+	try{
+		return convertPharToTar($tmpName, $pharPath);
+	}catch(\Throwable $e){
+		@unlink($tmpName);
+		throw $e;
+	}
 }
 
 $tmpDir = preparePharCacheDirectory();
 cleanupPharCache($tmpDir);
 echo "Preparing PocketMine-MP.phar decompressed cache...\n";
 $start = hrtime(true);
-$cacheName = preparePharCache($tmpDir, __FILE__);
+try{
+	$cacheName = preparePharCache($tmpDir, __FILE__);
+}catch(BrokenPharException $e){
+	$size = @filesize(__FILE__);
+	echo "\n[Atom-MP] " . __FILE__ . " is damaged (" . ($size === false ? "?" : $size) . " bytes): " . $e->getMessage() . "\n";
+	echo "[Atom-MP] Plik " . __FILE__ . " jest uszkodzony. Pobierz Atom-MP.phar ponownie z https://github.com/S2YM00N/Atom-MP/releases/latest i wgraj go w trybie binarnym.\n";
+	$backup = __FILE__ . ".bak";
+	if(!is_file($backup) || !is_readable($backup)){
+		exit(1);
+	}
+	echo "[Atom-MP] Starting the previous version from / Uruchamiam poprzednia wersje z $backup\n\n";
+	$cacheName = preparePharCache($tmpDir, $backup);
+}
 echo "Cache ready at $cacheName in " . number_format((hrtime(true) - $start) / 1e9, 2) . "s\n";
 
 define('pocketmine\ORIGINAL_PHAR_PATH', __FILE__);

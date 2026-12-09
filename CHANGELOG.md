@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.1.0
+
+### 🇵🇱 Naprawiono
+- Uszkodzony plik `.phar` (np. niepełne wgranie albo wgranie w trybie tekstowym) kończył się niezrozumiałym błędem `has a broken signature`. Teraz serwer pisze po polsku i angielsku, że plik jest uszkodzony i skąd pobrać nowy, a jeśli jest kopia poprzedniej wersji, uruchamia ją.
+- Brak miejsca na dysku przy starcie (kopiowanie do `/tmp`) daje jasny komunikat zamiast błędu podpisu.
+- Autoupdater sprawdza, czy pobrany plik zapisał się w całości, i przed podmianą zostawia kopię poprzedniej wersji (`.phar.bak`).
+
+### 🇬🇧 Fixed
+- A damaged `.phar` file (e.g. an incomplete upload or an upload in text mode) ended with an unclear `has a broken signature` error. The server now says in Polish and English that the file is damaged and where to download a new one, and if a copy of the previous version exists, it starts that one.
+- Running out of disk space on startup (copying to `/tmp`) gives a clear message instead of a signature error.
+- The auto-updater checks that the downloaded file was written completely and keeps a copy of the previous version (`.phar.bak`) before replacing it.
+
 ## v1.0.9
 
 ### 🇵🇱 Dodano

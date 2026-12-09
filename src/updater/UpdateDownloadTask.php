@@ -6,12 +6,15 @@ namespace pocketmine\updater;
 
 use pocketmine\scheduler\AsyncTask;
 use pocketmine\utils\Internet;
+use function copy;
 use function file_put_contents;
 use function hash;
 use function hash_equals;
+use function hash_file;
 use function is_array;
 use function is_file;
 use function rename;
+use function strlen;
 use function strtolower;
 use function unlink;
 
@@ -46,8 +49,9 @@ class UpdateDownloadTask extends AsyncTask{
 			return "Checksum mismatch";
 		}
 		$tmp = $this->target . ".update.phar";
-		if(file_put_contents($tmp, $body) === false){
-			return "Cannot write $tmp";
+		if(file_put_contents($tmp, $body) !== strlen($body) || hash_file("sha256", $tmp) !== hash("sha256", $body)){
+			@unlink($tmp);
+			return "Cannot write $tmp (not enough disk space?)";
 		}
 		try{
 			$phar = new \Phar($tmp);
@@ -60,6 +64,9 @@ class UpdateDownloadTask extends AsyncTask{
 		}catch(\Throwable $e){
 			@unlink($tmp);
 			return "Downloaded file is not a valid phar: " . $e->getMessage();
+		}
+		if(is_file($this->target)){
+			@copy($this->target, $this->target . ".bak");
 		}
 		if(!@rename($tmp, $this->target)){
 			if(is_file($tmp)){

@@ -98,6 +98,16 @@ jobs:
           install-path: "./bin"
           pm-version-major: 5
 
+      - name: Broken phar check
+        run: |
+          cp Atom-MP.phar broken.phar
+          printf 'XXXX' | dd of=broken.phar bs=1 seek=200000 conv=notrunc
+          php broken.phar > broken.log 2>&1 && exit 1 || true
+          cat broken.log
+          grep -q "is damaged" broken.log
+          grep -q "jest uszkodzony" broken.log
+          rm broken.phar
+
       - name: Start server
         run: |
           mkdir -p smoke/atom
