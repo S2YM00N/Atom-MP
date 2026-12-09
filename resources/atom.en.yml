@@ -434,6 +434,9 @@ antibot:
   attack-duration: 60
   # During protection mode, let in IPs that have played on the server before
   attack-allow-verified: true
+  # Test mode: also count bots from 127.0.0.1 (e.g. the FakePlayers plugin) and don't block them with block-localhost.
+  # Only for testing the anti-bot, keep false on a live server
+  test-mode: false
 
 # WaterdogPE / proxy support
 proxy:

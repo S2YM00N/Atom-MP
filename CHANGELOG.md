@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.8
+
+### 🇵🇱 Dodano
+- Tryb testowy anty-bota: `antibot.test-mode: true` w `atom.yml`. Anty-bot liczy wtedy też połączenia z 127.0.0.1, a `block-localhost` ich nie blokuje, więc atak można zasymulować botami z pluginu (np. FakePlayers). Adres 127.0.0.1 nigdy nie trafia do blokady IP. Przy starcie konsola przypomina, że tryb testowy jest włączony.
+
+### 🇬🇧 Added
+- Anti-bot test mode: `antibot.test-mode: true` in `atom.yml`. The anti-bot then also counts connections from 127.0.0.1 and `block-localhost` doesn't block them, so an attack can be simulated with plugin bots (e.g. FakePlayers). The 127.0.0.1 address is never IP-blocked. On startup the console reminds you that test mode is on.
+
 ## v1.0.7
 
 ### 🇵🇱 Dodano
