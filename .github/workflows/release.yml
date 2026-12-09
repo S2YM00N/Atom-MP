@@ -119,6 +119,8 @@ jobs:
               $this->getLogger()->info("Creative items: " . count(\pocketmine\inventory\CreativeInventory::getInstance()->getAll()));
               \pocketmine\network\mcpe\cache\StaticPacketCache::getInstance();
               $this->getLogger()->info("Static cache OK");
+              $rp = \pocketmine\network\mcpe\protocol\ResourcePackClientResponsePacket::create(\pocketmine\network\mcpe\protocol\ResourcePackClientResponsePacket::STATUS_COMPLETED, []);
+              $this->getLogger()->info("Legacy status " . $rp->status->name);
               $this->getScheduler()->scheduleDelayedTask(new ClosureTask(function() : void{
                 throw new \LogicException("task boom");
               }), 10);
@@ -168,6 +170,7 @@ jobs:
           [ "$(grep -c "AtomTest off" server.log)" -ge 1 ]
           grep -qE "Creative items: [1-9][0-9]+" server.log
           grep -q "Static cache OK" server.log
+          grep -q "Legacy status COMPLETED" server.log
           grep -q "Updated atom.yml: added" server.log
           grep -q "Updated atom-config.yml: added 1 new options" server.log
           grep -q "^proxy:" atom.yml
