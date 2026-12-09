@@ -109,7 +109,12 @@ jobs:
             kill -0 $PID 2>/dev/null || break
             sleep 1
           done
-          sleep 20
+          sleep 15
+          php -dphar.readonly=0 -r '$p = new Phar($argv[1]); $p->startBuffering(); $p->addFromString("plugin.yml", "name: AtomTest\nversion: 1.0.0\nmain: AtomTest\\Main\napi: 5.0.0\n"); $p->addFromString("src/AtomTest/Main.php", "<?php\nnamespace AtomTest;\nclass Main extends \\pocketmine\\plugin\\PluginBase{\npublic function onEnable() : void{ \$this->getLogger()->info(\"AtomTest on\"); }\npublic function onDisable() : void{ \$this->getLogger()->info(\"AtomTest off\"); }\n}\n"); $p->setStub("<?php __HALT_COMPILER();"); $p->stopBuffering();' "$PWD/plugins/AtomTest.phar"
+          for cmd in "pl" "atom load AtomTest" "pl" "atom unload AtomTest" "atom load AtomTest" "atom load Missing" "atom"; do
+            echo "$cmd" >&3
+            sleep 2
+          done
           echo stop >&3
           for i in $(seq 1 60); do
             kill -0 $PID 2>/dev/null || break
@@ -121,6 +126,14 @@ jobs:
           grep -q "Done (" server.log
           grep -q "Load level 1" server.log
           grep -q "Atom-MP ${{ needs.build.outputs.version }}" server.log
+          grep -q "Plugins (0)" server.log
+          grep -q "Loaded and enabled AtomTest v1.0.0" server.log
+          grep -q "Plugins (1)" server.log
+          grep -q "Disabled plugin AtomTest" server.log
+          grep -q "Enabled plugin AtomTest" server.log
+          grep -q "Plugin Missing not found in the plugins folder" server.log
+          [ "$(grep -c "AtomTest on" server.log)" -eq 2 ]
+          [ "$(grep -c "AtomTest off" server.log)" -ge 1 ]
           ! grep -qE "PHP Fatal error|Uncaught|crash dump|Crash dump" server.log
 
   publish:
