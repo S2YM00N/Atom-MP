@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.7
+
+### 🇵🇱 Dodano
+- Blokada połączeń z adresu lokalnego (127.0.0.1 / ::1): boty uruchomione na maszynie serwera nie omijają już checków, tylko są od razu rozłączane. Opcja `block-localhost` w sekcji `vpn-blacklist` w `atom.yml` (domyślnie włączona, nie dotyczy adresów z `proxy.trusted-ips`).
+
+### 🇬🇧 Added
+- Blocking connections from a local address (127.0.0.1 / ::1): bots started on the server machine no longer bypass the checks, they are disconnected right away. The `block-localhost` option in the `vpn-blacklist` section of `atom.yml` (on by default, doesn't apply to addresses in `proxy.trusted-ips`).
+
 ## v1.0.6
 
 ### 🇵🇱 Dodano

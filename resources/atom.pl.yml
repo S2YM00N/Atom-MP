@@ -28,6 +28,7 @@ messages:
   report-cooldown: "%prefix%§cMozesz wyslac kolejne zgloszenie za §f{seconds}s§c."
   report-usage: "%prefix%§7Uzycie: §b/{label} <opis bledu>"
   proxy-only: "§cPolacz sie przez proxy serwera."
+  localhost-kick: "§cPolaczenia z adresu lokalnego sa zablokowane."
 
 options:
   # Czy gracze z permisja atomguard.alerts dostaja alerty od razu po wejsciu
@@ -401,6 +402,8 @@ commands:
 
 vpn-blacklist:
   enabled: false
+  # Blokuj polaczenia z 127.0.0.1 / ::1 (boty uruchomione na maszynie serwera). Nie dotyczy proxy.trusted-ips
+  block-localhost: true
   allowed-countries:
     - PL
     - DE

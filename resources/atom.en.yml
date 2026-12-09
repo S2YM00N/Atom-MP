@@ -28,6 +28,7 @@ messages:
   report-cooldown: "%prefix%§cYou can send another report in §f{seconds}s§c."
   report-usage: "%prefix%§7Usage: §b/{label} <description>"
   proxy-only: "§cPlease join through the server proxy."
+  localhost-kick: "§cConnections from a local address are blocked."
 
 options:
   # Whether players with atomguard.alerts receive alerts right after joining
@@ -401,6 +402,8 @@ commands:
 
 vpn-blacklist:
   enabled: false
+  # Block connections from 127.0.0.1 / ::1 (bots started on the server machine). Ignored for proxy.trusted-ips
+  block-localhost: true
   allowed-countries:
     - PL
     - DE
