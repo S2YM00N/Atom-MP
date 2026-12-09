@@ -98,7 +98,9 @@ final class YmlServerProperties{
 	public const PLAYER_SAVE_PLAYER_DATA = 'player.save-player-data';
 	public const PLAYER_VERIFY_XUID = 'player.verify-xuid';
 	public const PLUGINS = 'plugins';
+	public const PLUGINS_ALLOW_NEWER_API = 'plugins.allow-newer-api';
 	public const PLUGINS_LEGACY_DATA_DIR = 'plugins.legacy-data-dir';
+	public const PLUGINS_STOP_ON_LOAD_ERROR = 'plugins.stop-on-load-error';
 	public const SETTINGS = 'settings';
 	public const SETTINGS_ASYNC_WORKERS = 'settings.async-workers';
 	public const SETTINGS_ENABLE_DEV_BUILDS = 'settings.enable-dev-builds';

@@ -76,6 +76,12 @@ class PluginManager{
 
 	protected array $fileAssociations = [];
 
+	private bool $allowNewerApi = false;
+
+	public function setAllowNewerApi(bool $allow) : void{
+		$this->allowNewerApi = $allow;
+	}
+
 	public function __construct(
 		private Server $server,
 		private ?string $pluginDataDirectory,
@@ -219,7 +225,7 @@ class PluginManager{
 			return;
 		}
 
-		$loadabilityChecker = new PluginLoadabilityChecker($this->server->getApiVersion());
+		$loadabilityChecker = new PluginLoadabilityChecker($this->server->getApiVersion(), $this->allowNewerApi);
 		foreach($loaders as $loader){
 			foreach($files as $file){
 				if(!is_string($file)) throw new AssumptionFailedError("FilesystemIterator current should be string when using CURRENT_AS_PATHNAME");
@@ -257,9 +263,14 @@ class PluginManager{
 				}
 
 				if(($loadabilityError = $loadabilityChecker->check($description)) !== null){
-					$this->server->getLogger()->critical($this->server->getLanguage()->translate(KnownTranslationFactory::pocketmine_plugin_loadError($name, $loadabilityError)));
+					$this->server->getLogger()->critical($this->server->getLanguage()->translate(KnownTranslationFactory::pocketmine_plugin_loadError($name . " (" . basename($file) . ")", $loadabilityError)));
 					$loadErrorCount++;
 					continue;
+				}
+				if(($newerApi = $loadabilityChecker->takeNewerApiWarning()) !== null){
+					$this->server->getLogger()->warning(\pocketmine\atom\AtomLang::isPl()
+						? "Plugin " . $name . " wymaga API " . $newerApi . ", Atom-MP ma " . $this->server->getApiVersion() . ". Wczytuje mimo to (plugins.allow-newer-api)."
+						: "Plugin " . $name . " requires API " . $newerApi . ", Atom-MP has " . $this->server->getApiVersion() . ". Loading it anyway (plugins.allow-newer-api).");
 				}
 
 				if(isset($triage->plugins[$name]) || $this->getPlugin($name) instanceof Plugin){

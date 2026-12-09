@@ -322,3 +322,7 @@ plugins:
   #False will place plugin data under plugin_data under --data.
   #This option exists for backwards compatibility with existing installations.
   legacy-data-dir: false
+  #Load plugins that require a newer API of the same major version (e.g. 5.52.0 on 5.51.4), with a warning
+  allow-newer-api: true
+  #true = stop the server when a plugin fails to load or enable, false = skip that plugin and keep running
+  stop-on-load-error: false

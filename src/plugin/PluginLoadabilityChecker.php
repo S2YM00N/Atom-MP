@@ -41,9 +41,29 @@ use function substr;
 use function version_compare;
 
 final class PluginLoadabilityChecker{
+	private ?string $newerApiWarning = null;
+
 	public function __construct(
-		private string $apiVersion
+		private string $apiVersion,
+		private bool $allowNewerApi = false
 	){}
+
+	public function takeNewerApiWarning() : ?string{
+		$warning = $this->newerApiWarning;
+		$this->newerApiWarning = null;
+		return $warning;
+	}
+
+	private function isNewerSameMajor(array $apis) : bool{
+		$mine = new VersionString($this->apiVersion);
+		foreach($apis as $api){
+			$want = new VersionString($api);
+			if($want->getMajor() === $mine->getMajor() && $want->getSuffix() === ""){
+				return true;
+			}
+		}
+		return false;
+	}
 
 	public function check(PluginDescription $description) : Translatable|null{
 		$name = $description->getName();
@@ -58,7 +78,10 @@ final class PluginLoadabilityChecker{
 		}
 
 		if(!ApiVersion::isCompatible($this->apiVersion, $description->getCompatibleApis())){
-			return KnownTranslationFactory::pocketmine_plugin_incompatibleAPI(implode(", ", $description->getCompatibleApis()));
+			if(!$this->allowNewerApi || !$this->isNewerSameMajor($description->getCompatibleApis())){
+				return KnownTranslationFactory::pocketmine_plugin_incompatibleAPI(implode(", ", $description->getCompatibleApis()));
+			}
+			$this->newerApiWarning = implode(", ", $description->getCompatibleApis());
 		}
 
 		$ambiguousVersions = ApiVersion::checkAmbiguousVersions($description->getCompatibleApis());

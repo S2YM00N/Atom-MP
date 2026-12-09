@@ -322,3 +322,7 @@ plugins:
   #false = dane pluginow w plugin_data w katalogu --data.
   #Opcja dla kompatybilnosci ze starymi instalacjami.
   legacy-data-dir: false
+  #Wczytuj pluginy wymagajace nowszego API z tej samej serii (np. 5.52.0 na 5.51.4), z ostrzezeniem
+  allow-newer-api: true
+  #true = wylacz serwer, gdy plugin sie nie wczyta lub nie wlaczy, false = pomin plugin i dzialaj dalej
+  stop-on-load-error: false

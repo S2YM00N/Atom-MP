@@ -133,6 +133,9 @@ jobs:
             }
           }
           PHP
+          mkdir -p smoke/plugins
+          php -dphar.readonly=0 -r '$p = new Phar($argv[1]); $p->startBuffering(); $p->addFromString("plugin.yml", "name: NewApiTest\nversion: 1.0.0\nmain: NewApiTest\\Main\napi: 5.99.0\n"); $p->addFromString("src/NewApiTest/Main.php", "<?php\nnamespace NewApiTest;\nclass Main extends \\pocketmine\\plugin\\PluginBase{\npublic function onEnable() : void{ \$this->getLogger()->info(\"NewApi on\"); }\n}\n"); $p->setStub("<?php __HALT_COMPILER();"); $p->stopBuffering();' smoke/plugins/NewApiTest.phar
+          php -dphar.readonly=0 -r '$p = new Phar($argv[1]); $p->startBuffering(); $p->addFromString("plugin.yml", "name: OldApiTest\nversion: 1.0.0\nmain: OldApiTest\\Main\napi: 3.0.0\n"); $p->setStub("<?php __HALT_COMPILER();"); $p->stopBuffering();' smoke/plugins/OldApiTest.phar
           cd smoke
           mkfifo console
           php Atom-MP.phar --no-wizard --disable-ansi --data="$PWD" --plugins="$PWD/plugins" < console > server.log 2>&1 &
@@ -160,9 +163,13 @@ jobs:
           grep -q "Done (" server.log
           grep -q "Load level 1" server.log
           grep -q "Atom-MP ${{ needs.build.outputs.version }}" server.log
-          grep -q "Plugins (0)" server.log
-          grep -q "Loaded and enabled AtomTest v1.0.0" server.log
           grep -q "Plugins (1)" server.log
+          grep -q "Plugin NewApiTest requires API 5.99.0" server.log
+          grep -q "NewApi on" server.log
+          grep -q "Could not load plugin 'OldApiTest (OldApiTest.phar)'" server.log
+          grep -q "The server keeps running without them" server.log
+          grep -q "Loaded and enabled AtomTest v1.0.0" server.log
+          grep -q "Plugins (2)" server.log
           grep -q "Disabled plugin AtomTest" server.log
           grep -q "Enabled plugin AtomTest" server.log
           grep -q "Plugin Missing not found in the plugins folder" server.log

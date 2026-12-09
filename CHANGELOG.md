@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.0.6
+
+### 🇵🇱 Dodano
+- Wsparcie dla pluginów z nowszym API: plugin wymagający np. API 5.52.0 wczyta się na Atom-MP, z ostrzeżeniem w konsoli (`plugins.allow-newer-api` w `atom-config.yml`).
+- Plugin, który nie da się wczytać lub włączyć, nie wyłącza już serwera. Zostaje pominięty, a w konsoli widać, którego pliku dotyczy błąd (`plugins.stop-on-load-error`).
+
+### 🇬🇧 Added
+- Support for plugins with a newer API: a plugin that requires e.g. API 5.52.0 loads on Atom-MP, with a warning in the console (`plugins.allow-newer-api` in `atom-config.yml`).
+- A plugin that fails to load or enable no longer shuts the server down. It's skipped, and the console shows which file the error is about (`plugins.stop-on-load-error`).
+
 ## v1.0.5
 
 ### 🇵🇱 Dodano

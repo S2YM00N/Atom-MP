@@ -991,17 +991,29 @@ class Server{
 
 			register_shutdown_function($this->crashDump(...));
 
+			$this->pluginManager->setAllowNewerApi($this->configGroup->getPropertyBool(Yml::PLUGINS_ALLOW_NEWER_API, true));
+			$stopOnPluginError = $this->configGroup->getPropertyBool(Yml::PLUGINS_STOP_ON_LOAD_ERROR, false);
 			$loadErrorCount = 0;
 			$this->pluginManager->loadPlugins($this->pluginPath, $loadErrorCount);
 			if($loadErrorCount > 0){
-				$this->logger->emergency($this->language->translate(KnownTranslationFactory::pocketmine_plugin_someLoadErrors()));
-				$this->forceShutdownExit();
-				return;
+				if($stopOnPluginError){
+					$this->logger->emergency($this->language->translate(KnownTranslationFactory::pocketmine_plugin_someLoadErrors()));
+					$this->forceShutdownExit();
+					return;
+				}
+				$this->logger->warning(\pocketmine\atom\AtomLang::isPl()
+					? "Nie udalo sie wczytac " . $loadErrorCount . " pluginow (bledy powyzej). Serwer dziala dalej bez nich (plugins.stop-on-load-error)."
+					: "Failed to load " . $loadErrorCount . " plugin(s) (errors above). The server keeps running without them (plugins.stop-on-load-error).");
 			}
 			if(!$this->enablePlugins(PluginEnableOrder::STARTUP)){
-				$this->logger->emergency($this->language->translate(KnownTranslationFactory::pocketmine_plugin_someEnableErrors()));
-				$this->forceShutdownExit();
-				return;
+				if($stopOnPluginError){
+					$this->logger->emergency($this->language->translate(KnownTranslationFactory::pocketmine_plugin_someEnableErrors()));
+					$this->forceShutdownExit();
+					return;
+				}
+				$this->logger->warning(\pocketmine\atom\AtomLang::isPl()
+					? "Nie udalo sie wlaczyc czesci pluginow (bledy powyzej). Serwer dziala dalej bez nich (plugins.stop-on-load-error)."
+					: "Some plugins failed to enable (errors above). The server keeps running without them (plugins.stop-on-load-error).");
 			}
 
 			if(!$this->startupPrepareWorlds()){
