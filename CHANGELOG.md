@@ -2,11 +2,11 @@
 
 ## v1.0.4
 
-### 🇵🇱 Naprawiono
-- Starsze pluginy (np. FakePlayers) wywalały się z błędem `Undefined constant ResourcePackClientResponsePacket::STATUS_COMPLETED`. Stałe `STATUS_REFUSED`, `STATUS_SEND_PACKS`, `STATUS_HAVE_ALL_PACKS` i `STATUS_COMPLETED` znowu istnieją i wskazują na nowe wartości protokołu.
+### 🇵🇱 Dodano
+- Wsparcie dla starszych pluginów: stałe `ResourcePackClientResponsePacket::STATUS_REFUSED`, `STATUS_SEND_PACKS`, `STATUS_HAVE_ALL_PACKS` i `STATUS_COMPLETED` znowu działają i wskazują na nowe wartości protokołu.
 
-### 🇬🇧 Fixed
-- Older plugins (e.g. FakePlayers) failed with `Undefined constant ResourcePackClientResponsePacket::STATUS_COMPLETED`. The `STATUS_REFUSED`, `STATUS_SEND_PACKS`, `STATUS_HAVE_ALL_PACKS` and `STATUS_COMPLETED` constants exist again and point to the new protocol values.
+### 🇬🇧 Added
+- Support for older plugins: the `ResourcePackClientResponsePacket::STATUS_REFUSED`, `STATUS_SEND_PACKS`, `STATUS_HAVE_ALL_PACKS` and `STATUS_COMPLETED` constants work again and point to the new protocol values.
 
 ## v1.0.3
 
