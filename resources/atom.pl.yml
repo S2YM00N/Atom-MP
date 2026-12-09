@@ -434,9 +434,6 @@ antibot:
   attack-duration: 60
   # W trybie ochrony wpuszczaj IP, ktore juz wczesniej gralo na serwerze
   attack-allow-verified: true
-  # Tryb testowy: licz tez boty z 127.0.0.1 (np. plugin FakePlayers) i nie blokuj ich przez block-localhost.
-  # Tylko do testowania anty-bota, na prawdziwym serwerze zostaw false
-  test-mode: false
 
 # Wsparcie WaterdogPE / proxy
 proxy:

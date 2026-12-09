@@ -1,24 +1,18 @@
 # Changelog
 
-## v1.0.9
+## v1.0.8
 
 ### 🇵🇱 Dodano
 - Statystyki na żywo (`/atom stats`) liczą też zablokowane połączenia: próby połączeń i pingi z zablokowanych IP są wliczane do CPS/s i PING/s, więc w czasie ataku liczniki nie spadają do zera.
 - Nowy licznik „Zablokowane” w statystykach: wszystkie odrzucone połączenia (anty-bot, blokada IP, VPN/kraj, adres lokalny).
 - IP odrzucone przez anty-bota i blokadę adresu lokalnego trafiają na blacklistę.
+- Anty-bot liczy też połączenia z adresu lokalnego (127.0.0.1), więc boty uruchomione na maszynie serwera nie omijają limitów.
 
 ### 🇬🇧 Added
 - Live stats (`/atom stats`) also count blocked connections: connection attempts and pings from blocked IPs are included in CPS/s and PING/s, so the counters don't drop to zero during an attack.
 - A new "Blocked" counter in the stats: every rejected connection (anti-bot, IP block, VPN/country, local address).
 - IPs rejected by the anti-bot and the local address block are added to the blacklist.
-
-## v1.0.8
-
-### 🇵🇱 Dodano
-- Tryb testowy anty-bota: `antibot.test-mode: true` w `atom.yml`. Anty-bot liczy wtedy też połączenia z 127.0.0.1, a `block-localhost` ich nie blokuje, więc atak można zasymulować botami z pluginu (np. FakePlayers). Adres 127.0.0.1 nigdy nie trafia do blokady IP. Przy starcie konsola przypomina, że tryb testowy jest włączony.
-
-### 🇬🇧 Added
-- Anti-bot test mode: `antibot.test-mode: true` in `atom.yml`. The anti-bot then also counts connections from 127.0.0.1 and `block-localhost` doesn't block them, so an attack can be simulated with plugin bots (e.g. FakePlayers). The 127.0.0.1 address is never IP-blocked. On startup the console reminds you that test mode is on.
+- The anti-bot also counts connections from the local address (127.0.0.1), so bots started on the server machine don't bypass the limits.
 
 ## v1.0.7
 
