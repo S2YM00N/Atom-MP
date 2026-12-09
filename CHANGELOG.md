@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.0.9
+
+### 🇵🇱 Dodano
+- Statystyki na żywo (`/atom stats`) liczą też zablokowane połączenia: próby połączeń i pingi z zablokowanych IP są wliczane do CPS/s i PING/s, więc w czasie ataku liczniki nie spadają do zera.
+- Nowy licznik „Zablokowane” w statystykach: wszystkie odrzucone połączenia (anty-bot, blokada IP, VPN/kraj, adres lokalny).
+- IP odrzucone przez anty-bota i blokadę adresu lokalnego trafiają na blacklistę.
+
+### 🇬🇧 Added
+- Live stats (`/atom stats`) also count blocked connections: connection attempts and pings from blocked IPs are included in CPS/s and PING/s, so the counters don't drop to zero during an attack.
+- A new "Blocked" counter in the stats: every rejected connection (anti-bot, IP block, VPN/country, local address).
+- IPs rejected by the anti-bot and the local address block are added to the blacklist.
+
 ## v1.0.8
 
 ### 🇵🇱 Dodano

@@ -247,7 +247,10 @@ class RakLibInterface implements ServerEventListener, AdvancedNetworkInterface{
 
 	public function onRawPacketReceive(string $address, int $port, string $payload) : void{
 		if($address === "0.0.0.0" && str_starts_with($payload, "\x00ATOMPING:")){
-			\pocketmine\atom\AtomGuard::getInstance()?->addPings((int) substr($payload, 10));
+			$counts = explode(":", substr($payload, 10));
+			$atom = \pocketmine\atom\AtomGuard::getInstance();
+			$atom?->addPings((int) $counts[0]);
+			$atom?->addBlockedConnections((int) ($counts[1] ?? 0));
 			return;
 		}
 		$this->network->processRawPacket($this, $address, $port, $payload);

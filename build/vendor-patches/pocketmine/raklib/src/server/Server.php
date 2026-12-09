@@ -52,6 +52,7 @@ class Server implements ServerInterface{
 	protected int $receiveBytes = 0;
 	protected int $sendBytes = 0;
 	public int $atomPings = 0;
+	public int $atomBlockedConns = 0;
 
 	protected array $sessionsByAddress = [];
 	protected array $sessions = [];
@@ -167,9 +168,10 @@ class Server implements ServerInterface{
 		$this->ipSec = [];
 
 		if(!$this->shutdown and ($this->ticks % self::RAKLIB_TPS) === 0){
-			if($this->atomPings > 0){
-				$this->eventListener->onRawPacketReceive("0.0.0.0", 0, "\x00ATOMPING:" . $this->atomPings);
+			if($this->atomPings > 0 || $this->atomBlockedConns > 0){
+				$this->eventListener->onRawPacketReceive("0.0.0.0", 0, "\x00ATOMPING:" . $this->atomPings . ":" . $this->atomBlockedConns);
 				$this->atomPings = 0;
+				$this->atomBlockedConns = 0;
 			}
 			if($this->sendBytes > 0 or $this->receiveBytes > 0){
 				$this->eventListener->onBandwidthStatsUpdate($this->sendBytes, $this->receiveBytes);
@@ -227,12 +229,14 @@ class Server implements ServerInterface{
 
 		$this->receiveBytes += $len;
 		if(isset($this->block[$addressIp])){
+			$this->atomCountDropped($buffer);
 			return true;
 		}
 
 		if(isset($this->ipSec[$addressIp])){
 			if(++$this->ipSec[$addressIp] >= $this->packetLimit){
 				$this->blockAddress($addressIp);
+				$this->atomCountDropped($buffer);
 				return true;
 			}
 		}else{
@@ -351,6 +355,18 @@ class Server implements ServerInterface{
 
 	public function setPortCheck(bool $value) : void{
 		$this->portChecking = $value;
+	}
+
+	private function atomCountDropped(string $buffer) : void{
+		if($buffer === ""){
+			return;
+		}
+		$id = ord($buffer[0]);
+		if($id === 0x01 || $id === 0x02){
+			++$this->atomPings;
+		}elseif($id === 0x05){
+			++$this->atomBlockedConns;
+		}
 	}
 
 	public function setPacketsPerTickLimit(int $limit) : void{
