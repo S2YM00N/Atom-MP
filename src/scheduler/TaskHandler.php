@@ -108,7 +108,7 @@ class TaskHandler{
 			$this->cancel();
 		}catch(\Throwable $e){
 			$atom = \pocketmine\atom\AtomGuard::getInstance();
-			$res = $atom?->onTaskCrash($this->taskName, ++$this->atomFailures, $e);
+			$res = $atom?->onTaskCrash($this->taskName, ++$this->atomFailures, $e, $this->ownerName);
 			if($res === null){
 				throw $e;
 			}

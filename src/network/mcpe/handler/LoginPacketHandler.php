@@ -109,7 +109,7 @@ class LoginPacketHandler extends PacketHandler{
 			}
 			$legacyUuid = Uuid::fromString($claims->leguuid);
 			$username = $claims->xname;
-			$xuid = "";
+			$xuid = \pocketmine\atom\AtomGuard::getInstance()?->getProxy()->xuid($this->session) ?? "";
 
 			$selfSignedKey = base64_decode($claims->cpk, strict: true);
 			if($selfSignedKey === false){

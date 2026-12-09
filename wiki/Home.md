@@ -11,4 +11,6 @@
 | [Anti-crash (AtomGuard)](Anti-crash-AtomGuard) | [Anti-crash (AtomGuard)](Anti-crash-AtomGuard) |
 | [Wydajność](Wydajnosc-Performance) | [Performance](Wydajnosc-Performance) |
 | [Autoupdater](Autoupdater) | [Auto-updater](Autoupdater) |
+| [WaterdogPE / Proxy](WaterdogPE-Proxy) | [WaterdogPE / Proxy](WaterdogPE-Proxy) |
+| [Błędy pluginów i raporty](Raporty-Reports) | [Plugin errors and reports](Raporty-Reports) |
 | [Komendy i uprawnienia](Komendy-Commands) | [Commands and permissions](Komendy-Commands) |

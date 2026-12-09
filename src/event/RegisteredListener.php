@@ -59,6 +59,11 @@ class RegisteredListener{
 		$this->timings->startTiming();
 		try{
 			($this->handler)($event);
+		}catch(\Throwable $e){
+			$atom = \pocketmine\atom\AtomGuard::getInstance();
+			if($atom === null || !$atom->onListenerError($this->plugin, $event, $e)){
+				throw $e;
+			}
 		}finally{
 			$this->timings->stopTiming();
 		}

@@ -222,7 +222,9 @@ class RakLibInterface implements ServerEventListener, AdvancedNetworkInterface{
 
 				$logger->debug(implode("\n", Utils::printableExceptionInfo($e)));
 
-				$this->interface->blockAddress($address, 5);
+				if(\pocketmine\atom\AtomGuard::getInstance()?->canBlockAddress($address) ?? true){
+					$this->interface->blockAddress($address, 5);
+				}
 			}catch(\Throwable $e){
 				$atom = \pocketmine\atom\AtomGuard::getInstance();
 				if($atom !== null && $atom->onHandlerCrash($session, $e, fn(string $ip, int $t) => $this->interface->blockAddress($ip, $t))){

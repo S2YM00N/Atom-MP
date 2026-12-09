@@ -21,6 +21,13 @@ messages:
   antibot-rate: "§cLaczysz sie zbyt czesto. Odczekaj chwile."
   antibot-alert-start: "%prefix%§cWykryto atak botow! §7Wlaczono tryb ochrony."
   antibot-alert-end: "%prefix%§aAtak botow zakonczony. §7Zablokowano §f{blocked} §7polaczen."
+  plugin-error: "%prefix%§cPlugin §f{plugin} §cwyrzuca blad: §f{error} §cspowodowany §f{cause}"
+  command-error: "§cWystapil blad podczas wykonywania tej komendy."
+  report-sent: "%prefix%§aDziekujemy! Zgloszenie §f#{id} §azostalo wyslane do administracji."
+  report-staff: "%prefix%§e{player} §7zglosil blad §8(#{id})§7: §f{message}"
+  report-cooldown: "%prefix%§cMozesz wyslac kolejne zgloszenie za §f{seconds}s§c."
+  report-usage: "%prefix%§7Uzycie: §b/{label} <opis bledu>"
+  proxy-only: "§cPolacz sie przez proxy serwera."
 
 options:
   # Czy gracze z permisja atomguard.alerts dostaja alerty od razu po wejsciu
@@ -35,7 +42,7 @@ options:
 
 network:
   # Lapie wyjatki z obslugi pakietow (silnik / pluginy), ktore normalnie wylaczaja caly serwer.
-  # Zamiast crasha: log + kick gracza + blokada IP.
+  # Zamiast crasha: log + kick gracza + blokada IP. Bledy pluginow: patrz plugin-errors.
   catch-handler-exceptions: true
   # Blokada IP po takim bledzie (sekundy, 0 = brak)
   block-seconds: 5
@@ -327,7 +334,7 @@ checks:
       min-vl: 1
       punish-commands: []
     c:
-      # Max polaczen z jednego IP (0 = wylaczone). Uwaga na NAT / proxy (WaterdogPE -> ustaw 0)
+      # Max polaczen z jednego IP (0 = wylaczone). Przy proxy.enabled liczone jest prawdziwe IP gracza
       enabled: true
       punish: true
       max-vl: 1
@@ -335,7 +342,7 @@ checks:
       punish-commands: []
       options:
         # Maks. polaczen jednoczesnie z jednego IP
-  max-per-ip: 0
+        max-per-ip: 0
 
   # Rozne
   misc:
@@ -424,3 +431,39 @@ antibot:
   attack-duration: 60
   # W trybie ochrony wpuszczaj IP, ktore juz wczesniej gralo na serwerze
   attack-allow-verified: true
+
+# Wsparcie WaterdogPE / proxy
+proxy:
+  # true = gracze wchodza przez WaterdogPE (ustaw xbox-auth: false w server.properties)
+  enabled: false
+  # Adresy IP proxy. Puste = kazde polaczenie traktowane jak proxy (zamknij port firewallem)
+  trusted-ips: []
+  # Odrzucaj graczy, ktorzy lacza sie bezposrednio, a nie przez trusted-ips
+  only-proxy: false
+  # Uzywaj prawdziwego IP i XUID wysylanego przez WaterdogPE (use_login_extras: true w configu WaterdogPE)
+  login-extras: true
+
+# Powiadomienia o bledach pluginow: "Plugin X wyrzuca blad: Y spowodowany Z"
+plugin-errors:
+  enabled: true
+  # Lap bledy z eventow, komend i zadan pluginow zamiast crashowac serwer
+  catch: true
+  notify-console: true
+  # Gracze z atom.command
+  notify-players: true
+  # Ten sam blad pokazywany raz na tyle sekund
+  cooldown: 60
+
+# Zgloszenia bledow (/bugreport) i automatyczne raporty (atom/reports)
+reports:
+  enabled: true
+  # Automatycznie zapisuj raport przy bledach pluginow i zablokowanych crashach
+  auto: true
+  # Ten sam automatyczny raport zapisywany raz na tyle sekund
+  auto-cooldown: 300
+  # Odstep miedzy /bugreport jednego gracza (sekundy)
+  cooldown: 60
+  # Ile raportow trzymac
+  max-files: 200
+  # Wysylaj raporty rowniez na Discorda (sekcja discord)
+  discord: true

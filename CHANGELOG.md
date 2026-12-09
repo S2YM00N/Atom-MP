@@ -1,5 +1,29 @@
 # Changelog
 
+## v1.0.3
+
+### 🇵🇱 Dodano
+- Aktualizacja configów: po aktualizacji Atom dopisuje do `atom.yml` i `atom-config.yml` nowe opcje z domyślnymi wartościami. Twoje ustawienia i komentarze zostają, poprzedni plik jest zapisany jako `.bak`.
+- Powiadomienia o błędach pluginów: konsola i gracze z `atom.command` widzą „Plugin X wyrzuca błąd: Y spowodowany Z” z plikiem i linią, bez przekopywania logów. Błąd w evencie, komendzie lub zadaniu pluginu nie wyłącza serwera (sekcja `plugin-errors`).
+- Zgłoszenia błędów: `/bugreport <opis>` (`/bug`) zapisuje zgłoszenie z pozycją, pingiem, TPS i listą pluginów i powiadamia administrację.
+- Automatyczne raporty: błędy pluginów, zablokowane crashe i błędy zadań zapisują raport z pełnym stack trace w `atom/reports`, opcjonalnie też na Discorda. Lista: `/atom reports` (sekcja `reports`).
+- Wsparcie WaterdogPE: `proxy.enabled: true` w `atom.yml`. Atom bierze prawdziwe IP i XUID gracza od proxy, nigdy nie blokuje adresu proxy, zdejmuje limit pakietów na IP, a anty-bot, limit połączeń, blokada VPN i hitreg działają poprawnie za proxy (sekcja `proxy`).
+- `/atom` pokazuje tryb proxy i liczbę błędów pluginów.
+
+### 🇵🇱 Naprawiono
+- Opcja `max-per-ip` checka `login c` była źle wcięta w `atom.yml`, więc nie działała.
+
+### 🇬🇧 Added
+- Config updates: after an update Atom adds new options with default values to `atom.yml` and `atom-config.yml`. Your settings and comments stay, the previous file is saved as `.bak`.
+- Plugin error notifications: the console and players with `atom.command` see "Plugin X threw an error: Y caused by Z" with the file and line, no digging through logs. An error in a plugin event, command or task doesn't shut the server down (the `plugin-errors` section).
+- Bug reports: `/bugreport <description>` (`/bug`) saves a report with the position, ping, TPS and plugin list and notifies the staff.
+- Automatic reports: plugin errors, blocked crashes and task errors save a report with the full stack trace in `atom/reports`, optionally to Discord too. List: `/atom reports` (the `reports` section).
+- WaterdogPE support: `proxy.enabled: true` in `atom.yml`. Atom takes the player's real IP and XUID from the proxy, never blocks the proxy address, lifts the per-IP packet limit, and the anti-bot, connection limit, VPN blocking and hitreg work correctly behind the proxy (the `proxy` section).
+- `/atom` shows the proxy mode and the number of plugin errors.
+
+### 🇬🇧 Fixed
+- The `max-per-ip` option of the `login c` check was indented wrong in `atom.yml`, so it didn't work.
+
 ## v1.0.2
 
 ### 🇵🇱 Naprawiono

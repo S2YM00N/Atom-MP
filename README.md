@@ -32,11 +32,17 @@ Atom-MP to fork **Axolotl-PM** stworzony dla serwerów, które mają się nie wy
 | Automatyczne zmniejszanie obciążenia przy spadku TPS (zasięg widzenia, tick chunków) | ❌ | ❌ | ✅ |
 | Rozłożony autozapis graczy (bez skoków lagu) | ❌ | ❌ | ✅ |
 | Automatyczna aktualizacja `.phar` z GitHuba | ❌ | ❌ | ✅ |
+| Aktualizacja `atom.yml` i `atom-config.yml` o nowe opcje bez utraty ustawień | ❌ | ❌ | ✅ |
+| Powiadomienia „plugin wyrzuca błąd” z przyczyną, zamiast crasha | ❌ | ❌ | ✅ |
+| Zgłoszenia błędów `/bugreport` i automatyczne raporty | ❌ | ❌ | ✅ |
+| Wsparcie WaterdogPE (prawdziwe IP i XUID graczy, checki dopasowane do proxy) | ❌ | ❌ | ✅ |
 | Konfiguracja i komunikaty po polsku i angielsku | ❌ | ❌ | ✅ |
 
 ### Najważniejsze funkcje
 - **Ochrona przed crashami.** Pakiety są sprawdzane, zanim trafią do silnika. Błąd, który zwykle wyłączyłby cały serwer, kończy się wyrzuceniem gracza i krótką blokadą jego IP.
-- **Stabilne pluginy.** Zadanie pluginu, które ciągle rzuca błędami, zostaje wyłączone zamiast wyłączać serwer.
+- **Stabilne pluginy.** Błąd w evencie, komendzie lub zadaniu pluginu nie wyłącza serwera. Konsola i administracja widzą od razu: `Plugin X wyrzuca błąd: Y spowodowany Z`, bez przekopywania logów.
+- **Raporty.** Gracze zgłaszają błędy przez `/bugreport`, a błędy pluginów i zablokowane crashe zapisują się same w `atom/reports` (opcjonalnie na Discorda).
+- **WaterdogPE.** `proxy.enabled: true` w `atom.yml`: Atom bierze prawdziwe IP i XUID gracza od proxy i nie blokuje adresu proxy.
 - **Więcej graczy.** Gdy TPS spada, serwer sam zmniejsza zasięg widzenia i tick chunków, a potem je przywraca. Szczegóły w [wiki](https://github.com/S2YM00N/Atom-MP/wiki/Wydajnosc-Performance).
 - **Mniej spamu w konsoli.** Powtarzające się błędy świata są logowane tylko raz.
 - **Konfiguracja** w pliku `atom.yml`, obsługa komendą `/atom`.
@@ -68,11 +74,17 @@ Atom-MP is a fork of **Axolotl-PM** built for servers that must not go down. The
 | Automatic load reduction when TPS drops (view distance, chunk ticking) | ❌ | ❌ | ✅ |
 | Spread player autosave (no lag spikes) | ❌ | ❌ | ✅ |
 | Automatic `.phar` updates from GitHub | ❌ | ❌ | ✅ |
+| `atom.yml` and `atom-config.yml` get new options without losing your settings | ❌ | ❌ | ✅ |
+| "Plugin threw an error" notifications with the cause, instead of a crash | ❌ | ❌ | ✅ |
+| `/bugreport` bug reports and automatic reports | ❌ | ❌ | ✅ |
+| WaterdogPE support (real player IP and XUID, checks adjusted for the proxy) | ❌ | ❌ | ✅ |
 | Polish and English config and messages | ❌ | ❌ | ✅ |
 
 ### Key features
 - **Crash protection.** Packets are checked before they reach the engine. An error that would normally shut the whole server down instead kicks the player and briefly blocks their IP.
-- **Stable plugins.** A plugin task that keeps throwing errors gets disabled instead of shutting the server down.
+- **Stable plugins.** An error in a plugin event, command or task doesn't take the server down. The console and staff see right away: `Plugin X threw an error: Y caused by Z`, no digging through logs.
+- **Reports.** Players report bugs with `/bugreport`, and plugin errors and blocked crashes are saved automatically in `atom/reports` (optionally to Discord).
+- **WaterdogPE.** `proxy.enabled: true` in `atom.yml`: Atom takes the player's real IP and XUID from the proxy and never blocks the proxy address.
 - **More players.** When TPS drops, the server lowers view distance and chunk ticking by itself, then restores them. Details in the [wiki](https://github.com/S2YM00N/Atom-MP/wiki/Wydajnosc-Performance).
 - **Less console spam.** Repeated world errors are logged only once.
 - **Configuration** in `atom.yml`, managed with the `/atom` command.

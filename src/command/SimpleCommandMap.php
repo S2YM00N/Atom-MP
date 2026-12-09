@@ -215,6 +215,11 @@ class SimpleCommandMap implements CommandMap{
 				}
 			}catch(InvalidCommandSyntaxException $e){
 				$sender->sendMessage($sender->getLanguage()->translate(KnownTranslationFactory::commands_generic_usage($target->getUsage())));
+			}catch(\Throwable $e){
+				$atom = \pocketmine\atom\AtomGuard::getInstance();
+				if($atom === null || !$atom->onCommandError($sender, $target, $sentCommandLabel, $e)){
+					throw $e;
+				}
 			}finally{
 				$timings->stopTiming();
 			}

@@ -732,6 +732,14 @@ class Server{
 				$res = \pocketmine\atom\AtomLang::isPl() ? "atom-config.pl.yml" : "atom-config.en.yml";
 				$content = Filesystem::fileGetContents(Path::join(\pocketmine\RESOURCE_PATH, $res));
 				@file_put_contents($pocketmineYmlPath, $content);
+			}else{
+				@mkdir(Path::join($this->dataPath, "atom"), 0777, true);
+				\pocketmine\atom\ConfigUpdater::updateOnce(
+					$pocketmineYmlPath,
+					Path::join(\pocketmine\RESOURCE_PATH, \pocketmine\atom\AtomLang::isPl() ? "atom-config.pl.yml" : "atom-config.en.yml"),
+					Path::join($this->dataPath, "atom", ".atom-config-version"),
+					$this->logger
+				);
 			}
 
 			$this->configGroup = new ServerConfigGroup(
@@ -929,6 +937,7 @@ class Server{
 			$atom = \pocketmine\atom\AtomGuard::init($this);
 			$this->commandMap->register("atom", new \pocketmine\atom\AtomCommand());
 			$this->commandMap->register("atom", new \pocketmine\atom\TpsCommand());
+			$this->commandMap->register("atom", new \pocketmine\atom\BugReportCommand());
 			if(\pocketmine\atom\AtomLang::isPending()){
 				$this->commandMap->register("atom", new \pocketmine\atom\AtomLangCommand());
 			}

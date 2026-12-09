@@ -316,6 +316,11 @@ class NetworkSession{
 		return $this->ip;
 	}
 
+	public function atomSetRealIp(string $ip) : void{
+		$this->ip = $ip;
+		$this->logger->setPrefix($this->getLogPrefix());
+	}
+
 	public function getPort() : int{
 		return $this->port;
 	}
@@ -881,7 +886,7 @@ class NetworkSession{
 				$this->disconnect("Not authenticated", KnownTranslationFactory::disconnectionScreen_notAuthenticated());
 				return;
 			}
-			if($this->info instanceof XboxLivePlayerInfo){
+			if($this->info instanceof XboxLivePlayerInfo && (\pocketmine\atom\AtomGuard::getInstance()?->getProxy()->xuid($this) ?? null) !== $this->info->getXuid()){
 				$this->logger->warning("Discarding unexpected XUID for non-authenticated player");
 				$this->info = $this->info->withoutXboxData();
 			}

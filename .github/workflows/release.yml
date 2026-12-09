@@ -103,7 +103,31 @@ jobs:
           mkdir -p smoke/atom
           cp Atom-MP.phar smoke/
           echo en > smoke/atom/.lang
-          sed -e 's/tps-low: 18.0/tps-low: 25.0/' -e 's/tps-high: 19.5/tps-high: 30.0/' resources/atom-config.en.yml > smoke/atom-config.yml
+          sed -e 's/tps-low: 18.0/tps-low: 25.0/' -e 's/tps-high: 19.5/tps-high: 30.0/' -e '/spread-autosave/d' resources/atom-config.en.yml > smoke/atom-config.yml
+          git show v1.0.2:resources/atom.en.yml > smoke/atom.yml
+          mkdir -p plugin/src/AtomTest
+          printf 'name: AtomTest\nversion: 1.0.0\nmain: AtomTest\\Main\napi: 5.0.0\ncommands:\n  atomboom:\n    description: test\n    permission: atomtest.boom\npermissions:\n  atomtest.boom:\n    default: true\n' > plugin/plugin.yml
+          cat > plugin/src/AtomTest/Main.php <<'PHP'
+          <?php
+          namespace AtomTest;
+          use pocketmine\command\Command;
+          use pocketmine\command\CommandSender;
+          use pocketmine\scheduler\ClosureTask;
+          class Main extends \pocketmine\plugin\PluginBase{
+            public function onEnable() : void{
+              $this->getLogger()->info("AtomTest on");
+              $this->getScheduler()->scheduleDelayedTask(new ClosureTask(function() : void{
+                throw new \LogicException("task boom");
+              }), 10);
+            }
+            public function onDisable() : void{
+              $this->getLogger()->info("AtomTest off");
+            }
+            public function onCommand(CommandSender $sender, Command $command, string $label, array $args) : bool{
+              throw new \RuntimeException("boom");
+            }
+          }
+          PHP
           cd smoke
           mkfifo console
           php Atom-MP.phar --no-wizard --disable-ansi --data="$PWD" --plugins="$PWD/plugins" < console > server.log 2>&1 &
@@ -115,8 +139,8 @@ jobs:
             sleep 1
           done
           sleep 15
-          php -dphar.readonly=0 -r '$p = new Phar($argv[1]); $p->startBuffering(); $p->addFromString("plugin.yml", "name: AtomTest\nversion: 1.0.0\nmain: AtomTest\\Main\napi: 5.0.0\n"); $p->addFromString("src/AtomTest/Main.php", "<?php\nnamespace AtomTest;\nclass Main extends \\pocketmine\\plugin\\PluginBase{\npublic function onEnable() : void{ \$this->getLogger()->info(\"AtomTest on\"); }\npublic function onDisable() : void{ \$this->getLogger()->info(\"AtomTest off\"); }\n}\n"); $p->setStub("<?php __HALT_COMPILER();"); $p->stopBuffering();' "$PWD/plugins/AtomTest.phar"
-          for cmd in "pl" "atom load AtomTest" "pl" "atom unload AtomTest" "atom load AtomTest" "atom load Missing" "atom"; do
+          php -dphar.readonly=0 -r '$p = new Phar($argv[1]); $p->startBuffering(); $p->buildFromDirectory($argv[2]); $p->setStub("<?php __HALT_COMPILER();"); $p->stopBuffering();' "$PWD/plugins/AtomTest.phar" "$PWD/../plugin"
+          for cmd in "pl" "atom load AtomTest" "pl" "atom unload AtomTest" "atom load AtomTest" "atom load Missing" "atomboom" "atomboom" "bugreport The test report from the console" "atom reports" "atom"; do
             echo "$cmd" >&3
             sleep 2
           done
@@ -139,6 +163,21 @@ jobs:
           grep -q "Plugin Missing not found in the plugins folder" server.log
           [ "$(grep -c "AtomTest on" server.log)" -eq 2 ]
           [ "$(grep -c "AtomTest off" server.log)" -ge 1 ]
+          grep -q "Updated atom.yml: added" server.log
+          grep -q "Updated atom-config.yml: added 1 new options" server.log
+          grep -q "^proxy:" atom.yml
+          grep -q "spread-autosave" atom-config.yml
+          test -f atom.yml.bak
+          grep -q "Proxy (WaterdogPE): DISABLED" server.log
+          grep -q "Plugin AtomTest threw an error: RuntimeException: boom caused by /atomboom (src/AtomTest/Main.php:" server.log
+          [ "$(grep -c "threw an error: RuntimeException: boom" server.log)" -eq 1 ]
+          grep -q "An error occurred while running this command." server.log
+          grep -q "Plugin AtomTest threw an error: LogicException: task boom caused by task" server.log
+          grep -q "reported a bug (#" server.log
+          grep -q "Thank you! Report #" server.log
+          grep -q "Recent reports" server.log
+          ls atom/reports/*-plugin-error.txt atom/reports/*-bug.txt
+          grep -q "RuntimeException" atom/reports/*-plugin-error.txt
           ! grep -qE "PHP Fatal error|Uncaught|crash dump|Crash dump" server.log
 
   publish:

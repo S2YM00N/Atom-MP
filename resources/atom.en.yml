@@ -21,6 +21,13 @@ messages:
   antibot-rate: "§cYou are connecting too often. Please wait a moment."
   antibot-alert-start: "%prefix%§cBot attack detected! §7Protection mode enabled."
   antibot-alert-end: "%prefix%§aBot attack ended. §7Blocked §f{blocked} §7connections."
+  plugin-error: "%prefix%§cPlugin §f{plugin} §cthrew an error: §f{error} §ccaused by §f{cause}"
+  command-error: "§cAn error occurred while running this command."
+  report-sent: "%prefix%§aThank you! Report §f#{id} §awas sent to the staff."
+  report-staff: "%prefix%§e{player} §7reported a bug §8(#{id})§7: §f{message}"
+  report-cooldown: "%prefix%§cYou can send another report in §f{seconds}s§c."
+  report-usage: "%prefix%§7Usage: §b/{label} <description>"
+  proxy-only: "§cPlease join through the server proxy."
 
 options:
   # Whether players with atomguard.alerts receive alerts right after joining
@@ -35,7 +42,7 @@ options:
 
 network:
   # Catches exceptions from packet handling (engine / plugins) that would normally shut the whole server down.
-  # Instead of a crash: log + kick the player + block the IP.
+  # Instead of a crash: log + kick the player + block the IP. Plugin errors: see plugin-errors.
   catch-handler-exceptions: true
   # IP block after such an error (seconds, 0 = none)
   block-seconds: 5
@@ -327,7 +334,7 @@ checks:
       min-vl: 1
       punish-commands: []
     c:
-      # Max connections from one IP (0 = disabled). Mind NAT / proxy (WaterdogPE -> set 0)
+      # Max connections from one IP (0 = disabled). With proxy.enabled the real player IP is used
       enabled: true
       punish: true
       max-vl: 1
@@ -335,7 +342,7 @@ checks:
       punish-commands: []
       options:
         # Max simultaneous connections from one IP
-  max-per-ip: 0
+        max-per-ip: 0
 
   # Miscellaneous
   misc:
@@ -424,3 +431,39 @@ antibot:
   attack-duration: 60
   # During protection mode, let in IPs that have played on the server before
   attack-allow-verified: true
+
+# WaterdogPE / proxy support
+proxy:
+  # true = players join through WaterdogPE (set xbox-auth: false in server.properties)
+  enabled: false
+  # Proxy IP addresses. Empty = every connection is treated as the proxy (close the port with a firewall)
+  trusted-ips: []
+  # Reject players who connect directly, not through trusted-ips
+  only-proxy: false
+  # Use the real IP and XUID sent by WaterdogPE (use_login_extras: true in the WaterdogPE config)
+  login-extras: true
+
+# Plugin error notifications: "Plugin X threw an error: Y caused by Z"
+plugin-errors:
+  enabled: true
+  # Catch errors from plugin events, commands and tasks instead of crashing the server
+  catch: true
+  notify-console: true
+  # Players with atom.command
+  notify-players: true
+  # The same error is shown once per this many seconds
+  cooldown: 60
+
+# Bug reports (/bugreport) and automatic reports (atom/reports)
+reports:
+  enabled: true
+  # Save a report automatically on plugin errors and blocked crashes
+  auto: true
+  # The same automatic report is saved once per this many seconds
+  auto-cooldown: 300
+  # /bugreport cooldown per player (seconds)
+  cooldown: 60
+  # How many reports to keep
+  max-files: 200
+  # Also send reports to Discord (discord section)
+  discord: true
