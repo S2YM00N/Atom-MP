@@ -116,6 +116,9 @@ jobs:
           class Main extends \pocketmine\plugin\PluginBase{
             public function onEnable() : void{
               $this->getLogger()->info("AtomTest on");
+              $this->getLogger()->info("Creative items: " . count(\pocketmine\inventory\CreativeInventory::getInstance()->getAll()));
+              \pocketmine\network\mcpe\cache\StaticPacketCache::getInstance();
+              $this->getLogger()->info("Static cache OK");
               $this->getScheduler()->scheduleDelayedTask(new ClosureTask(function() : void{
                 throw new \LogicException("task boom");
               }), 10);
@@ -163,6 +166,8 @@ jobs:
           grep -q "Plugin Missing not found in the plugins folder" server.log
           [ "$(grep -c "AtomTest on" server.log)" -eq 2 ]
           [ "$(grep -c "AtomTest off" server.log)" -ge 1 ]
+          grep -qE "Creative items: [1-9][0-9]+" server.log
+          grep -q "Static cache OK" server.log
           grep -q "Updated atom.yml: added" server.log
           grep -q "Updated atom-config.yml: added 1 new options" server.log
           grep -q "^proxy:" atom.yml

@@ -11,6 +11,7 @@
 - `/atom` pokazuje tryb proxy i liczbę błędów pluginów.
 
 ### 🇵🇱 Naprawiono
+- Nie dało się wejść na serwer w v1.0.2: wyrzucało z błędem „A server-side error occurred” przez uszkodzone wczytywanie ekwipunku kreatywnego. Test przed wydaniem sprawdza to teraz.
 - Opcja `max-per-ip` checka `login c` była źle wcięta w `atom.yml`, więc nie działała.
 
 ### 🇬🇧 Added
@@ -22,6 +23,7 @@
 - `/atom` shows the proxy mode and the number of plugin errors.
 
 ### 🇬🇧 Fixed
+- Players couldn't join on v1.0.2: they were kicked with "A server-side error occurred" because loading the creative inventory was broken. The pre-release test now checks this.
 - The `max-per-ip` option of the `login c` check was indented wrong in `atom.yml`, so it didn't work.
 
 ## v1.0.2
