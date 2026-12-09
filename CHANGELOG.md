@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.9
+
+### 🇵🇱 Dodano
+- API dla pluginów: `AtomGuard::getInstance()->checkConnection($session)`. Pluginy, które tworzą graczy bez pakietu logowania (boty, NPC, własne proxy), mogą przepuścić takie połączenie przez anty-bota, blokadę adresu lokalnego i VPN. Zwraca powód odrzucenia albo `null`. Połączenie jest liczone w CPS, a odrzucone także w blackliście i liczniku „Zablokowane”.
+
+### 🇬🇧 Added
+- Plugin API: `AtomGuard::getInstance()->checkConnection($session)`. Plugins that create players without a login packet (bots, NPCs, custom proxies) can run such a connection through the anti-bot, the local address block and VPN blocking. Returns the rejection reason or `null`. The connection counts towards CPS, and rejected ones also towards the blacklist and the "Blocked" counter.
+
 ## v1.0.8
 
 ### 🇵🇱 Dodano
