@@ -28,7 +28,6 @@ use pocketmine\network\mcpe\protocol\LevelEventPacket;
 use pocketmine\network\mcpe\protocol\types\LevelEvent;
 
 final class CauldronEmptyPotionSound implements Sound{
-
 	public function encode(Vector3 $pos) : array{
 		return [LevelEventPacket::create(LevelEvent::CAULDRON_TAKE_POTION, 0, $pos)];
 	}

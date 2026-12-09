@@ -54,16 +54,6 @@ class EncryptionContext{
 		$this->encryptCipher->encryptInit($this->key, $iv);
 	}
 
-	/**
-	 * Returns an EncryptionContext suitable for decrypting Minecraft packets from 1.16.220.50 (protocol version 429) and up.
-	 *
-	 * MCPE uses GCM, but without the auth tag, which defeats the whole purpose of using GCM.
-	 * GCM is just a wrapper around CTR which adds the auth tag, so CTR can replace GCM for this case.
-	 * However, since GCM passes only the first 12 bytes of the IV followed by 0002, we must do the same for
-	 * compatibility with MCPE.
-	 * In PM, we could skip this and just use GCM directly (since we use OpenSSL), but this way is more portable, and
-	 * better for developers who come digging in the PM code looking for answers.
-	 */
 	public static function fakeGCM(string $encryptionKey) : self{
 		return new EncryptionContext(
 			$encryptionKey,
@@ -80,9 +70,6 @@ class EncryptionContext{
 		);
 	}
 
-	/**
-	 * @throws DecryptionException
-	 */
 	public function decrypt(string $encrypted) : string{
 		if(strlen($encrypted) < 9){
 			throw new DecryptionException("Payload is too short");

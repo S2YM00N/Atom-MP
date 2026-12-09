@@ -36,7 +36,6 @@ use function array_rand;
 use function count;
 
 class PaintingItem extends Item{
-
 	public function onInteractBlock(Player $player, Block $blockReplace, Block $blockClicked, int $face, Vector3 $clickVector, array &$returnedItems) : ItemUseResult{
 		if(Facing::axis($face) === Axis::Y){
 			return ItemUseResult::NONE;
@@ -54,7 +53,7 @@ class PaintingItem extends Item{
 			if(Painting::canFit($player->getWorld(), $blockReplace->getPosition(), $face, true, $motive)){
 				if($currentTotalDimension > $totalDimension){
 					$totalDimension = $currentTotalDimension;
-					 
+
 					$motives = [];
 				}
 
@@ -62,11 +61,10 @@ class PaintingItem extends Item{
 			}
 		}
 
-		if(count($motives) === 0){  
+		if(count($motives) === 0){
 			return ItemUseResult::NONE;
 		}
 
-		/** @var PaintingMotive $motive */
 		$motive = $motives[array_rand($motives)];
 
 		$replacePos = $blockReplace->getPosition();

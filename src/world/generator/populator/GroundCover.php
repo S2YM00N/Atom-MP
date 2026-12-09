@@ -34,7 +34,6 @@ use function count;
 use function min;
 
 class GroundCover implements Populator{
-
 	public function populate(ChunkManager $world, int $chunkX, int $chunkZ, Random $random) : void{
 		$chunk = $world->getChunk($chunkX, $chunkZ) ?? throw new \InvalidArgumentException("Chunk $chunkX $chunkZ does not yet exist");
 		$factory = RuntimeBlockStateRegistry::getInstance();
@@ -51,7 +50,6 @@ class GroundCover implements Populator{
 
 					$startY = $chunk->getHighestBlockAt($x, $z);
 					if($startY === null){
-						 
 						continue;
 					}
 					for(; $startY > 0; --$startY){

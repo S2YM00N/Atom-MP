@@ -29,10 +29,6 @@ use function count;
 use function max;
 
 abstract class ExperienceUtils{
-
-	/**
-	 * Calculates and returns the amount of XP needed to get from level 0 to level $level
-	 */
 	public static function getXpToReachLevel(int $level) : int{
 		if($level <= 16){
 			return $level ** 2 + $level * 6;
@@ -43,9 +39,6 @@ abstract class ExperienceUtils{
 		return (int) ($level ** 2 * 4.5 - 162.5 * $level + 2220);
 	}
 
-	/**
-	 * Returns the amount of XP needed to reach $level + 1.
-	 */
 	public static function getXpToCompleteLevel(int $level) : int{
 		if($level <= 15){
 			return 2 * $level + 7;
@@ -56,10 +49,6 @@ abstract class ExperienceUtils{
 		}
 	}
 
-	/**
-	 * Calculates and returns the number of XP levels the specified amount of XP points are worth.
-	 * This returns a floating-point number, the decimal part being the progress through the resulting level.
-	 */
 	public static function getLevelFromXp(int $xp) : float{
 		if($xp < 0){
 			throw new \InvalidArgumentException("XP must be at least 0");
@@ -83,6 +72,6 @@ abstract class ExperienceUtils{
 			throw new AssumptionFailedError("Expected at least 1 solution");
 		}
 
-		return max($x);  
+		return max($x);
 	}
 }

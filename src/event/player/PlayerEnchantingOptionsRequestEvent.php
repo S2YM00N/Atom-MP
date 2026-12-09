@@ -32,16 +32,9 @@ use pocketmine\player\Player;
 use pocketmine\utils\Utils;
 use function count;
 
-/**
- * Called when a player inserts an item into an enchanting table's input slot.
- * The options provided by the event will be shown on the enchanting table menu.
- */
 class PlayerEnchantingOptionsRequestEvent extends PlayerEvent implements Cancellable{
 	use CancellableTrait;
 
-	/**
-	 * @param EnchantingOption[] $options
-	 */
 	public function __construct(
 		Player $player,
 		private readonly EnchantInventory $inventory,
@@ -54,16 +47,10 @@ class PlayerEnchantingOptionsRequestEvent extends PlayerEvent implements Cancell
 		return $this->inventory;
 	}
 
-	/**
-	 * @return EnchantingOption[]
-	 */
 	public function getOptions() : array{
 		return $this->options;
 	}
 
-	/**
-	 * @param EnchantingOption[] $options
-	 */
 	public function setOptions(array $options) : void{
 		Utils::validateArrayValueType($options, function(EnchantingOption $_) : void{ });
 		if(($optionCount = count($options)) > 3){

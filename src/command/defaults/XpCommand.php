@@ -37,7 +37,6 @@ use function str_ends_with;
 use function substr;
 
 class XpCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"xp",

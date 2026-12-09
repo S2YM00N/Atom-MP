@@ -21,7 +21,6 @@ final class PerformanceManager{
 	private int $minView;
 	private int $minTick;
 	private int $viewCap = PHP_INT_MAX;
-	/** @phpstan-var \WeakMap<World, int> */
 	private \WeakMap $baseTickRadius;
 
 	public function __construct(private Server $server){

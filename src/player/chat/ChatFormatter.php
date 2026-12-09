@@ -25,14 +25,6 @@ namespace pocketmine\player\chat;
 
 use pocketmine\lang\Translatable;
 
-/**
- * Formats chat messages for broadcasting. Used in PlayerChatEvent.
- */
 interface ChatFormatter{
-	/**
-	 * Returns the formatted message to broadcast.
-	 * This can return a plain string (which will be used as-is) or a Translatable (which will be translated into
-	 * each recipient's language).
-	 */
 	public function format(string $username, string $message) : Translatable|string;
 }

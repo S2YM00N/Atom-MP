@@ -35,26 +35,18 @@ use function array_intersect_key;
 use function count;
 
 class Vine extends Flowable{
-
-	/** @var int[] */
 	protected array $faces = [];
 
 	protected function describeBlockOnlyState(RuntimeDataDescriber $w) : void{
 		$w->horizontalFacingFlags($this->faces);
 	}
 
-	/** @return int[] */
 	public function getFaces() : array{ return $this->faces; }
 
 	public function hasFace(int $face) : bool{
 		return isset($this->faces[$face]);
 	}
 
-	/**
-	 * @param int[] $faces
-	 * @phpstan-param list<Facing::NORTH|Facing::EAST|Facing::SOUTH|Facing::WEST> $faces
-	 * @return $this
-	 */
 	public function setFaces(array $faces) : self{
 		$uniqueFaces = [];
 		foreach($faces as $face){
@@ -67,7 +59,6 @@ class Vine extends Flowable{
 		return $this;
 	}
 
-	/** @return $this */
 	public function setFace(int $face, bool $value) : self{
 		if($face !== Facing::NORTH && $face !== Facing::SOUTH && $face !== Facing::WEST && $face !== Facing::EAST){
 			throw new \InvalidArgumentException("Facing can only be north, east, south or west");
@@ -116,7 +107,7 @@ class Vine extends Flowable{
 		$changed = false;
 
 		$up = $this->getSide(Facing::UP);
-		 
+
 		$supportedFaces = $up instanceof Vine ? array_intersect_key($this->faces, $up->faces) : [];
 
 		foreach($this->faces as $face){
@@ -141,7 +132,6 @@ class Vine extends Flowable{
 	}
 
 	public function onRandomTick() : void{
-		 
 	}
 
 	public function getDrops(Item $item) : array{

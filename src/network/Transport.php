@@ -27,19 +27,7 @@ use pocketmine\network\mcpe\convert\TypeConverter;
 use pocketmine\network\mcpe\EntityEventBroadcaster;
 use pocketmine\network\mcpe\PacketBroadcaster;
 
-/**
- * Represents a network transport (e.g. RakNet, NetherNet) that provides network interfaces for player connections.
- */
 interface Transport{
-
-	/**
-	 * Creates and returns the network interfaces for this transport.
-	 *
-	 * Broadcasters must be passed to each created NetworkSession so packets can be broadcast across all transports.
-	 *
-	 * @return NetworkInterface[]
-	 * @throws NetworkInterfaceStartException
-	 */
 	public function createInterfaces(
 		PacketBroadcaster $packetBroadcaster,
 		EntityEventBroadcaster $entityEventBroadcaster,

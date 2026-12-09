@@ -29,7 +29,6 @@ use pocketmine\entity\Living;
 use pocketmine\event\player\PlayerExhaustEvent;
 
 class HungerEffect extends Effect{
-
 	public function getApplyInterval(EffectInstance $instance) : int{
 		return 1;
 	}

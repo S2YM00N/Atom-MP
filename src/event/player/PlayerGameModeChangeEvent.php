@@ -28,9 +28,6 @@ use pocketmine\event\CancellableTrait;
 use pocketmine\player\GameMode;
 use pocketmine\player\Player;
 
-/**
- * Called when a player has its gamemode changed
- */
 class PlayerGameModeChangeEvent extends PlayerEvent implements Cancellable{
 	use CancellableTrait;
 

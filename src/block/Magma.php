@@ -29,7 +29,6 @@ use pocketmine\event\entity\EntityDamageByBlockEvent;
 use pocketmine\event\entity\EntityDamageEvent;
 
 class Magma extends Opaque{
-
 	public function getLightLevel() : int{
 		return 3;
 	}

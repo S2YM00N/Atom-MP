@@ -29,7 +29,6 @@ use pocketmine\item\VanillaItems;
 use pocketmine\world\format\io\GlobalBlockStateHandlers;
 
 final class ItemSerializerDeserializerTest extends TestCase{
-
 	private ItemDeserializer $deserializer;
 	private ItemSerializer $serializer;
 

@@ -32,7 +32,6 @@ use pocketmine\player\Player;
 use pocketmine\world\BlockTransaction;
 
 class Torch extends Flowable{
-
 	protected int $facing = Facing::UP;
 
 	protected function describeBlockOnlyState(RuntimeDataDescriber $w) : void{
@@ -41,7 +40,6 @@ class Torch extends Flowable{
 
 	public function getFacing() : int{ return $this->facing; }
 
-	/** @return $this */
 	public function setFacing(int $facing) : self{
 		if($facing === Facing::DOWN){
 			throw new \InvalidArgumentException("Torch may not face DOWN");

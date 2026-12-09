@@ -27,11 +27,6 @@ use pocketmine\entity\object\ItemEntity;
 use pocketmine\event\Cancellable;
 use pocketmine\event\CancellableTrait;
 
-/**
- * Called when an item entity tries to merge into another item entity.
- *
- * @phpstan-extends EntityEvent<ItemEntity>
- */
 class ItemMergeEvent extends EntityEvent implements Cancellable{
 	use CancellableTrait;
 
@@ -42,11 +37,7 @@ class ItemMergeEvent extends EntityEvent implements Cancellable{
 		$this->entity = $entity;
 	}
 
-	/**
-	 * Returns the merge destination.
-	 */
 	public function getTarget() : ItemEntity{
 		return $this->target;
 	}
-
 }

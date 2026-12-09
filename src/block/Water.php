@@ -30,7 +30,6 @@ use pocketmine\world\sound\BucketFillWaterSound;
 use pocketmine\world\sound\Sound;
 
 class Water extends Liquid{
-
 	public function getLightFilter() : int{
 		return 2;
 	}

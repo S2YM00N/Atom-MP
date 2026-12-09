@@ -26,7 +26,6 @@ namespace pocketmine\data\bedrock\block\upgrade;
 use pocketmine\nbt\tag\Tag;
 
 final class BlockStateUpgradeSchemaValueRemap{
-
 	public function __construct(
 		public Tag $old,
 		public Tag $new

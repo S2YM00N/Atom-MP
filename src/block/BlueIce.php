@@ -26,7 +26,6 @@ namespace pocketmine\block;
 use pocketmine\item\Item;
 
 class BlueIce extends Opaque{
-
 	public function getFrictionFactor() : float{
 		return 0.99;
 	}

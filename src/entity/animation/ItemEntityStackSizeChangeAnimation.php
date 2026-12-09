@@ -28,7 +28,6 @@ use pocketmine\network\mcpe\protocol\ActorEventPacket;
 use pocketmine\network\mcpe\protocol\types\ActorEvent;
 
 final class ItemEntityStackSizeChangeAnimation implements Animation{
-
 	public function __construct(
 		private ItemEntity $itemEntity,
 		private int $newStackSize

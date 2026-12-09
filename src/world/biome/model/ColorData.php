@@ -23,19 +23,24 @@ declare(strict_types=1);
 
 namespace pocketmine\world\biome\model;
 
-/**
- * Model for loading color data from JSON.
- */
 final class ColorData{
-	/** @required */
+	/**
+	 * @required
+	 */
 	public int $r;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public int $g;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public int $b;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public int $a;
 }

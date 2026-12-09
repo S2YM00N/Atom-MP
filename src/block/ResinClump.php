@@ -42,9 +42,6 @@ final class ResinClump extends Transparent implements MultiAnyFacing{
 		return true;
 	}
 
-	/**
-	 * @return int[]
-	 */
 	protected function getInitialPlaceFaces(Block $blockReplace) : array{
 		return $blockReplace instanceof ResinClump ? $blockReplace->faces : [];
 	}

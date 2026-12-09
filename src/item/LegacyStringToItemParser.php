@@ -41,19 +41,6 @@ use function str_replace;
 use function strtolower;
 use function trim;
 
-/**
- * @deprecated
- * @see StringToItemParser
- *
- * This class replaces the functionality that used to be provided by ItemFactory::fromString(), but in a more dynamic
- * way.
- * Avoid using this wherever possible. Unless you need to parse item strings containing meta (e.g. "dye:4", "351:4") or
- * item IDs (e.g. "351"), you should prefer the newer StringToItemParser, which is much more user-friendly, more
- * flexible, and also supports registering custom aliases for any item in any state.
- *
- * WARNING: This class does NOT support items added during or after PocketMine-MP 5.0.0. Use StringToItemParser for
- * modern items.
- */
 final class LegacyStringToItemParser{
 	use SingletonTrait;
 
@@ -76,10 +63,6 @@ final class LegacyStringToItemParser{
 		return $result;
 	}
 
-	/**
-	 * @var string[]
-	 * @phpstan-var array<string, string>
-	 */
 	private array $map = [];
 
 	public function __construct(
@@ -91,27 +74,13 @@ final class LegacyStringToItemParser{
 		$this->map[$alias] = $id;
 	}
 
-	/**
-	 * @return string[]
-	 * @phpstan-return array<string, string>
-	 */
 	public function getMappings() : array{
 		return $this->map;
 	}
 
-	/**
-	 * Tries to parse the specified string into Item types.
-	 *
-	 * Example accepted formats:
-	 * - `diamond_pickaxe:5`
-	 * - `minecraft:string`
-	 * - `351:4 (lapis lazuli ID:meta)`
-	 *
-	 * @throws LegacyStringToItemParserException if the given string cannot be parsed as an item identifier
-	 */
 	public function parse(string $input) : Item{
 		$key = $this->reprocess($input);
-		 
+
 		$b = explode(":", $key, limit: 3);
 
 		if(!isset($b[1])){
@@ -124,7 +93,6 @@ final class LegacyStringToItemParser{
 
 		$lower = strtolower($b[0]);
 		if($lower === "0" || $lower === "air"){
-			 
 			return VanillaItems::AIR();
 		}
 

@@ -24,16 +24,25 @@ declare(strict_types=1);
 namespace pocketmine\crafting\json;
 
 final class SmithingTransformRecipeData{
-
-	/** @required */
+	/**
+	 * @required
+	 */
 	public RecipeIngredientData $template;
-	/** @required */
+	/**
+	 * @required
+	 */
 	public RecipeIngredientData $input;
-	/** @required */
+	/**
+	 * @required
+	 */
 	public RecipeIngredientData $addition;
-	/** @required */
+	/**
+	 * @required
+	 */
 	public ItemStackData $output;
-	/** @required */
+	/**
+	 * @required
+	 */
 	public string $block;
 
 	public function __construct(RecipeIngredientData $template, RecipeIngredientData $input, RecipeIngredientData $addition, ItemStackData $output, string $block){

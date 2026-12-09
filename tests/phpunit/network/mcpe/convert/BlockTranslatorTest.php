@@ -27,10 +27,6 @@ use PHPUnit\Framework\TestCase;
 use pocketmine\block\RuntimeBlockStateRegistry;
 
 class BlockTranslatorTest extends TestCase{
-
-	/**
-	 * @doesNotPerformAssertions
-	 */
 	public function testAllBlockStatesSerialize() : void{
 		$blockTranslator = TypeConverter::getInstance()->getBlockTranslator();
 		foreach(RuntimeBlockStateRegistry::getInstance()->getAllKnownStates() as $state){

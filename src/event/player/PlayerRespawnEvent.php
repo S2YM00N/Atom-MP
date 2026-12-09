@@ -27,9 +27,6 @@ use pocketmine\player\Player;
 use pocketmine\utils\Utils;
 use pocketmine\world\Position;
 
-/**
- * Called when a player is respawned
- */
 class PlayerRespawnEvent extends PlayerEvent{
 	public function __construct(
 		Player $player,

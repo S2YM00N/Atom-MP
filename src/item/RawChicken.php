@@ -28,7 +28,6 @@ use pocketmine\entity\effect\VanillaEffects;
 use function mt_rand;
 
 class RawChicken extends Food{
-
 	public function getFoodRestore() : int{
 		return 2;
 	}

@@ -45,9 +45,6 @@ final class RuntimeDataSizeCalculator implements RuntimeDataDescriber{
 		$this->addBits($bits);
 	}
 
-	/**
-	 * @deprecated Use {@link self::boundedIntAuto()} instead.
-	 */
 	public function boundedInt(int $bits, int $min, int $max, int &$value) : void{
 		$currentBits = $this->bits;
 		$this->boundedIntAuto($min, $max, $value);

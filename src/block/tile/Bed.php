@@ -48,7 +48,7 @@ class Bed extends Spawnable{
 		){
 			$this->color = $color;
 		}else{
-			$this->color = DyeColor::RED;  
+			$this->color = DyeColor::RED;
 		}
 	}
 

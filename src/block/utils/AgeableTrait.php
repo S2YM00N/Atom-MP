@@ -25,10 +25,6 @@ namespace pocketmine\block\utils;
 
 use pocketmine\data\runtime\RuntimeDataDescriber;
 
-/**
- * This trait is used for blocks that have an age property.
- * Need to add to the block the constant MAX_AGE.
- */
 trait AgeableTrait{
 	protected int $age = 0;
 
@@ -40,9 +36,6 @@ trait AgeableTrait{
 
 	public function getMaxAge() : int{ return self::MAX_AGE; }
 
-	/**
-	 * @return $this
-	 */
 	public function setAge(int $age) : self{
 		if($age < 0 || $age > self::MAX_AGE){
 			throw new \InvalidArgumentException("Age must be in range 0 ... " . self::MAX_AGE);

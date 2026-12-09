@@ -44,28 +44,19 @@ use function time;
 use const SCANDIR_SORT_NONE;
 
 abstract class RegionWorldProvider extends BaseWorldProvider{
-
-	/**
-	 * Returns the file extension used for regions in this region-based format.
-	 */
 	abstract protected static function getRegionFileExtension() : string;
 
-	/**
-	 * Returns the storage version as per Minecraft PC world formats.
-	 */
 	abstract protected static function getPcWorldFormatVersion() : int;
 
 	public static function isValid(string $path) : bool{
 		if(file_exists(Path::join($path, "level.dat")) && is_dir($regionPath = Path::join($path, "region"))){
 			$files = scandir($regionPath, SCANDIR_SORT_NONE);
 			if($files === false){
-				 
 				return false;
 			}
 			foreach($files as $file){
 				$extPos = strrpos($file, ".");
 				if($extPos !== false && substr($file, $extPos + 1) === static::getRegionFileExtension()){
-					 
 					return true;
 				}
 			}
@@ -74,10 +65,6 @@ abstract class RegionWorldProvider extends BaseWorldProvider{
 		return false;
 	}
 
-	/**
-	 * @var RegionLoader[]
-	 * @phpstan-var array<int, RegionLoader>
-	 */
 	protected array $regions = [];
 
 	protected function loadLevelData() : WorldData{
@@ -94,14 +81,6 @@ abstract class RegionWorldProvider extends BaseWorldProvider{
 		}
 	}
 
-	/**
-	 * @param int|null $regionX reference parameter
-	 * @param int|null $regionZ reference parameter
-	 * @phpstan-param-out int $regionX
-	 * @phpstan-param-out int $regionZ
-	 *
-	 * TODO: make this private
-	 */
 	public static function getRegionIndex(int $chunkX, int $chunkZ, &$regionX, &$regionZ) : void{
 		$regionX = $chunkX >> 5;
 		$regionZ = $chunkZ >> 5;
@@ -111,9 +90,6 @@ abstract class RegionWorldProvider extends BaseWorldProvider{
 		return $this->regions[morton2d_encode($regionX, $regionZ)] ?? null;
 	}
 
-	/**
-	 * Returns the path to a specific region file based on its X/Z coordinates
-	 */
 	protected function pathToRegion(int $regionX, int $regionZ) : string{
 		return Path::join($this->path, "region", "r.$regionX.$regionZ." . static::getRegionFileExtension());
 	}
@@ -151,17 +127,8 @@ abstract class RegionWorldProvider extends BaseWorldProvider{
 		}
 	}
 
-	/**
-	 * @throws CorruptedChunkException
-	 */
 	abstract protected function deserializeChunk(string $data, \Logger $logger) : ?LoadedChunkData;
 
-	/**
-	 * @return CompoundTag[]
-	 * @phpstan-return list<CompoundTag>
-	 *
-	 * @throws CorruptedChunkException
-	 */
 	protected static function getCompoundList(string $context, ListTag $list) : array{
 		$compoundList = $list->cast(CompoundTag::class);
 		if($compoundList === null){
@@ -185,9 +152,6 @@ abstract class RegionWorldProvider extends BaseWorldProvider{
 		return $data;
 	}
 
-	/**
-	 * @throws CorruptedChunkException
-	 */
 	public function loadChunk(int $chunkX, int $chunkZ) : ?LoadedChunkData{
 		$regionX = $regionZ = null;
 		self::getRegionIndex($chunkX, $chunkZ, $regionX, $regionZ);
@@ -204,9 +168,6 @@ abstract class RegionWorldProvider extends BaseWorldProvider{
 		return null;
 	}
 
-	/**
-	 * @phpstan-return \RegexIterator<mixed, string, \FilesystemIterator>
-	 */
 	private function createRegionIterator() : \RegexIterator{
 		return new \RegexIterator(
 			new \FilesystemIterator(

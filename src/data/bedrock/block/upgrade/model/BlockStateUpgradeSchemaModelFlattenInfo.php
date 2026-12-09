@@ -26,23 +26,26 @@ namespace pocketmine\data\bedrock\block\upgrade\model;
 use function count;
 
 final class BlockStateUpgradeSchemaModelFlattenInfo implements \JsonSerializable{
-
-	/** @required */
+	/**
+	 * @required
+	 */
 	public string $prefix;
-	/** @required */
+	/**
+	 * @required
+	 */
 	public string $flattenedProperty;
 	public ?string $flattenedPropertyType = null;
-	/** @required */
+	/**
+	 * @required
+	 */
 	public string $suffix;
 	/**
 	 * @var string[]
-	 * @phpstan-var array<string, string>
 	 */
 	public array $flattenedValueRemaps;
 
 	/**
 	 * @param string[] $flattenedValueRemaps
-	 * @phpstan-param array<string, string> $flattenedValueRemaps
 	 */
 	public function __construct(string $prefix, string $flattenedProperty, string $suffix, array $flattenedValueRemaps, ?string $flattenedPropertyType = null){
 		$this->prefix = $prefix;
@@ -52,9 +55,6 @@ final class BlockStateUpgradeSchemaModelFlattenInfo implements \JsonSerializable
 		$this->flattenedPropertyType = $flattenedPropertyType;
 	}
 
-	/**
-	 * @return mixed[]
-	 */
 	public function jsonSerialize() : array{
 		$result = (array) $this;
 		if(count($this->flattenedValueRemaps) === 0){

@@ -48,10 +48,6 @@ use const STDERR;
 
 require __DIR__ . "/../vendor/autoload.php";
 
-/**
- * @return string[]|null
- * @phpstan-return array<string, string>|null
- */
 function parse_language_file(string $path, string $file) : ?array{
 	$lang = parse_ini_file($path . "/" . $file, false, INI_SCANNER_RAW);
 	if($lang === false){
@@ -97,7 +93,6 @@ foreach($fileList as $file){
 		fwrite(STDERR, "Failed to read file " . $argv[1] . "/" . $file . "\n");
 		exit(1);
 	}
-	//regex strip to avoid messing with whitespace or other formatting
 	foreach($remove as $key){
 		$pattern = '/^' . preg_quote($key, '/') . '\s*=.+(\r?\n)/m';
 		$contents = preg_replace($pattern, '', $contents);

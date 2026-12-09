@@ -32,9 +32,7 @@ use pocketmine\world\ChunkManager;
 use function count;
 
 class TallGrass{
-
 	public static function growGrass(ChunkManager $world, Vector3 $pos, Random $random, int $count = 15, int $radius = 10) : void{
-		/** @var Block[] $arr */
 		$arr = [
 			VanillaBlocks::DANDELION(),
 			VanillaBlocks::POPPY(),

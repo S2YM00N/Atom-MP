@@ -26,43 +26,26 @@ namespace pocketmine\data\bedrock\block\convert\property;
 use pocketmine\data\bedrock\block\convert\BlockStateReader;
 use pocketmine\data\bedrock\block\convert\BlockStateWriter;
 
-/**
- * @phpstan-template TBlock of object
- * @phpstan-implements Property<TBlock>
- */
 final class BoolProperty implements Property{
-	/**
-	 * @phpstan-param \Closure(TBlock) : bool $getter
-	 * @phpstan-param \Closure(TBlock, bool) : mixed $setter
-	 */
 	public function __construct(
 		private string $name,
 		private \Closure $getter,
 		private \Closure $setter,
-		private bool $inverted = false  
+		private bool $inverted = false
 	){}
 
-	/**
-	 * @phpstan-return self<object>
-	 */
 	public static function unused(string $name, bool $serializedValue) : self{
 		return new self($name, fn() => $serializedValue, fn() => null);
 	}
 
 	public function getName() : string{ return $this->name; }
 
-	/**
-	 * @phpstan-param TBlock $block
-	 */
 	public function deserialize(object $block, BlockStateReader $in) : void{
 		$raw = $in->readBool($this->name);
 		$value = $raw !== $this->inverted;
 		($this->setter)($block, $value);
 	}
 
-	/**
-	 * @phpstan-param TBlock $block
-	 */
 	public function serialize(object $block, BlockStateWriter $out) : void{
 		$value = ($this->getter)($block);
 		$raw = $value !== $this->inverted;

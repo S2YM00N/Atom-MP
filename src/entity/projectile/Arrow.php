@@ -45,16 +45,15 @@ use function mt_rand;
 use function sqrt;
 
 class Arrow extends Projectile{
-
 	public static function getNetworkTypeId() : string{ return EntityIds::ARROW; }
 
 	public const PICKUP_NONE = 0;
 	public const PICKUP_ANY = 1;
 	public const PICKUP_CREATIVE = 2;
 
-	private const TAG_PICKUP = "pickup";  
-	public const TAG_CRIT = "crit";  
-	private const TAG_LIFE = "life";  
+	private const TAG_PICKUP = "pickup";
+	public const TAG_CRIT = "crit";
+	private const TAG_LIFE = "life";
 
 	protected float $damage = 2.0;
 	protected int $pickupMode = self::PICKUP_ANY;
@@ -171,7 +170,7 @@ class Arrow extends Projectile{
 
 		$item = VanillaItems::ARROW();
 		$playerInventory = match(true){
-			!$player->hasFiniteResources() => null,  
+			!$player->hasFiniteResources() => null,
 			$player->getOffHandInventory()->getItem(0)->canStackWith($item) && $player->getOffHandInventory()->canAddItem($item) => $player->getOffHandInventory(),
 			$player->getInventory()->canAddItem($item) => $player->getInventory(),
 			default => null

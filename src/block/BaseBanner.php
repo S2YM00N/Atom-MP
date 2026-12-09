@@ -40,10 +40,6 @@ use function count;
 abstract class BaseBanner extends Transparent implements Colored{
 	use ColoredTrait;
 
-	/**
-	 * @var BannerPatternLayer[]
-	 * @phpstan-var list<BannerPatternLayer>
-	 */
 	protected array $patterns = [];
 
 	public function readStateFromWorld() : Block{
@@ -51,7 +47,6 @@ abstract class BaseBanner extends Transparent implements Colored{
 		$tile = $this->position->getWorld()->getTile($this->position);
 		if($tile instanceof TileBanner){
 			if($tile->getType() === TileBanner::TYPE_OMINOUS){
-				 
 				return $this->getOminousVersion();
 			}
 			$this->color = $tile->getBaseColor();
@@ -61,9 +56,6 @@ abstract class BaseBanner extends Transparent implements Colored{
 		return $this;
 	}
 
-	/**
-	 * TODO: make this abstract in PM6 (BC break)
-	 */
 	protected function getOminousVersion() : Block{
 		return VanillaBlocks::AIR();
 	}
@@ -84,20 +76,10 @@ abstract class BaseBanner extends Transparent implements Colored{
 		return 16;
 	}
 
-	/**
-	 * @return BannerPatternLayer[]
-	 * @phpstan-return list<BannerPatternLayer>
-	 */
 	public function getPatterns() : array{
 		return $this->patterns;
 	}
 
-	/**
-	 * @param BannerPatternLayer[] $patterns
-	 *
-	 * @phpstan-param list<BannerPatternLayer> $patterns
-	 * @return $this
-	 */
 	public function setPatterns(array $patterns) : self{
 		foreach($patterns as $pattern){
 			if(!$pattern instanceof BannerPatternLayer){

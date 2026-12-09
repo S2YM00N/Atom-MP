@@ -71,29 +71,14 @@ final class JwtUtils{
 	private const SIGNATURE_PART_LENGTH = 48;
 	private const SIGNATURE_ALGORITHM = OPENSSL_ALGO_SHA384;
 
-	/**
-	 * @return string[]
-	 * @phpstan-return array{string, string, string}
-	 * @throws JwtException
-	 */
 	public static function split(string $jwt) : array{
-		 
-		 
 		$v = explode(".", $jwt, limit: 4);
 		if(count($v) !== 3){
 			throw new JwtException("Expected exactly 3 JWT parts delimited by a period");
 		}
-		return [$v[0], $v[1], $v[2]];  
+		return [$v[0], $v[1], $v[2]];
 	}
 
-	/**
-	 * TODO: replace this result with an object
-	 *
-	 * @return mixed[]
-	 * @phpstan-return array{mixed[], mixed[], string}
-	 *
-	 * @throws JwtException
-	 */
 	public static function parse(string $token) : array{
 		$v = self::split($token);
 		$header = json_decode(self::b64UrlDecode($v[0]), true);
@@ -117,12 +102,9 @@ final class JwtUtils{
 			throw new JwtException("R and S for a SHA384 signature must each be at least 1 byte");
 		}
 		if(ord($part[0]) >= 128){
-			 
-			 
 			$part = "\x00" . $part;
 		}
 
-		 
 		assert(strlen($part) <= 127);
 		return self::ASN1_INTEGER_TAG . chr(strlen($part)) . $part;
 	}
@@ -135,7 +117,6 @@ final class JwtUtils{
 		[$rString, $sString] = str_split($rawSignature, self::SIGNATURE_PART_LENGTH);
 		$sequence = self::signaturePartToAsn1($rString) . self::signaturePartToAsn1($sString);
 
-		 
 		assert(strlen($sequence) <= 127);
 		return self::ASN1_SEQUENCE_TAG . chr(strlen($sequence)) . $sequence;
 	}
@@ -145,9 +126,9 @@ final class JwtUtils{
 		if($prefix !== self::ASN1_INTEGER_TAG){
 			throw new \InvalidArgumentException("Expected an ASN.1 INTEGER tag, got " . bin2hex($prefix));
 		}
-		 
+
 		$length = Byte::readUnsigned($stream);
-		if($length > self::SIGNATURE_PART_LENGTH + 1){  
+		if($length > self::SIGNATURE_PART_LENGTH + 1){
 			throw new \InvalidArgumentException("Expected at most 49 bytes for signature R or S, got $length");
 		}
 		$part = $stream->readByteArray($length);
@@ -159,7 +140,6 @@ final class JwtUtils{
 			throw new \InvalidArgumentException("Invalid DER signature, expected ASN.1 SEQUENCE tag, got " . bin2hex($derSignature[0]));
 		}
 
-		 
 		$length = ord($derSignature[1]);
 		$parts = substr($derSignature, 2, $length);
 		if(strlen($parts) !== $length){
@@ -177,9 +157,6 @@ final class JwtUtils{
 		return $rRaw . $sRaw;
 	}
 
-	/**
-	 * @throws JwtException
-	 */
 	public static function verify(string $jwt, string $signingKeyDer, bool $ec) : bool{
 		[$header, $body, $signature] = self::split($jwt);
 
@@ -200,10 +177,6 @@ final class JwtUtils{
 		}
 	}
 
-	/**
-	 * @phpstan-param array<string, mixed> $header
-	 * @phpstan-param array<string, mixed> $claims
-	 */
 	public static function create(array $header, array $claims, \OpenSSLAsymmetricKey $signingKey) : string{
 		$jwtBody = JwtUtils::b64UrlEncode(json_encode($header, JSON_THROW_ON_ERROR)) . "." . JwtUtils::b64UrlEncode(json_encode($claims, JSON_THROW_ON_ERROR));
 
@@ -237,7 +210,6 @@ final class JwtUtils{
 
 	public static function emitDerPublicKey(\OpenSSLAsymmetricKey $opensslKey) : string{
 		$details = Utils::assumeNotFalse(openssl_pkey_get_details($opensslKey), "Failed to get details from OpenSSL key resource");
-		/** @var string $pemKey */
 		$pemKey = $details['key'];
 		if(preg_match("@^-----BEGIN[A-Z\d ]+PUBLIC KEY-----\n([A-Za-z\d+/\n]+)\n-----END[A-Z\d ]+PUBLIC KEY-----\n$@", $pemKey, $matches) === 1){
 			$derKey = base64_decode(str_replace("\n", "", $matches[1]), true);
@@ -248,12 +220,6 @@ final class JwtUtils{
 		throw new AssumptionFailedError("OpenSSL resource contains invalid public key");
 	}
 
-	/**
-	 * DER supports lengths up to (2**8)**127, however, we'll only support lengths up to (2**8)**4.  See
-	 * {@link http://itu.int/ITU-T/studygroups/com17/languages/X.690-0207.pdf#p=13 X.690 paragraph 8.1.3} for more information.
-	 *
-	 * @phpstan-param 0|positive-int $length
-	 */
 	private static function encodeDerLength(int $length) : string{
 		if ($length <= 0x7F) {
 			return chr($length);
@@ -265,9 +231,6 @@ final class JwtUtils{
 		return chr(0x80 | strlen($lengthBytes)) . $lengthBytes;
 	}
 
-	/**
-	 * @phpstan-param int<0, 255> $tag
-	 */
 	private static function encodeDerBytes(int $tag, string $data) : string{
 		return chr($tag) . self::encodeDerLength(strlen($data)) . $data;
 	}
@@ -284,12 +247,6 @@ final class JwtUtils{
 		return sprintf("-----BEGIN PUBLIC KEY-----\n%s\n-----END PUBLIC KEY-----\n", base64_encode($derKey));
 	}
 
-	/**
-	 * Create a public key represented in DER format from RSA modulus and exponent information
-	 *
-	 * @param string $nBase64 The RSA modulus encoded in Base64
-	 * @param string $eBase64 The RSA exponent encoded in Base64
-	 */
 	public static function rsaPublicKeyModExpToDer(string $nBase64, string $eBase64) : string{
 		$mod = self::b64UrlDecode($nBase64);
 		$exp = self::b64UrlDecode($eBase64);
@@ -299,8 +256,7 @@ final class JwtUtils{
 
 		$rsaPublicKey = self::encodeDerBytes(48, $modulus . $publicExponent);
 
-		 
-		$rsaOID = hex2bin('300d06092a864886f70d0101010500');  
+		$rsaOID = hex2bin('300d06092a864886f70d0101010500');
 		$rsaPublicKey = chr(0) . $rsaPublicKey;
 		$rsaPublicKey = self::encodeDerBytes(3, $rsaPublicKey);
 

@@ -64,7 +64,6 @@ use function version_compare;
 use const PHP_INT_MAX;
 
 final class NetherNetTransport implements Transport{
-
 	public const NAME = "nethernet";
 
 	private const MIN_WEBRTC_VERSION = "0.3.1";
@@ -72,10 +71,6 @@ final class NetherNetTransport implements Transport{
 
 	private const TLS_PASSPHRASE_FILE_PREFIX = "file:";
 
-	/**
-	 * @var NetherNetSignalingFactory[]
-	 * @phpstan-var list<NetherNetSignalingFactory>
-	 */
 	private array $signaling = [];
 
 	private ?NetherNetServerConfigurator $configurator = null;
@@ -86,9 +81,6 @@ final class NetherNetTransport implements Transport{
 		private Server $server
 	){}
 
-	/**
-	 * @throws \LogicException if NetherNet has already started
-	 */
 	public function addSignaling(NetherNetSignalingFactory $factory) : void{
 		if($this->started){
 			throw new \LogicException("Signaling must be registered before NetherNet starts");
@@ -96,9 +88,6 @@ final class NetherNetTransport implements Transport{
 		$this->signaling[] = $factory;
 	}
 
-	/**
-	 * @throws \LogicException if NetherNet has already started
-	 */
 	public function setConfigurator(?NetherNetServerConfigurator $configurator) : void{
 		if($this->started){
 			throw new \LogicException("The configurator must be set before NetherNet starts");
@@ -126,7 +115,6 @@ final class NetherNetTransport implements Transport{
 	) : array{
 		$unavailableReason = $this->getUnavailableReason();
 		if($unavailableReason !== null){
-			 
 			$this->server->getLogger()->warning($this->server->getLanguage()->translate(KnownTranslationFactory::pocketmine_server_transport_unavailable(self::NAME, $unavailableReason)));
 			return [];
 		}
@@ -199,9 +187,6 @@ final class NetherNetTransport implements Transport{
 		return $domain !== "" ? $domain : $this->server->getName();
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	private function createBuiltinSignaling(ServerConfigGroup $configGroup, int $networkId) : NetherNetBuiltinSignalingFactory{
 		[$certificate, $key, $passphrase] = $this->parseTls($configGroup);
 
@@ -222,16 +207,11 @@ final class NetherNetTransport implements Transport{
 				: null,
 			reverseProxyHeader: $configGroup->getPropertyString(Yml::TRANSPORT_NETHERNET_BUILTIN_SIGNALING_REVERSE_PROXY_HEADER, ReverseProxy::HEADER_FORWARDED_FOR),
 			lanBindAddress: "0.0.0.0",
-			lanPort: LanSignaling::DEFAULT_PORT,  
+			lanPort: LanSignaling::DEFAULT_PORT,
 			networkId: $networkId
 		);
 	}
 
-	/**
-	 * @phpstan-return list<string>
-	 *
-	 * @throws \InvalidArgumentException
-	 */
 	private static function parseReverseProxyNetworks(mixed $trustedIps) : array{
 		if($trustedIps === null){
 			$trustedIps = [];
@@ -250,11 +230,6 @@ final class NetherNetTransport implements Transport{
 		return $networks;
 	}
 
-	/**
-	 * @phpstan-return array{?string, ?string, ?string}
-	 *
-	 * @throws \InvalidArgumentException
-	 */
 	private function parseTls(ServerConfigGroup $configGroup) : array{
 		$certificate = $configGroup->getPropertyString(Yml::TRANSPORT_NETHERNET_BUILTIN_SIGNALING_TLS_CERTIFICATE, "");
 		$key = $configGroup->getPropertyString(Yml::TRANSPORT_NETHERNET_BUILTIN_SIGNALING_TLS_KEY, "");
@@ -284,9 +259,6 @@ final class NetherNetTransport implements Transport{
 		];
 	}
 
-	/**
-	 * @throws NetworkInterfaceStartException
-	 */
 	private function loadOrCreateIdentityPem(string $identityKeyFile) : string{
 		$path = Path::makeAbsolute($identityKeyFile, $this->server->getDataPath());
 
@@ -326,9 +298,6 @@ final class NetherNetTransport implements Transport{
 		return $pem;
 	}
 
-	/**
-	 * Derives a deterministic 64-bit positive integer network ID from the identity public key.
-	 */
 	private static function networkIdOf(PublicKey $publicKey) : int{
 		$digest = $publicKey->getDigest();
 		$id = unpack("P", substr($digest, 0, 8));

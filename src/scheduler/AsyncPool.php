@@ -40,23 +40,11 @@ use function spl_object_id;
 use function time;
 use const PHP_INT_MAX;
 
-/**
- * Manages general-purpose worker threads used for processing asynchronous tasks, and the tasks submitted to those
- * workers.
- */
 class AsyncPool{
 	private const WORKER_START_OPTIONS = NativeThread::INHERIT_INI | NativeThread::INHERIT_COMMENTS;
 
-	/**
-	 * @var AsyncPoolWorkerEntry[]
-	 * @phpstan-var array<int, AsyncPoolWorkerEntry>
-	 */
 	private array $workers = [];
 
-	/**
-	 * @var \Closure[]
-	 * @phpstan-var (\Closure(int $workerId) : void)[]
-	 */
 	private array $workerStartHooks = [];
 
 	public function __construct(
@@ -67,30 +55,16 @@ class AsyncPool{
 		private SleeperHandler $eventLoop
 	){}
 
-	/**
-	 * Returns the maximum size of the pool. Note that there may be less active workers than this number.
-	 */
 	public function getSize() : int{
 		return $this->size;
 	}
 
-	/**
-	 * Increases the maximum size of the pool to the specified amount. This does not immediately start new workers.
-	 */
 	public function increaseSize(int $newSize) : void{
 		if($newSize > $this->size){
 			$this->size = $newSize;
 		}
 	}
 
-	/**
-	 * Registers a Closure callback to be fired whenever a new worker is started by the pool.
-	 * The signature should be `function(int $worker) : void`
-	 *
-	 * This function will call the hook for every already-running worker.
-	 *
-	 * @phpstan-param \Closure(int $workerId) : void $hook
-	 */
 	public function addWorkerStartHook(\Closure $hook) : void{
 		Utils::validateCallableSignature(function(int $worker) : void{}, $hook);
 		$this->workerStartHooks[spl_object_id($hook)] = $hook;
@@ -99,28 +73,14 @@ class AsyncPool{
 		}
 	}
 
-	/**
-	 * Removes a previously-registered callback listening for workers being started.
-	 *
-	 * @phpstan-param \Closure(int $workerId) : void $hook
-	 */
 	public function removeWorkerStartHook(\Closure $hook) : void{
 		unset($this->workerStartHooks[spl_object_id($hook)]);
 	}
 
-	/**
-	 * Returns an array of IDs of currently running workers.
-	 *
-	 * @return int[]
-	 */
 	public function getRunningWorkers() : array{
 		return array_keys($this->workers);
 	}
 
-	/**
-	 * Fetches the worker with the specified ID, starting it if it does not exist, and firing any registered worker
-	 * start hooks.
-	 */
 	private function getWorker(int $workerId) : AsyncPoolWorkerEntry{
 		if(!isset($this->workers[$workerId])){
 			$sleeperEntry = $this->eventLoop->addNotifier(function() use ($workerId) : void{
@@ -140,9 +100,6 @@ class AsyncPool{
 		return $this->workers[$workerId];
 	}
 
-	/**
-	 * Submits an AsyncTask to an arbitrary worker.
-	 */
 	public function submitTaskToWorker(AsyncTask $task, int $worker) : void{
 		if($worker < 0 || $worker >= $this->size){
 			throw new \InvalidArgumentException("Invalid worker $worker");
@@ -156,13 +113,6 @@ class AsyncPool{
 		$this->getWorker($worker)->submit($task);
 	}
 
-	/**
-	 * Selects a worker ID to run a task.
-	 *
-	 * - if an idle worker is found, it will be selected
-	 * - else, if the worker pool is not full, a new worker will be selected
-	 * - else, the worker with the smallest backlog is chosen.
-	 */
 	public function selectWorker() : int{
 		$worker = null;
 		$minUsage = PHP_INT_MAX;
@@ -176,7 +126,6 @@ class AsyncPool{
 			}
 		}
 		if($worker === null || ($minUsage > 0 && count($this->workers) < $this->size)){
-			 
 			for($i = 0; $i < $this->size; ++$i){
 				if(!isset($this->workers[$i])){
 					$worker = $i;
@@ -189,10 +138,6 @@ class AsyncPool{
 		return $worker;
 	}
 
-	/**
-	 * Submits an AsyncTask to the worker with the least load. If all workers are busy and the pool is not full, a new
-	 * worker may be started.
-	 */
 	public function submitTask(AsyncTask $task) : int{
 		if($task->isSubmitted()){
 			throw new \InvalidArgumentException("Cannot submit the same AsyncTask instance more than once");
@@ -230,18 +175,11 @@ class AsyncPool{
 		}
 	}
 
-	/**
-	 * Collects finished and/or crashed tasks from the workers, firing their on-completion hooks where appropriate.
-	 *
-	 * @throws \ReflectionException
-	 * @return bool whether there are tasks left to be collected
-	 */
 	public function collectTasks() : bool{
 		foreach($this->workers as $workerId => $entry){
 			$this->collectTasksFromWorker($workerId);
 		}
 
-		 
 		foreach($this->workers as $entry){
 			if(!$entry->tasks->isEmpty()){
 				return true;
@@ -257,16 +195,14 @@ class AsyncPool{
 		$queue = $this->workers[$worker]->tasks;
 		$more = false;
 		while(!$queue->isEmpty()){
-			/** @var AsyncTask $task */
 			$task = $queue->bottom();
-			if($task->isFinished()){  
+			if($task->isFinished()){
 				$queue->dequeue();
 
 				if($task->isTerminated()){
 					$this->checkCrashedWorker($worker, $task);
 					throw new AssumptionFailedError("checkCrashedWorker() should have thrown an exception, making this unreachable");
 				}else{
-					 
 					$this->checkTaskProgressUpdates($task);
 					Timings::getAsyncTaskCompletionTimings($task)->time(function() use ($task) : void{
 						$task->onCompletion();
@@ -275,19 +211,13 @@ class AsyncPool{
 			}else{
 				$this->checkTaskProgressUpdates($task);
 				$more = true;
-				break;  
+				break;
 			}
 		}
 		$this->workers[$worker]->worker->collect();
 		return $more;
 	}
 
-	/**
-	 * Returns an array of worker ID => task queue size
-	 *
-	 * @return int[]
-	 * @phpstan-return array<int, int>
-	 */
 	public function getTaskQueueSizes() : array{
 		return array_map(function(AsyncPoolWorkerEntry $entry) : int{ return $entry->tasks->count(); }, $this->workers);
 	}
@@ -307,12 +237,8 @@ class AsyncPool{
 		return $ret;
 	}
 
-	/**
-	 * Cancels all pending tasks and shuts down all the workers in the pool.
-	 */
 	public function shutdown() : void{
 		while($this->collectTasks()){
-			 
 		}
 
 		foreach($this->workers as $worker){

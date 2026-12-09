@@ -28,22 +28,12 @@ use pocketmine\block\utils\BrewingStandSlot;
 use function count;
 
 class BrewingStandTest extends TestCase{
-
-	/**
-	 * @phpstan-return \Generator<int, array{list<BrewingStandSlot>}, void, void>
-	 */
 	public static function slotsProvider() : \Generator{
 		yield [BrewingStandSlot::cases()];
 		yield [[BrewingStandSlot::EAST]];
 		yield [[BrewingStandSlot::EAST, BrewingStandSlot::NORTHWEST]];
 	}
 
-	/**
-	 * @dataProvider slotsProvider
-	 *
-	 * @param BrewingStandSlot[] $slots
-	 * @phpstan-param list<BrewingStandSlot> $slots
-	 */
 	public function testHasAndSetSlot(array $slots) : void{
 		$block = VanillaBlocks::BREWING_STAND();
 		foreach($slots as $slot){
@@ -61,12 +51,6 @@ class BrewingStandTest extends TestCase{
 		}
 	}
 
-	/**
-	 * @dataProvider slotsProvider
-	 *
-	 * @param BrewingStandSlot[] $slots
-	 * @phpstan-param list<BrewingStandSlot> $slots
-	 */
 	public function testGetSlots(array $slots) : void{
 		$block = VanillaBlocks::BREWING_STAND();
 
@@ -82,12 +66,6 @@ class BrewingStandTest extends TestCase{
 		self::assertCount(0, $block->getSlots());
 	}
 
-	/**
-	 * @dataProvider slotsProvider
-	 *
-	 * @param BrewingStandSlot[] $slots
-	 * @phpstan-param list<BrewingStandSlot> $slots
-	 */
 	public function testSetSlots(array $slots) : void{
 		$block = VanillaBlocks::BREWING_STAND();
 

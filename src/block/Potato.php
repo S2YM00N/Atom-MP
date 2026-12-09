@@ -29,10 +29,8 @@ use pocketmine\item\VanillaItems;
 use function mt_rand;
 
 class Potato extends Crops{
-
 	public function getDropsForCompatibleTool(Item $item) : array{
 		$result = [
-			 
 			VanillaItems::POTATO()->setCount($this->age >= self::MAX_AGE ? FortuneDropHelper::binomial($item, 1) : 1)
 		];
 		if($this->age >= self::MAX_AGE && mt_rand(0, 49) === 0){

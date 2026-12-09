@@ -46,13 +46,13 @@ class BrewingStand extends Spawnable implements Container, Nameable{
 	}
 	use ContainerTrait;
 
-	public const BREW_TIME_TICKS = 400;  
+	public const BREW_TIME_TICKS = 400;
 
-	private const TAG_BREW_TIME = "BrewTime";  
-	private const TAG_BREW_TIME_PE = "CookTime";  
-	private const TAG_MAX_FUEL_TIME = "FuelTotal";  
-	private const TAG_REMAINING_FUEL_TIME = "Fuel";  
-	private const TAG_REMAINING_FUEL_TIME_PE = "FuelAmount";  
+	private const TAG_BREW_TIME = "BrewTime";
+	private const TAG_BREW_TIME_PE = "CookTime";
+	private const TAG_MAX_FUEL_TIME = "FuelTotal";
+	private const TAG_REMAINING_FUEL_TIME = "Fuel";
+	private const TAG_REMAINING_FUEL_TIME_PE = "FuelAmount";
 
 	private BrewingStandInventory $inventory;
 
@@ -137,10 +137,6 @@ class BrewingStand extends Spawnable implements Container, Nameable{
 		$this->maxFuelTime = $this->remainingFuelTime = $ev->getFuelTime();
 	}
 
-	/**
-	 * @return BrewingRecipe[]
-	 * @phpstan-return array<int, BrewingRecipe>
-	 */
 	private function getBrewableRecipes() : array{
 		$ingredient = $this->inventory->getItem(BrewingStandInventory::SLOT_INGREDIENT);
 		if($ingredient->isNull()){

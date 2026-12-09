@@ -30,12 +30,6 @@ use pocketmine\world\utils\SubChunkExplorerStatus;
 use function max;
 
 class BlockLightUpdate extends LightUpdate{
-	/**
-	 * @param int[] $lightFilters
-	 * @param int[] $lightEmitters
-	 * @phpstan-param array<int, int> $lightFilters
-	 * @phpstan-param array<int, int> $lightEmitters
-	 */
 	public function __construct(
 		SubChunkExplorer $subChunkExplorer,
 		array $lightFilters,

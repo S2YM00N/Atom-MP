@@ -29,10 +29,6 @@ use pocketmine\event\Event;
 use pocketmine\lang\Translatable;
 use pocketmine\network\mcpe\NetworkSession;
 
-/**
- * Called when a player connects with a username or UUID that is already used by another player on the server.
- * If cancelled, the newly connecting session will be disconnected; otherwise, the existing player will be disconnected.
- */
 class PlayerDuplicateLoginEvent extends Event implements Cancellable{
 	use CancellableTrait;
 	use PlayerDisconnectEventTrait;

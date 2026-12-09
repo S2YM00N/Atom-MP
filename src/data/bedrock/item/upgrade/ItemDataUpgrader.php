@@ -39,7 +39,7 @@ use pocketmine\utils\Binary;
 use function array_map;
 
 final class ItemDataUpgrader{
-	private const TAG_LEGACY_ID = "id";  
+	private const TAG_LEGACY_ID = "id";
 
 	public function __construct(
 		private ItemIdMetaUpgrader $idMetaUpgrader,
@@ -50,14 +50,6 @@ final class ItemDataUpgrader{
 		private BlockStateDictionary $blockStateDictionary
 	){}
 
-	/**
-	 * This function replaces the legacy ItemFactory::get().
-	 *
-	 * Unlike ItemFactory::get(), it returns a SavedItemStackData which you can do with as you please.
-	 * If you want to deserialize it into a PocketMine-MP itemstack, pass it to the ItemDeserializer.
-	 *
-	 * @see ItemDataUpgrader::upgradeItemTypeDataInt()
-	 */
 	public function upgradeItemTypeDataString(string $rawNameId, int $meta, int $count, ?CompoundTag $nbt) : SavedItemStackData{
 		if(($r12BlockId = $this->r12ItemIdToBlockIdMap->itemIdToBlockId($rawNameId)) !== null){
 			try{
@@ -66,13 +58,10 @@ final class ItemDataUpgrader{
 				throw new SavedDataLoadingException("Failed to deserialize blockstate for legacy blockitem: " . $e->getMessage(), 0, $e);
 			}
 		}else{
-			 
 			$blockStateData = null;
 		}
 
 		[$newNameId, $newMeta] = $this->idMetaUpgrader->upgrade($rawNameId, $meta);
-
-		 
 
 		return new SavedItemStackData(
 			new SavedItemData($newNameId, $newMeta, $blockStateData, $nbt),
@@ -84,14 +73,7 @@ final class ItemDataUpgrader{
 		);
 	}
 
-	/**
-	 * This function replaces the legacy ItemFactory::get().
-	 *
-	 * @throws SavedDataLoadingException if the legacy numeric ID doesn't map to a string ID
-	 */
 	public function upgradeItemTypeDataInt(int $legacyNumericId, int $meta, int $count, ?CompoundTag $nbt) : SavedItemStackData{
-		 
-		 
 		$rawNameId = $this->legacyIntToStringIdMap->legacyToString($legacyNumericId);
 		if($rawNameId === null){
 			throw new SavedDataLoadingException("Unmapped legacy item ID $legacyNumericId");
@@ -99,20 +81,11 @@ final class ItemDataUpgrader{
 		return $this->upgradeItemTypeDataString($rawNameId, $meta, $count, $nbt);
 	}
 
-	/**
-	 * @throws SavedDataLoadingException
-	 */
 	private function upgradeItemTypeNbt(CompoundTag $tag) : ?SavedItemData{
 		if(($nameIdTag = $tag->getTag(SavedItemData::TAG_NAME)) instanceof StringTag){
-			 
-
 			$rawNameId = $nameIdTag->getValue();
 		}elseif(($idTag = $tag->getTag(self::TAG_LEGACY_ID)) instanceof ShortTag){
-			 
-
 			if($idTag->getValue() === 0){
-				 
-				 
 				return null;
 			}
 			$rawNameId = $this->legacyIntToStringIdMap->legacyToString($idTag->getValue());
@@ -120,8 +93,6 @@ final class ItemDataUpgrader{
 				throw new SavedDataLoadingException("Legacy item ID " . $idTag->getValue() . " doesn't map to any modern string ID");
 			}
 		}elseif($idTag instanceof StringTag){
-			 
-
 			$rawNameId = $idTag->getValue();
 		}else{
 			throw new SavedDataLoadingException("Item stack data should have either a name ID or a legacy ID");
@@ -137,20 +108,17 @@ final class ItemDataUpgrader{
 				throw new SavedDataLoadingException("Failed to deserialize blockstate for blockitem: " . $e->getMessage(), 0, $e);
 			}
 		}elseif(($r12BlockId = $this->r12ItemIdToBlockIdMap->itemIdToBlockId($rawNameId)) !== null){
-			 
 			try{
 				$blockStateData = $this->blockDataUpgrader->upgradeStringIdMeta($r12BlockId, $meta);
 			}catch(BlockStateDeserializeException $e){
 				throw new SavedDataLoadingException("Failed to deserialize blockstate for legacy blockitem: " . $e->getMessage(), 0, $e);
 			}
 		}else{
-			 
 			$blockStateData = null;
 		}
 
 		[$newNameId, $newMeta] = $this->idMetaUpgrader->upgrade($rawNameId, $meta);
 
-		 
 		if($blockStateData === null && ($blockId = $this->blockItemIdMap->lookupBlockId($newNameId)) !== null){
 			$networkRuntimeId = $this->blockStateDictionary->lookupStateIdFromIdMeta($blockId, 0);
 
@@ -161,26 +129,17 @@ final class ItemDataUpgrader{
 			$blockStateData = $this->blockStateDictionary->generateDataFromStateId($networkRuntimeId);
 		}
 
-		 
-		 
-
 		return new SavedItemData($newNameId, $newMeta, $blockStateData, $tag->getCompoundTag(SavedItemData::TAG_TAG));
 	}
 
-	/**
-	 * @throws SavedDataLoadingException
-	 */
 	public function upgradeItemStackNbt(CompoundTag $tag) : ?SavedItemStackData{
 		$savedItemData = $this->upgradeItemTypeNbt($tag);
 		if($savedItemData === null){
-			 
 			return null;
 		}
 		try{
-			 
 			$count = Binary::unsignByte($tag->getByte(SavedItemStackData::TAG_COUNT));
 
-			 
 			$slot = ($slotTag = $tag->getTag(SavedItemStackData::TAG_SLOT)) instanceof ByteTag ? Binary::unsignByte($slotTag->getValue()) : null;
 			$wasPickedUp = ($wasPickedUpTag = $tag->getTag(SavedItemStackData::TAG_WAS_PICKED_UP)) instanceof ByteTag ? $wasPickedUpTag->getValue() : null;
 			$canPlaceOnList = $tag->getListTag(SavedItemStackData::TAG_CAN_PLACE_ON, StringTag::class);

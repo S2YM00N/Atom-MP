@@ -28,7 +28,6 @@ use pocketmine\network\mcpe\protocol\ActorEventPacket;
 use pocketmine\network\mcpe\protocol\types\ActorEvent;
 
 class ArrowShakeAnimation implements Animation{
-
 	public function __construct(
 		private Arrow $arrow,
 		private int $durationInTicks

@@ -33,10 +33,6 @@ use pocketmine\YmlServerProperties;
 use function strtolower;
 
 final class SessionStartPacketHandler extends PacketHandler{
-
-	/**
-	 * @phpstan-param \Closure() : void $onSuccess
-	 */
 	public function __construct(
 		private Server $server,
 		private NetworkSession $session,
@@ -57,7 +53,6 @@ final class SessionStartPacketHandler extends PacketHandler{
 			default => SCTPRecoveryProfile::DEFAULT
 		};
 
-		 
 		$this->session->sendDataPacket(NetworkSettingsPacket::create(
 			NetworkSettingsPacket::COMPRESS_EVERYTHING,
 			$this->session->getCompressor()->getNetworkType(),

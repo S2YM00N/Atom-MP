@@ -24,7 +24,6 @@ use const DIRECTORY_SEPARATOR;
 use const PATHINFO_FILENAME;
 
 final class PluginControl{
-
 	public static function handle(CommandSender $sender, string $action, string $name, string $label) : void{
 		$p = AtomGuard::getInstance()?->msg("prefix") ?? "§3§lAtom-MP§r §8» §7";
 		if($name === ""){
@@ -128,7 +127,6 @@ final class PluginControl{
 		if($entries === false){
 			return null;
 		}
-		/** @var PluginLoader[] $loaders */
 		$loaders = [new PharPluginLoader($server->getLoader()), new ScriptPluginLoader()];
 		$byFile = null;
 		foreach($entries as $entry){

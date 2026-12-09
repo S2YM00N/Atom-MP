@@ -30,16 +30,11 @@ use function addcslashes;
 use function implode;
 use function rtrim;
 
-/**
- * @internal
- */
 final class ServerPongData{
-
 	private const SERVER_NAME_FLAG_TRUE = "1";
 	private const SERVER_NAME_FLAG_FALSE = "0";
 
 	private function __construct(){
-		 
 	}
 
 	public static function build(Server $server, string $name, int $serverId) : string{
@@ -62,13 +57,13 @@ final class ServerPongData{
 					GameMode::ADVENTURE => "Adventure",
 					default => "Creative"
 				},
-				self::SERVER_NAME_FLAG_TRUE,  
+				self::SERVER_NAME_FLAG_TRUE,
 				(string) $server->getPort(),
 				(string) $server->getPortV6(),
-				self::SERVER_NAME_FLAG_FALSE,  
-				 
+				self::SERVER_NAME_FLAG_FALSE,
+
 				($isOnline = $server->getOnlineMode()) ? self::SERVER_NAME_FLAG_TRUE : self::SERVER_NAME_FLAG_FALSE,
-				 
+
 				!$isOnline ? self::SERVER_NAME_FLAG_TRUE : self::SERVER_NAME_FLAG_FALSE,
 			]) . ";";
 	}

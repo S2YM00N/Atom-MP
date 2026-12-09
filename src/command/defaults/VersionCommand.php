@@ -42,7 +42,6 @@ use function substr;
 use const PHP_VERSION;
 
 class VersionCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"version",

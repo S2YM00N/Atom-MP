@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace pocketmine\block;
 
 final class TintedGlass extends Transparent{
-
 	public function getLightFilter() : int{
 		return 15;
 	}

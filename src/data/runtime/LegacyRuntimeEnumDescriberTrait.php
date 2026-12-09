@@ -23,11 +23,6 @@ declare(strict_types=1);
 
 namespace pocketmine\data\runtime;
 
-/**
- * Provides backwards-compatible shims for the old codegen'd enum describer methods.
- * This is kept for plugin backwards compatibility, but these functions should not be used in new code.
- * @deprecated
- */
 trait LegacyRuntimeEnumDescriberTrait{
 	abstract protected function enum(\UnitEnum &$case) : void;
 

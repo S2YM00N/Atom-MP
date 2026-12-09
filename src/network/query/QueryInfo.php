@@ -41,9 +41,7 @@ final class QueryInfo{
 
 	private string $serverName;
 	private bool $listPlugins;
-	/** @var Plugin[] */
 	private array $plugins;
-	/** @var string[] */
 	private array $players;
 
 	private string $gametype;
@@ -56,10 +54,6 @@ final class QueryInfo{
 	private int $port;
 	private string $ip;
 
-	/**
-	 * @var string[]
-	 * @phpstan-var array<string, string>
-	 */
 	private array $extraData = [];
 
 	private ?string $longQueryCache = null;
@@ -81,7 +75,6 @@ final class QueryInfo{
 		$this->whitelist = $server->hasWhitelist() ? "on" : "off";
 		$this->port = $server->getPort();
 		$this->ip = $server->getIp();
-
 	}
 
 	private function destroyCache() : void{
@@ -107,32 +100,20 @@ final class QueryInfo{
 		$this->destroyCache();
 	}
 
-	/**
-	 * @return Plugin[]
-	 */
 	public function getPlugins() : array{
 		return $this->plugins;
 	}
 
-	/**
-	 * @param Plugin[] $plugins
-	 */
 	public function setPlugins(array $plugins) : void{
 		Utils::validateArrayValueType($plugins, function(Plugin $_) : void{});
 		$this->plugins = $plugins;
 		$this->destroyCache();
 	}
 
-	/**
-	 * @return string[]
-	 */
 	public function getPlayerList() : array{
 		return $this->players;
 	}
 
-	/**
-	 * @param string[] $players
-	 */
 	public function setPlayerList(array $players) : void{
 		Utils::validateArrayValueType($players, function(string $_) : void{});
 		$this->players = $players;
@@ -166,21 +147,10 @@ final class QueryInfo{
 		$this->destroyCache();
 	}
 
-	/**
-	 * Returns the extra Query data in key => value form
-	 *
-	 * @return string[]
-	 * @phpstan-return array<string, string>
-	 */
 	public function getExtraData() : array{
 		return $this->extraData;
 	}
 
-	/**
-	 * @param string[] $extraData
-	 *
-	 * @phpstan-param array<string, string> $extraData
-	 */
 	public function setExtraData(array $extraData) : void{
 		$this->extraData = $extraData;
 		$this->destroyCache();

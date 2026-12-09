@@ -36,16 +36,9 @@ use function is_string;
 use function spl_object_id;
 use function strlen;
 
-/**
- * This class is used by the current MCPE protocol system to store cached chunk packets for fast resending.
- */
 class ChunkCache implements ChunkListener{
-	/** @var self[][] */
 	private static array $instances = [];
 
-	/**
-	 * Fetches the ChunkCache instance for the given world. This lazily creates cache systems as needed.
-	 */
 	public static function getInstance(World $world, Compressor $compressor) : self{
 		$worldId = spl_object_id($world);
 		$compressorId = spl_object_id($compressor);
@@ -71,7 +64,6 @@ class ChunkCache implements ChunkListener{
 			foreach($compressorMap as $chunkCache){
 				foreach($chunkCache->caches as $chunkHash => $promise){
 					if(is_string($promise)){
-						 
 						unset($chunkCache->caches[$chunkHash]);
 					}
 				}
@@ -79,18 +71,11 @@ class ChunkCache implements ChunkListener{
 		}
 	}
 
-	/**
-	 * @var CompressBatchPromise[]|string[]
-	 * @phpstan-var array<int, CompressBatchPromise|string>
-	 */
 	private array $caches = [];
 
 	private int $hits = 0;
 	private int $misses = 0;
 
-	/**
-	 * @phpstan-param DimensionIds::* $dimensionId
-	 */
 	private function __construct(
 		private World $world,
 		private Compressor $compressor,
@@ -121,7 +106,6 @@ class ChunkCache implements ChunkListener{
 			);
 			$this->caches[$chunkHash] = $promise;
 			$promise->onResolve(function(CompressBatchPromise $promise) use ($chunkHash) : void{
-				 
 				if(($this->caches[$chunkHash] ?? null) === $promise){
 					$this->caches[$chunkHash] = $promise->getResult();
 				}
@@ -133,11 +117,6 @@ class ChunkCache implements ChunkListener{
 		}
 	}
 
-	/**
-	 * Requests asynchronous preparation of the chunk at the given coordinates.
-	 *
-	 * @return CompressBatchPromise|string Compressed chunk packet, or a promise for one to be resolved asynchronously.
-	 */
 	public function request(int $chunkX, int $chunkZ) : CompressBatchPromise|string{
 		$chunkHash = World::chunkHash($chunkX, $chunkZ);
 		if(isset($this->caches[$chunkHash])){
@@ -156,61 +135,40 @@ class ChunkCache implements ChunkListener{
 		return $existing !== null;
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	private function destroyOrRestart(int $chunkX, int $chunkZ) : void{
 		$chunkPosHash = World::chunkHash($chunkX, $chunkZ);
 		$cache = $this->caches[$chunkPosHash] ?? null;
 		if($cache !== null){
 			if(!is_string($cache)){
-				 
 				$cache->cancel();
 				unset($this->caches[$chunkPosHash]);
 
 				$this->prepareChunkAsync($chunkX, $chunkZ, $chunkPosHash)->onResolve(...$cache->getResolveCallbacks());
 			}else{
-				 
 				$this->destroy($chunkX, $chunkZ);
 			}
 		}
 	}
 
 	use ChunkListenerNoOpTrait {
-		 
 		onChunkChanged as private;
 		onBlockChanged as private;
 		onChunkUnloaded as private;
 	}
 
-	/**
-	 * @see ChunkListener::onChunkChanged()
-	 */
 	public function onChunkChanged(int $chunkX, int $chunkZ, Chunk $chunk) : void{
 		$this->destroyOrRestart($chunkX, $chunkZ);
 	}
 
-	/**
-	 * @see ChunkListener::onBlockChanged()
-	 */
 	public function onBlockChanged(Vector3 $block) : void{
-		 
-		 
 		$this->destroy($block->getFloorX() >> Chunk::COORD_BIT_SIZE, $block->getFloorZ() >> Chunk::COORD_BIT_SIZE);
 	}
 
-	/**
-	 * @see ChunkListener::onChunkUnloaded()
-	 */
 	public function onChunkUnloaded(int $chunkX, int $chunkZ, Chunk $chunk) : void{
 		$this->destroy($chunkX, $chunkZ);
 		$this->world->unregisterChunkListener($this, $chunkX, $chunkZ);
 	}
 
-	/**
-	 * Returns the number of bytes occupied by the cache data in this cache. This does not include the size of any
-	 * promises referenced by the cache.
-	 */
 	public function calculateCacheSize() : int{
 		$result = 0;
 		foreach($this->caches as $cache){
@@ -221,9 +179,6 @@ class ChunkCache implements ChunkListener{
 		return $result;
 	}
 
-	/**
-	 * Returns the percentage of requests to the cache which resulted in a cache hit.
-	 */
 	public function getHitPercentage() : float{
 		$total = $this->hits + $this->misses;
 		return $total > 0 ? $this->hits / $total : 0.0;

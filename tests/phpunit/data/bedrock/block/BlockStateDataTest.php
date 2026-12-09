@@ -32,7 +32,6 @@ use const PHP_INT_MAX;
 use const pocketmine\BEDROCK_BLOCK_UPGRADE_SCHEMA_PATH;
 
 final class BlockStateDataTest extends TestCase{
-
 	public function testCurrentVersion() : void{
 		foreach(BlockStateUpgradeSchemaUtils::loadSchemas(
 			Path::join(BEDROCK_BLOCK_UPGRADE_SCHEMA_PATH, 'nbt_upgrade_schema'),

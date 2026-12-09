@@ -31,17 +31,12 @@ use function array_map;
 use function count;
 
 final class SavedItemStackData{
-
 	public const TAG_COUNT = "Count";
 	public const TAG_SLOT = "Slot";
 	public const TAG_WAS_PICKED_UP = "WasPickedUp";
 	public const TAG_CAN_PLACE_ON = "CanPlaceOn";
 	public const TAG_CAN_DESTROY = "CanDestroy";
 
-	/**
-	 * @param string[] $canPlaceOn
-	 * @param string[] $canDestroy
-	 */
 	public function __construct(
 		private SavedItemData $typeData,
 		private int $count,
@@ -59,10 +54,8 @@ final class SavedItemStackData{
 
 	public function getWasPickedUp() : ?bool{ return $this->wasPickedUp; }
 
-	/** @return string[] */
 	public function getCanPlaceOn() : array{ return $this->canPlaceOn; }
 
-	/** @return string[] */
 	public function getCanDestroy() : array{ return $this->canDestroy; }
 
 	public function toNbt() : CompoundTag{

@@ -29,9 +29,6 @@ use pocketmine\item\Item;
 use pocketmine\math\Vector3;
 use pocketmine\player\Player;
 
-/**
- * Called when a player uses its held item, for example when throwing a projectile.
- */
 class PlayerItemUseEvent extends PlayerEvent implements Cancellable{
 	use CancellableTrait;
 
@@ -43,16 +40,10 @@ class PlayerItemUseEvent extends PlayerEvent implements Cancellable{
 		$this->player = $player;
 	}
 
-	/**
-	 * Returns the item used.
-	 */
 	public function getItem() : Item{
 		return clone $this->item;
 	}
 
-	/**
-	 * Returns the direction the player is aiming when activating this item. Used for projectile direction.
-	 */
 	public function getDirectionVector() : Vector3{
 		return $this->directionVector;
 	}

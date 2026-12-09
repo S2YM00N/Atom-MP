@@ -27,12 +27,8 @@ use pocketmine\block\utils\MushroomBlockType;
 use pocketmine\data\bedrock\block\convert\property\ValueMappings;
 use pocketmine\utils\SingletonTrait;
 
-/**
- * @deprecated
- */
 final class MushroomBlockTypeIdMap{
 	use SingletonTrait;
-	/** @phpstan-use IntSaveIdMapTrait<MushroomBlockType> */
 	use IntSaveIdMapTrait;
 
 	public function __construct(){

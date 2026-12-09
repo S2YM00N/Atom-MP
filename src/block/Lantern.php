@@ -34,7 +34,7 @@ use pocketmine\player\Player;
 use pocketmine\world\BlockTransaction;
 
 class Lantern extends Transparent{
-	private int $lightLevel;  
+	private int $lightLevel;
 
 	protected bool $hanging = false;
 
@@ -49,7 +49,6 @@ class Lantern extends Transparent{
 
 	public function isHanging() : bool{ return $this->hanging; }
 
-	/** @return $this */
 	public function setHanging(bool $hanging) : self{
 		$this->hanging = $hanging;
 		return $this;

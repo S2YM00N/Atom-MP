@@ -25,11 +25,7 @@ namespace pocketmine\event\player;
 
 use pocketmine\player\Player;
 
-/**
- * Called after a player is sent a chunk as part of their view radius.
- */
 final class PlayerPostChunkSendEvent extends PlayerEvent{
-
 	public function __construct(
 		Player $player,
 		private int $chunkX,

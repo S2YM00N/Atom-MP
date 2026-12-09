@@ -27,7 +27,6 @@ use function define;
 use function defined;
 use function dirname;
 
- 
 if(defined('pocketmine\_CORE_CONSTANTS_INCLUDED')){
 	return;
 }

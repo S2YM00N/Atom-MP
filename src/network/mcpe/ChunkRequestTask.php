@@ -44,15 +44,10 @@ class ChunkRequestTask extends AsyncTask{
 	protected string $chunk;
 	protected int $chunkX;
 	protected int $chunkZ;
-	/** @phpstan-var DimensionIds::* */
 	private int $dimensionId;
-	/** @phpstan-var NonThreadSafeValue<Compressor> */
 	protected NonThreadSafeValue $compressor;
 	private string $tiles;
 
-	/**
-	 * @phpstan-param DimensionIds::* $dimensionId
-	 */
 	public function __construct(int $chunkX, int $chunkZ, int $dimensionId, Chunk $chunk, CompressBatchPromise $promise, Compressor $compressor){
 		$this->compressor = new NonThreadSafeValue($compressor);
 
@@ -82,7 +77,7 @@ class ChunkRequestTask extends AsyncTask{
 			false,
 			[],
 			$payload,
-			false  
+			false
 		)]);
 
 		$compressor = $this->compressor->deserialize();
@@ -90,7 +85,6 @@ class ChunkRequestTask extends AsyncTask{
 	}
 
 	public function onCompletion() : void{
-		/** @var CompressBatchPromise $promise */
 		$promise = $this->fetchLocal(self::TLS_KEY_PROMISE);
 		$promise->resolve($this->getResult());
 	}

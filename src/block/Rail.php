@@ -31,7 +31,6 @@ use function array_keys;
 use function implode;
 
 class Rail extends BaseRail{
-
 	private int $railShape = BlockLegacyMetadata::RAIL_STRAIGHT_NORTH_SOUTH;
 
 	protected function describeBlockOnlyState(RuntimeDataDescriber $w) : void{
@@ -71,7 +70,6 @@ class Rail extends BaseRail{
 
 	public function getShape() : int{ return $this->railShape; }
 
-	/** @return $this */
 	public function setShape(int $shape) : self{
 		if(!isset(RailConnectionInfo::CONNECTIONS[$shape]) && !isset(RailConnectionInfo::CURVE_CONNECTIONS[$shape])){
 			throw new \InvalidArgumentException("Invalid shape, must be one of " . implode(", ", [...array_keys(RailConnectionInfo::CONNECTIONS), ...array_keys(RailConnectionInfo::CURVE_CONNECTIONS)]));

@@ -34,7 +34,6 @@ use function count;
 use function min;
 
 class EnchantingTransaction extends InventoryTransaction{
-
 	private ?Item $inputItem = null;
 	private ?Item $outputItem = null;
 
@@ -68,8 +67,6 @@ class EnchantingTransaction extends InventoryTransaction{
 		if($xpLevel < $requiredXpLevel){
 			throw new TransactionValidationException("Player's XP level $xpLevel is less than the required XP level $requiredXpLevel");
 		}
-		 
-		 
 	}
 
 	public function validate() : void{
@@ -77,9 +74,7 @@ class EnchantingTransaction extends InventoryTransaction{
 			throw new TransactionValidationException("Transaction must have at least one action to be executable");
 		}
 
-		/** @var Item[] $inputs */
 		$inputs = [];
-		/** @var Item[] $outputs */
 		$outputs = [];
 		$this->matchItems($outputs, $inputs);
 
@@ -115,8 +110,6 @@ class EnchantingTransaction extends InventoryTransaction{
 		parent::execute();
 
 		if($this->source->hasFiniteResources()){
-			 
-			 
 			$this->source->getXpManager()->subtractXpLevels(min($this->cost, $this->source->getXpManager()->getXpLevel()));
 		}
 		$this->source->regenerateEnchantmentSeed();

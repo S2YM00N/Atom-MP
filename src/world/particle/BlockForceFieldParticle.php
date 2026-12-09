@@ -28,7 +28,6 @@ use pocketmine\network\mcpe\protocol\LevelEventPacket;
 use pocketmine\network\mcpe\protocol\types\ParticleIds;
 
 class BlockForceFieldParticle implements Particle{
-	 
 	public function __construct(private int $data = 0){}
 
 	public function encode(Vector3 $pos) : array{

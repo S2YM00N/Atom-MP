@@ -27,12 +27,11 @@ use pocketmine\color\Color;
 use pocketmine\lang\Translatable;
 
 abstract class InstantEffect extends Effect{
-
 	public function __construct(Translatable|string $name, Color $color, bool $bad = false, bool $hasBubbles = true){
 		parent::__construct($name, $color, $bad, 1, $hasBubbles);
 	}
 
 	public function getApplyInterval(EffectInstance $instance) : int{
-		return 1;  
+		return 1;
 	}
 }

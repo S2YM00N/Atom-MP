@@ -28,7 +28,6 @@ use pocketmine\network\mcpe\protocol\ActorEventPacket;
 use pocketmine\network\mcpe\protocol\types\ActorEvent;
 
 final class RespawnAnimation implements Animation{
-
 	public function __construct(private Living $entity){}
 
 	public function encode() : array{

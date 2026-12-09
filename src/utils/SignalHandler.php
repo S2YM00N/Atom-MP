@@ -35,12 +35,8 @@ use const SIGINT;
 use const SIGTERM;
 
 final class SignalHandler{
-	/** @phpstan-var (\Closure(int) : void)|null */
 	private ?\Closure $interruptCallback = null;
 
-	/**
-	 * @phpstan-param \Closure() : void $interruptCallback
-	 */
 	public function __construct(\Closure $interruptCallback){
 		if(function_exists('sapi_windows_set_ctrl_handler')){
 			sapi_windows_set_ctrl_handler($this->interruptCallback = function(int $signo) use ($interruptCallback) : void{
@@ -58,7 +54,6 @@ final class SignalHandler{
 			}
 			pcntl_async_signals(true);
 		}else{
-			 
 		}
 	}
 

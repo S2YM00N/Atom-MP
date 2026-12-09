@@ -28,7 +28,6 @@ use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 
 class Cobweb extends Flowable{
-
 	public function hasEntityCollision() : bool{
 		return true;
 	}

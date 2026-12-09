@@ -48,7 +48,6 @@ class DeathPacketHandler extends PacketHandler{
 			$this->player->getId()
 		));
 
-		/** @var string[] $parameters */
 		$parameters = [];
 		if($this->deathMessage instanceof Translatable){
 			$language = $this->player->getLanguage();

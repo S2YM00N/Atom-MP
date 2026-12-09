@@ -33,7 +33,6 @@ use pocketmine\world\sound\BucketFillLavaSound;
 use pocketmine\world\sound\Sound;
 
 class Lava extends Liquid{
-
 	public function getLightLevel() : int{
 		return 15;
 	}
@@ -51,12 +50,9 @@ class Lava extends Liquid{
 	}
 
 	public function getFlowDecayPerBlock() : int{
-		return 2;  
+		return 2;
 	}
 
-	/**
-	 * @phpstan-return \Generator<int, Block, void, void>
-	 */
 	private function getAdjacentBlocksExceptDown() : \Generator{
 		foreach(Facing::ALL as $side){
 			if($side === Facing::DOWN){
@@ -106,7 +102,6 @@ class Lava extends Liquid{
 		$ev = new EntityDamageByBlockEvent($this, $entity, EntityDamageEvent::CAUSE_LAVA, 4);
 		$entity->attack($ev);
 
-		 
 		$ev = new EntityCombustByBlockEvent($this, $entity, 8);
 		$ev->call();
 		if(!$ev->isCancelled()){

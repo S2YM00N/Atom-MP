@@ -45,14 +45,13 @@ class Fire extends BaseFire implements Ageable, HorizontalConnectable{
 
 	private const CONNECTION_FACES = [Facing::UP, Facing::NORTH, Facing::SOUTH, Facing::WEST, Facing::EAST];
 
-	/** @var int[] facing => facing */
 	protected array $connections = [];
 	protected bool $connectedUp = false;
 
 	protected function describeBlockOnlyState(RuntimeDataDescriber $w) : void{
 		$w->boundedIntAuto(0, self::MAX_AGE, $this->age);
 		$w->horizontalFacingFlags($this->connections);
-		 
+
 		$w->bool($this->connectedUp);
 	}
 
@@ -60,16 +59,10 @@ class Fire extends BaseFire implements Ageable, HorizontalConnectable{
 		return 1;
 	}
 
-	/**
-	 * @param int $facing any of Facing::ALL except DOWN
-	 */
 	public function isConnectedAt(int $facing) : bool{
 		return isset($this->connections[$facing]) || ($facing === Facing::UP && $this->connectedUp);
 	}
 
-	/**
-	 * @param int $facing any of Facing::ALL except DOWN
-	 */
 	public function setConnectedAt(int $facing, bool $connected) : void{
 		Facing::validate($facing);
 		if($facing === Facing::DOWN){
@@ -130,9 +123,8 @@ class Fire extends BaseFire implements Ageable, HorizontalConnectable{
 		$canSpread = true;
 
 		if(!$down->burnsForever()){
-			 
 			if($this->age === self::MAX_AGE){
-				if(!$down->isFlammable() && mt_rand(0, 3) === 3){  
+				if(!$down->isFlammable() && mt_rand(0, 3) === 3){
 					$canSpread = false;
 					$result = VanillaBlocks::AIR();
 				}
@@ -172,13 +164,10 @@ class Fire extends BaseFire implements Ageable, HorizontalConnectable{
 	}
 
 	private function burnBlocksAround() : void{
-		 
-
 		foreach($this->getHorizontalSides() as $side){
 			$this->burnBlock($side, 300);
 		}
 
-		 
 		$this->burnBlock($this->getSide(Facing::UP), 350);
 		$this->burnBlock($this->getSide(Facing::DOWN), 350);
 	}
@@ -197,7 +186,7 @@ class Fire extends BaseFire implements Ageable, HorizontalConnectable{
 				$world = $this->position->getWorld();
 				if($world->getBlock($block->position)->isSameState($block)){
 					$spreadedFire = false;
-					if(mt_rand(0, $this->age + 9) < 5){  
+					if(mt_rand(0, $this->age + 9) < 5){
 						$spreadedFire = $this->spreadBlock($block, $this->createSpreadState());
 					}
 					if(!$spreadedFire){
@@ -218,7 +207,7 @@ class Fire extends BaseFire implements Ageable, HorizontalConnectable{
 			if($targetY < World::Y_MIN || $targetY >= World::Y_MAX){
 				continue;
 			}
-			 
+
 			$randomBound = 100 + ($y > 1 ? ($y - 1) * 100 : 0);
 
 			for($z = -1; $z <= 1; ++$z){
@@ -240,8 +229,6 @@ class Fire extends BaseFire implements Ageable, HorizontalConnectable{
 						continue;
 					}
 
-					 
-
 					$encouragement = 0;
 					foreach($block->position->sides() as $vector3){
 						if($world->isInWorld($vector3->x, $vector3->y, $vector3->z)){
@@ -254,7 +241,6 @@ class Fire extends BaseFire implements Ageable, HorizontalConnectable{
 					}
 
 					$maxChance = intdiv($encouragement + 40 + $difficultyChanceIncrease, $ageDivisor);
-					 
 
 					if($maxChance > 0 && mt_rand(0, $randomBound - 1) <= $maxChance){
 						$this->spreadBlock($block, $this->createSpreadState());
@@ -267,7 +253,7 @@ class Fire extends BaseFire implements Ageable, HorizontalConnectable{
 	private function createSpreadState() : Fire{
 		$fire = clone $this;
 		$fire->age = min(self::MAX_AGE, $this->age + (mt_rand(0, 4) >> 2));
-		 
+
 		$fire->connections = [];
 		$fire->connectedUp = false;
 		return $fire;

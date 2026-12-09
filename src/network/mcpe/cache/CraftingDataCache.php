@@ -49,16 +49,8 @@ use function spl_object_id;
 final class CraftingDataCache{
 	use SingletonTrait;
 
-	/**
-	 * @var CraftingDataPacket[]
-	 * @phpstan-var array<int, CraftingDataPacket>
-	 */
 	private array $caches = [];
 
-	/**
-	 * The client doesn't like recipes with ID 0 (as of 1.21.100) and complains about them in the content log
-	 * This doesn't actually affect the function of the recipe, but it is annoying, so this offset fixes it
-	 */
 	public const RECIPE_ID_OFFSET = 1;
 
 	public function getCache(CraftingManager $manager) : CraftingDataPacket{
@@ -75,9 +67,6 @@ final class CraftingDataCache{
 		return $this->caches[$id];
 	}
 
-	/**
-	 * Rebuilds the cached CraftingDataPacket.
-	 */
 	private function buildCraftingDataCache(CraftingManager $manager) : CraftingDataPacket{
 		Timings::$craftingDataCacheRebuild->startTiming();
 
@@ -90,7 +79,6 @@ final class CraftingDataCache{
 		$shapedRecipes = [];
 
 		foreach($manager->getCraftingRecipeIndex() as $index => $recipe){
-			 
 			$recipeNetId = $index + self::RECIPE_ID_OFFSET;
 			if($recipe instanceof ShapelessRecipe){
 				$typeTag = match($recipe->getType()){
@@ -131,7 +119,6 @@ final class CraftingDataCache{
 					$recipeNetId,
 				);
 			}else{
-				 
 			}
 		}
 
@@ -153,7 +140,7 @@ final class CraftingDataCache{
 					$typeTag,
 					50,
 					$noUnlockingRequirement,
-					$recipeNetId  
+					$recipeNetId
 				);
 			}
 		}

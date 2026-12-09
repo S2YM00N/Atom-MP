@@ -33,10 +33,6 @@ use pocketmine\world\sound\ArmorEquipIronSound;
 use pocketmine\world\sound\ArmorEquipLeatherSound;
 use pocketmine\world\sound\ArmorEquipNetheriteSound;
 
-/**
- * @internal
- * @phpstan-extends RegistrySource<ArmorMaterial>
- */
 final class VanillaArmorMaterialsInputs extends RegistrySource{
 	public function getTargetClassName() : string{
 		return "VanillaArmorMaterials";

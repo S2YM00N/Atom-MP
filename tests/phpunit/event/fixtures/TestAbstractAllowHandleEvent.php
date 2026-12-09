@@ -29,5 +29,4 @@ use pocketmine\event\Event;
  * @allowHandle
  */
 abstract class TestAbstractAllowHandleEvent extends Event{
-
 }

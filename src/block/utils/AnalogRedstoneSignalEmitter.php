@@ -24,11 +24,7 @@ declare(strict_types=1);
 namespace pocketmine\block\utils;
 
 interface AnalogRedstoneSignalEmitter extends RedstoneSignalEmitter{
-
 	public function getOutputSignalStrength() : int;
 
-	/**
-	 * @return $this
-	 */
 	public function setOutputSignalStrength(int $signalStrength) : self;
 }

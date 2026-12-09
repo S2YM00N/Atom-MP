@@ -27,22 +27,10 @@ use pocketmine\inventory\Inventory;
 use pocketmine\network\mcpe\protocol\types\inventory\ItemStack;
 
 final class InventoryManagerEntry{
-	/**
-	 * @var ItemStack[]
-	 * @phpstan-var array<int, ItemStack>
-	 */
 	public array $predictions = [];
 
-	/**
-	 * @var ItemStackInfo[]
-	 * @phpstan-var array<int, ItemStackInfo>
-	 */
 	public array $itemStackInfos = [];
 
-	/**
-	 * @var ItemStack[]
-	 * @phpstan-var array<int, ItemStack>
-	 */
 	public array $pendingSyncs = [];
 
 	public function __construct(

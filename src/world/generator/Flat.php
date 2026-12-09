@@ -36,14 +36,10 @@ use function count;
 
 class Flat extends Generator{
 	private Chunk $chunk;
-	/** @var Populator[] */
 	private array $populators = [];
 
 	private FlatGeneratorOptions $options;
 
-	/**
-	 * @throws InvalidGeneratorOptionsException
-	 */
 	public function __construct(int $seed, string $preset){
 		parent::__construct($seed, $preset !== "" ? $preset : "2;bedrock,2xdirt,grass;1;");
 		$this->options = FlatGeneratorOptions::parsePreset($this->preset);
@@ -100,6 +96,5 @@ class Flat extends Generator{
 		foreach($this->populators as $populator){
 			$populator->populate($world, $chunkX, $chunkZ, $this->random);
 		}
-
 	}
 }

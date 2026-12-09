@@ -65,10 +65,8 @@ class UpdateCheckTask extends AsyncTask{
 	}
 
 	public function onCompletion() : void{
-		/** @var UpdateChecker $updater */
 		$updater = $this->fetchLocal(self::TLS_KEY_UPDATER);
 		if($this->hasResult()){
-			/** @phpstan-var array{tag: string, date: int, details_url: string, download_url: string, sha256: ?string} $result */
 			$result = $this->getResult();
 			$updater->checkUpdateCallback($result);
 		}else{

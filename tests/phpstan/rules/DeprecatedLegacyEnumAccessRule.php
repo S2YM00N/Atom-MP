@@ -31,17 +31,12 @@ use PHPStan\Rules\RuleErrorBuilder;
 use pocketmine\utils\LegacyEnumShimTrait;
 use function sprintf;
 
-/**
- * @phpstan-implements Rule<StaticCall>
- */
 final class DeprecatedLegacyEnumAccessRule implements Rule{
-
 	public function getNodeType() : string{
 		return StaticCall::class;
 	}
 
 	public function processNode(Node $node, Scope $scope) : array{
-		/** @var StaticCall $node */
 		if(!$node->name instanceof Node\Identifier){
 			return [];
 		}

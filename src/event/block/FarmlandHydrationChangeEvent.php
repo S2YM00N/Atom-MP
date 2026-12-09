@@ -28,9 +28,6 @@ use pocketmine\block\Farmland;
 use pocketmine\event\Cancellable;
 use pocketmine\event\CancellableTrait;
 
-/**
- * Called when farmland hydration is updated.
- */
 class FarmlandHydrationChangeEvent extends BlockEvent implements Cancellable{
 	use CancellableTrait;
 

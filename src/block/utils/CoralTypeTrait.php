@@ -30,7 +30,6 @@ trait CoralTypeTrait{
 	protected CoralType $coralType = CoralType::TUBE;
 	protected bool $dead = false;
 
-	/** @see Block::describeBlockItemState() */
 	public function describeBlockItemState(RuntimeDataDescriber $w) : void{
 		$w->enum($this->coralType);
 		$w->bool($this->dead);
@@ -38,7 +37,6 @@ trait CoralTypeTrait{
 
 	public function getCoralType() : CoralType{ return $this->coralType; }
 
-	/** @return $this */
 	public function setCoralType(CoralType $coralType) : self{
 		$this->coralType = $coralType;
 		return $this;
@@ -46,7 +44,6 @@ trait CoralTypeTrait{
 
 	public function isDead() : bool{ return $this->dead; }
 
-	/** @return $this */
 	public function setDead(bool $dead) : self{
 		$this->dead = $dead;
 		return $this;

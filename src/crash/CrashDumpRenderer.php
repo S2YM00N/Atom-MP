@@ -32,12 +32,7 @@ use function implode;
 use const PHP_EOL;
 
 final class CrashDumpRenderer{
-
-	/**
-	 * @param resource $fp
-	 */
 	public function __construct(private $fp, private CrashDumpData $data){
-
 	}
 
 	public function renderHumanReadable() : void{

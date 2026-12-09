@@ -26,7 +26,6 @@ namespace pocketmine\world\generator\executor;
 use pocketmine\scheduler\AsyncTask;
 
 class AsyncGeneratorRegisterTask extends AsyncTask{
-
 	public function __construct(
 		private readonly GeneratorExecutorSetupParameters $setupParameters,
 		private readonly int $contextId

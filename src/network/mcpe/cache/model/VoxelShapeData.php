@@ -23,31 +23,27 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\cache\model;
 
-/**
- * Model for loading a single voxel shape from JSON.
- */
 final class VoxelShapeData{
-	/** @required */
+	/**
+	 * @required
+	 */
 	public VoxelShapeCellsData $cells;
 
 	/**
 	 * @required
 	 * @var float[]
-	 * @phpstan-var list<float>
 	 */
 	public array $x;
 
 	/**
 	 * @required
 	 * @var float[]
-	 * @phpstan-var list<float>
 	 */
 	public array $y;
 
 	/**
 	 * @required
 	 * @var float[]
-	 * @phpstan-var list<float>
 	 */
 	public array $z;
 }

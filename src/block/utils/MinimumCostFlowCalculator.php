@@ -30,21 +30,13 @@ use function array_fill_keys;
 use function intdiv;
 use function min;
 
-/**
- * Calculates the path(s) of least resistance for liquid flow.
- */
 final class MinimumCostFlowCalculator{
-
 	private const CAN_FLOW_DOWN = 1;
 	private const CAN_FLOW = 0;
 	private const BLOCKED = -1;
 
-	/** @var int[] */
 	private array $flowCostVisited = [];
 
-	/**
-	 * @phpstan-param \Closure(Block) : bool $canFlowInto
-	 */
 	public function __construct(
 		private World $world,
 		private int $flowDecayPerBlock,
@@ -95,9 +87,6 @@ final class MinimumCostFlowCalculator{
 		return $cost;
 	}
 
-	/**
-	 * @return int[]
-	 */
 	public function getOptimalFlowDirections(int $originX, int $originY, int $originZ) : array{
 		$flowCost = array_fill_keys(Facing::HORIZONTAL, 1000);
 		$maxCost = intdiv(4, $this->flowDecayPerBlock);

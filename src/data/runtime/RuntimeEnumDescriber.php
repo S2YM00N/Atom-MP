@@ -23,13 +23,7 @@ declare(strict_types=1);
 
 namespace pocketmine\data\runtime;
 
-/**
- * Provides backwards-compatible shims for the old codegen'd enum describer methods.
- * This is kept for plugin backwards compatibility, but these functions should not be used in new code.
- * @deprecated
- */
 interface RuntimeEnumDescriber{
-
 	public function bellAttachmentType(\pocketmine\block\utils\BellAttachmentType &$value) : void;
 
 	public function copperOxidation(\pocketmine\block\utils\CopperOxidation &$value) : void;
@@ -57,5 +51,4 @@ interface RuntimeEnumDescriber{
 	public function slabType(\pocketmine\block\utils\SlabType &$value) : void;
 
 	public function suspiciousStewType(\pocketmine\item\SuspiciousStewType &$value) : void;
-
 }

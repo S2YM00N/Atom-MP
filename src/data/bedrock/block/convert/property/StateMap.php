@@ -23,31 +23,12 @@ declare(strict_types=1);
 
 namespace pocketmine\data\bedrock\block\convert\property;
 
-/**
- * @phpstan-template TValue
- * @phpstan-template TRaw of int|string
- */
 interface StateMap{
-
-	/**
-	 * @phpstan-return array<TRaw, TValue>
-	 */
 	public function getRawToValueMap() : array;
 
-	/**
-	 * @phpstan-param TValue $value
-	 * @phpstan-return TRaw
-	 */
 	public function valueToRaw(mixed $value) : int|string;
 
-	/**
-	 * @phpstan-param TRaw $raw
-	 * @phpstan-return TValue|null
-	 */
 	public function rawToValue(int|string $raw) : mixed;
 
-	/**
-	 * @phpstan-param TValue $value
-	 */
 	public function printableValue(mixed $value) : string;
 }

@@ -86,7 +86,6 @@ class FormatConverter{
 			Filesystem::recursiveUnlink($path);
 		}
 		if(!@rename($new->getPath(), $path)){
-			 
 			$this->logger->debug("Relocation of new world files to location failed, attempting copy and delete instead");
 			Filesystem::recursiveCopy($new->getPath(), $path);
 			Filesystem::recursiveUnlink($new->getPath());
@@ -105,8 +104,7 @@ class FormatConverter{
 			Filesystem::recursiveUnlink($convertedOutput);
 		}
 		$this->newProvider->generate($convertedOutput, $data->getName(), WorldCreationOptions::create()
-			 
-			 
+
 			->setGeneratorClass(GeneratorManager::getInstance()->getGenerator($data->getGenerator())?->getGeneratorClass() ?? Normal::class)
 			->setGeneratorOptions($data->getGeneratorOptions())
 			->setSeed($data->getSeed())
@@ -130,7 +128,6 @@ class FormatConverter{
 
 		$data->save();
 		$this->logger->info("Finished converting manifest");
-		 
 	}
 
 	private function convertTerrain(WritableWorldProvider $new) : void{

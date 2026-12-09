@@ -39,11 +39,8 @@ use const PREG_RECURSION_LIMIT_ERROR;
 use const PREG_SPLIT_DELIM_CAPTURE;
 use const PREG_SPLIT_NO_EMPTY;
 
-/**
- * Class used to handle Minecraft chat format, and convert it to other formats like HTML
- */
 abstract class TextFormat{
-	public const ESCAPE = "\xc2\xa7";  
+	public const ESCAPE = "\xc2\xa7";
 	public const EOL = "\n";
 
 	public const BLACK = TextFormat::ESCAPE . "0";
@@ -110,9 +107,7 @@ abstract class TextFormat{
 
 	public const OBFUSCATED = TextFormat::ESCAPE . "k";
 	public const BOLD = TextFormat::ESCAPE . "l";
-	/** @deprecated */
 	public const STRIKETHROUGH = "";
-	/** @deprecated */
 	public const UNDERLINE = "";
 	public const ITALIC = TextFormat::ESCAPE . "o";
 
@@ -137,9 +132,6 @@ abstract class TextFormat{
 		throw new \InvalidArgumentException("PCRE error: $message");
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	private static function preg_replace(string $pattern, string $replacement, string $string) : string{
 		$result = preg_replace($pattern, $replacement, $string);
 		if($result === null){
@@ -148,53 +140,25 @@ abstract class TextFormat{
 		return $result;
 	}
 
-	/**
-	 * Splits the string by Format tokens
-	 *
-	 * @return string[]
-	 */
 	public static function tokenize(string $string) : array{
 		$result = preg_split("/(" . TextFormat::ESCAPE . "[0-9a-w])/u", $string, -1, PREG_SPLIT_NO_EMPTY | PREG_SPLIT_DELIM_CAPTURE);
 		if($result === false) throw self::makePcreError();
 		return $result;
 	}
 
-	/**
-	 * Cleans the string from Minecraft codes, ANSI Escape Codes and invalid UTF-8 characters
-	 *
-	 * @return string valid clean UTF-8
-	 */
 	public static function clean(string $string, bool $removeFormat = true) : string{
 		$string = mb_scrub($string, 'UTF-8');
-		$string = self::preg_replace("/[\x{E000}-\x{F8FF}]/u", "", $string);  
+		$string = self::preg_replace("/[\x{E000}-\x{F8FF}]/u", "", $string);
 		if($removeFormat){
 			$string = str_replace(TextFormat::ESCAPE, "", self::preg_replace("/" . TextFormat::ESCAPE . "[0-9a-w]/u", "", $string));
 		}
 		return str_replace("\x1b", "", self::preg_replace("/\x1b[\\(\\][[0-9;\\[\\(]+[Bm]/u", "", $string));
 	}
 
-	/**
-	 * Replaces placeholders of § with the correct character. Only valid codes (as in the constants of the TextFormat class) will be converted.
-	 *
-	 * @param string $placeholder default "&"
-	 */
 	public static function colorize(string $string, string $placeholder = "&") : string{
 		return self::preg_replace('/' . preg_quote($placeholder, "/") . '([0-9a-w])/u', TextFormat::ESCAPE . '$1', $string);
 	}
 
-	/**
-	 * Adds base formatting to the string. The given format codes will be inserted directly after any RESET (§r) codes.
-	 *
-	 * This is useful for log messages, where a RESET code should return to the log message's original colour (e.g.
-	 * blue for NOTICE), rather than whatever the terminal's base text colour is (usually some off-white colour).
-	 *
-	 * Example behaviour:
-	 * - Base format "§c" (red) + "Hello" (no format) = "§r§cHello"
-	 * - Base format "§c" + "Hello §rWorld" = "§r§cHello §r§cWorld"
-	 *
-	 * Note: Adding base formatting to the output string a second time will result in a combination of formats from both
-	 * calls. This is not by design, but simply a consequence of the way the function is implemented.
-	 */
 	public static function addBase(string $baseFormat, string $string) : string{
 		$baseFormatParts = self::tokenize($baseFormat);
 		foreach($baseFormatParts as $part){
@@ -207,23 +171,10 @@ abstract class TextFormat{
 		return $baseFormat . str_replace(TextFormat::RESET, $baseFormat, $string);
 	}
 
-	/**
-	 * Converts any Java formatting codes in the given string to Bedrock.
-	 *
-	 * As of 1.21.50, strikethrough (§m) and underline (§n) are not supported by Bedrock, and these symbols are instead
-	 * used to represent additional colours in Bedrock. To avoid unintended formatting, this function currently strips
-	 * those formatting codes to prevent unintended colour display in formatted text.
-	 *
-	 * If Bedrock starts to support these formats in the future, this function will be updated to translate them rather
-	 * than removing them.
-	 */
 	public static function javaToBedrock(string $string) : string{
 		return str_replace([TextFormat::ESCAPE . "m", TextFormat::ESCAPE . "n"], "", $string);
 	}
 
-	/**
-	 * Returns an HTML-formatted string with colors/markup
-	 */
 	public static function toHTML(string $string) : string{
 		$newString = "";
 		$tokens = 0;

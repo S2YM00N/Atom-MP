@@ -35,7 +35,6 @@ use function implode;
 use function inet_pton;
 
 class BanIpCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"ban-ip",

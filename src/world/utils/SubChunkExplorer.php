@@ -39,9 +39,6 @@ class SubChunkExplorer{
 		protected ChunkManager $world
 	){}
 
-	/**
-	 * @phpstan-return SubChunkExplorerStatus::*
-	 */
 	public function moveTo(int $x, int $y, int $z) : int{
 		$newChunkX = $x >> SubChunk::COORD_BIT_SIZE;
 		$newChunkZ = $z >> SubChunk::COORD_BIT_SIZE;
@@ -72,17 +69,10 @@ class SubChunkExplorer{
 		return SubChunkExplorerStatus::OK;
 	}
 
-	/**
-	 * @phpstan-return SubChunkExplorerStatus::*
-	 */
 	public function moveToChunk(int $chunkX, int $chunkY, int $chunkZ) : int{
-		 
 		return $this->moveTo($chunkX << SubChunk::COORD_BIT_SIZE, $chunkY << SubChunk::COORD_BIT_SIZE, $chunkZ << SubChunk::COORD_BIT_SIZE);
 	}
 
-	/**
-	 * Returns whether we currently have a valid terrain pointer.
-	 */
 	public function isValid() : bool{
 		return $this->currentSubChunk !== null;
 	}

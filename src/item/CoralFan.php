@@ -40,9 +40,6 @@ final class CoralFan extends Item{
 	}
 
 	protected function describeState(RuntimeDataDescriber $w) : void{
-		 
-		 
-		 
 		$this->encodeCoralType($w);
 	}
 

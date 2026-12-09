@@ -132,11 +132,7 @@ use function array_map;
 use function min;
 use function range;
 
-/**
- * @internal
- */
 final class VanillaBlockMappings{
-
 	public static function init(BlockSerializerDeserializerRegistrar $reg) : void{
 		$commonProperties = CommonProperties::getInstance();
 		self::registerSimpleIdOnlyMappings($reg);
@@ -446,7 +442,7 @@ final class VanillaBlockMappings{
 		$reg->mapSimple(Blocks::STONE(), Ids::STONE);
 		$reg->mapSimple(Blocks::STONE_BRICKS(), Ids::STONE_BRICKS);
 		$reg->mapSimple(Blocks::STRUCTURE_VOID(), Ids::STRUCTURE_VOID);
-		$reg->mapSimple(Blocks::TALL_GRASS(), Ids::SHORT_GRASS);   
+		$reg->mapSimple(Blocks::TALL_GRASS(), Ids::SHORT_GRASS);
 		$reg->mapSimple(Blocks::TINTED_GLASS(), Ids::TINTED_GLASS);
 		$reg->mapSimple(Blocks::TORCHFLOWER(), Ids::TORCHFLOWER);
 		$reg->mapSimple(Blocks::TUFF(), Ids::TUFF);
@@ -619,11 +615,9 @@ final class VanillaBlockMappings{
 		]));
 
 		$reg->mapModel(Model::create(Blocks::SWEET_BERRY_BUSH(), Ids::SWEET_BERRY_BUSH)->properties([
-			 
 			new IntProperty(StateNames::GROWTH, 0, 7, fn(SweetBerryBush $b) => $b->getAge(), fn(SweetBerryBush $b, int $v) => $b->setAge(min($v, SweetBerryBush::STAGE_MATURE)))
 		]));
 		$reg->mapModel(Model::create(Blocks::TORCHFLOWER_CROP(), Ids::TORCHFLOWER_CROP)->properties([
-			 
 			new IntProperty(StateNames::GROWTH, 0, 7, fn(TorchflowerCrop $b) => $b->isReady() ? 1 : 0, fn(TorchflowerCrop $b, int $v) => $b->setReady($v !== 0))
 		]));
 	}
@@ -657,7 +651,7 @@ final class VanillaBlockMappings{
 			->idComponents([
 				...$commonProperties->copperIdPrefixes,
 				"copper",
-				 
+
 				new BoolFromStringProperty("bruhhhh", "", "_block", fn(Copper $b) => !$b->isWaxed() && $b->getOxidation() === CopperOxidation::NONE, fn() => null)
 			])
 		);
@@ -701,13 +695,12 @@ final class VanillaBlockMappings{
 			->idComponents([...$commonProperties->copperIdPrefixes, "lightning_rod"])
 			->properties([
 				$commonProperties->anyFacingClassic,
-				new DummyProperty(StateNames::POWERED_BIT, false)  
+				new DummyProperty(StateNames::POWERED_BIT, false)
 			])
 		);
 	}
 
 	private static function registerFlattenedEnumMappings(BlockSerializerDeserializerRegistrar $reg, CommonProperties $commonProperties) : void{
-		 
 		$reg->mapFlattenedId(FlattenedIdModel::create(Blocks::ANVIL())
 			->idComponents([
 				new ValueFromStringProperty("id", IntFromRawStateMap::string([
@@ -730,9 +723,6 @@ final class VanillaBlockMappings{
 			->properties([$commonProperties->blockFace])
 		);
 
-		 
-		 
-		 
 		$reg->mapFlattenedId(FlattenedIdModel::create(Blocks::CAVE_VINES())
 			->idComponents([
 				"minecraft:cave_vines",
@@ -747,7 +737,7 @@ final class VanillaBlockMappings{
 					fn(CaveVines $b, FlattenedCaveVinesVariant $v) => match($v){
 						FlattenedCaveVinesVariant::HEAD_WITH_BERRIES => $b->setBerries(true)->setHead(true),
 						FlattenedCaveVinesVariant::BODY_WITH_BERRIES => $b->setBerries(true)->setHead(false),
-						FlattenedCaveVinesVariant::NO_BERRIES => $b->setBerries(false)->setHead(false),  
+						FlattenedCaveVinesVariant::NO_BERRIES => $b->setBerries(false)->setHead(false),
 					}
 				)
 			])
@@ -756,7 +746,6 @@ final class VanillaBlockMappings{
 			])
 		);
 
-		 
 		$reg->mapFlattenedId(FlattenedIdModel::create(Blocks::DIRT())
 			->idComponents([
 				new ValueFromStringProperty("id", EnumFromRawStateMap::string(DirtType::class, fn(DirtType $case) => match ($case) {
@@ -767,7 +756,6 @@ final class VanillaBlockMappings{
 			])
 		);
 
-		 
 		$reg->mapFlattenedId(FlattenedIdModel::create(Blocks::FROGLIGHT())
 			->idComponents([
 				new ValueFromStringProperty("id", ValueMappings::getInstance()->froglightType, fn(Froglight $b) => $b->getFroglightType(), fn(Froglight $b, FroglightType $v) => $b->setFroglightType($v)),
@@ -775,11 +763,10 @@ final class VanillaBlockMappings{
 			->properties([$commonProperties->pillarAxis])
 		);
 
-		 
 		$reg->mapFlattenedId(FlattenedIdModel::create(Blocks::LIGHT())
 			->idComponents([
 				"minecraft:light_block_",
-				 
+
 				new ValueFromStringProperty(
 					"light_level",
 					IntFromRawStateMap::string(array_map(strval(...), range(0, 15))),
@@ -789,7 +776,6 @@ final class VanillaBlockMappings{
 			])
 		);
 
-		 
 		$reg->mapFlattenedId(FlattenedIdModel::create(Blocks::MOB_HEAD())
 			->idComponents([
 				new ValueFromStringProperty("id", ValueMappings::getInstance()->mobHeadType, fn(MobHead $b) => $b->getMobHeadType(), fn(MobHead $b, MobHeadType $v) => $b->setMobHeadType($v)),
@@ -852,8 +838,7 @@ final class VanillaBlockMappings{
 		$reg->mapFlattenedId(FlattenedIdModel::create(Blocks::REDSTONE_COMPARATOR())
 			->idComponents([
 				"minecraft:",
-				 
-				 
+
 				new BoolFromStringProperty("dummy_powered", "un", "", fn(RedstoneComparator $b) => $b->isPowered(), fn() => null),
 				"powered_comparator"
 			])
@@ -1024,7 +1009,6 @@ final class VanillaBlockMappings{
 	}
 
 	private static function registerWoodMappings(BlockSerializerDeserializerRegistrar $reg, CommonProperties $commonProperties) : void{
-		 
 		foreach([
 			[Blocks::ACACIA_BUTTON(), Ids::ACACIA_BUTTON],
 			[Blocks::BAMBOO_BUTTON(), Ids::BAMBOO_BUTTON],
@@ -1042,7 +1026,6 @@ final class VanillaBlockMappings{
 			$reg->mapModel(Model::create($block, $id)->properties($commonProperties->buttonProperties));
 		}
 
-		 
 		foreach([
 			[Blocks::ACACIA_DOOR(), Ids::ACACIA_DOOR],
 			[Blocks::BAMBOO_DOOR(), Ids::BAMBOO_DOOR],
@@ -1060,7 +1043,6 @@ final class VanillaBlockMappings{
 			$reg->mapModel(Model::create($block, $id)->properties($commonProperties->doorProperties));
 		}
 
-		 
 		foreach([
 			[Blocks::ACACIA_FENCE(), Ids::ACACIA_FENCE],
 			[Blocks::BAMBOO_FENCE(), Ids::BAMBOO_FENCE],
@@ -1112,7 +1094,6 @@ final class VanillaBlockMappings{
 			$reg->mapModel(Model::create($block, $id)->properties([$commonProperties->floorSignLikeRotation]));
 		}
 
-		 
 		foreach([
 			[Blocks::ACACIA_LOG(), "acacia_log"],
 			[Blocks::BIRCH_LOG(), "birch_log"],
@@ -1126,7 +1107,6 @@ final class VanillaBlockMappings{
 			[Blocks::CRIMSON_STEM(), "crimson_stem"],
 			[Blocks::WARPED_STEM(), "warped_stem"],
 
-			 
 			[Blocks::ACACIA_WOOD(), "acacia_wood"],
 			[Blocks::BIRCH_WOOD(), "birch_wood"],
 			[Blocks::CHERRY_WOOD(), "cherry_wood"],
@@ -1139,7 +1119,6 @@ final class VanillaBlockMappings{
 			[Blocks::CRIMSON_HYPHAE(), "crimson_hyphae"],
 			[Blocks::WARPED_HYPHAE(), "warped_hyphae"],
 
-			 
 			[Blocks::BAMBOO_BLOCK(), "bamboo_block"],
 		] as [$block, $idSuffix]){
 			$reg->mapFlattenedId(FlattenedIdModel::create($block)
@@ -1148,11 +1127,10 @@ final class VanillaBlockMappings{
 			);
 		}
 
-		 
 		foreach([
 			[Blocks::ACACIA_PLANKS(), Ids::ACACIA_PLANKS],
 			[Blocks::BAMBOO_PLANKS(), Ids::BAMBOO_PLANKS],
-			[Blocks::BAMBOO_MOSAIC(), Ids::BAMBOO_MOSAIC],  
+			[Blocks::BAMBOO_MOSAIC(), Ids::BAMBOO_MOSAIC],
 			[Blocks::BIRCH_PLANKS(), Ids::BIRCH_PLANKS],
 			[Blocks::CHERRY_PLANKS(), Ids::CHERRY_PLANKS],
 			[Blocks::DARK_OAK_PLANKS(), Ids::DARK_OAK_PLANKS],
@@ -1167,7 +1145,6 @@ final class VanillaBlockMappings{
 			$reg->mapSimple($block, $id);
 		}
 
-		 
 		foreach([
 			[Blocks::ACACIA_PRESSURE_PLATE(), Ids::ACACIA_PRESSURE_PLATE],
 			[Blocks::BAMBOO_PRESSURE_PLATE(), Ids::BAMBOO_PRESSURE_PLATE],
@@ -1185,11 +1162,10 @@ final class VanillaBlockMappings{
 			$reg->mapModel(Model::create($block, $id)->properties($commonProperties->simplePressurePlateProperties));
 		}
 
-		 
 		foreach([
 			[Blocks::ACACIA_SLAB(), "acacia"],
 			[Blocks::BAMBOO_SLAB(), "bamboo"],
-			[Blocks::BAMBOO_MOSAIC_SLAB(), "bamboo_mosaic"],  
+			[Blocks::BAMBOO_MOSAIC_SLAB(), "bamboo_mosaic"],
 			[Blocks::BIRCH_SLAB(), "birch"],
 			[Blocks::CHERRY_SLAB(), "cherry"],
 			[Blocks::DARK_OAK_SLAB(), "dark_oak"],
@@ -1204,11 +1180,10 @@ final class VanillaBlockMappings{
 			$reg->mapSlab($block, $type);
 		}
 
-		 
 		foreach([
 			[Blocks::ACACIA_STAIRS(), Ids::ACACIA_STAIRS],
 			[Blocks::BAMBOO_STAIRS(), Ids::BAMBOO_STAIRS],
-			[Blocks::BAMBOO_MOSAIC_STAIRS(), Ids::BAMBOO_MOSAIC_STAIRS],  
+			[Blocks::BAMBOO_MOSAIC_STAIRS(), Ids::BAMBOO_MOSAIC_STAIRS],
 			[Blocks::BIRCH_STAIRS(), Ids::BIRCH_STAIRS],
 			[Blocks::CHERRY_STAIRS(), Ids::CHERRY_STAIRS],
 			[Blocks::DARK_OAK_STAIRS(), Ids::DARK_OAK_STAIRS],
@@ -1223,7 +1198,6 @@ final class VanillaBlockMappings{
 			$reg->mapStairs($block, $id);
 		}
 
-		 
 		foreach([
 			[Blocks::ACACIA_TRAPDOOR(), Ids::ACACIA_TRAPDOOR],
 			[Blocks::BAMBOO_TRAPDOOR(), Ids::BAMBOO_TRAPDOOR],
@@ -1241,7 +1215,6 @@ final class VanillaBlockMappings{
 			$reg->mapModel(Model::create($block, $id)->properties($commonProperties->trapdoorProperties));
 		}
 
-		 
 		foreach([
 			[Blocks::ACACIA_WALL_SIGN(), Ids::ACACIA_WALL_SIGN],
 			[Blocks::BAMBOO_WALL_SIGN(), Ids::BAMBOO_WALL_SIGN],
@@ -1287,14 +1260,11 @@ final class VanillaBlockMappings{
 	}
 
 	private static function register1to1CustomMappings(BlockSerializerDeserializerRegistrar $reg, CommonProperties $commonProperties) : void{
-		 
-		 
 		$reg->mapModel(Model::create(Blocks::ACTIVATOR_RAIL(), Ids::ACTIVATOR_RAIL)->properties([
 			new BoolProperty(StateNames::RAIL_DATA_BIT, fn(ActivatorRail $b) => $b->isPowered(), fn(ActivatorRail $b, bool $v) => $b->setPowered($v)),
 			new IntProperty(StateNames::RAIL_DIRECTION, 0, 5, fn(ActivatorRail $b) => $b->getShape(), fn(ActivatorRail $b, int $v) => $b->setShape($v))
 		]));
 
-		 
 		$reg->mapModel(Model::create(Blocks::BAMBOO(), Ids::BAMBOO)->properties([
 			new ValueFromStringProperty(StateNames::BAMBOO_LEAF_SIZE, ValueMappings::getInstance()->bambooLeafSize, fn(Bamboo $b) => $b->getLeafSize(), fn(Bamboo $b, int $v) => $b->setLeafSize($v)),
 			new BoolProperty(StateNames::AGE_BIT, fn(Bamboo $b) => $b->isReady(), fn(Bamboo $b, bool $v) => $b->setReady($v)),
@@ -1333,7 +1303,6 @@ final class VanillaBlockMappings{
 			BrewingStandSlot::NORTHWEST => StateNames::BREWING_STAND_SLOT_C_BIT
 		}, fn(BrewingStand $b) => $b->hasSlot($slot), fn(BrewingStand $b, bool $v) => $b->setSlot($slot, $v)), BrewingStandSlot::cases())));
 
-		 
 		$reg->mapModel(Model::create(Blocks::CACTUS(), Ids::CACTUS)->properties([
 			new IntProperty(StateNames::AGE, 0, 15, fn(Cactus $b) => $b->getAge(), fn(Cactus $b, int $v) => $b->setAge($v))
 		]));
@@ -1350,7 +1319,6 @@ final class VanillaBlockMappings{
 			new ValueSetFromIntProperty(
 				StateNames::BOOKS_STORED,
 				EnumFromRawStateMap::int(ChiseledBookshelfSlot::class, fn(ChiseledBookshelfSlot $case) => match($case){
-					 
 					ChiseledBookshelfSlot::TOP_LEFT => 1 << 0,
 					ChiseledBookshelfSlot::TOP_MIDDLE => 1 << 1,
 					ChiseledBookshelfSlot::TOP_RIGHT => 1 << 2,
@@ -1377,14 +1345,12 @@ final class VanillaBlockMappings{
 			$commonProperties->horizontalFacingSWNEInverted
 		]));
 
-		 
 		$reg->mapModel(Model::create(Blocks::DEEPSLATE(), Ids::DEEPSLATE)->properties([$commonProperties->pillarAxis]));
 		$reg->mapModel(Model::create(Blocks::DETECTOR_RAIL(), Ids::DETECTOR_RAIL)->properties([
 			new BoolProperty(StateNames::RAIL_DATA_BIT, fn(DetectorRail $b) => $b->isActivated(), fn(DetectorRail $b, bool $v) => $b->setActivated($v)),
-			new IntProperty(StateNames::RAIL_DIRECTION, 0, 5, fn(StraightOnlyRail $b) => $b->getShape(), fn(StraightOnlyRail $b, int $v) => $b->setShape($v))  
+			new IntProperty(StateNames::RAIL_DIRECTION, 0, 5, fn(StraightOnlyRail $b) => $b->getShape(), fn(StraightOnlyRail $b, int $v) => $b->setShape($v))
 		]));
 
-		 
 		$reg->mapModel(Model::create(Blocks::ENDER_CHEST(), Ids::ENDER_CHEST)->properties([$commonProperties->horizontalFacingCardinal]));
 		$reg->mapModel(Model::create(Blocks::END_PORTAL_FRAME(), Ids::END_PORTAL_FRAME)->properties([
 			new BoolProperty(StateNames::END_PORTAL_EYE_BIT, fn(EndPortalFrame $b) => $b->hasEye(), fn(EndPortalFrame $b, bool $v) => $b->setEye($v)),
@@ -1394,7 +1360,6 @@ final class VanillaBlockMappings{
 			new ValueFromIntProperty(StateNames::FACING_DIRECTION, ValueMappings::getInstance()->facingEndRod, fn(EndRod $b) => $b->getFacing(), fn(EndRod $b, int $v) => $b->setFacing($v)),
 		]));
 
-		 
 		$reg->mapModel(Model::create(Blocks::FARMLAND(), Ids::FARMLAND)->properties([
 			new IntProperty(StateNames::MOISTURIZED_AMOUNT, 0, 7, fn(Farmland $b) => $b->getWetness(), fn(Farmland $b, int $v) => $b->setWetness($v))
 		]));
@@ -1410,27 +1375,22 @@ final class VanillaBlockMappings{
 			new IntProperty(StateNames::AGE, 0, 3, fn(FrostedIce $b) => $b->getAge(), fn(FrostedIce $b, int $v) => $b->setAge($v))
 		]));
 
-		 
 		$reg->mapModel(Model::create(Blocks::GLOWING_ITEM_FRAME(), Ids::GLOW_FRAME)->properties($commonProperties->itemFrameProperties));
 
-		 
 		$reg->mapModel(Model::create(Blocks::HAY_BALE(), Ids::HAY_BLOCK)->properties([
 			IntProperty::unused(StateNames::DEPRECATED, 0),
 			$commonProperties->pillarAxis
 		]));
 		$reg->mapModel(Model::create(Blocks::HOPPER(), Ids::HOPPER)->properties([
-			 
 			new BoolProperty(StateNames::TOGGLE_BIT, fn(PoweredByRedstone $b) => $b->isPowered(), fn(PoweredByRedstone $b, bool $v) => $b->setPowered($v)),
 			new ValueFromIntProperty(StateNames::FACING_DIRECTION, ValueMappings::getInstance()->facingExceptUp, fn(Hopper $b) => $b->getFacing(), fn(Hopper $b, int $v) => $b->setFacing($v)),
 		]));
 
-		 
 		$reg->mapModel(Model::create(Blocks::INFESTED_DEEPSLATE(), Ids::INFESTED_DEEPSLATE)->properties([$commonProperties->pillarAxis]));
 		$reg->mapModel(Model::create(Blocks::IRON_DOOR(), Ids::IRON_DOOR)->properties($commonProperties->doorProperties));
 		$reg->mapModel(Model::create(Blocks::IRON_TRAPDOOR(), Ids::IRON_TRAPDOOR)->properties($commonProperties->trapdoorProperties));
 		$reg->mapModel(Model::create(Blocks::ITEM_FRAME(), Ids::FRAME)->properties($commonProperties->itemFrameProperties));
 
-		 
 		$reg->mapModel(Model::create(Blocks::LADDER(), Ids::LADDER)->properties([$commonProperties->horizontalFacingClassic]));
 		$reg->mapModel(Model::create(Blocks::LANTERN(), Ids::LANTERN)->properties([
 			new BoolProperty(StateNames::HANGING, fn(Lantern $b) => $b->isHanging(), fn(Lantern $b, bool $v) => $b->setHanging($v))
@@ -1446,7 +1406,6 @@ final class VanillaBlockMappings{
 		$reg->mapModel(Model::create(Blocks::LIT_PUMPKIN(), Ids::LIT_PUMPKIN)->properties([$commonProperties->horizontalFacingCardinal]));
 		$reg->mapModel(Model::create(Blocks::LOOM(), Ids::LOOM)->properties([$commonProperties->horizontalFacingSWNE]));
 
-		 
 		$reg->mapModel(Model::create(Blocks::MUDDY_MANGROVE_ROOTS(), Ids::MUDDY_MANGROVE_ROOTS)->properties([$commonProperties->pillarAxis]));
 		$reg->mapModel(Model::create(Blocks::NETHER_WART(), Ids::NETHER_WART)->properties([
 			new IntProperty(StateNames::AGE, 0, 3, fn(NetherWartPlant $b) => $b->getAge(), fn(NetherWartPlant $b, int $v) => $b->setAge($v))
@@ -1455,24 +1414,21 @@ final class VanillaBlockMappings{
 			new ValueFromStringProperty(StateNames::PORTAL_AXIS, ValueMappings::getInstance()->portalAxis, fn(NetherPortal $b) => $b->getAxis(), fn(NetherPortal $b, int $v) => $b->setAxis($v))
 		]));
 
-		 
 		$reg->mapModel(Model::create(Blocks::PINK_PETALS(), Ids::PINK_PETALS)->properties([
-			 
 			new IntProperty(StateNames::GROWTH, 0, 7, fn(PinkPetals $b) => $b->getCount(), fn(PinkPetals $b, int $v) => $b->setCount(min($v, PinkPetals::MAX_COUNT)), offset: 1),
 			$commonProperties->horizontalFacingCardinal
 		]));
 		$reg->mapModel(Model::create(Blocks::POWERED_RAIL(), Ids::GOLDEN_RAIL)->properties([
-			new BoolProperty(StateNames::RAIL_DATA_BIT, fn(PoweredRail $b) => $b->isPowered(), fn(PoweredRail $b, bool $v) => $b->setPowered($v)),  
-			new IntProperty(StateNames::RAIL_DIRECTION, 0, 5, fn(StraightOnlyRail $b) => $b->getShape(), fn(StraightOnlyRail $b, int $v) => $b->setShape($v))  
+			new BoolProperty(StateNames::RAIL_DATA_BIT, fn(PoweredRail $b) => $b->isPowered(), fn(PoweredRail $b, bool $v) => $b->setPowered($v)),
+			new IntProperty(StateNames::RAIL_DIRECTION, 0, 5, fn(StraightOnlyRail $b) => $b->getShape(), fn(StraightOnlyRail $b, int $v) => $b->setShape($v))
 		]));
 		$reg->mapModel(Model::create(Blocks::PITCHER_PLANT(), Ids::PITCHER_PLANT)->properties([
-			new BoolProperty(StateNames::UPPER_BLOCK_BIT, fn(DoublePlant $b) => $b->isTop(), fn(DoublePlant $b, bool $v) => $b->setTop($v)),  
+			new BoolProperty(StateNames::UPPER_BLOCK_BIT, fn(DoublePlant $b) => $b->isTop(), fn(DoublePlant $b, bool $v) => $b->setTop($v)),
 		]));
 		$reg->mapModel(Model::create(Blocks::POLISHED_BASALT(), Ids::POLISHED_BASALT)->properties([$commonProperties->pillarAxis]));
 		$reg->mapModel(Model::create(Blocks::POLISHED_BLACKSTONE_BUTTON(), Ids::POLISHED_BLACKSTONE_BUTTON)->properties($commonProperties->buttonProperties));
 		$reg->mapModel(Model::create(Blocks::POLISHED_BLACKSTONE_PRESSURE_PLATE(), Ids::POLISHED_BLACKSTONE_PRESSURE_PLATE)->properties($commonProperties->simplePressurePlateProperties));
 		$reg->mapModel(Model::create(Blocks::PUMPKIN(), Ids::PUMPKIN)->properties([
-			 
 			$commonProperties->dummyCardinalDirection
 		]));
 		$reg->mapModel(Model::create(Blocks::PURPUR(), Ids::PURPUR_BLOCK)->properties([
@@ -1480,13 +1436,11 @@ final class VanillaBlockMappings{
 		]));
 		$reg->mapModel(Model::create(Blocks::PURPUR_PILLAR(), Ids::PURPUR_PILLAR)->properties([$commonProperties->pillarAxis]));
 
-		 
 		$reg->mapModel(Model::create(Blocks::QUARTZ(), Ids::QUARTZ_BLOCK)->properties([
 			$commonProperties->dummyPillarAxis
 		]));
 		$reg->mapModel(Model::create(Blocks::QUARTZ_PILLAR(), Ids::QUARTZ_PILLAR)->properties([$commonProperties->pillarAxis]));
 
-		 
 		$reg->mapModel(Model::create(Blocks::RAIL(), Ids::RAIL)->properties([
 			new IntProperty(StateNames::RAIL_DIRECTION, 0, 9, fn(Rail $b) => $b->getShape(), fn(Rail $b, int $v) => $b->setShape($v))
 		]));
@@ -1507,7 +1461,6 @@ final class VanillaBlockMappings{
 			new IntProperty(StateNames::RESPAWN_ANCHOR_CHARGE, 0, 4, fn(RespawnAnchor $b) => $b->getCharges(), fn(RespawnAnchor $b, int $v) => $b->setCharges($v))
 		]));
 
-		 
 		$reg->mapModel(Model::create(Blocks::SEA_PICKLE(), Ids::SEA_PICKLE)->properties([
 			new IntProperty(StateNames::CLUSTER_COUNT, 0, 3, fn(SeaPickle $b) => $b->getCount(), fn(SeaPickle $b, int $v) => $b->setCount($v), offset: 1),
 			new BoolProperty(StateNames::DEAD_BIT, fn(SeaPickle $b) => $b->isUnderwater(), fn(SeaPickle $b, bool $v) => $b->setUnderwater($v), inverted: true)
@@ -1525,10 +1478,10 @@ final class VanillaBlockMappings{
 		]));
 		$reg->mapModel(Model::create(Blocks::SOUL_CAMPFIRE(), Ids::SOUL_CAMPFIRE)->properties($commonProperties->campfireProperties));
 		$reg->mapModel(Model::create(Blocks::SOUL_FIRE(), Ids::SOUL_FIRE)->properties([
-			new DummyProperty(StateNames::AGE, 0)  
+			new DummyProperty(StateNames::AGE, 0)
 		]));
 		$reg->mapModel(Model::create(Blocks::SOUL_LANTERN(), Ids::SOUL_LANTERN)->properties([
-			new BoolProperty(StateNames::HANGING, fn(Lantern $b) => $b->isHanging(), fn(Lantern $b, bool $v) => $b->setHanging($v))  
+			new BoolProperty(StateNames::HANGING, fn(Lantern $b) => $b->isHanging(), fn(Lantern $b, bool $v) => $b->setHanging($v))
 		]));
 		$reg->mapModel(Model::create(Blocks::STONE_BUTTON(), Ids::STONE_BUTTON)->properties($commonProperties->buttonProperties));
 		$reg->mapModel(Model::create(Blocks::STONE_PRESSURE_PLATE(), Ids::STONE_PRESSURE_PLATE)->properties($commonProperties->simplePressurePlateProperties));
@@ -1539,7 +1492,6 @@ final class VanillaBlockMappings{
 			new IntProperty(StateNames::AGE, 0, 15, fn(Sugarcane $b) => $b->getAge(), fn(Sugarcane $b, int $v) => $b->setAge($v))
 		]));
 
-		 
 		$reg->mapModel(Model::create(Blocks::TRAPPED_CHEST(), Ids::TRAPPED_CHEST)->properties([
 			$commonProperties->horizontalFacingCardinal
 		]));
@@ -1560,7 +1512,6 @@ final class VanillaBlockMappings{
 			new IntProperty(StateNames::TWISTING_VINES_AGE, 0, 25, fn(NetherVines $b) => $b->getAge(), fn(NetherVines $b, int $v) => $b->setAge($v))
 		]));
 
-		 
 		$reg->mapModel(Model::create(Blocks::WALL_BANNER(), Ids::WALL_BANNER)->properties([$commonProperties->horizontalFacingClassic]));
 		$reg->mapModel(Model::create(Blocks::WEEPING_VINES(), Ids::WEEPING_VINES)->properties([
 			new IntProperty(StateNames::WEEPING_VINES_AGE, 0, 25, fn(NetherVines $b) => $b->getAge(), fn(NetherVines $b, int $v) => $b->setAge($v))
@@ -1569,10 +1520,6 @@ final class VanillaBlockMappings{
 		$reg->mapModel(Model::create(Blocks::WEIGHTED_PRESSURE_PLATE_LIGHT(), Ids::LIGHT_WEIGHTED_PRESSURE_PLATE)->properties([$commonProperties->analogRedstoneSignal]));
 	}
 
-	/**
-	 * @phpstan-template TBlock of Block
-	 * @phpstan-param Model<TBlock> $model
-	 */
 	private static function mapAsymmetricSerializer(BlockSerializerDeserializerRegistrar $reg, Model $model) : void{
 		$id = $model->getId();
 		$properties = $model->getProperties();
@@ -1585,11 +1532,6 @@ final class VanillaBlockMappings{
 		});
 	}
 
-	/**
-	 * @phpstan-template TBlock of Block
-	 * @phpstan-param Model<TBlock> $model
-	 * @phpstan-return TBlock
-	 */
 	private static function deserializeAsymmetric(Model $model, Reader $in) : Block{
 		$block = clone $model->getBlock();
 		foreach($model->getProperties() as $property){
@@ -1598,14 +1540,7 @@ final class VanillaBlockMappings{
 		return $block;
 	}
 
-	/**
-	 * All mappings that still use the split form of serializer/deserializer registration
-	 * This is typically only used by blocks with one ID but multiple PM types (split by property)
-	 * These currently can't be registered in a unified way, and due to their small number it may not be worth the
-	 * effort to implement a unified way to deal with them
-	 */
 	private static function registerSplitMappings(BlockSerializerDeserializerRegistrar $reg, CommonProperties $commonProperties) : void{
-		 
 		$bigDripleafHeadModel = Model::create(Blocks::BIG_DRIPLEAF_HEAD(), Ids::BIG_DRIPLEAF)->properties([
 			$commonProperties->horizontalFacingCardinal,
 			new ValueFromStringProperty(StateNames::BIG_DRIPLEAF_TILT, ValueMappings::getInstance()->dripleafState, fn(BigDripleafHead $b) => $b->getLeafState(), fn(BigDripleafHead $b, DripleafState $v) => $b->setLeafState($v)),
@@ -1625,7 +1560,6 @@ final class VanillaBlockMappings{
 
 		$fillLevelProperty = new IntProperty(StateNames::FILL_LEVEL, 1, 6, fn(FillableCauldron $b) => $b->getFillLevel(), fn(FillableCauldron $b, int $v) => $b->setFillLevel($v));
 
-		 
 		self::mapAsymmetricSerializer($reg, Model::create(Blocks::POTION_CAULDRON(), Ids::CAULDRON)->properties([$fillLevelProperty, new DummyProperty(StateNames::CAULDRON_LIQUID, StringValues::CAULDRON_LIQUID_WATER)]));
 
 		$lavaCauldronModel = Model::create(Blocks::LAVA_CAULDRON(), Ids::CAULDRON)->properties([
@@ -1653,7 +1587,6 @@ final class VanillaBlockMappings{
 			}
 		);
 
-		 
 		$allSidedMushroomStemModel = Model::create(Blocks::ALL_SIDED_MUSHROOM_STEM(), Ids::MUSHROOM_STEM)->properties([new DummyProperty(StateNames::HUGE_MUSHROOM_BITS, BlockLegacyMetadata::MUSHROOM_BLOCK_ALL_STEM)]);
 		$mushroomStemModel = Model::create(Blocks::MUSHROOM_STEM(), Ids::MUSHROOM_STEM)->properties([new DummyProperty(StateNames::HUGE_MUSHROOM_BITS, BlockLegacyMetadata::MUSHROOM_BLOCK_STEM)]);
 		self::mapAsymmetricSerializer($reg, $allSidedMushroomStemModel);
@@ -1664,8 +1597,6 @@ final class VanillaBlockMappings{
 			default => Blocks::MUSHROOM_STEM(),
 		});
 
-		 
-		 
 		$pitcherCropModel = Model::create(Blocks::PITCHER_CROP(), Ids::PITCHER_CROP)->properties([
 			new IntProperty(StateNames::GROWTH, 0, PitcherCrop::MAX_AGE, fn(PitcherCrop $b) => $b->getAge(), fn(PitcherCrop $b, int $v) => $b->setAge($v)),
 			new DummyProperty(StateNames::UPPER_BLOCK_BIT, false)
@@ -1674,10 +1605,10 @@ final class VanillaBlockMappings{
 		$doublePitcherCropModel = Model::create(Blocks::DOUBLE_PITCHER_CROP(), Ids::PITCHER_CROP)->properties([
 			new IntProperty(
 				StateNames::GROWTH,
-				$doublePitcherCropAgeOffset,  
+				$doublePitcherCropAgeOffset,
 				7,
 				fn(DoublePitcherCrop $b) => $b->getAge(),
-				fn(DoublePitcherCrop $b, int $v) => $b->setAge(min($v, DoublePitcherCrop::MAX_AGE)),  
+				fn(DoublePitcherCrop $b, int $v) => $b->setAge(min($v, DoublePitcherCrop::MAX_AGE)),
 				offset: -$doublePitcherCropAgeOffset
 			),
 			new BoolProperty(StateNames::UPPER_BLOCK_BIT, fn(DoublePitcherCrop $b) => $b->isTop(), fn(DoublePitcherCrop $b, bool $v) => $b->setTop($v))
@@ -1686,14 +1617,12 @@ final class VanillaBlockMappings{
 		self::mapAsymmetricSerializer($reg, $doublePitcherCropModel);
 		$reg->deserializer->map(Ids::PITCHER_CROP, fn(Reader $in) => $in->readInt(StateNames::GROWTH) <= PitcherCrop::MAX_AGE ?
 			($in->readBool(StateNames::UPPER_BLOCK_BIT) ?
-				 
+
 				Blocks::AIR() :
 				self::deserializeAsymmetric($pitcherCropModel, $in)
 			) : self::deserializeAsymmetric($doublePitcherCropModel, $in)
 		);
 
-		 
-		 
 		self::mapAsymmetricSerializer($reg, Model::create(Blocks::OMINOUS_BANNER(), Ids::STANDING_BANNER)->properties([$commonProperties->floorSignLikeRotation]));
 		self::mapAsymmetricSerializer($reg, Model::create(Blocks::OMINOUS_WALL_BANNER(), Ids::WALL_BANNER)->properties([$commonProperties->horizontalFacingClassic]));
 
@@ -1711,10 +1640,6 @@ final class VanillaBlockMappings{
 			Ids::SPRUCE_HANGING_SIGN => [Blocks::SPRUCE_CEILING_CENTER_HANGING_SIGN(), Blocks::SPRUCE_CEILING_EDGES_HANGING_SIGN(), Blocks::SPRUCE_WALL_HANGING_SIGN()],
 			Ids::WARPED_HANGING_SIGN => [Blocks::WARPED_CEILING_CENTER_HANGING_SIGN(), Blocks::WARPED_CEILING_EDGES_HANGING_SIGN(), Blocks::WARPED_WALL_HANGING_SIGN()],
 		] as $id => [$center, $edges, $wall]){
-			 
-			 
-			 
-			 
 			$centerModel = Model::create($center, $id)->properties([
 				$commonProperties->floorSignLikeRotation,
 				new DummyProperty(StateNames::ATTACHED_BIT, true),
@@ -1744,9 +1669,6 @@ final class VanillaBlockMappings{
 				self::deserializeAsymmetric($wallModel, $in));
 		}
 
-		 
-		 
-		 
 		$dryPotentSulfurModel = Model::create(Blocks::POTENT_SULFUR(), Ids::POTENT_SULFUR)->properties([
 			new DummyProperty(StateNames::POTENT_SULFUR_STATE, StringValues::POTENT_SULFUR_STATE_DRY)
 		]);

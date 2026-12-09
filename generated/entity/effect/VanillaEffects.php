@@ -28,13 +28,6 @@ use function count;
 use function implode;
 use function mb_strtoupper;
 
-/**
- * Allows getting any vanilla entity effect implemented by PocketMine-MP
- *
- * This class is generated automatically from source class {@link VanillaEffectsInputs}. Do not modify it manually.
- * It must be regenerated whenever the source class is changed.
- * @see build/codegen/registry-interface.php
- */
 final class VanillaEffects{
 	private static AbsorptionEffect $_mABSORPTION;
 	private static Effect $_mBLINDNESS;
@@ -64,37 +57,17 @@ final class VanillaEffects{
 	private static Effect $_mWEAKNESS;
 	private static WitherEffect $_mWITHER;
 
-	/**
-	 * @var Effect[]
-	 * @phpstan-var array<string, Effect>
-	 */
 	private static array $members;
 
 	private static bool $initialized = false;
 
 	private function __construct(){
-		//NOOP
 	}
 
-	/**
-	 * Hack to allow ignoring PHPStan wrong type assignment error in one place instead of hundreds or thousands
-	 * Assumes that the input value already matches the expected type. If not, a TypeError will be thrown on assignment.
-	 *
-	 * @phpstan-param \Closure(never) : Effect $closure
-	 */
 	private static function unsafeAssign(\Closure $closure, Effect $memberValue) : void{
-		/**
-		 * This type is not correct either (the param is actually a subtype of Effect) but it's called
-		 * unsafeAssign for a reason :)
-		 * @phpstan-var \Closure(Effect) : Effect $closure
-		 */
 		$closure($memberValue);
 	}
 
-	/**
-	 * @return \Closure[]
-	 * @phpstan-return array<string, \Closure(never) : Effect>
-	 */
 	private static function getInitAssigners() : array{
 		return [
 			"absorption" => fn(AbsorptionEffect $v) => self::$_mABSORPTION = $v,
@@ -128,8 +101,6 @@ final class VanillaEffects{
 	}
 
 	private static function init() : void{
-		//This nasty mess of closures allows us to suppress PHPStan type assignment errors in one place instead of
-		//on every single assignment. This will only run one time on first init, so it's fine for performance.
 		if(self::$initialized){
 			throw new \LogicException("Circular dependency detected - use RegistrySource->registerDelayed() if the circular dependency can't be avoided");
 		}
@@ -140,7 +111,6 @@ final class VanillaEffects{
 		foreach($source->getAllValues() as $name => $value){
 			$assigner = $assigners[$name] ?? throw new \LogicException("Unexpected source registry member \"$name\" (code probably needs regenerating)");
 			if(isset($assigned[$name])){
-				//this should be prevented by RegistrySource, but it doesn't hurt to have some redundancy
 				throw new \LogicException("Repeated registry source member \"$name\"");
 			}
 			self::$members[mb_strtoupper($name)] = $value;
@@ -153,10 +123,6 @@ final class VanillaEffects{
 		}
 	}
 
-	/**
-	 * @return Effect[]
-	 * @phpstan-return array<string, Effect>
-	 */
 	public static function getAll() : array{
 		if(!isset(self::$members)){ self::init(); }
 		return self::$members;

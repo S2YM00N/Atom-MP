@@ -28,11 +28,8 @@ use pocketmine\inventory\transaction\action\InventoryAction;
 use function spl_object_id;
 
 final class TransactionBuilder{
-
-	/** @var TransactionBuilderInventory[] */
 	private array $inventories = [];
 
-	/** @var InventoryAction[] */
 	private array $extraActions = [];
 
 	public function addAction(InventoryAction $action) : void{
@@ -44,9 +41,6 @@ final class TransactionBuilder{
 		return $this->inventories[$id] ??= new TransactionBuilderInventory($inventory);
 	}
 
-	/**
-	 * @return InventoryAction[]
-	 */
 	public function generateActions() : array{
 		$actions = $this->extraActions;
 

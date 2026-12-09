@@ -37,16 +37,12 @@ use function ord;
 use function strlen;
 
 class FireworkRocketExplosion{
+	protected const TAG_TYPE = "FireworkType";
+	protected const TAG_COLORS = "FireworkColor";
+	protected const TAG_FADE_COLORS = "FireworkFade";
+	protected const TAG_TWINKLE = "FireworkFlicker";
+	protected const TAG_TRAIL = "FireworkTrail";
 
-	protected const TAG_TYPE = "FireworkType";  
-	protected const TAG_COLORS = "FireworkColor";  
-	protected const TAG_FADE_COLORS = "FireworkFade";  
-	protected const TAG_TWINKLE = "FireworkFlicker";  
-	protected const TAG_TRAIL = "FireworkTrail";  
-
-	/**
-	 * @throws SavedDataLoadingException
-	 */
 	public static function fromCompoundTag(CompoundTag $tag) : self{
 		$colors = self::decodeColors($tag->getByteArray(self::TAG_COLORS));
 		if(count($colors) === 0){
@@ -62,11 +58,6 @@ class FireworkRocketExplosion{
 		);
 	}
 
-	/**
-	 * @return DyeColor[]
-	 * @phpstan-return list<DyeColor>
-	 * @throws SavedDataLoadingException
-	 */
 	protected static function decodeColors(string $colorsBytes) : array{
 		$colors = [];
 
@@ -84,9 +75,6 @@ class FireworkRocketExplosion{
 		return $colors;
 	}
 
-	/**
-	 * @param DyeColor[] $colors
-	 */
 	protected static function encodeColors(array $colors) : string{
 		$colorsBytes = "";
 
@@ -98,12 +86,6 @@ class FireworkRocketExplosion{
 		return $colorsBytes;
 	}
 
-	/**
-	 * @param DyeColor[] $colors
-	 * @param DyeColor[] $fadeColors
-	 * @phpstan-param non-empty-list<DyeColor> $colors
-	 * @phpstan-param list<DyeColor> $fadeColors
-	 */
 	public function __construct(
 		protected FireworkRocketType $type,
 		protected array $colors,
@@ -125,28 +107,15 @@ class FireworkRocketExplosion{
 		return $this->type;
 	}
 
-	/**
-	 * Returns the colors of the particles.
-	 *
-	 * @return DyeColor[]
-	 * @phpstan-return non-empty-list<DyeColor>
-	 */
 	public function getColors() : array{
 		return $this->colors;
 	}
 
-	/**
-	 * Returns the flash color of the explosion.
-	 */
 	public function getFlashColor() : DyeColor{
 		return $this->colors[array_key_first($this->colors)];
 	}
 
-	/**
-	 * Returns the mixure of colors from {@link FireworkRocketExplosion::getColors()})
-	 */
 	public function getColorMix() : Color{
-		/** @var Color[] $colors */
 		$colors = [];
 		foreach($this->colors as $dyeColor){
 			$colors[] = $dyeColor->getRgbValue();
@@ -154,27 +123,14 @@ class FireworkRocketExplosion{
 		return Color::mix(...$colors);
 	}
 
-	/**
-	 * Returns the colors to which the particles will change their color after a few seconds.
-	 * If it is empty, there will be no color change in the particles.
-	 *
-	 * @return DyeColor[]
-	 * @phpstan-return list<DyeColor>
-	 */
 	public function getFadeColors() : array{
 		return $this->fadeColors;
 	}
 
-	/**
-	 * Returns whether the explosion has a flickering effect.
-	 */
 	public function willTwinkle() : bool{
 		return $this->twinkle;
 	}
 
-	/**
-	 * Returns whether the particles have a trail effect.
-	 */
 	public function getTrail() : bool{
 		return $this->trail;
 	}

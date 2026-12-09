@@ -28,9 +28,6 @@ use pocketmine\MemoryDump;
 use Symfony\Component\Filesystem\Path;
 use function assert;
 
-/**
- * Task used to dump memory from AsyncWorkers
- */
 class DumpWorkerMemoryTask extends AsyncTask{
 	public function __construct(
 		private string $outputFolder,

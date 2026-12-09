@@ -33,10 +33,6 @@ use pocketmine\utils\Random;
 use function count;
 
 class Nylium extends Opaque{
-
-	/**
-	 * @param Block[] $vegetation An array of Block instances that can be grown on this Nylium block using Bone Meal.
-	 */
 	public function __construct(BlockIdentifier $idInfo, string $name, BlockTypeInfo $typeInfo, private readonly array $vegetation){
 		parent::__construct($idInfo, $name, $typeInfo);
 	}

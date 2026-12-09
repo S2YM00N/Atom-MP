@@ -24,11 +24,7 @@ declare(strict_types=1);
 namespace pocketmine\block\utils;
 
 interface PoweredByRedstone{
-
 	public function isPowered() : bool;
 
-	/**
-	 * @return $this
-	 */
 	public function setPowered(bool $powered) : self;
 }

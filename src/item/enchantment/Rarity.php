@@ -25,7 +25,6 @@ namespace pocketmine\item\enchantment;
 
 final class Rarity{
 	private function __construct(){
-		 
 	}
 
 	public const COMMON = 10;

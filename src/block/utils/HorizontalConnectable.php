@@ -23,18 +23,8 @@ declare(strict_types=1);
 
 namespace pocketmine\block\utils;
 
-/**
- * Implemented by blocks (fences, glass panes, bars, ...) that carry per-horizontal-facing connection state.
- */
 interface HorizontalConnectable{
-
-	/**
-	 * @param int $facing one of Facing::NORTH/EAST/SOUTH/WEST
-	 */
 	public function isConnectedAt(int $facing) : bool;
 
-	/**
-	 * @param int $facing one of Facing::NORTH/EAST/SOUTH/WEST
-	 */
 	public function setConnectedAt(int $facing, bool $connected) : void;
 }

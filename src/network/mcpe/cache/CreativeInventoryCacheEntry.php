@@ -28,21 +28,10 @@ use pocketmine\inventory\CreativeGroup;
 use pocketmine\network\mcpe\protocol\types\inventory\CreativeItemEntry;
 
 final class CreativeInventoryCacheEntry{
-
-	/**
-	 * @param CreativeCategory[]     $categories
-	 * @param CreativeGroup[]|null[] $groups
-	 * @param CreativeItemEntry[]    $items
-	 *
-	 * @phpstan-param list<CreativeCategory>   $categories
-	 * @phpstan-param list<CreativeGroup|null> $groups
-	 * @phpstan-param list<CreativeItemEntry>  $items
-	 */
 	public function __construct(
 		public readonly array $categories,
 		public readonly array $groups,
 		public readonly array $items,
 	){
-		 
 	}
 }

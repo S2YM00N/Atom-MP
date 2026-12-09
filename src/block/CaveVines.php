@@ -57,7 +57,6 @@ class CaveVines extends Flowable implements Ageable{
 
 	public function hasBerries() : bool{ return $this->berries; }
 
-	/** @return $this */
 	public function setBerries(bool $berries) : self{
 		$this->berries = $berries;
 		return $this;
@@ -65,7 +64,6 @@ class CaveVines extends Flowable implements Ageable{
 
 	public function isHead() : bool{ return $this->head; }
 
-	/** @return $this */
 	public function setHead(bool $head) : self{
 		$this->head = $head;
 		return $this;

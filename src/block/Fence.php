@@ -60,7 +60,6 @@ class Fence extends Transparent implements HorizontalConnectable{
 		$connectEast = isset($this->connections[Facing::EAST]);
 
 		if($connectWest || $connectEast){
-			 
 			$bbs[] = AxisAlignedBB::one()
 				->squash(Axis::Z, $inset)
 				->extend(Facing::UP, 0.5)
@@ -72,7 +71,6 @@ class Fence extends Transparent implements HorizontalConnectable{
 		$connectSouth = isset($this->connections[Facing::SOUTH]);
 
 		if($connectNorth || $connectSouth){
-			 
 			$bbs[] = AxisAlignedBB::one()
 				->squash(Axis::X, $inset)
 				->extend(Facing::UP, 0.5)
@@ -81,7 +79,6 @@ class Fence extends Transparent implements HorizontalConnectable{
 		}
 
 		if(count($bbs) === 0){
-			 
 			return [
 				AxisAlignedBB::one()
 					->extend(Facing::UP, 0.5)

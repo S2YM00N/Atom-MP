@@ -33,41 +33,24 @@ use function count;
 use function mb_scrub;
 
 abstract class WritableBookBase extends Item{
-	public const TAG_PAGES = "pages";  
-	public const TAG_PAGE_TEXT = "text";  
-	public const TAG_PAGE_PHOTONAME = "photoname";  
+	public const TAG_PAGES = "pages";
+	public const TAG_PAGE_TEXT = "text";
+	public const TAG_PAGE_PHOTONAME = "photoname";
 
-	/**
-	 * @var WritableBookPage[]
-	 * @phpstan-var list<WritableBookPage>
-	 */
 	private array $pages = [];
 
 	public function __construct(ItemIdentifier $identifier, string $name){
 		parent::__construct($identifier, $name);
 	}
 
-	/**
-	 * Returns whether the given page exists in this book.
-	 */
 	public function pageExists(int $pageId) : bool{
 		return isset($this->pages[$pageId]);
 	}
 
-	/**
-	 * Returns a string containing the content of a page (which could be empty), or null if the page doesn't exist.
-	 *
-	 * @throws \OutOfRangeException if requesting a nonexisting page
-	 */
 	public function getPageText(int $pageId) : string{
 		return $this->pages[$pageId]->getText();
 	}
 
-	/**
-	 * Sets the text of a page in the book. Adds the page if the page does not yet exist.
-	 *
-	 * @return $this
-	 */
 	public function setPageText(int $pageId, string $pageText) : self{
 		if(!$this->pageExists($pageId)){
 			$this->addPage($pageId);
@@ -77,12 +60,6 @@ abstract class WritableBookBase extends Item{
 		return $this;
 	}
 
-	/**
-	 * Adds a new page with the given page ID.
-	 * Creates a new page for every page between the given ID and existing pages that doesn't yet exist.
-	 *
-	 * @return $this
-	 */
 	public function addPage(int $pageId) : self{
 		if($pageId < 0){
 			throw new \InvalidArgumentException("Page number \"$pageId\" is out of range");
@@ -94,11 +71,6 @@ abstract class WritableBookBase extends Item{
 		return $this;
 	}
 
-	/**
-	 * Deletes an existing page with the given page ID.
-	 *
-	 * @return $this
-	 */
 	public function deletePage(int $pageId) : self{
 		$newPages = $this->pages;
 		unset($newPages[$pageId]);
@@ -106,11 +78,6 @@ abstract class WritableBookBase extends Item{
 		return $this;
 	}
 
-	/**
-	 * Inserts a new page with the given text and moves other pages upwards.
-	 *
-	 * @return $this
-	 */
 	public function insertPage(int $pageId, string $pageText = "") : self{
 		if($pageId < 0 || $pageId > count($this->pages)){
 			throw new \InvalidArgumentException("Page ID must not be negative");
@@ -122,12 +89,6 @@ abstract class WritableBookBase extends Item{
 		return $this;
 	}
 
-	/**
-	 * Switches the text of two pages with each other.
-	 *
-	 * @return bool indicating success
-	 * @throws \OutOfRangeException if either of the pages does not exist
-	 */
 	public function swapPages(int $pageId1, int $pageId2) : bool{
 		$pageContents1 = $this->getPageText($pageId1);
 		$pageContents2 = $this->getPageText($pageId2);
@@ -141,20 +102,10 @@ abstract class WritableBookBase extends Item{
 		return 1;
 	}
 
-	/**
-	 * Returns an array containing all pages of this book.
-	 *
-	 * @return WritableBookPage[]
-	 */
 	public function getPages() : array{
 		return $this->pages;
 	}
 
-	/**
-	 * @param WritableBookPage[] $pages
-	 *
-	 * @return $this
-	 */
 	public function setPages(array $pages) : self{
 		$this->pages = array_values($pages);
 		return $this;
@@ -166,11 +117,11 @@ abstract class WritableBookBase extends Item{
 
 		$pages = $tag->getListTag(self::TAG_PAGES);
 		if($pages !== null){
-			if(($compoundPages = $pages->cast(CompoundTag::class)) !== null){  
+			if(($compoundPages = $pages->cast(CompoundTag::class)) !== null){
 				foreach($compoundPages as $page){
 					$this->pages[] = new WritableBookPage(mb_scrub($page->getString(self::TAG_PAGE_TEXT), 'UTF-8'), $page->getString(self::TAG_PAGE_PHOTONAME, ""));
 				}
-			}elseif(($stringPages = $pages->cast(StringTag::class)) !== null){  
+			}elseif(($stringPages = $pages->cast(StringTag::class)) !== null){
 				foreach($stringPages as $page){
 					$this->pages[] = new WritableBookPage(mb_scrub($page->getValue(), 'UTF-8'));
 				}

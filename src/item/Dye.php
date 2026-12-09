@@ -37,9 +37,6 @@ class Dye extends Item{
 		return $this->color;
 	}
 
-	/**
-	 * @return $this
-	 */
 	public function setColor(DyeColor $color) : self{
 		$this->color = $color;
 		return $this;

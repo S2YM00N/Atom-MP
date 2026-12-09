@@ -52,10 +52,6 @@ if(!isset($argv) || count($argv) !== 2){
 	exit(1);
 }
 
-/**
- * @param object[] $members
- * @phpstan-param array<string, object> $members
- */
 function generateMethodAnnotations(string $namespaceName, array $members) : string{
 	$selfName = basename(__FILE__);
 	$lines = ["/**"];
@@ -138,7 +134,6 @@ fwrite(STDERR, "The newer approach allows generating actual code, which is subst
 sleep(5);
 
 if(is_dir($argv[1])){
-	/** @var string $file */
 	foreach(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($argv[1], \FilesystemIterator::SKIP_DOTS | \FilesystemIterator::CURRENT_AS_PATHNAME)) as $file){
 		if(!str_ends_with($file, ".php")){
 			continue;

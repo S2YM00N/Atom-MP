@@ -28,9 +28,6 @@ use pocketmine\entity\Living;
 use pocketmine\event\Cancellable;
 use pocketmine\event\CancellableTrait;
 
-/**
- * @phpstan-extends EntityEvent<Living>
- */
 class EntityTrampleFarmlandEvent extends EntityEvent implements Cancellable{
 	use CancellableTrait;
 

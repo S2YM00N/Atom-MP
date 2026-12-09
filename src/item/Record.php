@@ -28,7 +28,6 @@ use pocketmine\block\utils\RecordType;
 class Record extends Item{
 	private RecordType $recordType;
 
-	 
 	public function __construct(ItemIdentifier $identifier, RecordType $recordType, string $name){
 		$this->recordType = $recordType;
 		parent::__construct($identifier, $name);

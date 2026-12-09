@@ -28,7 +28,6 @@ use pocketmine\network\mcpe\protocol\LevelEventPacket;
 use pocketmine\network\mcpe\protocol\types\LevelEvent;
 
 class AnvilUseSound implements Sound{
-
 	public function encode(Vector3 $pos) : array{
 		return [LevelEventPacket::create(LevelEvent::SOUND_ANVIL_USE, 0, $pos)];
 	}

@@ -30,7 +30,6 @@ use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
 use pocketmine\network\mcpe\protocol\types\LevelSoundEvent;
 
 final class ItemUseOnBlockSound implements Sound{
-
 	public function __construct(
 		private Block $block
 	){}

@@ -75,11 +75,6 @@ class FrostedIce extends Ice implements Ageable{
 		return false;
 	}
 
-	/**
-	 * Updates the age of the ice, destroying it if appropriate.
-	 *
-	 * @return bool Whether the ice was destroyed.
-	 */
 	private function tryMelt() : bool{
 		$world = $this->position->getWorld();
 		if($this->age >= self::MAX_AGE){

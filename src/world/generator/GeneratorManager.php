@@ -34,10 +34,6 @@ use function strtolower;
 final class GeneratorManager{
 	use SingletonTrait;
 
-	/**
-	 * @var GeneratorManagerEntry[] name => classname mapping
-	 * @phpstan-var array<string, GeneratorManagerEntry>
-	 */
 	private array $list = [];
 
 	public function __construct(){
@@ -59,21 +55,6 @@ final class GeneratorManager{
 		$this->addGenerator(VoidGenerator::class, "void", fn() => null, fast: true, spawnPositionProvider: fn(int $seed) => new Vector3(0, -63, 0));
 	}
 
-	/**
-	 * @param string        $class                 Fully qualified name of class that extends \pocketmine\world\generator\Generator
-	 * @param string        $name                  Alias for this generator type that can be written in configs
-	 * @param \Closure      $presetValidator       Callback to validate generator options for new worlds
-	 * @param bool          $overwrite             Whether to force overwriting any existing registered generator with the same name
-	 * @param bool          $fast                  Whether this generator is fast enough to run without async tasks
-	 * @param \Closure|null $spawnPositionProvider Callback to retrieve a custom spawn position
-	 *
-	 * @phpstan-param \Closure(string) : ?InvalidGeneratorOptionsException $presetValidator
-	 * @phpstan-param (\Closure(int) : ?Vector3)|null $spawnPositionProvider
-	 *
-	 * @phpstan-param class-string<Generator> $class
-	 *
-	 * @throws \InvalidArgumentException
-	 */
 	public function addGenerator(string $class, string $name, \Closure $presetValidator, bool $overwrite = false, bool $fast = false, ?\Closure $spawnPositionProvider = null) : void{
 		Utils::testValidInstance($class, Generator::class);
 
@@ -85,10 +66,6 @@ final class GeneratorManager{
 		$this->list[$name] = new GeneratorManagerEntry($class, $presetValidator, $fast, $spawnPositionProvider);
 	}
 
-	/**
-	 * Aliases an already-registered generator name to another name. Useful if you want to map a generator name to an
-	 * existing generator without having to replicate the parameters.
-	 */
 	public function addAlias(string $name, string $alias) : void{
 		$name = strtolower($name);
 		$alias = strtolower($alias);
@@ -101,30 +78,14 @@ final class GeneratorManager{
 		$this->list[$alias] = $this->list[$name];
 	}
 
-	/**
-	 * Returns a list of names for registered generators.
-	 *
-	 * @return string[]
-	 */
 	public function getGeneratorList() : array{
 		return array_keys($this->list);
 	}
 
-	/**
-	 * Returns the generator entry of a registered Generator matching the given name, or null if not found.
-	 */
 	public function getGenerator(string $name) : ?GeneratorManagerEntry{
 		return $this->list[strtolower($name)] ?? null;
 	}
 
-	/**
-	 * Returns the registered name of the given Generator class.
-	 *
-	 * @param string $class Fully qualified name of class that extends \pocketmine\world\generator\Generator
-	 * @phpstan-param class-string<Generator> $class
-	 *
-	 * @throws \InvalidArgumentException if the class type cannot be matched to a known alias
-	 */
 	public function getGeneratorName(string $class) : string{
 		Utils::testValidInstance($class, Generator::class);
 		foreach(Utils::stringifyKeys($this->list) as $name => $c){

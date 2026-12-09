@@ -59,9 +59,6 @@ class GlowLichen extends Transparent implements MultiAnyFacing{
 		return true;
 	}
 
-	/**
-	 * @return int[]
-	 */
 	protected function getInitialPlaceFaces(Block $blockReplace) : array{
 		return $blockReplace instanceof GlowLichen ? $blockReplace->faces : [];
 	}
@@ -75,7 +72,6 @@ class GlowLichen extends Transparent implements MultiAnyFacing{
 		}elseif($replace->getTypeId() === BlockTypeIds::AIR){
 			$result = VanillaBlocks::GLOW_LICHEN();
 		}else{
-			 
 			return null;
 		}
 		return $result->setFace($spreadFace, true);
@@ -98,9 +94,6 @@ class GlowLichen extends Transparent implements MultiAnyFacing{
 		return BlockEventHelper::spread($replacedBlock, $replacementBlock, $this);
 	}
 
-	/**
-	 * @phpstan-return \Generator<int, int, void, void>
-	 */
 	private static function getShuffledSpreadFaces(int $sourceFace) : \Generator{
 		$skipAxis = Facing::axis($sourceFace);
 

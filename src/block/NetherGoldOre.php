@@ -28,7 +28,6 @@ use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 
 final class NetherGoldOre extends Opaque{
-
 	public function getDropsForCompatibleTool(Item $item) : array{
 		return [VanillaItems::GOLD_NUGGET()->setCount(FortuneDropHelper::weighted($item, min: 2, maxBase: 6))];
 	}

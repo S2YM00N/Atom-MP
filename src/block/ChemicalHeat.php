@@ -24,6 +24,4 @@ declare(strict_types=1);
 namespace pocketmine\block;
 
 final class ChemicalHeat extends Transparent{
-
-	 
 }

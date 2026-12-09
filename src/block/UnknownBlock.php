@@ -26,11 +26,7 @@ namespace pocketmine\block;
 use pocketmine\data\runtime\RuntimeDataDescriber;
 use pocketmine\item\Item;
 
-/**
- * Represents a block which is unrecognized or not implemented.
- */
 class UnknownBlock extends Transparent{
-
 	private int $stateData;
 
 	public function __construct(BlockIdentifier $idInfo, BlockTypeInfo $typeInfo, int $stateData){
@@ -39,8 +35,6 @@ class UnknownBlock extends Transparent{
 	}
 
 	public function describeBlockItemState(RuntimeDataDescriber $w) : void{
-		 
-		 
 		$w->int(Block::INTERNAL_STATE_DATA_BITS, $this->stateData);
 	}
 

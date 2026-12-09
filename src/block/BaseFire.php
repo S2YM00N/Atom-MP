@@ -31,7 +31,6 @@ use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\item\Item;
 
 abstract class BaseFire extends Flowable{
-
 	public function hasEntityCollision() : bool{
 		return true;
 	}

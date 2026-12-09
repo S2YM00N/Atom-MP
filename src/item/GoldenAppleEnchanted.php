@@ -27,7 +27,6 @@ use pocketmine\entity\effect\EffectInstance;
 use pocketmine\entity\effect\VanillaEffects;
 
 class GoldenAppleEnchanted extends GoldenApple{
-
 	public function getAdditionalEffects() : array{
 		return [
 			new EffectInstance(VanillaEffects::REGENERATION(), 600, 1),

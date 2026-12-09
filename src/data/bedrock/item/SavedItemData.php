@@ -28,7 +28,6 @@ use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\VersionInfo;
 
 final class SavedItemData{
-
 	public const TAG_NAME = "Name";
 	public const TAG_DAMAGE = "Damage";
 	public const TAG_BLOCK = "Block";

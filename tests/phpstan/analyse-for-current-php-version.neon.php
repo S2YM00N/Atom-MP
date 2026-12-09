@@ -21,10 +21,6 @@
 
 declare(strict_types=1);
 
-/*
- * This hack works around a "feature" in PHPStan which locks in analysis version based on platform.php in composer.json
- * See https://github.com/phpstan/phpstan/issues/7701 for details
- */
 return [
 	'parameters' => [
 		'phpVersion' => PHP_VERSION_ID

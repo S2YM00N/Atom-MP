@@ -26,17 +26,11 @@ namespace pocketmine\event\entity;
 use pocketmine\entity\effect\EffectInstance;
 use pocketmine\entity\Entity;
 
-/**
- * Called when an effect is added to an Entity.
- */
 class EntityEffectAddEvent extends EntityEffectEvent{
 	public function __construct(Entity $entity, EffectInstance $effect, private ?EffectInstance $oldEffect = null){
 		parent::__construct($entity, $effect);
 	}
 
-	/**
-	 * Returns whether the effect addition will replace an existing effect already applied to the entity.
-	 */
 	public function willModify() : bool{
 		return $this->hasOldEffect();
 	}

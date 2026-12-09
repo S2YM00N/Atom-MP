@@ -32,28 +32,15 @@ abstract class Durable extends Item{
 	protected int $damage = 0;
 	private bool $unbreakable = false;
 
-	/**
-	 * Returns whether this item will take damage when used.
-	 */
 	public function isUnbreakable() : bool{
 		return $this->unbreakable;
 	}
 
-	/**
-	 * Sets whether the item will take damage when used.
-	 *
-	 * @return $this
-	 */
 	public function setUnbreakable(bool $value = true) : self{
 		$this->unbreakable = $value;
 		return $this;
 	}
 
-	/**
-	 * Applies damage to the item.
-	 *
-	 * @return bool if any damage was applied to the item
-	 */
 	public function applyDamage(int $amount) : bool{
 		if($this->isUnbreakable() || $this->isBroken()){
 			return false;
@@ -98,22 +85,13 @@ abstract class Durable extends Item{
 		return 0;
 	}
 
-	/**
-	 * Called when the item's damage exceeds its maximum durability.
-	 */
 	protected function onBroken() : void{
 		$this->pop();
-		$this->setDamage(0);  
+		$this->setDamage(0);
 	}
 
-	/**
-	 * Returns the maximum amount of damage this item can take before it breaks.
-	 */
 	abstract public function getMaxDurability() : int;
 
-	/**
-	 * Returns whether the item is broken.
-	 */
 	public function isBroken() : bool{
 		return $this->damage >= $this->getMaxDurability() || $this->isNull();
 	}
@@ -124,7 +102,6 @@ abstract class Durable extends Item{
 
 		$damage = $tag->getInt("Damage", $this->damage);
 		if($damage !== $this->damage && $damage >= 0 && $damage <= $this->getMaxDurability()){
-			 
 			$this->setDamage($damage);
 		}
 	}

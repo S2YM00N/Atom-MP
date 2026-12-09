@@ -27,15 +27,6 @@ use pocketmine\entity\effect\Effect;
 use pocketmine\entity\effect\VanillaEffects;
 use pocketmine\utils\LegacyEnumShimTrait;
 
-/**
- * TODO: These tags need to be removed once we get rid of LegacyEnumShimTrait (PM6)
- *  These are retained for backwards compatibility only.
- *
- * @method static MedicineType ANTIDOTE()
- * @method static MedicineType ELIXIR()
- * @method static MedicineType EYE_DROPS()
- * @method static MedicineType TONIC()
- */
 enum MedicineType{
 	use LegacyEnumShimTrait;
 
@@ -44,11 +35,7 @@ enum MedicineType{
 	case EYE_DROPS;
 	case TONIC;
 
-	/**
-	 * @phpstan-return array{0: string, 1: Effect}
-	 */
 	private function getMetadata() : array{
-		 
 		return match($this){
 			self::ANTIDOTE => ['Antidote', VanillaEffects::POISON()],
 			self::ELIXIR => ['Elixir', VanillaEffects::WEAKNESS()],

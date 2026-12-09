@@ -32,9 +32,6 @@ use function is_array;
 use function json_decode;
 use const JSON_THROW_ON_ERROR;
 
-/**
- * Bidirectional map of block IDs to their corresponding blockitem IDs, used for storing items on disk
- */
 final class BlockItemIdMap{
 	use SingletonTrait;
 
@@ -51,16 +48,8 @@ final class BlockItemIdMap{
 		return new self($map);
 	}
 
-	/**
-	 * @var string[]
-	 * @phpstan-var array<string, string>
-	 */
 	private array $itemToBlockId;
 
-	/**
-	 * @param string[] $blockToItemId
-	 * @phpstan-param array<string, string> $blockToItemId
-	 */
 	public function __construct(private array $blockToItemId){
 		$this->itemToBlockId = array_flip($this->blockToItemId);
 	}

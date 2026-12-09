@@ -44,7 +44,6 @@ use function zlib_encode;
 use const ZLIB_ENCODING_GZIP;
 
 class JavaWorldData extends BaseNbtWorldData{
-
 	private const TAG_DAY_TIME = "DayTime";
 	private const TAG_DIFFICULTY = "Difficulty";
 	private const TAG_FORMAT_VERSION = "version";
@@ -62,14 +61,12 @@ class JavaWorldData extends BaseNbtWorldData{
 	private const TAG_THUNDER_TIME = "thunderTime";
 
 	public static function generate(string $path, string $name, WorldCreationOptions $options, int $version = 19133) : void{
-		 
-
 		$worldData = CompoundTag::create()
 			->setByte(self::TAG_HARDCORE, 0)
 			->setByte(self::TAG_DIFFICULTY, $options->getDifficulty())
 			->setByte(self::TAG_INITIALIZED, 1)
 			->setInt(self::TAG_GAME_TYPE, 0)
-			->setInt(self::TAG_GENERATOR_VERSION, 1)  
+			->setInt(self::TAG_GENERATOR_VERSION, 1)
 			->setInt(self::TAG_SPAWN_X, $options->getSpawnPosition()->getFloorX())
 			->setInt(self::TAG_SPAWN_Y, $options->getSpawnPosition()->getFloorY())
 			->setInt(self::TAG_SPAWN_Z, $options->getSpawnPosition()->getFloorZ())

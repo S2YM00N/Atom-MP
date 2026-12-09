@@ -37,7 +37,6 @@ use function str_starts_with;
 
 abstract class Timings{
 	public const GROUP_MINECRAFT = "Minecraft";
-	/** @deprecated No longer used */
 	public const GROUP_BREAKDOWN = "Minecraft - Breakdown";
 
 	private static bool $initialized = false;
@@ -84,55 +83,37 @@ abstract class Timings{
 	public static TimingsHandler $syncPlayerDataLoad;
 	public static TimingsHandler $syncPlayerDataSave;
 
-	/** @var TimingsHandler[] */
 	public static array $entityTypeTimingMap = [];
-	/** @var TimingsHandler[] */
 	public static array $tileEntityTypeTimingMap = [];
-	/** @var TimingsHandler[] */
 	public static array $packetReceiveTimingMap = [];
 
-	/** @var TimingsHandler[] */
 	private static array $packetDecodeTimingMap = [];
-	/** @var TimingsHandler[] */
 	private static array $packetHandleTimingMap = [];
 
-	/** @var TimingsHandler[] */
 	private static array $packetEncodeTimingMap = [];
 
-	/** @var TimingsHandler[] */
 	public static array $packetSendTimingMap = [];
-	/** @var TimingsHandler[] */
 	public static array $pluginTaskTimingMap = [];
 
-	/**
-	 * @var TimingsHandler[]
-	 * @phpstan-var array<string, TimingsHandler>
-	 */
 	private static array $commandTimingMap = [];
 
 	public static TimingsHandler $broadcastPackets;
 
 	public static TimingsHandler $playerMove;
 
-	/** @var TimingsHandler[] */
 	private static array $events = [];
-	/** @var TimingsHandler[][] */
 	private static array $eventHandlers = [];
 
 	private static TimingsHandler $asyncTaskProgressUpdateParent;
 	private static TimingsHandler $asyncTaskCompletionParent;
 	private static TimingsHandler $asyncTaskErrorParent;
 
-	/** @var TimingsHandler[] */
 	private static array $asyncTaskProgressUpdate = [];
 
-	/** @var TimingsHandler[] */
 	private static array $asyncTaskCompletion = [];
-	/** @var TimingsHandler[] */
 	private static array $asyncTaskError = [];
 
 	public static TimingsHandler $asyncTaskWorkers;
-	/** @var TimingsHandler[] */
 	private static array $asyncTaskRun = [];
 
 	public static function init() : void{
@@ -198,13 +179,8 @@ abstract class Timings{
 
 		self::$playerCommand = new TimingsHandler("Player Command");
 		self::$craftingDataCacheRebuild = new TimingsHandler("Build CraftingDataPacket Cache");
-
 	}
 
-	/**
-	 * @template TTask of Task
-	 * @phpstan-param TaskHandler<TTask> $task
-	 */
 	public static function getScheduledTaskTimings(TaskHandler $task, int $period) : TimingsHandler{
 		self::init();
 		$name = "Task: " . $task->getTaskName();
@@ -222,9 +198,6 @@ abstract class Timings{
 		return self::$pluginTaskTimingMap[$name];
 	}
 
-	/**
-	 * @phpstan-param class-string<covariant object> $class
-	 */
 	private static function shortenCoreClassName(string $class, string $prefix) : string{
 		if(str_starts_with($class, $prefix)){
 			return (new \ReflectionClass($class))->getShortName();
@@ -236,8 +209,6 @@ abstract class Timings{
 		self::init();
 		if(!isset(self::$entityTypeTimingMap[$entity::class])){
 			if($entity instanceof Player){
-				 
-				 
 				$displayName = $entity::class !== Player::class ? "Player (" . $entity::class . ")" : "Player";
 			}else{
 				$displayName = self::shortenCoreClassName($entity::class, "pocketmine\\entity\\");
@@ -313,9 +284,6 @@ abstract class Timings{
 		return self::$events[$eventClass];
 	}
 
-	/**
-	 * @phpstan-param class-string<covariant Event> $event
-	 */
 	public static function getEventHandlerTimings(string $event, string $handlerName, string $group) : TimingsHandler{
 		if(!isset(self::$eventHandlers[$event][$handlerName])){
 			self::$eventHandlers[$event][$handlerName] = new TimingsHandler($handlerName . "(" . self::shortenCoreClassName($event, "pocketmine\\event\\") . ")", group: $group);
@@ -352,9 +320,6 @@ abstract class Timings{
 		return self::$asyncTaskCompletion[$taskClass];
 	}
 
-	/**
-	 * @deprecated No longer used
-	 */
 	public static function getAsyncTaskErrorTimings(AsyncTask $task, string $group = self::GROUP_MINECRAFT) : TimingsHandler{
 		$taskClass = $task::class;
 		if(!isset(self::$asyncTaskError[$taskClass])){

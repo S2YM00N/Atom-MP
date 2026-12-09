@@ -28,7 +28,6 @@ use pocketmine\network\mcpe\protocol\LevelEventPacket;
 use pocketmine\network\mcpe\protocol\types\LevelEvent;
 
 class GhastShootSound implements Sound{
-
 	public function encode(Vector3 $pos) : array{
 		return [LevelEventPacket::create(LevelEvent::SOUND_GHAST_SHOOT, 0, $pos)];
 	}

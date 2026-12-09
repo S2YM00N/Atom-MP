@@ -24,16 +24,7 @@ declare(strict_types=1);
 namespace pocketmine\block\utils;
 
 interface SignLikeRotation{
-
-	/**
-	 * @return int between 0 and 15
-	 */
 	public function getRotation() : int;
 
-	/**
-	 * @param int $rotation between 0 and 15
-	 *
-	 * @return $this
-	 */
 	public function setRotation(int $rotation) : self;
 }

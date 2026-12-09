@@ -27,13 +27,9 @@ use pocketmine\block\VanillaBlocks;
 use pocketmine\utils\Random;
 
 final class TreeFactory{
-
-	/**
-	 * @param TreeType|null $type default oak
-	 */
 	public static function get(Random $random, ?TreeType $type = null) : ?Tree{
 		return match($type){
-			null, TreeType::OAK => new OakTree(),  
+			null, TreeType::OAK => new OakTree(),
 			TreeType::SPRUCE => new SpruceTree(),
 			TreeType::JUNGLE => new JungleTree(),
 			TreeType::ACACIA => new AcaciaTree(),

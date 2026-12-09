@@ -29,18 +29,9 @@ use pocketmine\timings\TimingsHandler;
 use pocketmine\utils\Utils;
 use function hrtime;
 
-/**
- * Custom Snooze sleeper handler which captures notification processing time.
- * @internal
- */
 final class TimeTrackingSleeperHandler extends SleeperHandler{
-
 	private int $notificationProcessingTimeNs = 0;
 
-	/**
-	 * @var TimingsHandler[]
-	 * @phpstan-var array<string, TimingsHandler>
-	 */
 	private static array $handlerTimings = [];
 
 	public function __construct(
@@ -60,14 +51,8 @@ final class TimeTrackingSleeperHandler extends SleeperHandler{
 		});
 	}
 
-	/**
-	 * Returns the time in nanoseconds spent processing notifications since the last reset.
-	 */
 	public function getNotificationProcessingTime() : int{ return $this->notificationProcessingTimeNs; }
 
-	/**
-	 * Resets the notification processing time tracker to zero.
-	 */
 	public function resetNotificationProcessingTime() : void{ $this->notificationProcessingTimeNs = 0; }
 
 	public function processNotifications() : void{

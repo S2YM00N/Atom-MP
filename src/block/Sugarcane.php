@@ -122,7 +122,6 @@ class Sugarcane extends Flowable implements Ageable{
 			return parent::place($tx, $item, $blockReplace, $blockClicked, $face, $clickVector, $player);
 		}
 
-		 
 		foreach(Facing::HORIZONTAL as $side){
 			$sideBlock = $down->getSide($side);
 			if($sideBlock instanceof Water || $sideBlock instanceof FrostedIce){

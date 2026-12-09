@@ -28,16 +28,9 @@ use pocketmine\network\mcpe\protocol\types\inventory\ContainerUIIds;
 use pocketmine\network\PacketHandlingException;
 
 final class ItemStackContainerIdTranslator{
-
 	private function __construct(){
-		 
 	}
 
-	/**
-	 * @return int[]
-	 * @phpstan-return array{int, int}
-	 * @throws PacketHandlingException
-	 */
 	public static function translate(int $containerInterfaceId, int $currentWindowId, int $slotId) : array{
 		return match($containerInterfaceId){
 			ContainerUIIds::ARMOR => [ContainerIds::ARMOR, $slotId],
@@ -46,7 +39,6 @@ final class ItemStackContainerIdTranslator{
 			ContainerUIIds::INVENTORY,
 			ContainerUIIds::COMBINED_HOTBAR_AND_INVENTORY => [ContainerIds::INVENTORY, $slotId],
 
-			 
 			ContainerUIIds::OFFHAND => [ContainerIds::OFFHAND, 0],
 
 			ContainerUIIds::ANVIL_INPUT,
@@ -86,11 +78,9 @@ final class ItemStackContainerIdTranslator{
 			ContainerUIIds::FURNACE_INGREDIENT,
 			ContainerUIIds::FURNACE_RESULT,
 			ContainerUIIds::HORSE_EQUIP,
-			ContainerUIIds::LEVEL_ENTITY,  
+			ContainerUIIds::LEVEL_ENTITY,
 			ContainerUIIds::SHULKER_BOX,
 			ContainerUIIds::SMOKER_INGREDIENT => [$currentWindowId, $slotId],
-
-			 
 
 			default => throw new PacketHandlingException("Unexpected container UI ID $containerInterfaceId")
 		};

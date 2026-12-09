@@ -31,12 +31,9 @@ use pocketmine\world\sound\Sound;
 use function mt_rand;
 
 abstract class EruptivePotentSulfur extends WetPotentSulfur{
+	private const ERUPTION_SOUND_INTERVAL_HEARTBEATS = 4;
 
-	private const ERUPTION_SOUND_INTERVAL_HEARTBEATS = 4;  
-
-	/** Initial upward motion limit in blocks per tick. */
 	private const BASE_LAUNCH_SPEED = 0.3;
-	/** Vertical acceleration added to entity motion per pulse. */
 	private const LAUNCH_FORCE = 0.2;
 
 	private const PLUME_BLOCKS_PER_DEPTH = 6;
@@ -62,9 +59,6 @@ abstract class EruptivePotentSulfur extends WetPotentSulfur{
 		}
 	}
 
-	/**
-	 * Returns how many blocks upward the plume can extend before hitting an obstacle.
-	 */
 	private function getPlumeHeight(int $columnDepth) : int{
 		$maxHeight = self::PLUME_BLOCKS_PER_DEPTH * $columnDepth;
 
@@ -77,9 +71,6 @@ abstract class EruptivePotentSulfur extends WetPotentSulfur{
 		return $maxHeight;
 	}
 
-	/**
-	 * Triggers the eruption push effect and periodically plays the pulse sound.
-	 */
 	private function pulseEruption(Block $outlet) : void{
 		$this->pulsePush($outlet);
 
@@ -88,9 +79,6 @@ abstract class EruptivePotentSulfur extends WetPotentSulfur{
 		}
 	}
 
-	/**
-	 * Pushes entities upward within the active plume area.
-	 */
 	private function pulsePush(Block $outlet) : void{
 		$columnLength = $this->getWaterColumnLength($outlet);
 		$plumeHeight = $this->getPlumeHeight($columnLength);

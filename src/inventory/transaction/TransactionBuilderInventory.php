@@ -29,18 +29,7 @@ use pocketmine\inventory\transaction\action\SlotChangeAction;
 use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 
-/**
- * This class facilitates generating SlotChangeActions to build an inventory transaction.
- * It wraps around the inventory you want to modify under transaction, and generates a diff of changes.
- * This allows you to use the normal Inventory API methods like addItem() and so on to build a transaction, without
- * modifying the original inventory.
- */
 final class TransactionBuilderInventory extends BaseInventory{
-
-	/**
-	 * @var \SplFixedArray|(Item|null)[]
-	 * @phpstan-var \SplFixedArray<Item|null>
-	 */
 	private \SplFixedArray $changedSlots;
 
 	public function __construct(
@@ -92,9 +81,6 @@ final class TransactionBuilderInventory extends BaseInventory{
 		return $contents;
 	}
 
-	/**
-	 * @return SlotChangeAction[]
-	 */
 	public function generateActions() : array{
 		$result = [];
 		foreach($this->changedSlots as $index => $newItem){

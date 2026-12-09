@@ -34,25 +34,13 @@ use function is_array;
 use function is_int;
 use function is_string;
 
-/**
- * @internal
- */
 final class NetherNetIceConfiguration extends ThreadSafe{
-
 	private const DEFAULT_ICE_SERVER_PORT = 3478;
 
-	/** @phpstan-var ThreadSafeArray<int, NetherNetIceServer> */
 	private ThreadSafeArray $servers;
 
-	/** @phpstan-var ThreadSafeArray<int, string>|null */
 	private ?ThreadSafeArray $advertisedAddresses;
 
-	/**
-	 * Both port range bounds are null when any port may be used.
-	 *
-	 * @param NetherNetIceServer[] $servers
-	 * @phpstan-param list<string>|null $advertisedAddresses
-	 */
 	public function __construct(
 		array $servers,
 		private bool $udpMux,
@@ -86,11 +74,6 @@ final class NetherNetIceConfiguration extends ThreadSafe{
 		return new self($servers, $udpMux, $portRangeBegin, $portRangeEnd, $bindAddress, self::parseAdvertiseAddresses($advertiseAddresses));
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 *
-	 * @phpstan-return list<string>|null
-	 */
 	private static function parseAdvertiseAddresses(mixed $advertiseAddresses) : ?array{
 		if($advertiseAddresses === null || $advertiseAddresses === []){
 			return null;
@@ -111,11 +94,6 @@ final class NetherNetIceConfiguration extends ThreadSafe{
 		return $addresses;
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 *
-	 * @phpstan-return array{int|null, int|null}
-	 */
 	private static function parsePortRange(mixed $portRange) : array{
 		if($portRange === null || $portRange === []){
 			return [null, null];
@@ -139,9 +117,6 @@ final class NetherNetIceConfiguration extends ThreadSafe{
 		return [$begin, $end];
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	private static function parseServer(mixed $entry, string $where) : NetherNetIceServer{
 		if(!is_array($entry)){
 			throw new \InvalidArgumentException("$where must be a set of settings, got " . get_debug_type($entry));
@@ -174,11 +149,6 @@ final class NetherNetIceConfiguration extends ThreadSafe{
 		};
 	}
 
-	/**
-	 * @param mixed[] $entry
-	 *
-	 * @throws \InvalidArgumentException
-	 */
 	private static function readString(array $entry, string $key, string $where) : string{
 		if(!isset($entry[$key])){
 			throw new \InvalidArgumentException("$where is missing \"$key\"");
@@ -192,9 +162,6 @@ final class NetherNetIceConfiguration extends ThreadSafe{
 		return $value;
 	}
 
-	/**
-	 * @return NetherNetIceServer[]
-	 */
 	public function getServers() : array{
 		return (array) $this->servers;
 	}
@@ -207,10 +174,6 @@ final class NetherNetIceConfiguration extends ThreadSafe{
 
 	public function getBindAddress() : ?string{ return $this->bindAddress; }
 
-	/**
-	 * @return string[]|null
-	 * @phpstan-return list<string>|null
-	 */
 	public function getAdvertisedAddresses() : ?array{
 		return $this->advertisedAddresses === null ? null : array_values((array) $this->advertisedAddresses);
 	}

@@ -39,12 +39,6 @@ use Symfony\Component\Filesystem\Path;
 use const PHP_INT_MAX;
 use const pocketmine\BEDROCK_BLOCK_UPGRADE_SCHEMA_PATH;
 
-/**
- * Provides global access to blockstate serializers for all world providers.
- * TODO: Get rid of this. This is necessary to enable plugins to register custom serialize/deserialize handlers, and
- * also because we can't break BC of WorldProvider before PM5. While this is a sucky hack, it provides meaningful
- * benefits for now.
- */
 final class GlobalBlockStateHandlers{
 	private static ?BlockDataUpgrader $blockDataUpgrader = null;
 

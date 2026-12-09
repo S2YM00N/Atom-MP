@@ -26,13 +26,6 @@ namespace pocketmine\event\player;
 use pocketmine\lang\Translatable;
 use pocketmine\player\Player;
 
-/**
- * Called when the player spawns in the world after logging in, when they first see the terrain.
- *
- * Note: A lot of data is sent to the player between login and this event. Disconnecting the player during this event
- * will cause this data to be wasted. Prefer disconnecting at login-time if possible to minimize bandwidth wastage.
- * @see PlayerLoginEvent
- */
 class PlayerJoinEvent extends PlayerEvent{
 	public function __construct(
 		Player $player,

@@ -26,7 +26,6 @@ namespace pocketmine\block;
 use pocketmine\math\Facing;
 
 final class SoulFire extends BaseFire{
-
 	public function getLightLevel() : int{
 		return 10;
 	}
@@ -36,7 +35,6 @@ final class SoulFire extends BaseFire{
 	}
 
 	public static function canBeSupportedBy(Block $block) : bool{
-		 
 		$id = $block->getTypeId();
 		return $id === BlockTypeIds::SOUL_SAND || $id === BlockTypeIds::SOUL_SOIL;
 	}

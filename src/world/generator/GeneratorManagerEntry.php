@@ -26,12 +26,6 @@ namespace pocketmine\world\generator;
 use pocketmine\math\Vector3;
 
 final class GeneratorManagerEntry{
-
-	/**
-	 * @phpstan-param class-string<Generator> $generatorClass
-	 * @phpstan-param \Closure(string) : ?InvalidGeneratorOptionsException $presetValidator
-	 * @phpstan-param (\Closure(int) : ?Vector3)|null $spawnPositionProvider
-	 */
 	public function __construct(
 		private string $generatorClass,
 		private \Closure $presetValidator,
@@ -39,14 +33,10 @@ final class GeneratorManagerEntry{
 		private ?\Closure $spawnPositionProvider = null
 	){}
 
-	/** @phpstan-return class-string<Generator> */
 	public function getGeneratorClass() : string{ return $this->generatorClass; }
 
 	public function isFast() : bool{ return $this->fast; }
 
-	/**
-	 * @throws InvalidGeneratorOptionsException
-	 */
 	public function validateGeneratorOptions(string $generatorOptions) : void{
 		if(($exception = ($this->presetValidator)($generatorOptions)) !== null){
 			throw $exception;

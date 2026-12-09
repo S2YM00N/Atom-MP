@@ -63,160 +63,71 @@ use pocketmine\utils\SingletonTrait;
 final class CommonProperties{
 	use SingletonTrait;
 
-	/** @phpstan-var ValueFromStringProperty<AnyFacing, int> */
 	public readonly ValueFromStringProperty $blockFace;
-	/** @phpstan-var ValueFromStringProperty<PillarRotation, int> */
 	public readonly ValueFromStringProperty $pillarAxis;
-	/** @phpstan-var ValueFromStringProperty<Torch, int> */
 	public readonly ValueFromStringProperty $torchFacing;
 
-	/** @phpstan-var ValueFromStringProperty<HorizontalFacing, int> */
 	public readonly ValueFromStringProperty $horizontalFacingCardinal;
-	/** @phpstan-var ValueFromIntProperty<HorizontalFacing, int> */
 	public readonly ValueFromIntProperty $horizontalFacingSWNE;
-	/** @phpstan-var ValueFromIntProperty<HorizontalFacing, int> */
 	public readonly ValueFromIntProperty $horizontalFacingSWNEInverted;
-	/** @phpstan-var ValueFromIntProperty<HorizontalFacing, int> */
 	public readonly ValueFromIntProperty $horizontalFacingClassic;
 
-	/** @phpstan-var ValueFromIntProperty<AnyFacing, int> */
 	public readonly ValueFromIntProperty $anyFacingClassic;
 
-	/** @phpstan-var ValueSetFromIntProperty<MultiAnyFacing, int> */
 	public readonly ValueSetFromIntProperty $multiFacingFlags;
 
-	/** @phpstan-var IntProperty<SignLikeRotation> */
 	public readonly IntProperty $floorSignLikeRotation;
 
-	/** @phpstan-var IntProperty<AnalogRedstoneSignalEmitter> */
 	public readonly IntProperty $analogRedstoneSignal;
 
-	/** @phpstan-var IntProperty<Ageable> */
 	public readonly IntProperty $cropAgeMax7;
-	/** @phpstan-var BoolProperty<DoublePlant> */
 	public readonly BoolProperty $doublePlantHalf;
 
-	/** @phpstan-var IntProperty<Liquid> */
 	public readonly IntProperty $liquidData;
 
-	/** @phpstan-var BoolProperty<Lightable> */
 	public readonly BoolProperty $lit;
 
 	public readonly DummyProperty $dummyCardinalDirection;
 	public readonly DummyProperty $dummyPillarAxis;
 
-	/** @phpstan-var ValueFromStringProperty<Colored, DyeColor> */
 	public readonly ValueFromStringProperty $dyeColorIdInfix;
 
-	/** @phpstan-var BoolFromStringProperty<Lightable> */
 	public readonly BoolFromStringProperty $litIdInfix;
 
-	/** @phpstan-var BoolFromStringProperty<Slab> */
 	public readonly BoolFromStringProperty $slabIdInfix;
-	/** @phpstan-var BoolFromStringProperty<Slab> */
 	public readonly BoolFromStringProperty $slabPositionProperty;
 
-	/**
-	 * @var StringProperty[]
-	 * @phpstan-var non-empty-list<string|StringProperty<CoralMaterial>>
-	 */
 	public readonly array $coralIdPrefixes;
-	/**
-	 * @var StringProperty[]
-	 * @phpstan-var non-empty-list<string|StringProperty<CopperMaterial>>
-	 */
 	public readonly array $copperIdPrefixes;
 
-	/**
-	 * @var StringProperty[]
-	 * @phpstan-var non-empty-list<string|StringProperty<contravariant Lightable>>
-	 */
 	public readonly array $furnaceIdPrefixes;
 
-	/**
-	 * @var StringProperty[]|string[]
-	 * @phpstan-var non-empty-list<string|StringProperty<contravariant Liquid>>
-	 */
 	public readonly array $liquidIdPrefixes;
 
-	/**
-	 * @var StringProperty[]
-	 * @phpstan-var non-empty-list<string|StringProperty<contravariant Wood>>
-	 */
 	public readonly array $woodIdPrefixes;
 
-	/**
-	 * @var Property[]
-	 * @phpstan-var non-empty-list<Property<contravariant Button>>
-	 */
 	public readonly array $buttonProperties;
 
-	/**
-	 * @var Property[]
-	 * @phpstan-var non-empty-list<Property<contravariant Lightable & HorizontalFacing>>
-	 */
 	public readonly array $campfireProperties;
 
-	/**
-	 * @var Property[]
-	 * @phpstan-var non-empty-list<Property<contravariant Door>>
-	 */
 	public readonly array $doorProperties;
 
-	/**
-	 * @var Property[]
-	 * @phpstan-var non-empty-list<Property<contravariant FenceGate>>
-	 */
 	public readonly array $fenceGateProperties;
 
-	/**
-	 * @var Property[]
-	 * @phpstan-var non-empty-list<Property<contravariant ItemFrame>>
-	 */
 	public readonly array $itemFrameProperties;
 
-	/**
-	 * @var Property[]
-	 * @phpstan-var non-empty-list<Property<contravariant SimplePressurePlate>>
-	 */
 	public readonly array $simplePressurePlateProperties;
 
-	/**
-	 * @var Property[]
-	 * @phpstan-var non-empty-list<Property<contravariant Stair>>
-	 */
 	public readonly array $stairProperties;
 
-	/**
-	 * @var Property[]
-	 * @phpstan-var non-empty-list<Property<contravariant Stem>>
-	 */
 	public readonly array $stemProperties;
 
-	/**
-	 * @var Property[]
-	 * @phpstan-var non-empty-list<Property<contravariant Trapdoor>>
-	 */
 	public readonly array $trapdoorProperties;
 
-	/**
-	 * @var Property[]
-	 * @phpstan-var non-empty-list<Property<contravariant Wall>>
-	 */
 	public readonly array $wallProperties;
 
-	/**
-	 * @var Property[]
-	 * @phpstan-var non-empty-list<Property<contravariant HorizontalConnectable>>
-	 */
 	public readonly array $horizontalConnectionProperties;
 
-	/**
-	 * TODO: Implement HorizontalConnectable on Tripwire and use $horizontalConnectionProperties instead.
-	 *
-	 * @var Property[]
-	 * @phpstan-var non-empty-list<Property<object>>
-	 */
 	public readonly array $dummyHorizontalConnectionProperties;
 
 	private function __construct(){
@@ -302,10 +213,6 @@ final class CommonProperties{
 			"double_",
 			fn(Slab $b) => $b->getSlabType() === SlabType::DOUBLE,
 
-			 
-			 
-			 
-			 
 			fn(Slab $b, bool $v) => $b->setSlabType($v ? SlabType::DOUBLE : SlabType::BOTTOM)
 		);
 		$this->slabPositionProperty = new BoolFromStringProperty(
@@ -314,7 +221,6 @@ final class CommonProperties{
 			BlockStateStringValues::MC_VERTICAL_HALF_TOP,
 			fn(Slab $b) => $b->getSlabType() === SlabType::TOP,
 
-			 
 			fn(Slab $b, bool $v) => $b->getSlabType() !== SlabType::DOUBLE ? $b->setSlabType($v ? SlabType::TOP : SlabType::BOTTOM) : null
 		);
 
@@ -362,7 +268,6 @@ final class CommonProperties{
 			new BoolProperty(StateNames::EXTINGUISHED, fn(Lightable $b) => $b->isLit(), fn(Lightable $b, bool $v) => $b->setLit($v), inverted: true),
 		];
 
-		 
 		$this->doorProperties = [
 			new BoolProperty(StateNames::UPPER_BLOCK_BIT, fn(Door $b) => $b->isTop(), fn(Door $b, bool $v) => $b->setTop($v)),
 			new BoolProperty(StateNames::DOOR_HINGE_BIT, fn(Door $b) => $b->isHingeRight(), fn(Door $b, bool $v) => $b->setHingeRight($v)),
@@ -370,7 +275,6 @@ final class CommonProperties{
 			new ValueFromStringProperty(
 				StateNames::MC_CARDINAL_DIRECTION,
 				IntFromRawStateMap::string([
-					 
 					Facing::NORTH => BlockStateStringValues::MC_CARDINAL_DIRECTION_EAST,
 					Facing::EAST => BlockStateStringValues::MC_CARDINAL_DIRECTION_SOUTH,
 					Facing::SOUTH => BlockStateStringValues::MC_CARDINAL_DIRECTION_WEST,
@@ -388,14 +292,12 @@ final class CommonProperties{
 		];
 
 		$this->itemFrameProperties = [
-			new DummyProperty(StateNames::ITEM_FRAME_PHOTO_BIT, false),  
+			new DummyProperty(StateNames::ITEM_FRAME_PHOTO_BIT, false),
 			new BoolProperty(StateNames::ITEM_FRAME_MAP_BIT, fn(ItemFrame $b) => $b->hasMap(), fn(ItemFrame $b, bool $v) => $b->setHasMap($v)),
 			$this->anyFacingClassic
 		];
 
 		$this->simplePressurePlateProperties = [
-			 
-			 
 			new IntProperty(
 				StateNames::REDSTONE_SIGNAL,
 				0,
@@ -435,7 +337,6 @@ final class CommonProperties{
 		];
 
 		$this->trapdoorProperties = [
-			 
 			new ValueFromIntProperty(StateNames::DIRECTION, $vm->horizontalFacing5Minus, $hfGet, $hfSet),
 
 			new BoolProperty(StateNames::UPSIDE_DOWN_BIT, fn(Trapdoor $b) => $b->isTop(), fn(Trapdoor $b, bool $v) => $b->setTop($v)),

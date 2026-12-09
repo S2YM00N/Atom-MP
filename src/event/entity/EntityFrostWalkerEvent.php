@@ -29,11 +29,6 @@ use pocketmine\entity\Living;
 use pocketmine\event\Cancellable;
 use pocketmine\event\CancellableTrait;
 
-/**
- * Called when an entity moves horizontally while wearing boots enchanted with Frost Walker.
- *
- * @phpstan-extends EntityEvent<Living>
- */
 class EntityFrostWalkerEvent extends EntityEvent implements Cancellable{
 	use CancellableTrait;
 
@@ -54,30 +49,18 @@ class EntityFrostWalkerEvent extends EntityEvent implements Cancellable{
 		$this->radius = $radius;
 	}
 
-	/**
-	 * Returns the liquid that gets frozen
-	 */
 	public function getLiquid() : Liquid{
 		return $this->liquid;
 	}
 
-	/**
-	 * Sets the liquid that gets frozen
-	 */
 	public function setLiquid(Liquid $liquid) : void{
 		$this->liquid = $liquid;
 	}
 
-	/**
-	 * Returns the block that replaces the liquid
-	 */
 	public function getTargetBlock() : Block{
 		return $this->targetBlock;
 	}
 
-	/**
-	 * Sets the block that replaces the liquid
-	 */
 	public function setTargetBlock(Block $targetBlock) : void{
 		$this->targetBlock = $targetBlock;
 	}

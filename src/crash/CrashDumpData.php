@@ -24,17 +24,14 @@ declare(strict_types=1);
 namespace pocketmine\crash;
 
 final class CrashDumpData implements \JsonSerializable{
-
 	public int $format_version;
 
 	public float $time;
 
 	public float $uptime;
 
-	/** @var mixed[] */
 	public array $lastError = [];
 
-	/** @var mixed[] */
 	public array $error;
 
 	public string $thread;
@@ -43,35 +40,18 @@ final class CrashDumpData implements \JsonSerializable{
 
 	public string $plugin = "";
 
-	/**
-	 * @var string[]
-	 * @phpstan-var array<int, string>
-	 */
 	public array $code = [];
 
-	/** @var string[] */
 	public array $trace;
 
-	/**
-	 * @var CrashDumpDataPluginEntry[]
-	 * @phpstan-var array<string, CrashDumpDataPluginEntry>
-	 */
 	public array $plugins = [];
 
-	/**
-	 * @var string[]
-	 * @phpstan-var list<string>
-	 */
 	public array $parameters = [];
 
 	public string $serverDotProperties = "";
 
 	public string $pocketmineDotYml = "";
 
-	/**
-	 * @var string[]
-	 * @phpstan-var array<string, string>
-	 */
 	public array $extensions = [];
 
 	public ?int $jit_mode = null;
@@ -80,9 +60,6 @@ final class CrashDumpData implements \JsonSerializable{
 
 	public CrashDumpDataGeneral $general;
 
-	/**
-	 * @return mixed[]
-	 */
 	public function jsonSerialize() : array{
 		$result = (array) $this;
 		unset($result["serverDotProperties"]);

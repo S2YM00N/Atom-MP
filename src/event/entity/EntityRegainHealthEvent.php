@@ -27,9 +27,6 @@ use pocketmine\entity\Entity;
 use pocketmine\event\Cancellable;
 use pocketmine\event\CancellableTrait;
 
-/**
- * @phpstan-extends EntityEvent<Entity>
- */
 class EntityRegainHealthEvent extends EntityEvent implements Cancellable{
 	use CancellableTrait;
 
@@ -55,9 +52,6 @@ class EntityRegainHealthEvent extends EntityEvent implements Cancellable{
 		$this->amount = $amount;
 	}
 
-	/**
-	 * Returns one of the CAUSE_* constants to indicate why this regeneration occurred.
-	 */
 	public function getRegainReason() : int{
 		return $this->regainReason;
 	}

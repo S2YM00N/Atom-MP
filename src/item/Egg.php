@@ -29,7 +29,6 @@ use pocketmine\entity\projectile\Throwable;
 use pocketmine\player\Player;
 
 class Egg extends ProjectileItem{
-
 	public function getMaxStackSize() : int{
 		return 16;
 	}

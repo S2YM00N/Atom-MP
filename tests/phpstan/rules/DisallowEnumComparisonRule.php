@@ -36,11 +36,7 @@ use PHPStan\Type\VerbosityLevel;
 use pocketmine\utils\EnumTrait;
 use function sprintf;
 
-/**
- * @phpstan-implements Rule<BinaryOp>
- */
 class DisallowEnumComparisonRule implements Rule{
-
 	public function getNodeType() : string{
 		return BinaryOp::class;
 	}
@@ -66,8 +62,6 @@ class DisallowEnumComparisonRule implements Rule{
 	}
 
 	private function checkForEnumTypes(Type $comparedType) : bool{
-		//TODO: what we really want to do here is iterate over the contained types, but there's no universal way to
-		//do that. This might break with other circumstances.
 		if($comparedType->isObject()->yes()){
 			$types = [$comparedType];
 		}elseif($comparedType instanceof UnionType){

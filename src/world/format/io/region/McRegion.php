@@ -43,9 +43,6 @@ use function strlen;
 use function zlib_decode;
 
 class McRegion extends RegionWorldProvider{
-	/**
-	 * @throws CorruptedChunkException
-	 */
 	protected function deserializeChunk(string $data, \Logger $logger) : ?LoadedChunkData{
 		$decompressed = @zlib_decode($data);
 		if($decompressed === false){
@@ -64,10 +61,6 @@ class McRegion extends RegionWorldProvider{
 
 		$legacyGeneratedTag = $chunk->getTag("TerrainGenerated");
 		if($legacyGeneratedTag instanceof ByteTag && $legacyGeneratedTag->getValue() === 0){
-			 
-			 
-			 
-			 
 			return null;
 		}
 
@@ -78,7 +71,7 @@ class McRegion extends RegionWorldProvider{
 			return ChunkUtils::extrapolate3DBiomes($biomeIds);
 		};
 		if(($biomeColorsTag = $chunk->getTag("BiomeColors")) instanceof IntArrayTag){
-			$biomes3d = $makeBiomeArray(ChunkUtils::convertBiomeColors($biomeColorsTag->getValue()));  
+			$biomes3d = $makeBiomeArray(ChunkUtils::convertBiomeColors($biomeColorsTag->getValue()));
 		}elseif(($biomesTag = $chunk->getTag("Biomes")) instanceof ByteArrayTag){
 			$biomes3d = $makeBiomeArray($biomesTag->getValue());
 		}else{
@@ -128,7 +121,6 @@ class McRegion extends RegionWorldProvider{
 	}
 
 	public function getWorldMaxY() : int{
-		 
 		return 128;
 	}
 }

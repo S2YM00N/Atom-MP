@@ -27,7 +27,6 @@ use PHPUnit\Framework\TestCase;
 use pocketmine\entity\effect\VanillaEffects;
 
 class EffectIdMapTest extends TestCase{
-
 	public function testAllEffectsMapped() : void{
 		foreach(VanillaEffects::getAll() as $e){
 			$id = EffectIdMap::getInstance()->toId($e);

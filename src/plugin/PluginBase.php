@@ -64,7 +64,7 @@ abstract class PluginBase implements Plugin, CommandExecutor{
 		private ResourceProvider $resourceProvider
 	){
 		$this->dataFolder = rtrim($dataFolder, "/" . DIRECTORY_SEPARATOR) . "/";
-		 
+
 		$this->file = rtrim($file, "/" . DIRECTORY_SEPARATOR) . "/";
 		$this->resourceFolder = Path::join($this->file, "resources") . "/";
 
@@ -79,39 +79,19 @@ abstract class PluginBase implements Plugin, CommandExecutor{
 		$this->registerYamlCommands();
 	}
 
-	/**
-	 * Called when the plugin is loaded, before calling onEnable()
-	 */
 	protected function onLoad() : void{
-
 	}
 
-	/**
-	 * Called when the plugin is enabled
-	 */
 	protected function onEnable() : void{
-
 	}
 
-	/**
-	 * Called when the plugin is disabled
-	 * Use this to free open things and finish actions
-	 */
 	protected function onDisable() : void{
-
 	}
 
 	final public function isEnabled() : bool{
 		return $this->isEnabled;
 	}
 
-	/**
-	 * Called by the plugin manager when the plugin is enabled or disabled to inform the plugin of its enabled state.
-	 *
-	 * @internal This is intended for core use only and should not be used by plugins
-	 * @see PluginManager::enablePlugin()
-	 * @see PluginManager::disablePlugin()
-	 */
 	final public function onEnableStateChange(bool $enabled) : void{
 		if($this->isEnabled !== $enabled){
 			$this->isEnabled = $enabled;
@@ -139,9 +119,6 @@ abstract class PluginBase implements Plugin, CommandExecutor{
 		return $this->logger;
 	}
 
-	/**
-	 * Registers commands declared in the plugin manifest
-	 */
 	private function registerYamlCommands() : void{
 		$pluginCmds = [];
 
@@ -185,10 +162,6 @@ abstract class PluginBase implements Plugin, CommandExecutor{
 		}
 	}
 
-	/**
-	 * @return Command|PluginOwned|null
-	 * @phpstan-return (Command&PluginOwned)|null
-	 */
 	public function getCommand(string $name){
 		$command = $this->server->getPluginCommand($name);
 		if($command === null || $command->getOwningPlugin() !== $this){
@@ -202,47 +175,22 @@ abstract class PluginBase implements Plugin, CommandExecutor{
 		}
 	}
 
-	/**
-	 * @param string[] $args
-	 */
 	public function onCommand(CommandSender $sender, Command $command, string $label, array $args) : bool{
 		return false;
 	}
 
-	/**
-	 * Returns the path to the folder where the plugin's embedded resource files are usually located.
-	 * Note: This is NOT the same as the data folder. The files in this folder should be considered read-only.
-	 */
 	public function getResourceFolder() : string{
 		return $this->resourceFolder;
 	}
 
-	/**
-	 * Returns the full path to a data file in the plugin's resources folder.
-	 * This path can be used with standard PHP functions like fopen() or file_get_contents().
-	 *
-	 * Note: Any path returned by this function should be considered READ-ONLY.
-	 */
 	public function getResourcePath(string $filename) : string{
 		return Path::join($this->getResourceFolder(), $filename);
 	}
 
-	/**
-	 * @deprecated Prefer using standard PHP functions with {@link PluginBase::getResourcePath()}, like
-	 * file_get_contents() or fopen().
-	 *
-	 * Gets an embedded resource on the plugin file.
-	 * WARNING: You must close the resource given using fclose()
-	 *
-	 * @return null|resource Resource data, or null
-	 */
 	public function getResource(string $filename){
 		return $this->resourceProvider->getResource($filename);
 	}
 
-	/**
-	 * Saves an embedded resource to its relative location in the data folder
-	 */
 	public function saveResource(string $filename, bool $replace = false) : bool{
 		if(trim($filename) === ""){
 			return false;
@@ -265,11 +213,6 @@ abstract class PluginBase implements Plugin, CommandExecutor{
 		return copy($source, $destination);
 	}
 
-	/**
-	 * Returns all the resources packaged with the plugin in the form ["path/in/resources" => SplFileInfo]
-	 *
-	 * @return \SplFileInfo[]
-	 */
 	public function getResources() : array{
 		return $this->resourceProvider->getResources();
 	}

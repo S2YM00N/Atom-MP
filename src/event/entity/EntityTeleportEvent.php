@@ -29,9 +29,6 @@ use pocketmine\event\CancellableTrait;
 use pocketmine\utils\Utils;
 use pocketmine\world\Position;
 
-/**
- * @phpstan-extends EntityEvent<Entity>
- */
 class EntityTeleportEvent extends EntityEvent implements Cancellable{
 	use CancellableTrait;
 

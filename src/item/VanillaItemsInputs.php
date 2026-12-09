@@ -41,10 +41,6 @@ use function is_int;
 use function mb_strtoupper;
 use function strtolower;
 
-/**
- * @internal
- * @phpstan-extends RegistrySource<Item>
- */
 final class VanillaItemsInputs extends RegistrySource{
 	public function getTargetClassName() : string{
 		return "VanillaItems";
@@ -60,14 +56,9 @@ final class VanillaItemsInputs extends RegistrySource{
 	public function cloneResults() : bool{ return true; }
 
 	private static function makeIID(string $name) : IID{
-		 
-		 
-		 
 		$reflect = new \ReflectionClass(ItemTypeIds::class);
 		$typeId = $reflect->getConstant(mb_strtoupper($name));
 		if(!is_int($typeId)){
-			 
-			 
 			\GlobalLogger::get()->error(self::class . ": No constant type ID found for $name, generating a new one");
 			$typeId = ItemTypeIds::newId();
 		}
@@ -75,11 +66,6 @@ final class VanillaItemsInputs extends RegistrySource{
 		return new IID($typeId);
 	}
 
-	/**
-	 * @phpstan-template TItem of Item
-	 * @phpstan-param \Closure(IID) : TItem $createItem
-	 * @phpstan-return TItem
-	 */
 	protected function register(string $name, \Closure $createItem) : Item{
 		$item = $createItem(self::makeIID($name));
 		self::registerValue($name, $item);
@@ -92,8 +78,6 @@ final class VanillaItemsInputs extends RegistrySource{
 		self::registerTierToolItems();
 		self::registerSmithingTemplates();
 
-		 
-		 
 		self::registerDelayed("air", fn() : Item => Blocks::AIR()->asItem()->setCount(0));
 
 		self::registerDelayed("acacia_sign", fn(string $name) : ItemBlockWallOrFloor => new ItemBlockWallOrFloor(self::makeIID($name), Blocks::ACACIA_SIGN(), Blocks::ACACIA_WALL_SIGN()));
@@ -180,7 +164,7 @@ final class VanillaItemsInputs extends RegistrySource{
 		self::register("cookie", fn(IID $id) => new Cookie($id, "Cookie"));
 		self::register("copper_ingot", fn(IID $id) => new Item($id, "Copper Ingot"));
 		self::register("copper_nugget", fn(IID $id) => new Item($id, "Copper Nugget"));
-		self::registerDelayed("coral_fan", fn(string $name) : CoralFan => new CoralFan(self::makeIID($name)));  
+		self::registerDelayed("coral_fan", fn(string $name) : CoralFan => new CoralFan(self::makeIID($name)));
 		self::registerDelayed("crimson_sign", fn(string $name) : ItemBlockWallOrFloor => new ItemBlockWallOrFloor(self::makeIID($name), Blocks::CRIMSON_SIGN(), Blocks::CRIMSON_WALL_SIGN()));
 		self::registerDelayed("crimson_hanging_sign", fn(string $name) : HangingSign => new HangingSign(self::makeIID($name), "Crimson Hanging Sign", Blocks::CRIMSON_CEILING_CENTER_HANGING_SIGN(), Blocks::CRIMSON_CEILING_EDGES_HANGING_SIGN(), Blocks::CRIMSON_WALL_HANGING_SIGN()));
 		self::registerDelayed("dark_oak_sign", fn(string $name) : ItemBlockWallOrFloor => new ItemBlockWallOrFloor(self::makeIID($name), Blocks::DARK_OAK_SIGN(), Blocks::DARK_OAK_WALL_SIGN()));
@@ -189,7 +173,7 @@ final class VanillaItemsInputs extends RegistrySource{
 		self::register("disc_fragment_5", fn(IID $id) => new Item($id, "Disc Fragment (5)"));
 		self::register("dragon_breath", fn(IID $id) => new Item($id, "Dragon's Breath"));
 		self::register("dried_kelp", fn(IID $id) => new DriedKelp($id, "Dried Kelp"));
-		 
+
 		self::register("dye", fn(IID $id) => new Dye($id, "Dye"));
 		self::register("echo_shard", fn(IID $id) => new Item($id, "Echo Shard"));
 		self::register("egg", fn(IID $id) => new Egg($id, "Egg"));
@@ -335,7 +319,6 @@ final class VanillaItemsInputs extends RegistrySource{
 		self::register("written_book", fn(IID $id) => new WrittenBook($id, "Written Book"));
 
 		foreach(BoatType::cases() as $type){
-			 
 			self::register(strtolower($type->name) . "_boat", fn(IID $id) => new Boat($id, $type->getDisplayName() . " Boat", $type));
 		}
 	}
@@ -430,5 +413,4 @@ final class VanillaItemsInputs extends RegistrySource{
 		self::register("wayfinder_armor_trim_smithing_template", fn(IID $id) => new Item($id, "Wayfinder Armor Trim Smithing Template"));
 		self::register("wild_armor_trim_smithing_template", fn(IID $id) => new Item($id, "Wild Armor Trim Smithing Template"));
 	}
-
 }

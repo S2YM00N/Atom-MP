@@ -51,16 +51,12 @@ class SmallDripleaf extends Transparent implements HorizontalFacing{
 		return $this->top;
 	}
 
-	/** @return $this */
 	public function setTop(bool $top) : self{
 		$this->top = $top;
 		return $this;
 	}
 
 	private function canBeSupportedBy(Block $block) : bool{
-		 
-		 
-		 
 		return $block->getTypeId() === BlockTypeIds::CLAY;
 	}
 

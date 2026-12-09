@@ -27,9 +27,6 @@ use pocketmine\event\Cancellable;
 use pocketmine\event\CancellableTrait;
 use pocketmine\player\Player;
 
-/**
- * Called when a player uses an emote.
- */
 class PlayerEmoteEvent extends PlayerEvent implements Cancellable{
 	use CancellableTrait;
 
@@ -47,5 +44,4 @@ class PlayerEmoteEvent extends PlayerEvent implements Cancellable{
 	public function setEmoteId(string $emoteId) : void{
 		$this->emoteId = $emoteId;
 	}
-
 }

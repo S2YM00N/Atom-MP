@@ -28,12 +28,10 @@ use function exp;
 use function sqrt;
 
 final class Gaussian{
-	/** @var float[][] */
 	public array $kernel = [];
 
 	public readonly float $weightSum;
 
-	/** @var float[] */
 	public array $kernel1D = [];
 
 	public readonly float $weightSum1D;

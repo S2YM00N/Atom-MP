@@ -32,7 +32,6 @@ use function count;
 use function inet_pton;
 
 class PardonIpCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"pardon-ip",

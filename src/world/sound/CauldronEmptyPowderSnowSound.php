@@ -28,7 +28,6 @@ use pocketmine\network\mcpe\protocol\LevelEventPacket;
 use pocketmine\network\mcpe\protocol\types\LevelEvent;
 
 final class CauldronEmptyPowderSnowSound implements Sound{
-
 	public function encode(Vector3 $pos) : array{
 		return [LevelEventPacket::create(LevelEvent::SOUND_CAULDRON_TAKE_POWDER_SNOW, 0, $pos)];
 	}

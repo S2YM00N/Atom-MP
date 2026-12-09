@@ -67,7 +67,7 @@ function read_stdin(string $prompt) : string{
 	echo $prompt . ": ";
 	$input = fgets(STDIN);
 	if($input === false){
-		exit(1); //this probably means the user pressed ctrl+c
+		exit(1);
 	}
 	return trim($input);
 }

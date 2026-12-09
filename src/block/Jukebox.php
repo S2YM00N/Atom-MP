@@ -33,7 +33,6 @@ use pocketmine\world\sound\RecordSound;
 use pocketmine\world\sound\RecordStopSound;
 
 class Jukebox extends Opaque{
-
 	private ?Record $record = null;
 
 	public function getFuelTime() : int{
@@ -120,6 +119,4 @@ class Jukebox extends Opaque{
 			$jukebox->setRecord($this->record);
 		}
 	}
-
-	 
 }

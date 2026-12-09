@@ -26,5 +26,4 @@ namespace pocketmine\item;
 use pocketmine\entity\FoodSource;
 
 interface FoodSourceItem extends ConsumableItem, FoodSource{
-
 }

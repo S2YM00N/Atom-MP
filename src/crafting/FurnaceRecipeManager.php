@@ -27,32 +27,20 @@ use pocketmine\item\Item;
 use pocketmine\utils\ObjectSet;
 
 final class FurnaceRecipeManager{
-	/** @var FurnaceRecipe[] */
 	protected array $furnaceRecipes = [];
 
-	/**
-	 * @var FurnaceRecipe[]
-	 * @phpstan-var array<int, FurnaceRecipe>
-	 */
 	private array $lookupCache = [];
 
-	/** @phpstan-var ObjectSet<\Closure(FurnaceRecipe) : void> */
 	private ObjectSet $recipeRegisteredCallbacks;
 
 	public function __construct(){
 		$this->recipeRegisteredCallbacks = new ObjectSet();
 	}
 
-	/**
-	 * @phpstan-return ObjectSet<\Closure(FurnaceRecipe) : void>
-	 */
 	public function getRecipeRegisteredCallbacks() : ObjectSet{
 		return $this->recipeRegisteredCallbacks;
 	}
 
-	/**
-	 * @return FurnaceRecipe[]
-	 */
 	public function getAll() : array{
 		return $this->furnaceRecipes;
 	}
@@ -73,7 +61,6 @@ final class FurnaceRecipeManager{
 
 		foreach($this->furnaceRecipes as $recipe){
 			if($recipe->getInput()->accepts($input)){
-				 
 				$this->lookupCache[$index] = $recipe;
 				return $recipe;
 			}

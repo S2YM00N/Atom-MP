@@ -36,10 +36,8 @@ class DetectorRail extends StraightOnlyRail implements RedstoneSignalEmitter{
 
 	public function isActivated() : bool{ return $this->activated; }
 
-	/** @return $this */
 	public function setActivated(bool $activated) : self{
 		$this->activated = $activated;
 		return $this;
 	}
-	 
 }

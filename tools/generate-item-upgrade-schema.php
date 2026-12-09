@@ -21,12 +21,6 @@
 
 declare(strict_types=1);
 
-/**
- * This script is used to generate a version-to-version item upgrade schema.
- * The following inputs are required:
- * - A full item mapping table from a current version (e.g. r16_to_current_block_map.json)
- * - A directory containing schemas for previous versions' incremental updates
- */
 namespace pocketmine\tools\generate_item_upgrade_schema;
 
 use pocketmine\errorhandler\ErrorToExceptionHandler;
@@ -104,7 +98,7 @@ foreach($files as $file){
 
 		foreach(Utils::promoteKeys($data["remappedMetas"]) as $oldId => $mappings){
 			if(!is_array($mappings)){
-				\GlobalLogger::get()->error("Invalid schema file $file, expected array for remappedMetas elements, got " . gettype($mappings) . " for key $oldId");#
+				\GlobalLogger::get()->error("Invalid schema file $file, expected array for remappedMetas elements, got " . gettype($mappings) . " for key $oldId");
 				exit(1);
 			}
 			foreach(Utils::promoteKeys($mappings) as $meta => $newId){
@@ -126,8 +120,8 @@ $newDiff = [];
 foreach(Utils::promoteKeys($target["simple"]) as $oldId => $newId){
 	$previousNewId = $merged["simple"][$oldId] ?? null;
 	if(
-		$previousNewId === $newId || //if previous schemas already accounted for this
-		($previousNewId !== null && isset($target["simple"][$previousNewId])) //or the item's ID has been changed for a second time
+		$previousNewId === $newId ||
+		($previousNewId !== null && isset($target["simple"][$previousNewId]))
 	){
 		continue;
 	}
@@ -145,7 +139,6 @@ foreach(Utils::promoteKeys($target["complex"]) as $oldId => $mappings){
 	foreach(Utils::promoteKeys($mappings) as $meta => $newId){
 		if(($merged["complex"][$oldId][$meta] ?? null) !== $newId){
 			if($oldId === "minecraft:spawn_egg" && $meta === 130 && ($newId === "minecraft:axolotl_bucket" || $newId === "minecraft:axolotl_spawn_egg")){
-				//TODO: hack for vanilla bug workaround
 				continue;
 			}
 			$newDiff["remappedMetas"][$oldId][$meta] = $newId;

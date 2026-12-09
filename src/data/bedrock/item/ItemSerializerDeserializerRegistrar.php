@@ -51,7 +51,6 @@ use pocketmine\item\VanillaItems as Items;
 use pocketmine\nbt\tag\CompoundTag;
 
 final class ItemSerializerDeserializerRegistrar{
-
 	public function __construct(
 		private ?ItemDeserializer $deserializer,
 		private ?ItemSerializer $serializer
@@ -70,12 +69,6 @@ final class ItemSerializerDeserializerRegistrar{
 		$this->serializer?->map($item, fn() => new Data($id));
 	}
 
-	/**
-	 * @phpstan-template TItem of Item
-	 * @phpstan-param TItem                       $item
-	 * @phpstan-param \Closure(TItem, int) : void $deserializeMeta
-	 * @phpstan-param \Closure(TItem) : int       $serializeMeta
-	 */
 	public function map1to1ItemWithMeta(string $id, Item $item, \Closure $deserializeMeta, \Closure $serializeMeta) : void{
 		$this->deserializer?->map($id, function(Data $data) use ($item, $deserializeMeta) : Item{
 			$result = clone $item;
@@ -83,7 +76,6 @@ final class ItemSerializerDeserializerRegistrar{
 			return $result;
 		});
 		$this->serializer?->map($item, function(Item $item) use ($id, $serializeMeta) : Data{
-			/** @phpstan-var TItem $item */
 			$meta = $serializeMeta($item);
 			return new Data($id, $meta);
 		});
@@ -94,12 +86,6 @@ final class ItemSerializerDeserializerRegistrar{
 		$this->serializer?->mapBlock($block, fn() => new Data($id));
 	}
 
-	/**
-	 * @phpstan-template TBlock of Block
-	 * @phpstan-param TBlock                       $block
-	 * @phpstan-param \Closure(TBlock, int) : void $deserializeMeta
-	 * @phpstan-param \Closure(TBlock) : int       $serializeMeta
-	 */
 	public function map1to1BlockWithMeta(string $id, Block $block, \Closure $deserializeMeta, \Closure $serializeMeta) : void{
 		$this->deserializer?->mapBlock($id, function(Data $data) use ($block, $deserializeMeta) : Block{
 			$result = clone $block;
@@ -112,10 +98,6 @@ final class ItemSerializerDeserializerRegistrar{
 		});
 	}
 
-	/**
-	 * @param Item[] $items
-	 * @phpstan-param array<int, Item> $items
-	 */
 	public function map1ToNItem(string $id, array $items) : void{
 		$this->deserializer?->map($id, function(Data $data) use ($items) : Item{
 			$result = $items[$data->getMeta()] ?? null;
@@ -129,11 +111,6 @@ final class ItemSerializerDeserializerRegistrar{
 		}
 	}
 
-	/**
-	 * Registers mappings for item IDs which directly correspond to PocketMine-MP blockitems.
-	 * Mappings here are only necessary when the item has a dedicated item ID; in these cases, the blockstate is not
-	 * included in the itemstack, and the item ID may be different from the block ID.
-	 */
 	private function register1to1BlockMappings() : void{
 		$this->map1to1Block(Ids::ACACIA_DOOR, Blocks::ACACIA_DOOR());
 		$this->map1to1Block(Ids::BAMBOO_DOOR, Blocks::BAMBOO_DOOR());
@@ -164,9 +141,6 @@ final class ItemSerializerDeserializerRegistrar{
 		$this->map1to1Block(Ids::WOODEN_DOOR, Blocks::OAK_DOOR());
 	}
 
-	/**
-	 * Registers mappings for item IDs which directly correspond to PocketMine-MP items.
-	 */
 	private function register1to1ItemMappings() : void{
 		$this->map1to1Item(Ids::ACACIA_BOAT, Items::ACACIA_BOAT());
 		$this->map1to1Item(Ids::ACACIA_HANGING_SIGN, Items::ACACIA_HANGING_SIGN());
@@ -442,16 +416,9 @@ final class ItemSerializerDeserializerRegistrar{
 		$this->map1to1Item(Ids::ZOMBIE_SPAWN_EGG, Items::ZOMBIE_SPAWN_EGG());
 	}
 
-	/**
-	 * Registers mappings for item IDs which map to different PocketMine-MP item types, depending on their meta
-	 * values.
-	 * This can only be used if the target item type doesn't require any additional properties, since the items are
-	 * indexed by their base type ID.
-	 */
 	private function register1ToNItemMappings() : void{
 		$this->map1ToNItem(Ids::ARROW, [
 			0 => Items::ARROW(),
-			 
 		]);
 		$this->map1ToNItem(Ids::COMPOUND, [
 			CompoundTypeIds::SALT => Items::CHEMICAL_SALT(),
@@ -495,11 +462,6 @@ final class ItemSerializerDeserializerRegistrar{
 		]);
 	}
 
-	/**
-	 * Registers mappings for item IDs which map to single blockitems, and have meta values that alter their properties.
-	 * TODO: try and make this less ugly; for the most part the logic is symmetrical, it's just difficult to write it
-	 * in a unified manner.
-	 */
 	private function register1to1BlockWithMetaMappings() : void{
 		$this->map1to1BlockWithMeta(
 			Ids::BED,
@@ -511,17 +473,11 @@ final class ItemSerializerDeserializerRegistrar{
 		);
 	}
 
-	/**
-	 * Registers mappings for item IDs which map to single items, and have meta values that alter their properties.
-	 * TODO: try and make this less ugly; for the most part the logic is symmetrical, it's just difficult to write it
-	 * in a unified manner.
-	 */
 	private function register1to1ItemWithMetaMappings() : void{
 		$this->map1to1ItemWithMeta(
 			Ids::FIREWORK_STAR,
 			Items::FIREWORK_STAR(),
 			function(FireworkStar $item, int $meta) : void{
-				 
 			},
 			fn(FireworkStar $item) => DyeColorIdMap::getInstance()->toInvertedId($item->getExplosion()->getFlashColor())
 		);
@@ -575,13 +531,6 @@ final class ItemSerializerDeserializerRegistrar{
 		);
 	}
 
-	/**
-	 * Registers serializers and deserializers for items that don't fit any other pattern.
-	 * Ideally we want to get rid of this completely, if possible.
-	 *
-	 * Most of these are single PocketMine-MP items which map to multiple IDs depending on their properties, which is
-	 * complex to implement in a generic way.
-	 */
 	private function registerMiscItemMappings() : void{
 		foreach(DyeColor::cases() as $color){
 			$id = DyeColorIdMap::getInstance()->toItemId($color);
@@ -605,15 +554,7 @@ final class ItemSerializerDeserializerRegistrar{
 		});
 	}
 
-	/**
-	 * Registers serializers and deserializers for PocketMine-MP blockitems that don't fit any other pattern.
-	 * Ideally we want to get rid of this completely, if possible.
-	 *
-	 * Most of these are single PocketMine-MP blocks which map to multiple IDs depending on their properties, which is
-	 * complex to implement in a generic way.
-	 */
 	private function registerMiscBlockMappings() : void{
-		/** @phpstan-var array<int, array<int, string>> $copperDoorStateIdMap */
 		$copperDoorStateIdMap = [];
 		foreach ([
 			[Ids::COPPER_DOOR, CopperOxidation::NONE, false],

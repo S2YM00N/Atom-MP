@@ -29,7 +29,6 @@ use pocketmine\world\BlockTransaction;
 use pocketmine\world\ChunkManager;
 
 class OakTree extends Tree{
-
 	public function __construct(){
 		parent::__construct(VanillaBlocks::OAK_LOG(), VanillaBlocks::OAK_LEAVES());
 	}

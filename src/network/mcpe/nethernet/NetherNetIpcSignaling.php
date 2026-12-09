@@ -31,20 +31,12 @@ use pocketmine\nethernet\signaling\SignalingContext;
 use function count;
 use function microtime;
 
-/**
- * Signaling transport that processes offers forwarded from the main thread via IPC ({@link NetherNetInterface::acceptOffer()}).
- *
- * @internal
- */
 final class NetherNetIpcSignaling implements Signaling{
-
 	public const NEGOTIATION_TIMEOUT = 20.0;
 	public const MAX_PENDING_OFFERS = 256;
 
-	/** @phpstan-var array<int, array{Negotiation, float}> */
 	private array $pending = [];
 
-	/** Set once the server starts this transport; offers cannot be accepted before that. */
 	private ?SignalingContext $context = null;
 
 	private bool $closed = false;

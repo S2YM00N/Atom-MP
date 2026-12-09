@@ -29,7 +29,6 @@ use pocketmine\math\Vector3;
 use pocketmine\player\Player;
 
 class GlassBottle extends Item{
-
 	public function onInteractBlock(Player $player, Block $blockReplace, Block $blockClicked, int $face, Vector3 $clickVector, array &$returnedItems) : ItemUseResult{
 		if($blockClicked->getTypeId() === BlockTypeIds::WATER){
 			$this->pop();

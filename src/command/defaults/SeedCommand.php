@@ -29,7 +29,6 @@ use pocketmine\permission\DefaultPermissionNames;
 use pocketmine\player\Player;
 
 class SeedCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"seed",

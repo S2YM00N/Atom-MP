@@ -27,7 +27,6 @@ use const pocketmine\BEDROCK_DATA_PATH;
 
 final class BedrockDataFiles{
 	private function __construct(){
-		//NOOP
 	}
 
 	public const BANNER_PATTERNS_JSON = BEDROCK_DATA_PATH . '/banner_patterns.json';

@@ -26,5 +26,4 @@ namespace pocketmine\event\fixtures;
 use pocketmine\event\Event;
 
 class TestConcreteEvent extends Event{
-
 }

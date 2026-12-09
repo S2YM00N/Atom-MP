@@ -27,7 +27,6 @@ use pocketmine\block\utils\FroglightType;
 use pocketmine\data\runtime\RuntimeDataDescriber;
 
 final class Froglight extends SimplePillar{
-
 	private FroglightType $froglightType = FroglightType::OCHRE;
 
 	public function describeBlockItemState(RuntimeDataDescriber $w) : void{
@@ -36,7 +35,6 @@ final class Froglight extends SimplePillar{
 
 	public function getFroglightType() : FroglightType{ return $this->froglightType; }
 
-	/** @return $this */
 	public function setFroglightType(FroglightType $froglightType) : self{
 		$this->froglightType = $froglightType;
 		return $this;

@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace pocketmine\block;
 
 class Coal extends Opaque{
-
 	public function getFuelTime() : int{
 		return 16000;
 	}

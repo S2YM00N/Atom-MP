@@ -29,17 +29,9 @@ use pocketmine\data\bedrock\block\BlockStateSerializer;
 use pocketmine\data\bedrock\block\BlockTypeNames;
 use pocketmine\utils\AssumptionFailedError;
 
-/**
- * @internal
- */
 final class BlockTranslator{
-	/**
-	 * @var int[]
-	 * @phpstan-var array<int, int>
-	 */
 	private array $networkIdCache = [];
 
-	/** Used when a blockstate can't be correctly serialized (e.g. because it's unknown) */
 	private BlockStateData $fallbackStateData;
 	private int $fallbackStateId;
 
@@ -65,21 +57,13 @@ final class BlockTranslator{
 				throw new AssumptionFailedError("Unmapped blockstate returned by blockstate serializer: " . $blockStateData->toNbt());
 			}
 		}catch(BlockStateSerializeException){
-			 
-			 
 			$networkId = $this->fallbackStateId;
 		}
 
 		return $this->networkIdCache[$internalStateId] = $networkId;
 	}
 
-	/**
-	 * Looks up the network state data associated with the given internal state ID.
-	 */
 	public function internalIdToNetworkStateData(int $internalStateId) : BlockStateData{
-		 
-		 
-		 
 		$networkRuntimeId = $this->internalIdToNetworkId($internalStateId);
 
 		return $this->blockStateDictionary->generateDataFromStateId($networkRuntimeId) ?? throw new AssumptionFailedError("We just looked up this state ID, so it must exist");

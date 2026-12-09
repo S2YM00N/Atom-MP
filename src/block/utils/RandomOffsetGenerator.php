@@ -37,14 +37,7 @@ use function gmp_sub;
 use function gmp_testbit;
 use function gmp_xor;
 
-/**
- * Computes the position-seeded random offset Bedrock applies to a block's visual and collision shape (its
- * minecraft:random_offset component). Used by bamboo, pointed dripstone, sulfur spike and similar blocks, where a
- * position hash seeds a Xoroshiro128++ generator and each axis draws one value quantised into the configured range
- * and step count.
- */
 final class RandomOffsetGenerator{
-
 	private const MASK64 = "0xffffffffffffffff";
 
 	private static function mask(\GMP $g) : \GMP{
@@ -59,7 +52,6 @@ final class RandomOffsetGenerator{
 		return self::mask(gmp_mul($g, gmp_pow(2, $n)));
 	}
 
-	/** Arithmetic (sign-propagating) shift right. */
 	private static function ashr(\GMP $g, int $n) : \GMP{
 		$r = self::shr($g, $n);
 		if(gmp_testbit($g, 63)){
@@ -84,13 +76,6 @@ final class RandomOffsetGenerator{
 		return gmp_intval($masked);
 	}
 
-	/**
-	 * Hashes a block position down to the 64-bit seed the generator is built from.
-	 *
-	 * X is read as unsigned and Z as signed, which is not symmetrical but is what the game does, so it has to be
-	 * reproduced rather than tidied up. The result is fed to Xoroshiro128PP::fromSeed(), which applies the
-	 * silver ratio mix that completes the hash.
-	 */
 	private static function positionHash(int $x, int $z) : int{
 		$xu = gmp_and(gmp_init($x), gmp_init("0xffffffff"));
 		$a = self::ashr(self::mask(gmp_mul(gmp_init("0x2fc20f00000001"), $xu)), 32);
@@ -101,12 +86,6 @@ final class RandomOffsetGenerator{
 		return self::toSigned(self::sext32(self::shr(self::mask(gmp_mul($v1, $c)), 16)));
 	}
 
-	/**
-	 * Snaps a random value into one of the configured steps across [$min, $max].
-	 *
-	 * Note the asymmetry: the index is scaled by $steps but spread across $steps - 1 intervals, so the endpoints are
-	 * both reachable. A step count of 0 means the axis is continuous, and 1 means it is pinned to the midpoint.
-	 */
 	private static function quantize(float $min, float $max, int $steps, float $random) : float{
 		if($min >= $max){
 			return $min;
@@ -121,18 +100,11 @@ final class RandomOffsetGenerator{
 		return $min + ($max - $min) * $random;
 	}
 
-	/**
-	 * Computes the horizontal (XZ) random offset for a block at the given position. The Y draw is consumed but
-	 * unused, exactly as Bedrock does in XZ mode.
-	 *
-	 * @return float[] [$offsetX, $offsetZ]
-	 * @phpstan-return array{float, float}
-	 */
 	public static function horizontal(int $x, int $z, float $min, float $max, int $steps) : array{
 		$random = Xoroshiro128PP::fromSeed(self::positionHash($x, $z));
 
 		$offsetX = self::quantize($min, $max, $steps, $random->nextFloat());
-		$random->nextFloat();  
+		$random->nextFloat();
 		$offsetZ = self::quantize($min, $max, $steps, $random->nextFloat());
 
 		return [$offsetX, $offsetZ];

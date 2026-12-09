@@ -146,7 +146,6 @@ abstract class Furnace extends Spawnable implements Container, Nameable{
 	abstract public function getFurnaceType() : FurnaceType;
 
 	public function onUpdate() : bool{
-		 
 		if($this->closed){
 			return false;
 		}

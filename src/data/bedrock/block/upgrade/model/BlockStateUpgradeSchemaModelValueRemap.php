@@ -24,9 +24,13 @@ declare(strict_types=1);
 namespace pocketmine\data\bedrock\block\upgrade\model;
 
 final class BlockStateUpgradeSchemaModelValueRemap{
-	/** @required */
+	/**
+	 * @required
+	 */
 	public BlockStateUpgradeSchemaModelTag $old;
-	/** @required */
+	/**
+	 * @required
+	 */
 	public BlockStateUpgradeSchemaModelTag $new;
 
 	public function __construct(BlockStateUpgradeSchemaModelTag $old, BlockStateUpgradeSchemaModelTag $new){

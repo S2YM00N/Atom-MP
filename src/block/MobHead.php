@@ -42,7 +42,7 @@ class MobHead extends Flowable{
 	protected MobHeadType $mobHeadType = MobHeadType::SKELETON;
 
 	protected int $facing = Facing::NORTH;
-	protected int $rotation = self::MIN_ROTATION;  
+	protected int $rotation = self::MIN_ROTATION;
 
 	public function describeBlockItemState(RuntimeDataDescriber $w) : void{
 		$w->enum($this->mobHeadType);
@@ -65,7 +65,7 @@ class MobHead extends Flowable{
 
 	public function writeStateToWorld() : void{
 		parent::writeStateToWorld();
-		 
+
 		$tile = $this->position->getWorld()->getTile($this->position);
 		assert($tile instanceof TileMobHead);
 		$tile->setRotation($this->rotation);
@@ -76,7 +76,6 @@ class MobHead extends Flowable{
 		return $this->mobHeadType;
 	}
 
-	/** @return $this */
 	public function setMobHeadType(MobHeadType $mobHeadType) : self{
 		$this->mobHeadType = $mobHeadType;
 		return $this;
@@ -84,7 +83,6 @@ class MobHead extends Flowable{
 
 	public function getFacing() : int{ return $this->facing; }
 
-	/** @return $this */
 	public function setFacing(int $facing) : self{
 		if($facing === Facing::DOWN){
 			throw new \InvalidArgumentException("Skull may not face DOWN");
@@ -95,7 +93,6 @@ class MobHead extends Flowable{
 
 	public function getRotation() : int{ return $this->rotation; }
 
-	/** @return $this */
 	public function setRotation(int $rotation) : self{
 		if($rotation < self::MIN_ROTATION || $rotation > self::MAX_ROTATION){
 			throw new \InvalidArgumentException("Rotation must be in range " . self::MIN_ROTATION . " ... " . self::MAX_ROTATION);

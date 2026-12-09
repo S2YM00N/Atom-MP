@@ -25,16 +25,8 @@ namespace pocketmine\scheduler;
 
 use function time;
 
-/**
- * @internal
- */
 final class AsyncPoolWorkerEntry{
-
 	public int $lastUsed;
-	/**
-	 * @var \SplQueue|AsyncTask[]
-	 * @phpstan-var \SplQueue<AsyncTask>
-	 */
 	public \SplQueue $tasks;
 
 	public function __construct(

@@ -26,41 +26,25 @@ namespace pocketmine\data\bedrock;
 use pocketmine\world\format\io\leveldb\ChunkVersion;
 use pocketmine\world\format\io\leveldb\SubChunkVersion;
 
-/**
- * All version infos related to current Minecraft data version support
- * These are mostly related to world storage but may also influence network stuff
- */
 final class WorldDataVersions{
-	/**
-	 * Bedrock version of the most recent backwards-incompatible change to blockstates.
-	 *
-	 * This is *NOT* the same as current game version. It should match the numbers in the
-	 * newest blockstate upgrade schema used in BedrockBlockUpgradeSchema.
-	 */
 	public const BLOCK_STATES =
-		(1 << 24) |  
-		(21 << 16) |  
-		(60 << 8) |  
-		(33);  
+		(1 << 24) |
+		(21 << 16) |
+		(60 << 8) |
+		(33);
 
 	public const CHUNK = ChunkVersion::v1_21_120;
 	public const SUBCHUNK = SubChunkVersion::PALETTED_MULTI;
 
 	public const STORAGE = 10;
 
-	/**
-	 * Highest NetworkVersion of Bedrock worlds currently supported by PocketMine-MP.
-	 *
-	 * This may be lower than the current protocol version if PocketMine-MP does not yet support features of the newer
-	 * version. This allows the protocol to be updated independently of world format support.
-	 */
 	public const NETWORK = 2168;
 
 	public const LAST_OPENED_IN = [
-		1,  
-		26,  
-		44,  
-		3,  
-		0  
+		1,
+		26,
+		44,
+		3,
+		0
 	];
 }

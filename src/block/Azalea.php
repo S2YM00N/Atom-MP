@@ -78,7 +78,6 @@ class Azalea extends Flowable{
 	}
 
 	private function canBeSupportedAt(Block $block) : bool{
-		 
 		$supportBlock = $block->getSide(Facing::DOWN);
 		return $supportBlock->getTypeId() === BlockTypeIds::CLAY ||
 			$supportBlock->hasTypeTag(BlockTypeTags::DIRT) ||

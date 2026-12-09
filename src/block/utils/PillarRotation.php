@@ -26,14 +26,7 @@ namespace pocketmine\block\utils;
 use pocketmine\math\Axis;
 
 interface PillarRotation{
-
-	/** @see Axis */
 	public function getAxis() : int;
 
-	/**
-	 * @return $this
-	 *
-	 * @see Axis
-	 */
 	public function setAxis(int $axis) : self;
 }

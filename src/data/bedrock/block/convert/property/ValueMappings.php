@@ -42,72 +42,43 @@ use pocketmine\math\Facing;
 use pocketmine\utils\SingletonTrait;
 
 final class ValueMappings{
-	use SingletonTrait;  
+	use SingletonTrait;
 
-	/** @phpstan-var EnumFromRawStateMap<DyeColor, string> */
 	public readonly EnumFromRawStateMap $dyeColor;
-	/** @phpstan-var EnumFromRawStateMap<DyeColor, string> */
 	public readonly EnumFromRawStateMap $dyeColorWithSilver;
-	/** @phpstan-var EnumFromRawStateMap<MobHeadType, string> */
 	public readonly EnumFromRawStateMap $mobHeadType;
-	/** @phpstan-var EnumFromRawStateMap<FroglightType, string> */
 	public readonly EnumFromRawStateMap $froglightType;
-	/** @phpstan-var EnumFromRawStateMap<DirtType, string> */
 	public readonly EnumFromRawStateMap $dirtType;
 
-	/** @phpstan-var EnumFromRawStateMap<DripleafState, string> */
 	public readonly EnumFromRawStateMap $dripleafState;
-	/** @phpstan-var EnumFromRawStateMap<BellAttachmentType, string> */
 	public readonly EnumFromRawStateMap $bellAttachmentType;
-	/** @phpstan-var EnumFromRawStateMap<LeverFacing, string> */
 	public readonly EnumFromRawStateMap $leverFacing;
-	/** @phpstan-var EnumFromRawStateMap<StairShape, string> */
 	public readonly EnumFromRawStateMap $stairCorner;
-	/** @phpstan-var EnumFromRawStateMap<RedstoneWireConnectionType, string> */
 	public readonly EnumFromRawStateMap $redstoneWireConnectionType;
 
-	/** @phpstan-var EnumFromRawStateMap<MushroomBlockType, int> */
 	public readonly EnumFromRawStateMap $mushroomBlockType;
 
-	/** @phpstan-var IntFromRawStateMap<string> */
 	public readonly IntFromRawStateMap $cardinalDirection;
-	/** @phpstan-var IntFromRawStateMap<string> */
 	public readonly IntFromRawStateMap $blockFace;
-	/** @phpstan-var IntFromRawStateMap<string> */
 	public readonly IntFromRawStateMap $pillarAxis;
-	/** @phpstan-var IntFromRawStateMap<string> */
 	public readonly IntFromRawStateMap $torchFacing;
-	/** @phpstan-var IntFromRawStateMap<string> */
 	public readonly IntFromRawStateMap $portalAxis;
-	/** @phpstan-var IntFromRawStateMap<string> */
 	public readonly IntFromRawStateMap $bambooLeafSize;
 
-	/** @phpstan-var IntFromRawStateMap<int> */
 	public readonly IntFromRawStateMap $horizontalFacing5Minus;
-	/** @phpstan-var IntFromRawStateMap<int> */
 	public readonly IntFromRawStateMap $horizontalFacingSWNE;
-	/** @phpstan-var IntFromRawStateMap<int> */
 	public readonly IntFromRawStateMap $horizontalFacingSWNEInverted;
-	/** @phpstan-var IntFromRawStateMap<int> */
 	public readonly IntFromRawStateMap $horizontalFacingCoral;
-	/** @phpstan-var IntFromRawStateMap<int> */
 	public readonly IntFromRawStateMap $horizontalFacingClassic;
-	/** @phpstan-var IntFromRawStateMap<int> */
 	public readonly IntFromRawStateMap $facing;
-	/** @phpstan-var IntFromRawStateMap<int> */
 	public readonly IntFromRawStateMap $facingEndRod;
-	/** @phpstan-var IntFromRawStateMap<int> */
 	public readonly IntFromRawStateMap $coralAxis;
 
-	/** @phpstan-var IntFromRawStateMap<int> */
 	public readonly IntFromRawStateMap $facingExceptDown;
-	/** @phpstan-var IntFromRawStateMap<int> */
 	public readonly IntFromRawStateMap $facingExceptUp;
-	/** @phpstan-var IntFromRawStateMap<int> */
 	public readonly IntFromRawStateMap $facingStem;
 
 	public function __construct(){
-		 
 		$this->dyeColor = EnumFromRawStateMap::string(DyeColor::class, fn(DyeColor $case) => match ($case) {
 			DyeColor::BLACK => "black",
 			DyeColor::BLUE => "blue",
@@ -151,7 +122,6 @@ final class ValueMappings{
 			DirtType::ROOTED => Ids::DIRT_WITH_ROOTS,
 		});
 
-		 
 		$this->dripleafState = EnumFromRawStateMap::string(DripleafState::class, fn(DripleafState $case) => match ($case) {
 			DripleafState::STABLE => StringValues::BIG_DRIPLEAF_TILT_NONE,
 			DripleafState::UNSTABLE => StringValues::BIG_DRIPLEAF_TILT_UNSTABLE,
@@ -228,14 +198,13 @@ final class ValueMappings{
 			Axis::Z => StringValues::PILLAR_AXIS_Z
 		]);
 		$this->torchFacing = IntFromRawStateMap::string([
-			 
 			Facing::WEST => StringValues::TORCH_FACING_DIRECTION_EAST,
 			Facing::SOUTH => StringValues::TORCH_FACING_DIRECTION_NORTH,
 			Facing::NORTH => StringValues::TORCH_FACING_DIRECTION_SOUTH,
 			Facing::UP => StringValues::TORCH_FACING_DIRECTION_TOP,
 			Facing::EAST => StringValues::TORCH_FACING_DIRECTION_WEST,
 		], deserializeAliases: [
-			Facing::UP => StringValues::TORCH_FACING_DIRECTION_UNKNOWN  
+			Facing::UP => StringValues::TORCH_FACING_DIRECTION_UNKNOWN
 		]);
 		$this->portalAxis = IntFromRawStateMap::string([
 			Axis::X => StringValues::PORTAL_AXIS_X,
@@ -280,7 +249,7 @@ final class ValueMappings{
 			Facing::EAST => 5
 		];
 		$this->horizontalFacingClassic = IntFromRawStateMap::int($horizontalFacingClassicTable, deserializeAliases: [
-			Facing::NORTH => [0, 1]  
+			Facing::NORTH => [0, 1]
 		]);
 
 		$this->facing = IntFromRawStateMap::int([
@@ -288,7 +257,6 @@ final class ValueMappings{
 			Facing::UP => 1
 		] + $horizontalFacingClassicTable);
 
-		 
 		$this->facingEndRod = IntFromRawStateMap::int([
 			Facing::DOWN => 0,
 			Facing::UP => 1,
@@ -303,7 +271,6 @@ final class ValueMappings{
 			Axis::Z => 1,
 		]);
 
-		 
 		$this->facingExceptDown = IntFromRawStateMap::int(
 			[Facing::UP => 1] + $horizontalFacingClassicTable,
 			deserializeAliases: [Facing::UP => 0]);
@@ -312,9 +279,6 @@ final class ValueMappings{
 			deserializeAliases: [Facing::DOWN => 1]
 		);
 
-		 
-		 
-		 
 		$this->facingStem = IntFromRawStateMap::int(
 			[Facing::UP => 0] + $horizontalFacingClassicTable,
 			deserializeAliases: [Facing::UP => 1]

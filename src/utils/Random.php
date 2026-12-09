@@ -25,10 +25,6 @@ namespace pocketmine\utils;
 
 use function time;
 
-/**
- * XorShift128Engine Random Number Noise, used for fast seeded values
- * Most of the code in this class was adapted from the XorShift128Engine in the php-random library.
- */
 class Random{
 	public const X = 123456789;
 	public const Y = 362436069;
@@ -42,9 +38,6 @@ class Random{
 
 	protected int $seed;
 
-	/**
-	 * @param int $seed Integer to be used as seed.
-	 */
 	public function __construct(int $seed = -1){
 		if($seed === -1){
 			$seed = time();
@@ -53,9 +46,6 @@ class Random{
 		$this->setSeed($seed);
 	}
 
-	/**
-	 * @param int $seed Integer to be used as seed.
-	 */
 	public function setSeed(int $seed) : void{
 		$this->seed = $seed;
 		$this->x = self::X ^ $seed;
@@ -68,16 +58,10 @@ class Random{
 		return $this->seed;
 	}
 
-	/**
-	 * Returns an 31-bit integer (not signed)
-	 */
 	public function nextInt() : int{
 		return $this->nextSignedInt() & 0x7fffffff;
 	}
 
-	/**
-	 * Returns a 32-bit integer (signed)
-	 */
 	public function nextSignedInt() : int{
 		$t = ($this->x ^ ($this->x << 11)) & 0xffffffff;
 
@@ -89,33 +73,18 @@ class Random{
 		return Binary::signInt($this->w);
 	}
 
-	/**
-	 * Returns a float between 0.0 and 1.0 (inclusive)
-	 */
 	public function nextFloat() : float{
 		return $this->nextInt() / 0x7fffffff;
 	}
 
-	/**
-	 * Returns a float between -1.0 and 1.0 (inclusive)
-	 */
 	public function nextSignedFloat() : float{
 		return $this->nextSignedInt() / 0x7fffffff;
 	}
 
-	/**
-	 * Returns a random boolean
-	 */
 	public function nextBoolean() : bool{
 		return ($this->nextSignedInt() & 0x01) === 0;
 	}
 
-	/**
-	 * Returns a random integer between $start and $end
-	 *
-	 * @param int $start default 0
-	 * @param int $end   default 0x7fffffff
-	 */
 	public function nextRange(int $start = 0, int $end = 0x7fffffff) : int{
 		return $start + ($this->nextInt() % ($end + 1 - $start));
 	}

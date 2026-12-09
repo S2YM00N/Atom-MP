@@ -40,7 +40,6 @@ abstract class Food extends Item implements FoodSourceItem{
 	}
 
 	public function onConsume(Living $consumer) : void{
-
 	}
 
 	public function canStartUsingItem(Player $player) : bool{

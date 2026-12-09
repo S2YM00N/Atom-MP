@@ -43,7 +43,6 @@ class BanEntry{
 
 	public function __construct(string $name){
 		$this->name = strtolower($name);
-		/** @noinspection PhpUnhandledExceptionInspection */
 		$this->creationDate = new \DateTime();
 	}
 
@@ -55,9 +54,6 @@ class BanEntry{
 		return $this->creationDate;
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	public function setCreated(\DateTime $date) : void{
 		self::validateDate($date);
 		$this->creationDate = $date;
@@ -75,9 +71,6 @@ class BanEntry{
 		return $this->expirationDate;
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	public function setExpires(?\DateTime $date) : void{
 		if($date !== null){
 			self::validateDate($date);
@@ -86,7 +79,6 @@ class BanEntry{
 	}
 
 	public function hasExpired() : bool{
-		/** @noinspection PhpUnhandledExceptionInspection */
 		$now = new \DateTime();
 
 		return $this->expirationDate === null ? false : $this->expirationDate < $now;
@@ -111,14 +103,6 @@ class BanEntry{
 		]);
 	}
 
-	/**
-	 * Hacky function to validate \DateTime objects due to a bug in PHP. format() with "Y" can emit years with more than
-	 * 4 digits, but createFromFormat() with "Y" doesn't accept them if they have more than 4 digits on the year.
-	 *
-	 * @link https://bugs.php.net/bug.php?id=75992
-	 *
-	 * @throws \InvalidArgumentException if the argument can't be parsed from a formatted date string
-	 */
 	private static function validateDate(\DateTime $dateTime) : void{
 		try{
 			self::parseDate($dateTime->format(self::$format));
@@ -127,9 +111,6 @@ class BanEntry{
 		}
 	}
 
-	/**
-	 * @throws \RuntimeException
-	 */
 	private static function parseDate(string $date) : \DateTime{
 		$datetime = \DateTime::createFromFormat(self::$format, $date);
 		if(!($datetime instanceof \DateTime)){
@@ -140,16 +121,11 @@ class BanEntry{
 		return $datetime;
 	}
 
-	/**
-	 * @throws \RuntimeException
-	 */
 	public static function fromString(string $str) : ?BanEntry{
 		if(strlen($str) < 2){
 			return null;
 		}
 
-		 
-		 
 		$parts = explode("|", trim($str), limit: 6);
 		$entry = new BanEntry(trim(array_shift($parts)));
 		if(count($parts) > 0){

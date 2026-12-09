@@ -25,12 +25,7 @@ namespace pocketmine\crafting;
 
 use pocketmine\item\Item;
 
-/**
- * Recipe ingredient that matches exactly one item, without wildcards.
- * Note that recipe inputs cannot require NBT.
- */
 final class ExactRecipeIngredient implements RecipeIngredient{
-
 	public function __construct(private Item $item){
 		if($item->isNull()){
 			throw new \InvalidArgumentException("Recipe ingredients must not be air items");
@@ -44,9 +39,6 @@ final class ExactRecipeIngredient implements RecipeIngredient{
 	public function getItem() : Item{ return clone $this->item; }
 
 	public function accepts(Item $item) : bool{
-		 
-		 
-		 
 		return $item->getCount() >= 1 && $this->item->equals($item, true, $this->item->hasNamedTag());
 	}
 

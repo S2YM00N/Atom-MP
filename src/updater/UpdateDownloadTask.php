@@ -71,9 +71,7 @@ class UpdateDownloadTask extends AsyncTask{
 	}
 
 	public function onCompletion() : void{
-		/** @var UpdateChecker $updater */
 		$updater = $this->fetchLocal(self::TLS_KEY_UPDATER);
-		/** @var string|null $error */
 		$error = $this->getResult();
 		$updater->downloadCallback($error);
 	}

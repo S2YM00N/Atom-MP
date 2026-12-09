@@ -37,7 +37,6 @@ class CopperDoor extends Door implements CopperMaterial{
 
 	public function onInteract(Item $item, int $face, Vector3 $clickVector, ?Player $player = null, array &$returnedItems = []) : bool{
 		if ($player !== null && $player->isSneaking() && $this->onInteractCopper($item, $face, $clickVector, $player, $returnedItems)) {
-			 
 			$other = $this->getSide($this->top ? Facing::DOWN : Facing::UP);
 			$world = $this->position->getWorld();
 			if ($other instanceof CopperDoor) {

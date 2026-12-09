@@ -37,90 +37,54 @@ use function array_key_exists;
 use function count;
 
 final class BlockStateToObjectDeserializer implements BlockStateDeserializer{
-
-	/**
-	 * @var \Closure[]
-	 * @phpstan-var array<string, \Closure(Reader $in) : Block>
-	 */
 	private array $deserializeFuncs = [];
 
-	/**
-	 * @var int[]
-	 * @phpstan-var array<string, int>
-	 */
 	private array $simpleCache = [];
 
 	public function deserialize(BlockStateData $stateData) : int{
 		if(count($stateData->getStates()) === 0){
-			 
 			return $this->simpleCache[$stateData->getName()] ??= $this->deserializeToStateId($stateData);
 		}
 
-		 
 		return $this->deserializeToStateId($stateData);
 	}
 
 	private function deserializeToStateId(BlockStateData $stateData) : int{
 		$stateId = $this->deserializeBlock($stateData)->getStateId();
-		 
-		 
+
 		if(!RuntimeBlockStateRegistry::getInstance()->hasStateId($stateId)){
 			throw new \LogicException("State ID $stateId returned by deserializer for " . $stateData->getName() . " is not registered in RuntimeBlockStateRegistry");
 		}
 		return $stateId;
 	}
 
-	/** @phpstan-param \Closure(Reader) : Block $c */
 	public function map(string $id, \Closure $c) : void{
 		$this->deserializeFuncs[$id] = $c;
 		$this->simpleCache = [];
 	}
 
-	/**
-	 * Returns the existing data deserializer for the given ID, or null if none exists.
-	 * This may be useful if you need to override a deserializer, but still want to be able to fall back to the original.
-	 *
-	 * @phpstan-return ?\Closure(Reader) : Block
-	 */
 	public function getDeserializerForId(string $id) : ?\Closure{
 		return $this->deserializeFuncs[$id] ?? null;
 	}
 
-	/**
-	 * @deprecated
-	 * @phpstan-param \Closure() : Block $getBlock
-	 */
 	public function mapSimple(string $id, \Closure $getBlock) : void{
 		$this->map($id, $getBlock);
 	}
 
-	/**
-	 * @deprecated
-	 * @phpstan-param \Closure(Reader) : Slab $getBlock
-	 */
 	public function mapSlab(string $singleId, string $doubleId, \Closure $getBlock) : void{
 		$this->map($singleId, fn(Reader $in) => Helper::decodeSingleSlab($getBlock($in), $in));
 		$this->map($doubleId, fn(Reader $in) => Helper::decodeDoubleSlab($getBlock($in), $in));
 	}
 
-	/**
-	 * @deprecated
-	 * @phpstan-param \Closure() : Stair $getBlock
-	 */
 	public function mapStairs(string $id, \Closure $getBlock) : void{
 		$this->map($id, fn(Reader $in) : Stair => Helper::decodeStairs($getBlock(), $in));
 	}
 
-	/**
-	 * @deprecated
-	 * @phpstan-param \Closure() : Wood $getBlock
-	 */
 	public function mapLog(string $unstrippedId, string $strippedId, \Closure $getBlock) : void{
 		$this->map($unstrippedId, fn(Reader $in) => Helper::decodeLog($getBlock(), false, $in));
 		$this->map($strippedId, fn(Reader $in) => Helper::decodeLog($getBlock(), true, $in));
 	}
 
-	/** @throws BlockStateDeserializeException */
 	public function deserializeBlock(BlockStateData $blockStateData) : Block{
 		$id = $blockStateData->getName();
 		if(!array_key_exists($id, $this->deserializeFuncs)){

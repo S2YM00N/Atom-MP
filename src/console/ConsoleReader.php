@@ -33,7 +33,6 @@ use function trim;
 use function usleep;
 
 final class ConsoleReader{
-	/** @var resource */
 	private $stdin;
 
 	public function __construct(){
@@ -48,9 +47,6 @@ final class ConsoleReader{
 		$this->stdin = Utils::assumeNotFalse(fopen("php://stdin", "r"), "Opening stdin should never fail");
 	}
 
-	/**
-	 * Reads a line from the console and adds it to the buffer. This method may block the thread.
-	 */
 	public function readLine() : ?string{
 		if(!is_resource($this->stdin)){
 			$this->initStdin();
@@ -58,15 +54,15 @@ final class ConsoleReader{
 
 		$r = [$this->stdin];
 		$w = $e = null;
-		if(($count = stream_select($r, $w, $e, 0, 200000)) === 0){  
+		if(($count = stream_select($r, $w, $e, 0, 200000)) === 0){
 			return null;
-		}elseif($count === false){  
+		}elseif($count === false){
 			return null;
 		}
 
-		if(($raw = fgets($this->stdin)) === false){  
-			usleep(200000);  
-			return null;  
+		if(($raw = fgets($this->stdin)) === false){
+			usleep(200000);
+			return null;
 		}
 
 		$line = trim($raw);

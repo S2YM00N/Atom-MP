@@ -28,7 +28,6 @@ use pocketmine\world\generator\Generator;
 use pocketmine\world\generator\PopulationUtils;
 
 final class SyncGeneratorExecutor implements GeneratorExecutor{
-
 	private readonly Generator $generator;
 	private readonly int $worldMinY;
 	private readonly int $worldMaxY;
@@ -56,6 +55,5 @@ final class SyncGeneratorExecutor implements GeneratorExecutor{
 	}
 
 	public function shutdown() : void{
-		 
 	}
 }

@@ -27,10 +27,6 @@ use PHPUnit\Framework\TestCase;
 use pocketmine\data\bedrock\BiomeIds;
 
 class SubChunkTest extends TestCase{
-
-	/**
-	 * Test that a cloned SubChunk instance doesn't influence the original
-	 */
 	public function testClone() : void{
 		$sub1 = new SubChunk(0, [], new PalettedBlockArray(BiomeIds::OCEAN));
 

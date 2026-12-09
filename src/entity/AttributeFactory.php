@@ -28,7 +28,6 @@ use pocketmine\utils\SingletonTrait;
 final class AttributeFactory{
 	use SingletonTrait;
 
-	/** @var Attribute[] */
 	private array $attributes = [];
 
 	public function __construct(){
@@ -63,9 +62,6 @@ final class AttributeFactory{
 		return $result;
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	public function register(string $id, float $minValue, float $maxValue, float $defaultValue, bool $shouldSend = true) : Attribute{
 		return $this->attributes[$id] = new Attribute($id, $minValue, $maxValue, $defaultValue, $shouldSend);
 	}

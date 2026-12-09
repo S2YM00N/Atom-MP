@@ -26,26 +26,28 @@ namespace pocketmine\crafting\json;
 use function count;
 
 final class ItemStackData implements \JsonSerializable{
-
-	/** @required */
+	/**
+	 * @required
+	 */
 	public string $name;
 
 	public int $count;
 	public string $block_states;
 	public int $meta;
 	public string $nbt;
-	/** @var string[] */
+	/**
+	 * @var string[]
+	 */
 	public array $can_place_on;
-	/** @var string[] */
+	/**
+	 * @var string[]
+	 */
 	public array $can_destroy;
 
 	public function __construct(string $name){
 		$this->name = $name;
 	}
 
-	/**
-	 * @return mixed[]|string
-	 */
 	public function jsonSerialize() : array|string{
 		$result = (array) $this;
 		if(count($result) === 1 && isset($result["name"])){

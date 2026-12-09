@@ -34,9 +34,6 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 use function count;
 
-/**
- * @phpstan-implements Rule<FuncCall>
- */
 final class ExplodeLimitRule implements Rule{
 	private ReflectionProvider $reflectionProvider;
 

@@ -49,8 +49,7 @@ use function round;
 use function sqrt;
 
 class SplashPotion extends Throwable{
-
-	public const TAG_POTION_ID = "PotionId";  
+	public const TAG_POTION_ID = "PotionId";
 
 	public static function getNetworkTypeId() : string{ return EntityIds::SPLASH_POTION; }
 
@@ -72,7 +71,7 @@ class SplashPotion extends Throwable{
 	}
 
 	public function getResultDamage() : int{
-		return -1;  
+		return -1;
 	}
 
 	protected function onHit(ProjectileHitEvent $event) : void{
@@ -101,7 +100,7 @@ class SplashPotion extends Throwable{
 				foreach($this->getWorld()->getCollidingEntities($this->boundingBox->expandedCopy(4.125, 2.125, 4.125), $this) as $entity){
 					if($entity instanceof Living){
 						$distanceSquared = $entity->getEyePos()->distanceSquared($this->location);
-						if($distanceSquared > 16){  
+						if($distanceSquared > 16){
 							continue;
 						}
 
@@ -111,8 +110,6 @@ class SplashPotion extends Throwable{
 						}
 
 						foreach($this->getPotionEffects() as $effect){
-							 
-
 							if(!($effect->getType() instanceof InstantEffect)){
 								$newDuration = (int) round($effect->getDuration() * 0.75 * $distanceMultiplier);
 								if($newDuration < 20){
@@ -151,9 +148,6 @@ class SplashPotion extends Throwable{
 		}
 	}
 
-	/**
-	 * Returns the meta value of the potion item that this splash potion corresponds to. This decides what effects will be applied to the entity when it collides with its target.
-	 */
 	public function getPotionType() : PotionType{
 		return $this->potionType;
 	}
@@ -163,24 +157,15 @@ class SplashPotion extends Throwable{
 		$this->networkPropertiesDirty = true;
 	}
 
-	/**
-	 * Returns whether this splash potion will create an area-effect cloud when it lands.
-	 */
 	public function willLinger() : bool{
 		return $this->linger;
 	}
 
-	/**
-	 * Sets whether this splash potion will create an area-effect-cloud when it lands.
-	 */
 	public function setLinger(bool $value = true) : void{
 		$this->linger = $value;
 		$this->networkPropertiesDirty = true;
 	}
 
-	/**
-	 * @return EffectInstance[]
-	 */
 	public function getPotionEffects() : array{
 		return $this->potionType->getEffects();
 	}

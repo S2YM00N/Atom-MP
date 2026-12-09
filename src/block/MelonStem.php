@@ -27,7 +27,6 @@ use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 
 class MelonStem extends Stem{
-
 	protected function getPlant() : Block{
 		return VanillaBlocks::MELON();
 	}

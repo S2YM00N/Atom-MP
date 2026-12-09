@@ -26,9 +26,7 @@ namespace pocketmine\utils;
 use PHPUnit\Framework\TestCase;
 
 class RandomTest extends TestCase{
-
 	public function testNextSignedIntReturnsSignedInts() : void{
-		//use a known seed which should definitely produce negatives
 		$random = new Random(0);
 		$negatives = false;
 

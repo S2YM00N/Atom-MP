@@ -30,9 +30,6 @@ use function is_bool;
 use function is_int;
 use function is_string;
 
-/**
- * @phpstan-implements Property<object>
- */
 final class DummyProperty implements Property{
 	public function __construct(
 		private string $name,

@@ -43,7 +43,6 @@ class RedstoneLamp extends Opaque implements PoweredByRedstone, Lightable{
 		return $this->powered;
 	}
 
-	/** @return $this */
 	public function setLit(bool $lit = true) : self{
 		$this->powered = $lit;
 		return $this;

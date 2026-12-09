@@ -46,7 +46,6 @@ class Dirt extends Opaque{
 
 	public function getDirtType() : DirtType{ return $this->dirtType; }
 
-	/** @return $this */
 	public function setDirtType(DirtType $dirtType) : self{
 		$this->dirtType = $dirtType;
 		return $this;
@@ -79,7 +78,6 @@ class Dirt extends Opaque{
 
 			$item->pop();
 			$world->setBlock($down->position, VanillaBlocks::HANGING_ROOTS());
-			 
 		}elseif(($item instanceof Potion || $item instanceof SplashPotion) && $item->getType() === PotionType::WATER){
 			$item->pop();
 			$world->setBlock($this->position, VanillaBlocks::MUD());

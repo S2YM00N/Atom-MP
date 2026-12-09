@@ -27,9 +27,6 @@ use pocketmine\event\Cancellable;
 use pocketmine\event\CancellableTrait;
 use pocketmine\player\Player;
 
-/**
- * Called when a player attempts to perform the attack action (left-click) without a target entity.
- */
 class PlayerMissSwingEvent extends PlayerEvent implements Cancellable{
 	use CancellableTrait;
 

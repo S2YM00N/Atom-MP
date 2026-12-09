@@ -26,7 +26,6 @@ namespace pocketmine\entity\effect;
 use pocketmine\entity\Living;
 
 class AbsorptionEffect extends Effect{
-
 	public function add(Living $entity, EffectInstance $instance) : void{
 		$new = (4 * $instance->getEffectLevel());
 		if($new > $entity->getAbsorption()){

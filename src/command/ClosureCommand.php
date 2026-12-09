@@ -26,18 +26,9 @@ namespace pocketmine\command;
 use pocketmine\lang\Translatable;
 use pocketmine\utils\Utils;
 
-/**
- * @deprecated
- * @phpstan-type Execute \Closure(CommandSender $sender, Command $command, string $commandLabel, list<string> $args) : mixed
- */
 final class ClosureCommand extends Command{
-	/** @phpstan-var Execute */
 	private \Closure $execute;
 
-	/**
-	 * @param string[] $permissions
-	 * @phpstan-param Execute $execute
-	 */
 	public function __construct(
 		string $name,
 		\Closure $execute,

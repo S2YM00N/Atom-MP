@@ -21,10 +21,6 @@
 
 declare(strict_types=1);
 
-/**
- * Various Utilities used around the code
- */
-
 namespace pocketmine\utils;
 
 use DaveRandom\CallbackValidator\CallbackType;
@@ -99,9 +95,6 @@ use const PHP_MAXPATHLEN;
 use const STR_PAD_LEFT;
 use const STR_PAD_RIGHT;
 
-/**
- * Big collection of functions
- */
 final class Utils{
 	public const OS_WINDOWS = "win";
 	public const OS_IOS = "ios";
@@ -115,27 +108,17 @@ final class Utils{
 	private static ?UuidInterface $serverUniqueId = null;
 	private static ?int $cpuCores = null;
 
-	/**
-	 * Returns a readable identifier for the given Closure, including file and line.
-	 *
-	 * @phpstan-param anyClosure $closure
-	 * @throws \ReflectionException
-	 */
 	public static function getNiceClosureName(\Closure $closure) : string{
 		$func = new \ReflectionFunction($closure);
 		if(!str_contains($func->getName(), '{closure')){
-			 
-			 
-
 			$scope = $func->getClosureScopeClass();
-			if($scope !== null){  
+			if($scope !== null){
 				return
 					$scope->getName() .
 					($func->getClosureThis() !== null ? "->" : "::") .
-					$func->getName();  
+					$func->getName();
 			}
 
-			 
 			return $func->getName();
 		}
 		$filename = $func->getFileName();
@@ -146,11 +129,6 @@ final class Utils{
 			);
 	}
 
-	/**
-	 * Returns a readable identifier for the class of the given object. Sanitizes class names for anonymous classes.
-	 *
-	 * @throws \ReflectionException
-	 */
 	public static function getNiceClassName(object $obj) : string{
 		$reflect = new \ReflectionClass($obj);
 		if($reflect->isAnonymous()){
@@ -165,38 +143,16 @@ final class Utils{
 		return $reflect->getName();
 	}
 
-	/**
-	 * @phpstan-return \Closure(object) : object
-	 * @deprecated
-	 */
 	public static function cloneCallback() : \Closure{
 		return static function(object $o){
 			return clone $o;
 		};
 	}
 
-	/**
-	 * @phpstan-template TKey of array-key
-	 * @phpstan-template TValue of object
-	 *
-	 * @param object[] $array
-	 * @phpstan-param array<TKey, TValue>|list<TValue> $array
-	 *
-	 * @return object[]
-	 * @phpstan-return ($array is list<TValue> ? list<TValue> : array<TKey, TValue>)
-	 */
 	public static function cloneObjectArray(array $array) : array{
 		return array_map(fn(object $o) => clone $o, $array);
 	}
 
-	/**
-	 * Gets this machine / server instance unique ID
-	 * Returns a hash, the first 32 characters (or 16 if raw)
-	 * will be an identifier that won't change frequently.
-	 * The rest of the hash will change depending on other factors.
-	 *
-	 * @param string $extra optional, additional data to identify the machine
-	 */
 	public static function getMachineUniqueId(string $extra = "") : UuidInterface{
 		if(self::$serverUniqueId !== null && $extra === ""){
 			return self::$serverUniqueId;
@@ -223,7 +179,7 @@ final class Utils{
 						unset($matches[1][$i]);
 					}
 				}
-				$machine .= implode(" ", $matches[1]);  
+				$machine .= implode(" ", $matches[1]);
 			}
 		}elseif($os === Utils::OS_LINUX){
 			if(file_exists("/etc/machine-id")){
@@ -237,7 +193,7 @@ final class Utils{
 							unset($matches[1][$i]);
 						}
 					}
-					$machine .= implode(" ", $matches[1]);  
+					$machine .= implode(" ", $matches[1]);
 				}
 			}
 		}elseif($os === Utils::OS_ANDROID){
@@ -253,7 +209,6 @@ final class Utils{
 			$data .= $ext . ":" . phpversion($ext);
 		}
 
-		 
 		$uuid = Uuid::uuid3(Uuid::NIL, $data);
 
 		if($extra === ""){
@@ -263,9 +218,6 @@ final class Utils{
 		return $uuid;
 	}
 
-	/**
-	 * @return string one of the Utils::OS_* constants
-	 */
 	public static function getOS(bool $recalculate = false) : string{
 		if(self::$os === null || $recalculate){
 			$uname = php_uname("s");
@@ -325,9 +277,6 @@ final class Utils{
 		return self::$cpuCores = $processors;
 	}
 
-	/**
-	 * Returns a prettified hexdump
-	 */
 	public static function hexdump(string $bin) : string{
 		$output = "";
 		$bin = str_split($bin, 16);
@@ -340,9 +289,6 @@ final class Utils{
 		return $output;
 	}
 
-	/**
-	 * Returns a string that can be printed, replaces non-printable characters
-	 */
 	public static function printable(mixed $str) : string{
 		if(!is_string($str)){
 			return gettype($str);
@@ -373,7 +319,7 @@ final class Utils{
 		ob_end_clean();
 
 		if(preg_match('/^.* refcount\\(([0-9]+)\\)\\{$/', trim($ret[0]), $m) > 0){
-			return ((int) $m[1]) - ($includeCurrent ? 3 : 4);  
+			return ((int) $m[1]) - ($includeCurrent ? 3 : 4);
 		}
 		return -1;
 	}
@@ -386,7 +332,6 @@ final class Utils{
 			try{
 				$errno = ErrorTypeToStringMap::get($errno);
 			}catch(\InvalidArgumentException $ex){
-				 
 			}
 		}
 
@@ -396,11 +341,6 @@ final class Utils{
 		return get_class($e) . ": \"$errstr\" ($errno) in \"$errfile\" at line $errline";
 	}
 
-	/**
-	 * @param mixed[][] $trace
-	 * @phpstan-param list<array<string, mixed>>|null $trace
-	 * @return string[]
-	 */
 	public static function printableExceptionInfo(\Throwable $e, $trace = null) : array{
 		if($trace === null){
 			$trace = $e->getTrace();
@@ -435,13 +375,6 @@ final class Utils{
 		};
 	}
 
-	/**
-	 * @param mixed[][] $trace
-	 * @phpstan-param list<array<string, mixed>> $trace
-	 *
-	 * @return string[]
-	 * @phpstan-return list<string>
-	 */
 	public static function printableTrace(array $trace, int $maxStringLength = 80) : array{
 		$messages = [];
 		for($i = 0; isset($trace[$i]); ++$i){
@@ -452,7 +385,6 @@ final class Utils{
 				}else{
 					$args = $trace[$i]["params"];
 				}
-				/** @phpstan-var array<int, mixed> $args */
 
 				$paramsList = [];
 				$offset = 0;
@@ -475,15 +407,6 @@ final class Utils{
 		return $messages;
 	}
 
-	/**
-	 * Similar to {@link Utils::printableTrace()}, but associates metadata such as file and line number with each frame.
-	 * This is used to transmit thread-safe information about crash traces to the main thread when a thread crashes.
-	 *
-	 * @param mixed[][] $rawTrace
-	 * @phpstan-param list<array<string, mixed>> $rawTrace
-	 *
-	 * @return ThreadCrashInfoFrame[]
-	 */
 	public static function printableTraceWithMetadata(array $rawTrace, int $maxStringLength = 80) : array{
 		$printableTrace = self::printableTrace($rawTrace, $maxStringLength);
 		$safeTrace = [];
@@ -499,12 +422,8 @@ final class Utils{
 		return $safeTrace;
 	}
 
-	/**
-	 * @return mixed[][]
-	 * @phpstan-return list<array<string, mixed>>
-	 */
 	public static function currentTrace(int $skipFrames = 0) : array{
-		++$skipFrames;  
+		++$skipFrames;
 		if(function_exists("xdebug_get_function_stack") && count($trace = @xdebug_get_function_stack()) !== 0){
 			$trace = array_reverse($trace);
 		}else{
@@ -517,29 +436,17 @@ final class Utils{
 		return array_values($trace);
 	}
 
-	/**
-	 * @return string[]
-	 */
 	public static function printableCurrentTrace(int $skipFrames = 0) : array{
 		return self::printableTrace(self::currentTrace(++$skipFrames));
 	}
 
-	/**
-	 * Extracts one-line tags from the doc-comment
-	 *
-	 * @return string[] an array of tagName => tag value. If the tag has no value, an empty string is used as the value.
-	 */
 	public static function parseDocComment(string $docComment) : array{
-		$rawDocComment = substr($docComment, 3, -2);  
+		$rawDocComment = substr($docComment, 3, -2);
 		preg_match_all('/(*ANYCRLF)^[\t ]*(?:\* )?@([a-zA-Z\-]+)(?:[\t ]+(.+?))?[\t ]*$/m', $rawDocComment, $matches);
 
 		return array_combine($matches[1], $matches[2]);
 	}
 
-	/**
-	 * @phpstan-param class-string $className
-	 * @phpstan-param class-string $baseName
-	 */
 	public static function testValidInstance(string $className, string $baseName) : void{
 		$baseInterface = false;
 		if(!class_exists($baseName)){
@@ -560,18 +467,6 @@ final class Utils{
 		}
 	}
 
-	/**
-	 * Verifies that the given callable is compatible with the desired signature. Throws a TypeError if they are
-	 * incompatible.
-	 *
-	 * @param callable|CallbackType $signature Dummy callable with the required parameters and return type
-	 * @param callable              $subject   Callable to check the signature of
-	 * @phpstan-param anyCallable|CallbackType $signature
-	 * @phpstan-param anyCallable              $subject
-	 *
-	 * @throws \DaveRandom\CallbackValidator\InvalidCallbackException
-	 * @throws \TypeError
-	 */
 	public static function validateCallableSignature(callable|CallbackType $signature, callable $subject) : void{
 		if(!($signature instanceof CallbackType)){
 			$signature = CallbackType::createFromCallable($signature);
@@ -581,11 +476,6 @@ final class Utils{
 		}
 	}
 
-	/**
-	 * @phpstan-template TMemberType
-	 * @phpstan-param array<mixed, TMemberType> $array
-	 * @phpstan-param \Closure(TMemberType) : mixed $validator
-	 */
 	public static function validateArrayValueType(array $array, \Closure $validator) : void{
 		foreach(Utils::promoteKeys($array) as $k => $v){
 			try{
@@ -596,30 +486,12 @@ final class Utils{
 		}
 	}
 
-	/**
-	 * Generator which forces array keys to string during iteration.
-	 * This is necessary because PHP has an anti-feature where it casts numeric string keys to integers, leading to
-	 * various crashes.
-	 *
-	 * @phpstan-template TKeyType of string
-	 * @phpstan-template TValueType
-	 * @phpstan-param array<TKeyType, TValueType> $array
-	 * @phpstan-return \Generator<TKeyType, TValueType, void, void>
-	 */
 	public static function stringifyKeys(array $array) : \Generator{
-		foreach($array as $key => $value){  
+		foreach($array as $key => $value){
 			yield (string) $key => $value;
 		}
 	}
 
-	/**
-	 * Gets rid of PHPStan BenevolentUnionType on array keys, so that wrong type errors get reported properly
-	 * Use this if you don't care what the key type is and just want proper PHPStan error reporting
-	 *
-	 * @phpstan-template TValueType
-	 * @phpstan-param array<TValueType> $array
-	 * @phpstan-return array<int|string, TValueType>
-	 */
 	public static function promoteKeys(array $array) : array{
 		return $array;
 	}
@@ -630,12 +502,6 @@ final class Utils{
 		}
 	}
 
-	/**
-	 * @phpstan-template TValue
-	 * @phpstan-param TValue|false $value
-	 * @phpstan-param string|\Closure() : string $context
-	 * @phpstan-return TValue
-	 */
 	public static function assumeNotFalse(mixed $value, \Closure|string $context = "This should never be false") : mixed{
 		if($value === false){
 			throw new AssumptionFailedError("Assumption failure: " . (is_string($context) ? $context : $context()) . " (THIS IS A BUG)");
@@ -653,7 +519,7 @@ final class Utils{
 	}
 
 	public static function checkVector3NotInfOrNaN(Vector3 $vector3) : void{
-		if($vector3 instanceof Location){  
+		if($vector3 instanceof Location){
 			self::checkFloatNotInfOrNaN("yaw", $vector3->yaw);
 			self::checkFloatNotInfOrNaN("pitch", $vector3->pitch);
 		}
@@ -666,10 +532,6 @@ final class Utils{
 		self::checkVector3NotInfOrNaN($location);
 	}
 
-	/**
-	 * Returns an integer describing the current OPcache JIT setting.
-	 * @see https://www.php.net/manual/en/opcache.configuration.php#ini.opcache.jit
-	 */
 	public static function getOpcacheJitMode() : ?int{
 		if(
 			function_exists('opcache_get_status') &&
@@ -684,18 +546,12 @@ final class Utils{
 					$jit["opt_level"];
 			}
 
-			 
 			return 0;
 		}
 
-		 
 		return null;
 	}
 
-	/**
-	 * Returns a random float between 0.0 and 1.0
-	 * Drop-in replacement for lcg_value()
-	 */
 	public static function getRandomFloat() : float{
 		return mt_rand() / mt_getrandmax();
 	}

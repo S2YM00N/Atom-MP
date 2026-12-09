@@ -26,12 +26,8 @@ namespace pocketmine\block\tile;
 use pocketmine\block\RedstoneComparator;
 use pocketmine\nbt\tag\CompoundTag;
 
-/**
- * @deprecated
- * @see RedstoneComparator
- */
 class Comparator extends Tile{
-	private const TAG_OUTPUT_SIGNAL = "OutputSignal";  
+	private const TAG_OUTPUT_SIGNAL = "OutputSignal";
 
 	protected int $signalStrength = 0;
 

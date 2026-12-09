@@ -23,17 +23,8 @@ declare(strict_types=1);
 
 namespace pocketmine\item;
 
-/**
- * Every item in {@link VanillaItems} has a corresponding constant in this class. These constants can be used to
- * identify and compare item types efficiently using {@link Item::getTypeId()}.
- *
- * WARNING: These are NOT a replacement for Minecraft legacy IDs. Do **NOT** hardcode their values, or store them in
- * configs or databases. They will change without warning.
- */
 final class ItemTypeIds{
-
 	private function __construct(){
-		 
 	}
 
 	public const ACACIA_BOAT = 20000;
@@ -367,9 +358,6 @@ final class ItemTypeIds{
 
 	private static int $nextDynamicId = self::FIRST_UNUSED_ITEM_ID;
 
-	/**
-	 * Returns a new runtime item type ID, e.g. for use by a custom item.
-	 */
 	public static function newId() : int{
 		return self::$nextDynamicId++;
 	}
@@ -378,12 +366,12 @@ final class ItemTypeIds{
 		if($blockTypeId < 0){
 			throw new \InvalidArgumentException("Block type IDs cannot be negative");
 		}
-		 
+
 		return -$blockTypeId;
 	}
 
 	public static function toBlockTypeId(int $itemTypeId) : ?int{
-		if($itemTypeId > 0){  
+		if($itemTypeId > 0){
 			return null;
 		}
 		return -$itemTypeId;

@@ -28,7 +28,6 @@ use pocketmine\world\generator\populator\TallGrass;
 use pocketmine\world\generator\populator\Tree;
 
 class TaigaBiome extends SnowyBiome{
-
 	public function __construct(){
 		parent::__construct();
 

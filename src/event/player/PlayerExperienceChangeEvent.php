@@ -28,10 +28,6 @@ use pocketmine\event\Cancellable;
 use pocketmine\event\CancellableTrait;
 use pocketmine\event\entity\EntityEvent;
 
-/**
- * Called when a player gains or loses XP levels and/or progress.
- * @phpstan-extends EntityEvent<Human>
- */
 class PlayerExperienceChangeEvent extends EntityEvent implements Cancellable{
 	use CancellableTrait;
 
@@ -53,16 +49,10 @@ class PlayerExperienceChangeEvent extends EntityEvent implements Cancellable{
 		return $this->oldProgress;
 	}
 
-	/**
-	 * @return int|null null indicates no change
-	 */
 	public function getNewLevel() : ?int{
 		return $this->newLevel;
 	}
 
-	/**
-	 * @return float|null null indicates no change
-	 */
 	public function getNewProgress() : ?float{
 		return $this->newProgress;
 	}

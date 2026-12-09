@@ -33,7 +33,6 @@ use function number_format;
 use function round;
 
 class GarbageCollectorCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"gc",

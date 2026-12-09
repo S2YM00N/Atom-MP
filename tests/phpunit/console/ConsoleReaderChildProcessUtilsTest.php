@@ -28,10 +28,6 @@ use function mt_rand;
 use function str_repeat;
 
 final class ConsoleReaderChildProcessUtilsTest extends TestCase{
-
-	/**
-	 * @phpstan-return \Generator<int, array{string}, void, void>
-	 */
 	public static function commandStringProvider() : \Generator{
 		yield ["stop"];
 		yield ["pocketmine:status"];
@@ -40,9 +36,6 @@ final class ConsoleReaderChildProcessUtilsTest extends TestCase{
 		yield ["give \"Steve\" golden_apple"];
 	}
 
-	/**
-	 * @dataProvider commandStringProvider
-	 */
 	public function testCreateParseSymmetry(string $input) : void{
 		$counterCreate = $counterParse = mt_rand();
 		$message = ConsoleReaderChildProcessUtils::createMessage($input, $counterCreate);
@@ -58,25 +51,19 @@ final class ConsoleReaderChildProcessUtilsTest extends TestCase{
 		self::assertSame(1, $counter, "createMessage should always bump the counter");
 	}
 
-	/**
-	 * @phpstan-return \Generator<int, array{string, bool}, void, void>
-	 */
 	public static function parseMessageProvider() : \Generator{
 		$counter = 0;
 		yield [ConsoleReaderChildProcessUtils::createMessage("", $counter), true];
 
-		yield ["", false]; //keepalive message, doesn't bump counter
+		yield ["", false];
 
 		$counter = 1;
-		yield [ConsoleReaderChildProcessUtils::createMessage("", $counter), false]; //mismatched counter
+		yield [ConsoleReaderChildProcessUtils::createMessage("", $counter), false];
 
 		$counter = 0;
-		yield ["a" . ConsoleReaderChildProcessUtils::TOKEN_DELIMITER . "b", false]; //message with delimiter but not a valid IPC message
+		yield ["a" . ConsoleReaderChildProcessUtils::TOKEN_DELIMITER . "b", false];
 	}
 
-	/**
-	 * @dataProvider parseMessageProvider
-	 */
 	public static function testParseMessage(string $message, bool $valid) : void{
 		$counter = $oldCounter = 0;
 

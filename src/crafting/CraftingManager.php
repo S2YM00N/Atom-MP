@@ -40,48 +40,19 @@ use const SORT_STRING;
 class CraftingManager{
 	use DestructorCallbackTrait;
 
-	/**
-	 * @var ShapedRecipe[][]
-	 * @phpstan-var array<string, list<ShapedRecipe>>
-	 */
 	protected array $shapedRecipes = [];
-	/**
-	 * @var ShapelessRecipe[][]
-	 * @phpstan-var array<string, list<ShapelessRecipe>>
-	 */
 	protected array $shapelessRecipes = [];
 
-	/**
-	 * @var CraftingRecipe[]
-	 * @phpstan-var array<int, CraftingRecipe>
-	 */
 	private array $craftingRecipeIndex = [];
 
-	/**
-	 * @var FurnaceRecipeManager[]
-	 * @phpstan-var array<int, FurnaceRecipeManager>
-	 */
 	protected array $furnaceRecipeManagers = [];
 
-	/**
-	 * @var PotionTypeRecipe[][]
-	 * @phpstan-var list<PotionTypeRecipe>
-	 */
 	protected array $potionTypeRecipes = [];
 
-	/**
-	 * @var PotionContainerChangeRecipe[]
-	 * @phpstan-var list<PotionContainerChangeRecipe>
-	 */
 	protected array $potionContainerChangeRecipes = [];
 
-	/**
-	 * @var BrewingRecipe[][]
-	 * @phpstan-var array<int, array<int, BrewingRecipe>>
-	 */
 	private array $brewingRecipeCache = [];
 
-	/** @phpstan-var ObjectSet<\Closure() : void> */
 	private ObjectSet $recipeRegisteredCallbacks;
 
 	public function __construct(){
@@ -100,15 +71,9 @@ class CraftingManager{
 		}
 	}
 
-	/** @phpstan-return ObjectSet<\Closure() : void> */
 	public function getRecipeRegisteredCallbacks() : ObjectSet{ return $this->recipeRegisteredCallbacks; }
 
-	/**
-	 * Function used to arrange Shapeless Recipe ingredient lists into a consistent order.
-	 * @deprecated
-	 */
 	public static function sort(Item $i1, Item $i2) : int{
-		 
 		($retval = $i1->getStateId() <=> $i2->getStateId()) === 0 && ($retval = $i1->getCount() <=> $i2->getCount()) === 0;
 
 		return $retval;
@@ -117,24 +82,18 @@ class CraftingManager{
 	private static function hashOutput(Item $output) : string{
 		$write = new ByteBufferWriter();
 		VarInt::writeSignedInt($write, $output->getStateId());
-		 
-		 
+
 		$write->writeByteArray((new LittleEndianNbtSerializer())->write(new TreeRoot($output->getNamedTag())));
 
 		return $write->getData();
 	}
 
-	/**
-	 * @param Item[] $outputs
-	 */
 	private static function hashOutputs(array $outputs) : string{
 		if(count($outputs) === 1){
 			return self::hashOutput(array_shift($outputs));
 		}
 		$unique = [];
 		foreach($outputs as $o){
-			 
-			 
 			$hash = self::hashOutput($o);
 			$unique[$hash] = $hash;
 		}
@@ -142,26 +101,14 @@ class CraftingManager{
 		return implode("", $unique);
 	}
 
-	/**
-	 * @return ShapelessRecipe[][]
-	 * @phpstan-return array<string, list<ShapelessRecipe>>
-	 */
 	public function getShapelessRecipes() : array{
 		return $this->shapelessRecipes;
 	}
 
-	/**
-	 * @return ShapedRecipe[][]
-	 * @phpstan-return array<string, list<ShapedRecipe>>
-	 */
 	public function getShapedRecipes() : array{
 		return $this->shapedRecipes;
 	}
 
-	/**
-	 * @return CraftingRecipe[]
-	 * @phpstan-return array<int, CraftingRecipe>
-	 */
 	public function getCraftingRecipeIndex() : array{
 		return $this->craftingRecipeIndex;
 	}
@@ -174,18 +121,10 @@ class CraftingManager{
 		return $this->furnaceRecipeManagers[spl_object_id($furnaceType)];
 	}
 
-	/**
-	 * @return PotionTypeRecipe[]
-	 * @phpstan-return list<PotionTypeRecipe>
-	 */
 	public function getPotionTypeRecipes() : array{
 		return $this->potionTypeRecipes;
 	}
 
-	/**
-	 * @return PotionContainerChangeRecipe[]
-	 * @phpstan-return list<PotionContainerChangeRecipe>
-	 */
 	public function getPotionContainerChangeRecipes() : array{
 		return $this->potionContainerChangeRecipes;
 	}
@@ -224,12 +163,7 @@ class CraftingManager{
 		}
 	}
 
-	/**
-	 * @param Item[] $outputs
-	 */
 	public function matchRecipe(CraftingGrid $grid, array $outputs) : ?CraftingRecipe{
-		 
-
 		$outputHash = self::hashOutputs($outputs);
 
 		if(isset($this->shapedRecipes[$outputHash])){
@@ -251,15 +185,7 @@ class CraftingManager{
 		return null;
 	}
 
-	/**
-	 * @param Item[] $outputs
-	 *
-	 * @return CraftingRecipe[]|\Generator
-	 * @phpstan-return \Generator<int, CraftingRecipe, void, void>
-	 */
 	public function matchRecipeByOutputs(array $outputs) : \Generator{
-		 
-
 		$outputHash = self::hashOutputs($outputs);
 
 		if(isset($this->shapedRecipes[$outputHash])){

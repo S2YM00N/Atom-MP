@@ -27,7 +27,6 @@ use pocketmine\crafting\FurnaceType;
 use pocketmine\item\Item;
 
 class SoulCampfire extends Campfire{
-
 	public function getLightLevel() : int{
 		return $this->lit ? 10 : 0;
 	}

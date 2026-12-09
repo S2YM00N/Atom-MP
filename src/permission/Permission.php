@@ -21,32 +21,19 @@
 
 declare(strict_types=1);
 
-/**
- * Permission related classes
- */
-
 namespace pocketmine\permission;
 
 use pocketmine\lang\Translatable;
 
-/**
- * Represents a permission
- */
 class Permission{
 	private Translatable|string $description;
 
-	/**
-	 * Creates a new Permission object to be attached to Permissible objects
-	 *
-	 * @param bool[] $children
-	 * @phpstan-param array<string, bool> $children
-	 */
 	public function __construct(
 		private string $name,
 		Translatable|string|null $description = null,
 		private array $children = []
 	){
-		$this->description = $description ?? "";  
+		$this->description = $description ?? "";
 
 		$this->recalculatePermissibles();
 	}
@@ -55,10 +42,6 @@ class Permission{
 		return $this->name;
 	}
 
-	/**
-	 * @return bool[]
-	 * @phpstan-return array<string, bool>
-	 */
 	public function getChildren() : array{
 		return $this->children;
 	}
@@ -71,9 +54,6 @@ class Permission{
 		$this->description = $value;
 	}
 
-	/**
-	 * @return PermissibleInternal[]
-	 */
 	public function getPermissibles() : array{
 		return PermissionManager::getInstance()->getPermissionSubscriptions($this->name);
 	}
@@ -94,6 +74,5 @@ class Permission{
 	public function removeChild(string $name) : void{
 		unset($this->children[$name]);
 		$this->recalculatePermissibles();
-
 	}
 }

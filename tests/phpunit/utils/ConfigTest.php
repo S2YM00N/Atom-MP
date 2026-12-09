@@ -27,11 +27,6 @@ use PHPUnit\Framework\TestCase;
 use function yaml_parse;
 
 class ConfigTest extends TestCase{
-
-	/**
-	 * @return \Generator|mixed[][]
-	 * @phpstan-return \Generator<int, array{string, mixed[]}, void, void>
-	 */
 	public static function fixYamlIndexesProvider() : \Generator{
 		yield ["x: 1\ny: 2\nz: 3\n", [
 			"x" => 1,
@@ -53,17 +48,12 @@ class ConfigTest extends TestCase{
 		yield ["yes: notransform", [
 			"yes" => "notransform"
 		]];
-		yield ["on: 1\nyes: true", [ //this would previously have resulted in a key collision
+		yield ["on: 1\nyes: true", [
 			"on" => 1,
 			"yes" => true
 		]];
 	}
 
-	/**
-	 * @dataProvider fixYamlIndexesProvider
-	 *
-	 * @param mixed[] $expected
-	 */
 	public function testFixYamlIndexes(string $test, array $expected) : void{
 		$fixed = Config::fixYAMLIndexes($test);
 		$decoded = yaml_parse($fixed);

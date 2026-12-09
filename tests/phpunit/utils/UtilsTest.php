@@ -33,17 +33,12 @@ use function define;
 use function defined;
 
 class UtilsTest extends TestCase{
-
 	public function setUp() : void{
 		if(!defined('pocketmine\PATH')){
 			define('pocketmine\PATH', 'dummy');
 		}
 	}
 
-	/**
-	 * @return string[][]
-	 * @phpstan-return list<array{string}>
-	 */
 	public static function parseDocCommentNewlineProvider() : array{
 		return [
 			["\t/**\r\n\t * @param PlayerJoinEvent \$event\r\n\t * @priority HIGHEST\r\n\t * @notHandler\r\n\t */"],
@@ -52,9 +47,6 @@ class UtilsTest extends TestCase{
 		];
 	}
 
-	/**
-	 * @dataProvider parseDocCommentNewlineProvider
-	 */
 	public function testParseDocCommentNewlines(string $docComment) : void{
 		$tags = Utils::parseDocComment($docComment);
 
@@ -64,10 +56,6 @@ class UtilsTest extends TestCase{
 		self::assertEquals("HIGHEST", $tags["priority"]);
 	}
 
-	/**
-	 * @return string[][]
-	 * @phpstan-return list<array{string}>
-	 */
 	public static function parseDocCommentOneLineProvider() : array{
 		return [
 			["/** @ignoreCancelled true dummy */"],
@@ -76,9 +64,6 @@ class UtilsTest extends TestCase{
 		];
 	}
 
-	/**
-	 * @dataProvider parseDocCommentOneLineProvider
-	 */
 	public function testParseOneLineDocComment(string $comment) : void{
 		$tags = Utils::parseDocComment($comment);
 		self::assertArrayHasKey("ignoreCancelled", $tags);
@@ -97,42 +82,25 @@ class UtilsTest extends TestCase{
 	}
 
 	public function testNamespacedNiceClosureName() : void{
-		//be careful with this test. The closure has to be declared on the same line as the assertion.
 		self::assertSame('closure@' . Filesystem::cleanPath(__FILE__) . '#L' . __LINE__, Utils::getNiceClosureName(function() : void{}));
 	}
 
-	/**
-	 * @return string[][]
-	 * @return list<array{class-string, class-string}>
-	 */
 	public static function validInstanceProvider() : array{
 		return [
-			//direct instance / implement / extend
 			[TestInstantiableClass::class, TestInstantiableClass::class],
 			[TestInstantiableClass::class, TestAbstractClass::class],
 			[TestInstantiableClass::class, TestInterface::class],
 
-			//inherited
 			[TestSubclassOfInstantiableClass::class, TestInstantiableClass::class],
 			[TestSubclassOfInstantiableClass::class, TestAbstractClass::class],
 			[TestSubclassOfInstantiableClass::class, TestInterface::class]
 		];
 	}
 
-	/**
-	 * @dataProvider validInstanceProvider
-	 * @doesNotPerformAssertions
-	 * @phpstan-param class-string $className
-	 * @phpstan-param class-string $baseName
-	 */
 	public function testValidInstanceWithValidCombinations(string $className, string $baseName) : void{
 		Utils::testValidInstance($className, $baseName);
 	}
 
-	/**
-	 * @return string[][]
-	 * @return list<array{string, string}>
-	 */
 	public static function validInstanceInvalidCombinationsProvider() : array{
 		return [
 			["iDontExist abc", TestInstantiableClass::class],
@@ -146,11 +114,8 @@ class UtilsTest extends TestCase{
 		];
 	}
 
-	/**
-	 * @dataProvider validInstanceInvalidCombinationsProvider
-	 */
 	public function testValidInstanceInvalidParameters(string $className, string $baseName) : void{
 		$this->expectException(\InvalidArgumentException::class);
-		Utils::testValidInstance($className, $baseName); //@phpstan-ignore-line
+		Utils::testValidInstance($className, $baseName);
 	}
 }

@@ -26,7 +26,6 @@ namespace pocketmine\block;
 use pocketmine\item\Item;
 
 class BigDripleafStem extends BaseBigDripleaf{
-
 	protected function isHead() : bool{
 		return false;
 	}

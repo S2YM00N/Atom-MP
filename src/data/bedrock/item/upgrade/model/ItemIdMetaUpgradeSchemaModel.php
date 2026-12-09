@@ -24,16 +24,13 @@ declare(strict_types=1);
 namespace pocketmine\data\bedrock\item\upgrade\model;
 
 final class ItemIdMetaUpgradeSchemaModel{
-
 	/**
 	 * @var string[]
-	 * @phpstan-var array<string, string>
 	 */
 	public array $renamedIds = [];
 
 	/**
 	 * @var string[][]
-	 * @phpstan-var array<string, array<int, string>>
 	 */
 	public array $remappedMetas = [];
 }

@@ -36,9 +36,6 @@ class Tree implements Populator{
 	private int $baseAmount = 0;
 	private TreeType $type;
 
-	/**
-	 * @param TreeType|null $type default oak
-	 */
 	public function __construct(?TreeType $type = null){
 		$this->type = $type ?? TreeType::OAK;
 	}

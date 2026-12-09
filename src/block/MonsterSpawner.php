@@ -28,7 +28,6 @@ use pocketmine\item\Item;
 use function mt_rand;
 
 class MonsterSpawner extends Transparent{
-
 	public function getDropsForCompatibleTool(Item $item) : array{
 		return [];
 	}
@@ -38,7 +37,6 @@ class MonsterSpawner extends Transparent{
 	}
 
 	public function onScheduledUpdate() : void{
-		 
 	}
 
 	public function getSupportType(int $facing) : SupportType{

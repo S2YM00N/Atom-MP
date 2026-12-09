@@ -44,7 +44,6 @@ use const SORT_FLAG_CASE;
 use const SORT_NATURAL;
 
 class HelpCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"help",

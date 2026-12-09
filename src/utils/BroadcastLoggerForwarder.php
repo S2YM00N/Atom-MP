@@ -31,22 +31,14 @@ use pocketmine\permission\PermissibleDelegateTrait;
 use pocketmine\Server;
 use const PHP_INT_MAX;
 
-/**
- * Forwards any messages it receives via sendMessage() to the given logger. Used for forwarding chat messages and
- * command audit log messages to the server log file.
- *
- * Unfortunately, broadcast subscribers are currently required to implement CommandSender, so this class has to include
- * a lot of useless methods.
- */
 final class BroadcastLoggerForwarder implements CommandSender{
 	use PermissibleDelegateTrait;
 
 	public function __construct(
-		private Server $server,  
+		private Server $server,
 		private \Logger $logger,
 		private Language $language
 	){
-		 
 		$this->perm = new PermissibleBase([]);
 	}
 
@@ -75,6 +67,5 @@ final class BroadcastLoggerForwarder implements CommandSender{
 	}
 
 	public function setScreenLineHeight(?int $height) : void{
-		 
 	}
 }

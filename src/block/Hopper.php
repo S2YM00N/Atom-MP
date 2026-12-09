@@ -47,7 +47,6 @@ class Hopper extends Transparent implements PoweredByRedstone{
 
 	public function getFacing() : int{ return $this->facing; }
 
-	/** @return $this */
 	public function setFacing(int $facing) : self{
 		if($facing === Facing::UP){
 			throw new \InvalidArgumentException("Hopper may not face upward");
@@ -58,10 +57,10 @@ class Hopper extends Transparent implements PoweredByRedstone{
 
 	protected function recalculateCollisionBoxes() : array{
 		$result = [
-			AxisAlignedBB::one()->trim(Facing::UP, 6 / 16)  
+			AxisAlignedBB::one()->trim(Facing::UP, 6 / 16)
 		];
 
-		foreach(Facing::HORIZONTAL as $f){  
+		foreach(Facing::HORIZONTAL as $f){
 			$result[] = AxisAlignedBB::one()->trim($f, 14 / 16);
 		}
 		return $result;
@@ -84,7 +83,7 @@ class Hopper extends Transparent implements PoweredByRedstone{
 	public function onInteract(Item $item, int $face, Vector3 $clickVector, ?Player $player = null, array &$returnedItems = []) : bool{
 		if($player !== null){
 			$tile = $this->position->getWorld()->getTile($this->position);
-			if($tile instanceof TileHopper){  
+			if($tile instanceof TileHopper){
 				$player->setCurrentWindow($tile->getInventory());
 			}
 			return true;
@@ -93,8 +92,5 @@ class Hopper extends Transparent implements PoweredByRedstone{
 	}
 
 	public function onScheduledUpdate() : void{
-		 
 	}
-
-	 
 }

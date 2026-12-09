@@ -26,7 +26,6 @@ namespace pocketmine\crafting;
 use pocketmine\item\Item;
 
 class PotionTypeRecipe implements BrewingRecipe{
-
 	public function __construct(
 		private RecipeIngredient $input,
 		private RecipeIngredient $ingredient,

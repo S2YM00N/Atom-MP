@@ -28,7 +28,6 @@ use pmmp\thread\ThreadSafeArray;
 use function spl_object_id;
 
 class ThreadManager extends ThreadSafe{
-
 	private static ?self $instance = null;
 
 	public static function init() : void{
@@ -42,7 +41,6 @@ class ThreadManager extends ThreadSafe{
 		return self::$instance;
 	}
 
-	/** @phpstan-var ThreadSafeArray<int, Thread|Worker> */
 	private ThreadSafeArray $threads;
 
 	private function __construct(){
@@ -57,14 +55,8 @@ class ThreadManager extends ThreadSafe{
 		unset($this->threads[spl_object_id($thread)]);
 	}
 
-	/**
-	 * @return Worker[]|Thread[]
-	 */
 	public function getAll() : array{
 		$array = [];
-		/**
-		 * @var Worker|Thread $thread
-		 */
 		foreach($this->threads as $key => $thread){
 			$array[$key] = $thread;
 		}

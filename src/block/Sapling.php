@@ -54,7 +54,6 @@ class Sapling extends Flowable{
 
 	public function isReady() : bool{ return $this->ready; }
 
-	/** @return $this */
 	public function setReady(bool $ready) : self{
 		$this->ready = $ready;
 		return $this;

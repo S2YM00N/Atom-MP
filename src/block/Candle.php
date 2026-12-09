@@ -54,7 +54,6 @@ class Candle extends Transparent implements Lightable{
 
 	public function getCount() : int{ return $this->count; }
 
-	/** @return $this */
 	public function setCount(int $count) : self{
 		if($count < self::MIN_COUNT || $count > self::MAX_COUNT){
 			throw new \InvalidArgumentException("Count must be in range " . self::MIN_COUNT . " ... " . self::MAX_COUNT);
@@ -75,7 +74,7 @@ class Candle extends Transparent implements Lightable{
 					->squash(Axis::Z, 7 / 16),
 				2 => AxisAlignedBB::one()
 					->squash(Axis::X, 5 / 16)
-					->trim(Facing::NORTH, 7 / 16)  
+					->trim(Facing::NORTH, 7 / 16)
 					->trim(Facing::SOUTH, 6 / 16),
 				3 => AxisAlignedBB::one()
 					->trim(Facing::WEST, 5 / 16)

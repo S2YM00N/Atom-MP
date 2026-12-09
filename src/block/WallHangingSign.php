@@ -43,11 +43,9 @@ final class WallHangingSign extends BaseSign implements HorizontalFacing{
 	}
 
 	public function onNearbyBlockChange() : void{
-		 
 	}
 
 	protected function recalculateCollisionBoxes() : array{
-		 
 		return [AxisAlignedBB::one()->trim(Facing::DOWN, 7 / 8)->squash(Facing::axis($this->facing), 3 / 4)];
 	}
 
@@ -66,7 +64,7 @@ final class WallHangingSign extends BaseSign implements HorizontalFacing{
 		}
 
 		$this->facing = Facing::rotateY(Facing::opposite($direction), clockwise: true);
-		 
+
 		if($this->facing === $player->getHorizontalFacing()){
 			$this->facing = Facing::opposite($this->facing);
 		}

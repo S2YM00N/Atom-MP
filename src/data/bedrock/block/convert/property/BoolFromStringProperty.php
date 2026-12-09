@@ -27,16 +27,7 @@ use pocketmine\data\bedrock\block\BlockStateSerializeException;
 use pocketmine\data\bedrock\block\convert\BlockStateReader;
 use pocketmine\data\bedrock\block\convert\BlockStateWriter;
 
-/**
- * @phpstan-template TBlock of object
- * @phpstan-implements StringProperty<TBlock>
- */
 final class BoolFromStringProperty implements StringProperty{
-
-	/**
-	 * @param \Closure(TBlock) : bool        $getter
-	 * @param \Closure(TBlock, bool) : mixed $setter
-	 */
 	public function __construct(
 		private string $name,
 		private string $falseValue,

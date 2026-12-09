@@ -36,10 +36,6 @@ class ProjectileHitBlockEvent extends ProjectileHitEvent{
 		parent::__construct($entity, $rayTraceResult);
 	}
 
-	/**
-	 * Returns the Block struck by the projectile.
-	 * Hint: to get the block face hit, look at the RayTraceResult.
-	 */
 	public function getBlockHit() : Block{
 		return $this->blockHit;
 	}

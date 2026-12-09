@@ -26,8 +26,8 @@ namespace pocketmine\block\tile;
 use pocketmine\nbt\tag\CompoundTag;
 
 final class Beacon extends Spawnable{
-	private const TAG_PRIMARY = "primary";  
-	private const TAG_SECONDARY = "secondary";  
+	private const TAG_PRIMARY = "primary";
+	private const TAG_SECONDARY = "secondary";
 
 	private int $primaryEffect = 0;
 	private int $secondaryEffect = 0;
@@ -38,7 +38,6 @@ final class Beacon extends Spawnable{
 	}
 
 	public function readSaveData(CompoundTag $nbt) : void{
-		 
 		$this->primaryEffect = $nbt->getInt(self::TAG_PRIMARY, 0);
 		$this->secondaryEffect = $nbt->getInt(self::TAG_SECONDARY, 0);
 	}

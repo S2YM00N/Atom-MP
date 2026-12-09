@@ -25,7 +25,6 @@ namespace pocketmine\world\format\io\leveldb;
 
 final class ChunkVersion{
 	private function __construct(){
-		 
 	}
 
 	public const v0_9_0 = 0;
@@ -44,15 +43,14 @@ final class ChunkVersion{
 	public const v1_11_0_4_beta = 13;
 	public const v1_11_1 = 14;
 	public const v1_12_0_4_beta = 15;
-	public const v1_12_0_unused1 = 16;  
-	public const v1_12_0_unused2 = 17;  
+	public const v1_12_0_unused1 = 16;
+	public const v1_12_0_unused2 = 17;
 	public const v1_16_0_51_beta = 18;
 	public const v1_16_0 = 19;
 	public const v1_16_100_52_beta = 20;
 	public const v1_16_100_57_beta = 21;
 	public const v1_16_210 = 22;
 
-	 
 	public const v1_16_220_50_beta_experimental_caves_cliffs = 23;
 	public const v1_16_220_50_unused = 24;
 	public const v1_16_230_50_beta_experimental_caves_cliffs = 25;

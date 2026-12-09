@@ -25,14 +25,7 @@ namespace pocketmine\network\mcpe\nethernet;
 
 use pmmp\thread\ThreadSafe;
 
-/**
- * @internal
- */
 final class NetherNetIceServer extends ThreadSafe{
-
-	/**
-	 * Username and password are empty for STUN server
-	 */
 	public function __construct(
 		private bool $turn,
 		private string $host,

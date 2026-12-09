@@ -34,12 +34,11 @@ use pocketmine\math\VoxelRayTrace;
 use function count;
 
 class WetPotentSulfur extends PotentSulfur{
-
 	private const HEARTBEAT_TICKS = 10;
 
 	private const MAX_COLUMN_HEIGHT_BLOCKS = 4;
 
-	private const GAS_EFFECT_DURATION_TICKS = 80;  
+	private const GAS_EFFECT_DURATION_TICKS = 80;
 	private const GAS_EFFECT_RANGE_BLOCKS = 3.0;
 
 	public function asItem() : Item{
@@ -52,39 +51,23 @@ class WetPotentSulfur extends PotentSulfur{
 	}
 
 	protected function onGeyserVariantApplied() : void{
-		 
-		 
 		$this->position->getWorld()->scheduleDelayedBlockUpdate($this->position, self::HEARTBEAT_TICKS);
 	}
 
-	/**
-	 * Handles the geyser's periodic heartbeat update.
-	 * Called every {@link WetPotentSulfur::HEARTBEAT_TICKS} ticks.
-	 */
 	protected function onGeyserHeartbeat(?Block $outlet) : void{
 		if($outlet !== null){
 			$this->pulseGas($outlet);
 		}
 	}
 
-	/**
-	 * Returns whether the given block can be pushed through by the geyser plume.
-	 */
 	protected function isGeyserPassable(Block $block) : bool{
 		return count($block->getCollisionBoxes()) === 0;
 	}
 
-	/**
-	 * Returns the number of water blocks between this block and the outlet.
-	 */
 	protected function getWaterColumnLength(Block $outlet) : int{
 		return $outlet->position->getFloorY() - $this->position->getFloorY() - 1;
 	}
 
-	/**
-	 * Returns the first outlet block found by walking up the water column
-	 * above this block, or null if not found.
-	 */
 	protected function findGeyserOutlet() : ?Block{
 		$maxY = $this->position->getFloorY() + self::MAX_COLUMN_HEIGHT_BLOCKS + 1;
 
@@ -101,12 +84,6 @@ class WetPotentSulfur extends PotentSulfur{
 		return null;
 	}
 
-	/**
-	 * Applies the nausea gas effect to living entities near the geyser outlet.
-	 *
-	 * Only affects entities whose eye position is within range of the outlet, exposed
-	 * to the gas (no blocking block overhead), and standing in source water.
-	 */
 	private function pulseGas(Block $outlet) : void{
 		$world = $this->position->getWorld();
 		$bb = AxisAlignedBB::one()

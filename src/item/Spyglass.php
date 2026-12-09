@@ -26,7 +26,6 @@ namespace pocketmine\item;
 use pocketmine\player\Player;
 
 class Spyglass extends Item implements Releasable{
-
 	public function getMaxStackSize() : int{
 		return 1;
 	}

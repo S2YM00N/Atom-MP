@@ -58,12 +58,12 @@ class Bed extends Transparent implements Colored, HorizontalFacing{
 
 	public function readStateFromWorld() : Block{
 		parent::readStateFromWorld();
-		 
+
 		$tile = $this->position->getWorld()->getTile($this->position);
 		if($tile instanceof TileBed){
 			$this->color = $tile->getColor();
 		}else{
-			$this->color = DyeColor::RED;  
+			$this->color = DyeColor::RED;
 		}
 
 		return $this;
@@ -71,7 +71,7 @@ class Bed extends Transparent implements Colored, HorizontalFacing{
 
 	public function writeStateToWorld() : void{
 		parent::writeStateToWorld();
-		 
+
 		$tile = $this->position->getWorld()->getTile($this->position);
 		if($tile instanceof TileBed){
 			$tile->setColor($this->color);
@@ -90,7 +90,6 @@ class Bed extends Transparent implements Colored, HorizontalFacing{
 		return $this->head;
 	}
 
-	/** @return $this */
 	public function setHead(bool $head) : self{
 		$this->head = $head;
 		return $this;
@@ -100,7 +99,6 @@ class Bed extends Transparent implements Colored, HorizontalFacing{
 		return $this->occupied;
 	}
 
-	/** @return $this */
 	public function setOccupied(bool $occupied = true) : self{
 		$this->occupied = $occupied;
 		return $this;
@@ -154,7 +152,6 @@ class Bed extends Transparent implements Colored, HorizontalFacing{
 		}
 
 		return true;
-
 	}
 
 	public function onNearbyBlockChange() : void{
@@ -169,7 +166,7 @@ class Bed extends Transparent implements Colored, HorizontalFacing{
 			return null;
 		}
 		$entity->fallDistance *= 0.5;
-		return $entity->getMotion()->y * -3 / 4;  
+		return $entity->getMotion()->y * -3 / 4;
 	}
 
 	public function place(BlockTransaction $tx, Item $item, Block $blockReplace, Block $blockClicked, int $face, Vector3 $clickVector, ?Player $player = null) : bool{

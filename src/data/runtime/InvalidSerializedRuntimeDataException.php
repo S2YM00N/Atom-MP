@@ -24,5 +24,4 @@ declare(strict_types=1);
 namespace pocketmine\data\runtime;
 
 final class InvalidSerializedRuntimeDataException extends \UnexpectedValueException{
-
 }

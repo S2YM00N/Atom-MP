@@ -26,7 +26,6 @@ namespace pocketmine\network\mcpe\auth;
 use pocketmine\lang\Translatable;
 
 class VerifyLoginException extends \RuntimeException{
-
 	private Translatable|string $disconnectMessage;
 
 	public function __construct(string $message, Translatable|string|null $disconnectMessage = null, int $code = 0, ?\Throwable $previous = null){

@@ -45,16 +45,10 @@ abstract class PlayerBucketEvent extends PlayerEvent implements Cancellable{
 		$this->player = $who;
 	}
 
-	/**
-	 * Returns the bucket used in this event
-	 */
 	public function getBucket() : Item{
 		return $this->bucket;
 	}
 
-	/**
-	 * Returns the item in hand after the event
-	 */
 	public function getItem() : Item{
 		return $this->itemInHand;
 	}

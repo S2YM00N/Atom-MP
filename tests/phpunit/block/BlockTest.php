@@ -43,45 +43,29 @@ use function round;
 use const JSON_THROW_ON_ERROR;
 
 class BlockTest extends TestCase{
-
-	/** @var RuntimeBlockStateRegistry */
 	private $blockFactory;
 
 	public function setUp() : void{
 		$this->blockFactory = new RuntimeBlockStateRegistry();
 	}
 
-	/**
-	 * Test registering a block which would overwrite another block, without forcing it
-	 */
 	public function testAccidentalOverrideBlock() : void{
 		$block = new MyCustomBlock(new BlockIdentifier(BlockTypeIds::COBBLESTONE), "Cobblestone", new BlockTypeInfo(BlockBreakInfo::instant()));
 		$this->expectException(\InvalidArgumentException::class);
 		$this->blockFactory->register($block);
 	}
 
-	/**
-	 * Test registering a new block which does not yet exist
-	 */
 	public function testRegisterNewBlock() : void{
 		$b = new StrangeNewBlock(new BlockIdentifier(BlockTypeIds::newId()), "Strange New Block", new BlockTypeInfo(BlockBreakInfo::instant()));
 		$this->blockFactory->register($b);
 		self::assertInstanceOf(StrangeNewBlock::class, $this->blockFactory->fromStateId($b->getStateId()));
 	}
 
-	/**
-	 * Verifies that blocks with IDs smaller than 0 can't be registered
-	 */
 	public function testRegisterIdTooSmall() : void{
 		self::expectException(\InvalidArgumentException::class);
 		$this->blockFactory->register(new OutOfBoundsBlock(new BlockIdentifier(-1), "Out Of Bounds Block", new BlockTypeInfo(BlockBreakInfo::instant())));
 	}
 
-	/**
-	 * Test that the block factory doesn't return the same object twice - it has to clone it first
-	 * This is necessary because the block factory currently holds lots of partially-initialized copies of block
-	 * instances which would hold position data and other things, so it's necessary to clone them to avoid astonishing behaviour.
-	 */
 	public function testBlockFactoryClone() : void{
 		foreach($this->blockFactory->getAllKnownStates() as $k => $state){
 			$b1 = $this->blockFactory->fromStateId($k);
@@ -90,10 +74,6 @@ class BlockTest extends TestCase{
 		}
 	}
 
-	/**
-	 * Test that light filters in the static arrays have valid values. Wrong values can cause lots of unpleasant bugs
-	 * (like freezes) when doing light population.
-	 */
 	public function testLightFiltersValid() : void{
 		foreach($this->blockFactory->lightFilter as $id => $value){
 			self::assertLessThanOrEqual(15, $value, "Light filter value for $id is larger than the expected 15");
@@ -112,7 +92,7 @@ class BlockTest extends TestCase{
 			BlockTypeNames::FLOWING_WATER,
 			BlockTypeNames::LAVA,
 			BlockTypeNames::FLOWING_LAVA,
-			BlockTypeNames::MANGROVE_LOG, //For some reason ONLY this wood block has blast resistance 2 instead of 10...
+			BlockTypeNames::MANGROVE_LOG,
 		], true);
 
 		$serializer = GlobalBlockStateHandlers::getSerializer();
@@ -150,17 +130,11 @@ class BlockTest extends TestCase{
 		self::assertEmpty($blastResistanceErrors, "Block blast resistance test failed:\n" . implode("\n", $blastResistanceErrors));
 	}
 
-	/**
-	 * @return int[][]|string[][]
-	 * @phpstan-return array{array<string, int>, array<string, string>}
-	 */
 	public static function computeConsistencyCheckTable(RuntimeBlockStateRegistry $blockStateRegistry) : array{
 		$newTable = [];
 		$newTileMap = [];
 
 		$idNameLookup = [];
-		//if we ever split up block registration into multiple registries (e.g. separating chemistry blocks),
-		//we'll need to ensure those additional registries are also included here
 		foreach(Utils::stringifyKeys(VanillaBlocks::getAll()) as $name => $blockType){
 			$id = $blockType->getTypeId();
 			if(isset($idNameLookup[$id])){
@@ -187,12 +161,6 @@ class BlockTest extends TestCase{
 		return [$newTable, $newTileMap];
 	}
 
-	/**
-	 * @phpstan-param array<string, int>    $actualStateCounts
-	 * @phpstan-param array<string, string> $actualTiles
-	 *
-	 * @return string[]
-	 */
 	public static function computeConsistencyCheckDiff(string $expectedFile, array $actualStateCounts, array $actualTiles) : array{
 		$expected = json_decode(Filesystem::fileGetContents($expectedFile), true, 3, JSON_THROW_ON_ERROR);
 		if(!is_array($expected)){
@@ -260,7 +228,7 @@ class BlockTest extends TestCase{
 	public function testStateDataSizeNotTooLarge() : void{
 		$typeIdBitsMin = ((int) log(BlockTypeIds::FIRST_UNUSED_BLOCK_ID, 2)) + 1;
 
-		$typeIdBitsMin++; //for custom blocks
+		$typeIdBitsMin++;
 
 		self::assertLessThanOrEqual(32, Block::INTERNAL_STATE_DATA_BITS + $typeIdBitsMin, "State data size cannot be larger than " . (32 - $typeIdBitsMin) . " bits (need at least $typeIdBitsMin bits for block type ID)");
 	}

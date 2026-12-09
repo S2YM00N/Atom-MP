@@ -31,17 +31,12 @@ use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\FloatTag;
 use function floor;
 
-/**
- * @deprecated
- * @see \pocketmine\block\MobHead
- */
 class MobHead extends Spawnable{
-
-	private const TAG_SKULL_TYPE = "SkullType";  
-	private const TAG_ROTATION = "Rotation";  
-	private const TAG_ROT = "Rot";  
-	private const TAG_MOUTH_MOVING = "MouthMoving";  
-	private const TAG_MOUTH_TICK_COUNT = "MouthTickCount";  
+	private const TAG_SKULL_TYPE = "SkullType";
+	private const TAG_ROTATION = "Rotation";
+	private const TAG_ROT = "Rot";
+	private const TAG_MOUTH_MOVING = "MouthMoving";
+	private const TAG_MOUTH_TICK_COUNT = "MouthTickCount";
 
 	private MobHeadType $mobHeadType = MobHeadType::SKELETON;
 	private int $rotation = 0;

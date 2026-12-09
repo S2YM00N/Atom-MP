@@ -37,7 +37,6 @@ class Anvil extends RegionWorldProvider{
 			self::readFixedSizeByteArray($subChunk, "Data", 2048),
 			$logger
 		)], $biomes3d);
-		 
 	}
 
 	protected static function getRegionFileExtension() : string{
@@ -53,7 +52,6 @@ class Anvil extends RegionWorldProvider{
 	}
 
 	public function getWorldMaxY() : int{
-		 
 		return 256;
 	}
 }

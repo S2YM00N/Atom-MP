@@ -51,10 +51,10 @@ use function min;
 use function round;
 
 class FallingBlock extends Entity{
-	private const TAG_FALLING_BLOCK = "FallingBlock";  
-	private const TAG_TILE_ID = "TileID";  
-	private const TAG_TILE = "Tile";  
-	private const TAG_DATA = "Data";  
+	private const TAG_FALLING_BLOCK = "FallingBlock";
+	private const TAG_TILE_ID = "TileID";
+	private const TAG_TILE = "Tile";
+	private const TAG_DATA = "Data";
 
 	public static function getNetworkTypeId() : string{ return EntityIds::FALLING_BLOCK; }
 
@@ -72,8 +72,6 @@ class FallingBlock extends Entity{
 	protected function getInitialGravity() : float{ return 0.04; }
 
 	public static function parseBlockNBT(RuntimeBlockStateRegistry $factory, CompoundTag $nbt) : Block{
-
-		 
 		$blockDataUpgrader = GlobalBlockStateHandlers::getUpgrader();
 		if(($fallingBlockTag = $nbt->getCompoundTag(self::TAG_FALLING_BLOCK)) !== null){
 			try{
@@ -206,6 +204,6 @@ class FallingBlock extends Entity{
 	}
 
 	public function getOffsetPosition(Vector3 $vector3) : Vector3{
-		return $vector3->add(0, 0.49, 0);  
+		return $vector3->add(0, 0.49, 0);
 	}
 }

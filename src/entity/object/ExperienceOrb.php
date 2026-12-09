@@ -36,27 +36,20 @@ use function max;
 use function sqrt;
 
 class ExperienceOrb extends Entity{
-
 	public static function getNetworkTypeId() : string{ return EntityIds::XP_ORB; }
 
-	public const TAG_VALUE_PC = "Value";  
-	public const TAG_VALUE_PE = "experience value";  
-	private const TAG_AGE = "Age";  
+	public const TAG_VALUE_PC = "Value";
+	public const TAG_VALUE_PE = "experience value";
+	private const TAG_AGE = "Age";
 
-	/** Max distance an orb will follow a player across. */
 	public const MAX_TARGET_DISTANCE = 8.0;
 
-	/** Split sizes used for dropping experience orbs. */
-	public const ORB_SPLIT_SIZES = [2477, 1237, 617, 307, 149, 73, 37, 17, 7, 3, 1];  
+	public const ORB_SPLIT_SIZES = [2477, 1237, 617, 307, 149, 73, 37, 17, 7, 3, 1];
 
 	public const DEFAULT_DESPAWN_DELAY = 6000;
 	public const NEVER_DESPAWN = -1;
-	public const MAX_DESPAWN_DELAY = 32767 + self::DEFAULT_DESPAWN_DELAY;  
+	public const MAX_DESPAWN_DELAY = 32767 + self::DEFAULT_DESPAWN_DELAY;
 
-	/**
-	 * Returns the largest size of normal XP orb that will be spawned for the specified amount of XP. Used to split XP
-	 * up into multiple orbs when an amount of XP is dropped.
-	 */
 	public static function getMaxOrbSize(int $amount) : int{
 		foreach(self::ORB_SPLIT_SIZES as $split){
 			if($amount >= $split){
@@ -67,11 +60,6 @@ class ExperienceOrb extends Entity{
 		return 1;
 	}
 
-	/**
-	 * Splits the specified amount of XP into an array of acceptable XP orb sizes.
-	 *
-	 * @return int[]
-	 */
 	public static function splitIntoOrbSizes(int $amount) : array{
 		$result = [];
 
@@ -84,10 +72,8 @@ class ExperienceOrb extends Entity{
 		return $result;
 	}
 
-	/** Ticker used for determining interval in which to look for new target players. */
 	protected int $lookForTargetTime = 0;
 
-	/** Runtime entity ID of the player this XP orb is targeting. */
 	protected ?int $targetPlayerRuntimeId = null;
 
 	protected int $xpValue;
@@ -163,8 +149,7 @@ class ExperienceOrb extends Entity{
 		}
 
 		$entity = $this->getWorld()->getEntity($this->targetPlayerRuntimeId);
-		 
-		 
+
 		if($entity instanceof Human && !$entity->isFlaggedForDespawn()){
 			return $entity;
 		}

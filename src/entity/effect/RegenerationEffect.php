@@ -29,7 +29,6 @@ use pocketmine\event\entity\EntityRegainHealthEvent;
 use function max;
 
 class RegenerationEffect extends Effect{
-
 	public function getApplyInterval(EffectInstance $instance) : int{
 		return max(1, 50 >> $instance->getAmplifier());
 	}

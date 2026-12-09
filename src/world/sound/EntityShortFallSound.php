@@ -28,9 +28,6 @@ use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
 use pocketmine\network\mcpe\protocol\types\LevelSoundEvent;
 
-/**
- * Played when an entity hits the ground after falling a short distance.
- */
 class EntityShortFallSound implements Sound{
 	public function __construct(private Entity $entity){}
 
@@ -40,7 +37,7 @@ class EntityShortFallSound implements Sound{
 			$pos,
 			-1,
 			$this->entity::getNetworkTypeId(),
-			false,  
+			false,
 			false,
 			-1,
 			null

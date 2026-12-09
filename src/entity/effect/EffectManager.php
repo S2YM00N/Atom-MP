@@ -30,16 +30,12 @@ use function count;
 use function spl_object_id;
 
 class EffectManager extends EffectCollection{
-
 	public function __construct(
 		private Living $entity
 	){
 		parent::__construct();
 	}
 
-	/**
-	 * Removes the effect with the specified ID from the mob.
-	 */
 	public function remove(Effect $effectType) : void{
 		$index = spl_object_id($effectType);
 		if(isset($this->effects[$index])){

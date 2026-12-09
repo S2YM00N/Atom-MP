@@ -27,10 +27,6 @@ use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\lang\KnownTranslationFactory;
 use pocketmine\utils\RegistrySource;
 
-/**
- * @internal
- * @phpstan-extends RegistrySource<Enchantment>
- */
 final class VanillaEnchantmentsInputs extends RegistrySource{
 	public function getTargetClassName() : string{
 		return "VanillaEnchantments";
@@ -63,7 +59,6 @@ final class VanillaEnchantmentsInputs extends RegistrySource{
 				EntityDamageEvent::CAUSE_FIRE,
 				EntityDamageEvent::CAUSE_FIRE_TICK,
 				EntityDamageEvent::CAUSE_LAVA
-				 
 			],
 			fn(int $level) : int => 8 * ($level - 1) + 10,
 			12
@@ -173,7 +168,6 @@ final class VanillaEnchantmentsInputs extends RegistrySource{
 			fn(int $level) : int => 20 * ($level - 1) + 10,
 			50
 		));
-		 
 
 		self::register("EFFICIENCY", new Enchantment(
 			KnownTranslationFactory::enchantment_digging(),

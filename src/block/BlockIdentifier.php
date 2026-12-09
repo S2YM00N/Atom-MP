@@ -27,9 +27,6 @@ use pocketmine\block\tile\Tile;
 use pocketmine\utils\Utils;
 
 class BlockIdentifier{
-	/**
-	 * @phpstan-param class-string<Tile>|null $tileClass
-	 */
 	public function __construct(
 		private int $blockTypeId,
 		private ?string $tileClass = null
@@ -44,9 +41,6 @@ class BlockIdentifier{
 
 	public function getBlockTypeId() : int{ return $this->blockTypeId; }
 
-	/**
-	 * @phpstan-return class-string<Tile>|null
-	 */
 	public function getTileClass() : ?string{
 		return $this->tileClass;
 	}

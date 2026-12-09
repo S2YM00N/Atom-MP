@@ -23,9 +23,5 @@ declare(strict_types=1);
 
 namespace pocketmine\plugin;
 
-/**
- * Thrown when invalid things are found in a PluginDescription during loading
- */
 final class PluginDescriptionParseException extends PluginException{
-
 }

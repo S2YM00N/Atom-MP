@@ -148,8 +148,8 @@ use function ucfirst;
 use const JSON_THROW_ON_ERROR;
 
 class NetworkSession{
-	private const INCOMING_PACKET_BATCH_PER_TICK = 2;  
-	private const INCOMING_PACKET_BATCH_BUFFER_TICKS = 100;  
+	private const INCOMING_PACKET_BATCH_PER_TICK = 2;
+	private const INCOMING_PACKET_BATCH_BUFFER_TICKS = 100;
 
 	private const INCOMING_GAME_PACKETS_PER_TICK = 2;
 	private const INCOMING_GAME_PACKETS_BUFFER_TICKS = 100;
@@ -165,10 +165,6 @@ class NetworkSession{
 	private ?int $ping = null;
 
 	private ?PacketHandler $handler = null;
-	/**
-	 * @var PacketHandlerAction[]|null
-	 * @phpstan-var array<class-string<Packet>, PacketHandlerAction>|null
-	 */
 	private ?array $handlerActions = null;
 
 	private bool $connected = true;
@@ -180,36 +176,19 @@ class NetworkSession{
 
 	private ?EncryptionContext $cipher = null;
 
-	/**
-	 * @var string[]
-	 * @phpstan-var list<string>
-	 */
 	private array $sendBuffer = [];
-	/**
-	 * @var PromiseResolver[]
-	 * @phpstan-var list<PromiseResolver<true>>
-	 */
 	private array $sendBufferAckPromises = [];
 
-	/** @phpstan-var \SplQueue<array{CompressBatchPromise|string, list<PromiseResolver<true>>, bool}> */
 	private \SplQueue $compressedQueue;
 	private bool $atomSync = false;
 	private bool $forceAsyncCompression = true;
-	private bool $enableCompression = false;  
+	private bool $enableCompression = false;
 
 	private int $nextAckReceiptId = 0;
-	/**
-	 * @var PromiseResolver[][]
-	 * @phpstan-var array<int, list<PromiseResolver<true>>>
-	 */
 	private array $ackPromisesByReceiptId = [];
 
 	private ?InventoryManager $invManager = null;
 
-	/**
-	 * @var \Closure[]|ObjectSet
-	 * @phpstan-var ObjectSet<\Closure() : void>
-	 */
 	private ObjectSet $disposeHooks;
 
 	private string $noisyPacketBuffer = "";
@@ -278,7 +257,6 @@ class NetworkSession{
 		$this->server->createPlayer($this, $this->info, $this->authenticated, $this->cachedOfflinePlayerData)->onCompletion(
 			$this->onPlayerCreated(...),
 			function() : void{
-				 
 				$this->disconnectWithError(
 					reason: "Failed to create player",
 					disconnectScreenMessage: KnownTranslationFactory::pocketmine_disconnect_error_internal()
@@ -289,7 +267,6 @@ class NetworkSession{
 
 	private function onPlayerCreated(Player $player) : void{
 		if(!$this->isConnected()){
-			 
 			return;
 		}
 		$this->player = $player;
@@ -347,16 +324,10 @@ class NetworkSession{
 		return $this->info !== null ? $this->info->getUsername() : ((\pocketmine\atom\AtomGuard::getInstance()?->ipHidden() ?? false) ? "hidden-ip" : $this->ip . " " . $this->port);
 	}
 
-	/**
-	 * Returns the last recorded ping measurement for this session, in milliseconds, or null if a ping measurement has not yet been recorded.
-	 */
 	public function getPing() : ?int{
 		return $this->ping;
 	}
 
-	/**
-	 * @internal Called by the network interface to update last recorded ping measurements.
-	 */
 	public function updatePing(int $ping) : void{
 		$this->ping = $ping;
 	}
@@ -366,7 +337,7 @@ class NetworkSession{
 	}
 
 	public function setHandler(?PacketHandler $handler) : void{
-		if($this->connected){  
+		if($this->connected){
 			$this->handler = $handler;
 			if($this->handler !== null){
 				$this->handlerActions = PacketHandlerInspector::getHandlerActions($this->handler);
@@ -382,18 +353,13 @@ class NetworkSession{
 			$this->noisyPacketsDropped++;
 			return true;
 		}
-		 
-		 
-		 
+
 		$this->noisyPacketBuffer = "";
 		$this->noisyPacketsDropped = 0;
 
 		return false;
 	}
 
-	/**
-	 * @throws PacketHandlingException
-	 */
 	public function handleEncoded(string $payload) : void{
 		if(!$this->connected){
 			return;
@@ -447,9 +413,6 @@ class NetworkSession{
 				$stream = new ByteBufferReader($decompressed);
 				foreach(PacketBatch::decodeRaw($stream) as $buffer){
 					if(++$count >= self::INCOMING_PACKET_BATCH_HARD_LIMIT){
-						 
-						 
-						 
 						throw new PacketHandlingException("Reached hard limit of " . self::INCOMING_PACKET_BATCH_HARD_LIMIT . " per batch packet");
 					}
 
@@ -472,7 +435,6 @@ class NetworkSession{
 						$this->noisyPacketBuffer = $buffer;
 					}
 					if(!$this->isConnected()){
-						 
 						$this->logger->debug("Aborting batch processing due to server-side disconnection");
 						break;
 					}
@@ -494,10 +456,6 @@ class NetworkSession{
 		$this->logger->debug($label . ": " . $packet->getName() . " ($fullLength bytes): " . base64_encode($debugSegment) . $truncatedLabel);
 	}
 
-	/**
-	 * @throws PacketHandlingException
-	 * @throws FilterNoisyPacketException
-	 */
 	public function handleDataPacket(Packet $packet, string $buffer) : void{
 		if(!($packet instanceof ServerboundPacket)){
 			throw new PacketHandlingException("Unexpected non-serverbound packet");
@@ -512,8 +470,7 @@ class NetworkSession{
 			}
 
 			$handlerAction = PacketHandlerAction::DISCARD_WITH_DEBUG;
-			 
-			 
+
 			if($this->handlerActions !== null && isset($this->handlerActions[$packet::class])){
 				$handlerAction = $this->handlerActions[$packet::class];
 			}
@@ -525,10 +482,8 @@ class NetworkSession{
 				}
 				$ev->call();
 				if($cancel && !$ev->isCancelled()){
-					 
 					$handlerAction = PacketHandlerAction::HANDLED;
 				}elseif(!$cancel && $ev->isCancelled()){
-					 
 					$handlerAction = PacketHandlerAction::DISCARD_SILENT;
 				}
 			}
@@ -595,14 +550,11 @@ class NetworkSession{
 		}
 	}
 
-	/**
-	 * @phpstan-param PromiseResolver<true>|null $ackReceiptResolver
-	 */
 	private function sendDataPacketInternal(ClientboundPacket $packet, bool $immediate, ?PromiseResolver $ackReceiptResolver) : bool{
 		if(!$this->connected){
 			return false;
 		}
-		 
+
 		if(!$this->loggedIn && !$packet->canBeSentBeforeLogin()){
 			throw new \InvalidArgumentException("Attempted to send " . get_class($packet) . " to " . $this->getDisplayName() . " too early");
 		}
@@ -626,7 +578,7 @@ class NetworkSession{
 			}
 			$writer = new ByteBufferWriter();
 			foreach($packets as $evPacket){
-				$writer->clear();  
+				$writer->clear();
 				$this->addToSendBuffer(self::encodePacketTimed($writer, $evPacket));
 			}
 			if($immediate){
@@ -643,11 +595,7 @@ class NetworkSession{
 		return $this->sendDataPacketInternal($packet, $immediate, null);
 	}
 
-	/**
-	 * @phpstan-return Promise<true>
-	 */
 	public function sendDataPacketWithReceipt(ClientboundPacket $packet, bool $immediate = false) : Promise{
-		/** @phpstan-var PromiseResolver<true> $resolver */
 		$resolver = new PromiseResolver();
 
 		if(!$this->sendDataPacketInternal($packet, $immediate, $resolver)){
@@ -657,9 +605,6 @@ class NetworkSession{
 		return $resolver->getPromise();
 	}
 
-	/**
-	 * @internal
-	 */
 	public static function encodePacketTimed(ByteBufferWriter $serializer, ClientboundPacket $packet) : string{
 		$timings = Timings::getEncodeDataPacketTimings($packet);
 		$timings->startTiming();
@@ -671,9 +616,6 @@ class NetworkSession{
 		}
 	}
 
-	/**
-	 * @internal
-	 */
 	public function addToSendBuffer(string $buffer) : void{
 		$this->sendBuffer[] = $buffer;
 	}
@@ -682,7 +624,7 @@ class NetworkSession{
 		if(count($this->sendBuffer) > 0){
 			Timings::$playerNetworkSend->startTiming();
 			try{
-				$syncMode = null;  
+				$syncMode = null;
 				if($this->forceAsyncCompression){
 					$syncMode = false;
 				}
@@ -701,8 +643,7 @@ class NetworkSession{
 				$this->sendBuffer = [];
 				$ackPromises = $this->sendBufferAckPromises;
 				$this->sendBufferAckPromises = [];
-				 
-				 
+
 				$this->queueCompressedNoGamePacketFlush($batch, networkFlush: true, ackPromises: $ackPromises);
 			}finally{
 				Timings::$playerNetworkSend->stopTiming();
@@ -723,8 +664,6 @@ class NetworkSession{
 	public function queueCompressed(CompressBatchPromise|string $payload, bool $immediate = false) : void{
 		Timings::$playerNetworkSend->startTiming();
 		try{
-			 
-			 
 			$this->flushGamePacketQueue();
 			$this->queueCompressedNoGamePacketFlush($payload, $immediate);
 		}finally{
@@ -732,11 +671,6 @@ class NetworkSession{
 		}
 	}
 
-	/**
-	 * @param PromiseResolver[] $ackPromises
-	 *
-	 * @phpstan-param list<PromiseResolver<true>> $ackPromises
-	 */
 	private function queueCompressedNoGamePacketFlush(CompressBatchPromise|string $batch, bool $networkFlush = false, array $ackPromises = []) : void{
 		Timings::$playerNetworkSend->startTiming();
 		try{
@@ -774,18 +708,14 @@ class NetworkSession{
 		Timings::$playerNetworkSend->startTiming();
 		try{
 			while(!$this->compressedQueue->isEmpty()){
-				/** @var CompressBatchPromise|string $current */
 				[$current, $ackPromises, $networkFlush] = $this->compressedQueue->bottom();
 				if(is_string($current)){
 					$this->compressedQueue->dequeue();
 					$this->sendEncoded($current, $networkFlush, $ackPromises);
-
 				}elseif($current->hasResult()){
 					$this->compressedQueue->dequeue();
 					$this->sendEncoded($current->getResult(), $networkFlush, $ackPromises);
-
 				}else{
-					 
 					break;
 				}
 			}
@@ -794,10 +724,6 @@ class NetworkSession{
 		}
 	}
 
-	/**
-	 * @param PromiseResolver[] $ackPromises
-	 * @phpstan-param list<PromiseResolver<true>> $ackPromises
-	 */
 	private function sendEncoded(string $payload, bool $immediate, array $ackPromises) : void{
 		if($this->cipher !== null){
 			Timings::$playerNetworkSendEncrypt->startTiming();
@@ -814,9 +740,6 @@ class NetworkSession{
 		$this->sender->send($payload, $immediate, $ackReceiptId);
 	}
 
-	/**
-	 * @phpstan-param \Closure() : void $func
-	 */
 	private function tryDisconnect(\Closure $func, Translatable|string $reason) : void{
 		if($this->connected && !$this->disconnectGuard){
 			$this->disconnectGuard = true;
@@ -854,10 +777,6 @@ class NetworkSession{
 		}
 	}
 
-	/**
-	 * Performs actions after the session has been disconnected. By this point, nothing should be interacting with the
-	 * session, so it's safe to destroy any cycles and perform destructive cleanup.
-	 */
 	private function dispose() : void{
 		$this->invManager = null;
 	}
@@ -868,16 +787,10 @@ class NetworkSession{
 		}else{
 			$translated = $message;
 		}
-		 
+
 		$this->sendDataPacket(DisconnectPacket::create(DisconnectReason::UNKNOWN, $translated, ""));
 	}
 
-	/**
-	 * Disconnects the session, destroying the associated player (if it exists).
-	 *
-	 * @param Translatable|string      $reason                  Shown in the server log - this should be a short one-line message
-	 * @param Translatable|string|null $disconnectScreenMessage Shown on the player's disconnection screen (null will use the reason)
-	 */
 	public function disconnect(Translatable|string $reason, Translatable|string|null $disconnectScreenMessage = null, bool $notify = true) : void{
 		$this->tryDisconnect(function() use ($reason, $disconnectScreenMessage, $notify) : void{
 			if($notify){
@@ -907,13 +820,9 @@ class NetworkSession{
 		);
 	}
 
-	/**
-	 * Instructs the remote client to connect to a different server.
-	 */
 	public function transfer(string $ip, int $port, Translatable|string|null $reason = null) : void{
 		$reason ??= KnownTranslationFactory::pocketmine_disconnect_transfer();
 		$this->tryDisconnect(function() use ($ip, $port, $reason) : void{
-			 
 			$this->sendDataPacket(TransferPacket::create($ip, $port, false, null, null), true);
 			if($this->player !== null){
 				$this->player->onPostDisconnect($reason, null);
@@ -921,19 +830,12 @@ class NetworkSession{
 		}, $reason);
 	}
 
-	/**
-	 * Called by the Player when it is closed (for example due to getting kicked).
-	 */
 	public function onPlayerDestroyed(Translatable|string $reason, Translatable|string $disconnectScreenMessage) : void{
 		$this->tryDisconnect(function() use ($disconnectScreenMessage) : void{
 			$this->sendDisconnectPacket($disconnectScreenMessage);
 		}, $reason);
 	}
 
-	/**
-	 * Called by the network interface to close the session when the client disconnects without server input, for
-	 * example in a timeout condition or voluntary client disconnect.
-	 */
 	public function onClientDisconnect(Translatable|string $reason) : void{
 		$this->tryDisconnect(function() use ($reason) : void{
 			if($this->player !== null){
@@ -950,10 +852,8 @@ class NetworkSession{
 			if($authenticated && !($this->info instanceof XboxLivePlayerInfo)){
 				$error = "Expected XUID but none found";
 			}elseif($clientPubKey === null){
-				$error = "Missing client public key";  
+				$error = "Missing client public key";
 			}elseif($authenticated && $this->transportIdentityKey !== null){
-				 
-				 
 				try{
 					$this->transportIdentityKey->verify($clientPubKey);
 				}catch(TransportIdentityException $e){
@@ -1009,10 +909,7 @@ class NetworkSession{
 		$kickForXUIDMismatch = function(string $xuid) use ($checkXUID, $myXUID) : bool{
 			if($checkXUID && $myXUID !== $xuid){
 				$this->logger->debug("XUID mismatch: expected '$xuid', but got '$myXUID'");
-				 
-				 
-				 
-				 
+
 				$this->disconnect("XUID does not match (possible impersonation attempt)");
 				return true;
 			}
@@ -1039,8 +936,6 @@ class NetworkSession{
 			}
 		}
 
-		 
-		 
 		$this->cachedOfflinePlayerData = $this->server->getOfflinePlayerData($this->info->getUsername());
 		if($checkXUID){
 			$recordedXUID = $this->cachedOfflinePlayerData !== null ? $this->cachedOfflinePlayerData->getTag(Player::TAG_LAST_KNOWN_XUID) : null;
@@ -1051,13 +946,12 @@ class NetworkSession{
 			}
 		}
 
-		 
 		if(EncryptionContext::$ENABLED && !($this->transportEncrypted && $this->transportIdentityKey !== null)){
 			$this->server->getAsyncPool()->submitTask(new PrepareEncryptionTask($clientPubKey, function(string $encryptionKey, string $handshakeJwt) : void{
 				if(!$this->connected){
 					return;
 				}
-				$this->sendDataPacket(ServerToClientHandshakePacket::create($handshakeJwt), true);  
+				$this->sendDataPacket(ServerToClientHandshakePacket::create($handshakeJwt), true);
 
 				$this->cipher = EncryptionContext::fakeGCM($encryptionKey);
 
@@ -1094,7 +988,7 @@ class NetworkSession{
 
 	private function beginSpawnSequence() : void{
 		$this->setHandler(new PreSpawnPacketHandler($this->server, $this->player, $this, $this->invManager));
-		$this->player->setNoClientPredictions();  
+		$this->player->setNoClientPredictions();
 
 		$this->logger->debug("Waiting for chunk radius request");
 	}
@@ -1107,14 +1001,14 @@ class NetworkSession{
 
 	private function onClientSpawnResponse() : void{
 		$this->logger->debug("Received spawn response, entering in-game phase");
-		$this->player->setNoClientPredictions(false);  
+		$this->player->setNoClientPredictions(false);
 		$this->player->doFirstSpawn();
 		$this->forceAsyncCompression = false;
 		$this->setHandler(new InGamePacketHandler($this->player, $this, $this->invManager));
 	}
 
 	public function onServerDeath(Translatable|string $deathMessage) : void{
-		if($this->handler instanceof InGamePacketHandler){  
+		if($this->handler instanceof InGamePacketHandler){
 			$this->setHandler(new DeathPacketHandler($this->player, $this, $this->invManager ?? throw new AssumptionFailedError(), $deathMessage));
 		}
 	}
@@ -1139,11 +1033,11 @@ class NetworkSession{
 				$this->player->getOffsetPosition($pos),
 				$pitch,
 				$yaw,
-				$yaw,  
+				$yaw,
 				$mode,
 				$this->player->onGround,
-				0,  
-				0  
+				0,
+				0
 			));
 
 			if($this->handler instanceof InGamePacketHandler){
@@ -1157,12 +1051,12 @@ class NetworkSession{
 	}
 
 	public function syncViewAreaCenterPoint(Vector3 $newPos, int $viewDistance) : void{
-		$this->sendDataPacket(NetworkChunkPublisherUpdatePacket::create(BlockPosition::fromVector3($newPos), $viewDistance * 16, []));  
+		$this->sendDataPacket(NetworkChunkPublisherUpdatePacket::create(BlockPosition::fromVector3($newPos), $viewDistance * 16, []));
 	}
 
 	public function syncPlayerSpawnPoint(Position $newSpawn) : void{
 		$newSpawnBlockPosition = BlockPosition::fromVector3($newSpawn);
-		 
+
 		$this->sendDataPacket(SetSpawnPositionPacket::playerSpawn($newSpawnBlockPosition, DimensionIds::OVERWORLD, $newSpawnBlockPosition));
 	}
 
@@ -1174,7 +1068,7 @@ class NetworkSession{
 		$this->sendDataPacket(SetPlayerGameTypePacket::create($this->typeConverter->coreGameModeToProtocol($mode)));
 		if($this->player !== null){
 			$this->syncAbilities($this->player);
-			$this->syncAdventureSettings();  
+			$this->syncAdventureSettings();
 		}
 		if(!$isRollback && $this->invManager !== null){
 			$this->invManager->syncCreative();
@@ -1184,7 +1078,6 @@ class NetworkSession{
 	public function syncAbilities(Player $for) : void{
 		$isOp = $for->hasPermission(DefaultPermissions::ROOT_OPERATOR);
 
-		 
 		$boolAbilities = [
 			AbilitiesLayer::ABILITY_ALLOW_FLIGHT => $for->getAllowFlight(),
 			AbilitiesLayer::ABILITY_FLYING => $for->isFlying(),
@@ -1209,11 +1102,6 @@ class NetworkSession{
 			new AbilitiesLayer(AbilitiesLayer::LAYER_BASE, $boolAbilities, $for->getFlightSpeedMultiplier(), 1, 0.1),
 		];
 		if(!$for->hasBlockCollision()){
-			 
-			 
-			 
-			 
-
 			$layers[] = new AbilitiesLayer(AbilitiesLayer::LAYER_SPECTATOR, [
 				AbilitiesLayer::ABILITY_FLYING => true,
 			], null, null, null);
@@ -1231,7 +1119,7 @@ class NetworkSession{
 		if($this->player === null){
 			throw new \LogicException("Cannot sync adventure settings for a player that is not yet created");
 		}
-		 
+
 		$this->sendDataPacket(UpdateAdventureSettingsPacket::create(
 			noAttackingMobs: false,
 			noAttackingPlayers: false,
@@ -1253,7 +1141,6 @@ class NetworkSession{
 			$aliasObj = null;
 			if(count($aliases) > 0){
 				if(!in_array($lname, $aliases, true)){
-					 
 					$aliases[] = $lname;
 				}
 				$aliasObj = new CommandHardEnum(ucfirst($command->getLabel()) . "Aliases", $aliases);
@@ -1261,7 +1148,7 @@ class NetworkSession{
 
 			$description = $command->getDescription();
 			$data = new CommandData(
-				$lname,  
+				$lname,
 				$description instanceof Translatable ? $this->player->getLanguage()->translate($description) : $description,
 				0,
 				CommandPermissions::NORMAL,
@@ -1278,12 +1165,7 @@ class NetworkSession{
 		$this->sendDataPacket(AvailableCommandsPacketAssembler::assemble(array_values($commandData), [], []));
 	}
 
-	/**
-	 * @return string[][]
-	 * @phpstan-return array{string, string[]}
-	 */
 	public function prepareClientTranslatableMessage(Translatable $message) : array{
-		 
 		$language = $this->player->getLanguage();
 		$parameters = array_map(fn(string|Translatable $p) => $p instanceof Translatable ? $language->translate($p) : $p, $message->getParameters());
 		$untranslatedParameterCount = 0;
@@ -1331,9 +1213,6 @@ class NetworkSession{
 		$this->sendDataPacket(ClientboundCloseFormPacket::create());
 	}
 
-	/**
-	 * @phpstan-param \Closure() : void $onCompletion
-	 */
 	private function sendChunkPacket(string $chunkPacket, \Closure $onCompletion, World $world) : void{
 		$world->timings->syncChunkSend->startTiming();
 		try{
@@ -1344,11 +1223,6 @@ class NetworkSession{
 		}
 	}
 
-	/**
-	 * Instructs the networksession to start using the chunk at the given coordinates. This may occur asynchronously.
-	 * @param \Closure $onCompletion To be called when chunk sending has completed.
-	 * @phpstan-param \Closure() : void $onCompletion
-	 */
 	public function startUsingChunk(int $chunkX, int $chunkZ, \Closure $onCompletion) : void{
 		$world = $this->player->getLocation()->getWorld();
 		$promiseOrPacket = ChunkCache::getInstance($world, $this->compressor)->request($chunkX, $chunkZ);
@@ -1357,7 +1231,7 @@ class NetworkSession{
 			return;
 		}
 		$promiseOrPacket->onResolve(
-			 
+
 			function(CompressBatchPromise $promise) use ($world, $onCompletion, $chunkX, $chunkZ) : void{
 				if(!$this->isConnected()){
 					return;
@@ -1368,10 +1242,6 @@ class NetworkSession{
 					return;
 				}
 				if($status !== UsedChunkStatus::REQUESTED_SENDING){
-					 
-					 
-					 
-					 
 					return;
 				}
 				$this->sendChunkPacket($promise->getResult(), $onCompletion, $world);
@@ -1380,7 +1250,6 @@ class NetworkSession{
 	}
 
 	public function stopUsingChunk(int $chunkX, int $chunkZ) : void{
-
 	}
 
 	public function onEnterWorld() : void{
@@ -1389,7 +1258,6 @@ class NetworkSession{
 			$this->syncWorldTime($world->getTime());
 			$this->syncWorldDifficulty($world->getDifficulty());
 			$this->syncWorldSpawnPoint($world->getSpawnLocation());
-			 
 		}
 	}
 
@@ -1405,9 +1273,6 @@ class NetworkSession{
 		return $this->invManager;
 	}
 
-	/**
-	 * @param Player[] $players
-	 */
 	public function syncPlayerList(array $players) : void{
 		$this->sendDataPacket(PlayerListPacket::create(array_map(function(Player $player) : PlayerListEntry{
 			return PlayerListEntry::createAdditionEntry($player->getUniqueId(), $player->getId(), $player->getDisplayName(), $this->typeConverter->getSkinAdapter()->toSkinData($player->getSkin()), $player->getXuid());
@@ -1483,8 +1348,6 @@ class NetworkSession{
 			$dirtyAttributes = $this->player->getAttributeMap()->needSend();
 			$this->entityEventBroadcaster->syncAttributes([$this], $this->player, $dirtyAttributes);
 			foreach($dirtyAttributes as $attribute){
-				 
-				 
 				$attribute->markSynchronized();
 			}
 		}

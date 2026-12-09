@@ -59,7 +59,6 @@ class RedstoneRepeater extends Flowable implements PoweredByRedstone, Horizontal
 
 	public function getDelay() : int{ return $this->delay; }
 
-	/** @return $this */
 	public function setDelay(int $delay) : self{
 		if($delay < self::MIN_DELAY || $delay > self::MAX_DELAY){
 			throw new \InvalidArgumentException("Delay must be in range " . self::MIN_DELAY . " ... " . self::MAX_DELAY);
@@ -98,6 +97,4 @@ class RedstoneRepeater extends Flowable implements PoweredByRedstone, Horizontal
 	private function canBeSupportedAt(Block $block) : bool{
 		return $block->getAdjacentSupportType(Facing::DOWN) !== SupportType::NONE;
 	}
-
-	 
 }

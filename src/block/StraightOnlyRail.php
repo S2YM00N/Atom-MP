@@ -29,11 +29,7 @@ use pocketmine\data\runtime\RuntimeDataDescriber;
 use function array_keys;
 use function implode;
 
-/**
- * Simple non-curvable rail.
- */
 class StraightOnlyRail extends BaseRail{
-
 	private int $railShape = BlockLegacyMetadata::RAIL_STRAIGHT_NORTH_SOUTH;
 
 	protected function describeBlockOnlyState(RuntimeDataDescriber $w) : void{
@@ -54,13 +50,11 @@ class StraightOnlyRail extends BaseRail{
 
 	public function getShape() : int{ return $this->railShape; }
 
-	/** @return $this */
 	public function setShape(int $shape) : self{
 		if(!isset(RailConnectionInfo::CONNECTIONS[$shape])){
 			throw new \InvalidArgumentException("Invalid rail shape, must be one of " . implode(", ", array_keys(RailConnectionInfo::CONNECTIONS)));
 		}
 		$this->railShape = $shape;
 		return $this;
-
 	}
 }

@@ -55,13 +55,12 @@ final class DoublePitcherCrop extends DoublePlant implements Ageable{
 			return [];
 		}
 
-		 
 		return [
 			AxisAlignedBB::one()
 			->trim(Facing::UP, 11 / 16)
 			->squash(Axis::X, 3 / 16)
 			->squash(Axis::Z, 3 / 16)
-			->extend(Facing::DOWN, 1 / 16)  
+			->extend(Facing::DOWN, 1 / 16)
 		];
 	}
 
@@ -86,7 +85,6 @@ final class DoublePitcherCrop extends DoublePlant implements Ageable{
 		$ev->call();
 
 		return !$ev->isCancelled() && $tx->apply();
-
 	}
 
 	public function onInteract(Item $item, int $face, Vector3 $clickVector, ?Player $player = null, array &$returnedItems = []) : bool{
@@ -103,7 +101,6 @@ final class DoublePitcherCrop extends DoublePlant implements Ageable{
 	}
 
 	public function onRandomTick() : void{
-		 
 		if(CropGrowthHelper::canGrow($this) && !$this->top){
 			$this->grow(null);
 		}

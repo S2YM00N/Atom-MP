@@ -27,14 +27,7 @@ use pocketmine\data\bedrock\ItemTagToIdMap;
 use pocketmine\item\Item;
 use pocketmine\world\format\io\GlobalItemDataHandlers;
 
-/**
- * Recipe ingredient that matches items whose ID falls within a specific set. This is used for magic meta value
- * wildcards and also for ingredients which use item tags (since tags implicitly rely on ID only).
- *
- * @internal
- */
 final class TagWildcardRecipeIngredient implements RecipeIngredient{
-
 	public function __construct(
 		private string $tagName
 	){}

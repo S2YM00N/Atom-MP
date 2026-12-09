@@ -44,7 +44,6 @@ class SeaPickle extends Transparent{
 
 	public function getCount() : int{ return $this->count; }
 
-	/** @return $this */
 	public function setCount(int $count) : self{
 		if($count < self::MIN_COUNT || $count > self::MAX_COUNT){
 			throw new \InvalidArgumentException("Count must be in range " . self::MIN_COUNT . " ... " . self::MAX_COUNT);
@@ -55,7 +54,6 @@ class SeaPickle extends Transparent{
 
 	public function isUnderwater() : bool{ return $this->underwater; }
 
-	/** @return $this */
 	public function setUnderwater(bool $underwater) : self{
 		$this->underwater = $underwater;
 		return $this;
@@ -78,12 +76,11 @@ class SeaPickle extends Transparent{
 	}
 
 	public function canBePlacedAt(Block $blockReplace, Vector3 $clickVector, int $face, bool $isClickedBlock) : bool{
-		 
 		return ($blockReplace instanceof SeaPickle && $blockReplace->count < self::MAX_COUNT) || parent::canBePlacedAt($blockReplace, $clickVector, $face, $isClickedBlock);
 	}
 
 	public function place(BlockTransaction $tx, Item $item, Block $blockReplace, Block $blockClicked, int $face, Vector3 $clickVector, ?Player $player = null) : bool{
-		$this->underwater = false;  
+		$this->underwater = false;
 		if($blockReplace instanceof SeaPickle && $blockReplace->count < self::MAX_COUNT){
 			$this->count = $blockReplace->count + 1;
 		}
@@ -92,7 +89,6 @@ class SeaPickle extends Transparent{
 	}
 
 	public function onInteract(Item $item, int $face, Vector3 $clickVector, ?Player $player = null, array &$returnedItems = []) : bool{
-		 
 		return parent::onInteract($item, $face, $clickVector, $player, $returnedItems);
 	}
 

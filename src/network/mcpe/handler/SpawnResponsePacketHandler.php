@@ -36,9 +36,6 @@ use pocketmine\network\mcpe\protocol\SetLocalPlayerAsInitializedPacket;
 #[SilentDiscard(PlayerAuthInputPacket::class, comment: "Spammed after StartGame even though player has no controls")]
 #[SilentDiscard(ServerboundLoadingScreenPacket::class, comment: "Not used, arrives with SetLocalPlayerAsInitialized")]
 final class SpawnResponsePacketHandler extends PacketHandler{
-	/**
-	 * @phpstan-param \Closure() : void $responseCallback
-	 */
 	public function __construct(private \Closure $responseCallback){}
 
 	public function handleSetLocalPlayerAsInitialized(SetLocalPlayerAsInitializedPacket $packet) : bool{

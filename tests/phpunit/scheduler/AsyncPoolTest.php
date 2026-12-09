@@ -35,10 +35,7 @@ use function microtime;
 use function usleep;
 
 class AsyncPoolTest extends TestCase{
-
-	/** @var AsyncPool */
 	private $pool;
-	/** @var MainLogger */
 	private $mainLogger;
 
 	public function setUp() : void{
@@ -71,7 +68,6 @@ class AsyncPoolTest extends TestCase{
 	}
 
 	public function testThreadSafeSetResult() : void{
-		/** @phpstan-var PromiseResolver<ThreadSafeArray<array-key, mixed>> $resolver */
 		$resolver = new PromiseResolver();
 		$resolver->getPromise()->onCompletion(
 			function(ThreadSafeArray $result) : void{
@@ -88,31 +84,20 @@ class AsyncPoolTest extends TestCase{
 		}
 	}
 
-	/**
-	 * This test ensures that the fix for an exotic AsyncTask::__destruct() reentrancy bug has not regressed.
-	 *
-	 * Due to an unset() in the function body, other AsyncTask::__destruct() calls could be triggered during
-	 * an AsyncTask's destruction. If done in the wrong way, this could lead to a crash.
-	 *
-	 * @doesNotPerformAssertions This test is checking for a crash condition, not a specific output.
-	 */
 	public function testTaskDestructorReentrancy() : void{
 		$this->pool->submitTask(new class extends AsyncTask{
 			public function __construct(){
 				$this->storeLocal("task", new class extends AsyncTask{
-
 					public function __construct(){
 						$this->storeLocal("dummy", 1);
 					}
 
 					public function onRun() : void{
-						//dummy
 					}
 				});
 			}
 
 			public function onRun() : void{
-				//dummy
 			}
 		});
 		while($this->pool->collectTasks()){
@@ -127,7 +112,6 @@ class AsyncPoolTest extends TestCase{
 			}
 
 			public function onRun() : void{
-				//dummy
 			}
 
 			public function onCompletion() : void{

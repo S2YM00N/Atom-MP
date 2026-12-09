@@ -1,0 +1,61 @@
+# Changelog
+
+## v1.0.2
+
+### 🇵🇱 Naprawiono
+- Przy języku angielskim część komunikatów była po polsku: opisy checków, logi zablokowanych crashy, wyłączonych zadań pluginów i blokad VPN, opisy uprawnień, pola alertów na Discordzie, opis `/tps` i `<gracz>` w pomocy `/atom`.
+- `/atom alerts` wpisane w konsoli pokazywało mylący komunikat „Console only.”; teraz „Tylko w grze.” / „In-game only.”.
+
+### 🇵🇱 Zmieniono
+- Z kodu usunięto komentarze. Zostały tylko nagłówki licencyjne i adnotacje, których silnik potrzebuje do działania.
+- Nowa numeracja wersji: po v1.0.9 przychodzi v1.1.0.
+- Opis każdego release'u zawiera listę zmian.
+
+### 🇬🇧 Fixed
+- With English selected, some messages were still in Polish: check descriptions, logs of blocked crashes, disabled plugin tasks and VPN blocks, permission descriptions, Discord alert fields, the `/tps` description and `<gracz>` in the `/atom` help.
+- `/atom alerts` typed in the console showed a misleading "Console only." message; it now says "In-game only.".
+
+### 🇬🇧 Changed
+- Comments were removed from the code. Only license headers and annotations the engine needs at runtime remain.
+- New version numbering: v1.0.9 is followed by v1.1.0.
+- Every release description lists its changes.
+
+## v1.0.1
+
+### 🇵🇱 Dodano
+- Nowy wygląd `/pl` (`/plugins`) w stylu Atom-MP: liczba pluginów, włączone na zielono, wyłączone na czerwono, wersje.
+- `/atom load <plugin>`: włącza wyłączony plugin albo wczytuje nowy `.phar` z folderu `plugins` bez restartu.
+- `/atom unload <plugin>`: wyłącza plugin bez restartu (odmawia, gdy inny plugin go wymaga).
+- Test komend `/pl`, `/atom load` i `/atom unload` na prawdziwym serwerze przed każdym releasem.
+
+### 🇬🇧 Added
+- New Atom-MP styled `/pl` (`/plugins`): plugin count, enabled in green, disabled in red, versions.
+- `/atom load <plugin>`: enables a disabled plugin or loads a new `.phar` from the `plugins` folder without a restart.
+- `/atom unload <plugin>`: disables a plugin without a restart (refuses when another plugin depends on it).
+- `/pl`, `/atom load` and `/atom unload` are tested on a real server before every release.
+
+## v1.0.0
+
+### 🇵🇱 Dodano
+- Pierwsze wydanie pod nazwą Atom: wersje v1.0.0, v1.0.1 itd. zamiast numerów buildów.
+- Autoupdater: sprawdza GitHub co godzinę, pobiera nowy `Atom-MP.phar`, weryfikuje sumę SHA-256 i wersję, nowa wersja działa po restarcie.
+- Automatyczne wydania: każdy push do `main` buduje `.phar`, uruchamia serwer testowo i publikuje release tylko, gdy serwer wstał poprawnie.
+- Równoważenie obciążenia: przy spadku TPS serwer sam zmniejsza zasięg widzenia i tick chunków, a potem je przywraca (sekcja `performance` w `atom-config.yml`).
+- Rozłożony autozapis graczy: zapis trwa 5 sekund zamiast jednego ticku, bez skoku lagu.
+- Wiki po polsku i angielsku oraz nowe README.
+
+### 🇵🇱 Naprawiono
+- Skrypty `start.sh`, `start.cmd` i `start.ps1` szukają `Atom-MP.phar`.
+- Ustawienia autoupdatera są w `atom-config.yml`, który Atom faktycznie czyta.
+
+### 🇬🇧 Added
+- First release under the Atom name: versions v1.0.0, v1.0.1 etc. instead of build numbers.
+- Auto-updater: checks GitHub every hour, downloads the new `Atom-MP.phar`, verifies the SHA-256 checksum and version, the new version applies after a restart.
+- Automatic releases: every push to `main` builds the `.phar`, test-starts the server and publishes a release only if the server started correctly.
+- Load balancing: when TPS drops the server lowers view distance and chunk ticking by itself, then restores them (the `performance` section in `atom-config.yml`).
+- Spread player autosave: saving takes 5 seconds instead of one tick, with no lag spike.
+- Polish and English wiki and a new README.
+
+### 🇬🇧 Fixed
+- `start.sh`, `start.cmd` and `start.ps1` look for `Atom-MP.phar`.
+- Auto-updater settings are in `atom-config.yml`, which Atom actually reads.

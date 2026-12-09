@@ -31,7 +31,6 @@ use pocketmine\player\Player;
 use pocketmine\world\sound\FlintSteelSound;
 
 class FlintSteel extends Tool{
-
 	public function onInteractBlock(Player $player, Block $blockReplace, Block $blockClicked, int $face, Vector3 $clickVector, array &$returnedItems) : ItemUseResult{
 		if($blockReplace->getTypeId() === BlockTypeIds::AIR){
 			$world = $player->getWorld();

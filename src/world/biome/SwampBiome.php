@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace pocketmine\world\biome;
 
 class SwampBiome extends GrassyBiome{
-
 	public function __construct(){
 		parent::__construct();
 

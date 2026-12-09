@@ -28,7 +28,6 @@ use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
 use pocketmine\network\mcpe\protocol\types\LevelSoundEvent;
 
 final class WaterSplashSound implements Sound{
-
 	public function __construct(private float $volume){
 		if($volume < 0 || $volume > 1){
 			throw new \InvalidArgumentException("Volume must be between 0 and 1");

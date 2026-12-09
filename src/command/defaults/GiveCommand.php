@@ -40,7 +40,6 @@ use function count;
 use function implode;
 
 class GiveCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"give",
@@ -97,7 +96,6 @@ class GiveCommand extends VanillaCommand{
 			}
 		}
 
-		 
 		$player->getInventory()->addItem($item);
 
 		Command::broadcastCommandMessage($sender, KnownTranslationFactory::commands_give_success(

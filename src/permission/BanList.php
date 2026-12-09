@@ -33,10 +33,6 @@ use function strtolower;
 use function trim;
 
 class BanList{
-	/**
-	 * @var BanEntry[]
-	 * @phpstan-var array<string, BanEntry>
-	 */
 	private array $list = [];
 
 	private bool $enabled = true;
@@ -59,9 +55,6 @@ class BanList{
 		return $this->list[strtolower($name)] ?? null;
 	}
 
-	/**
-	 * @return BanEntry[]
-	 */
 	public function getEntries() : array{
 		$this->removeExpired();
 
@@ -127,7 +120,6 @@ class BanList{
 						$logger = \GlobalLogger::get();
 						$logger->critical("Failed to parse ban entry from string \"" . trim($line) . "\": " . $e->getMessage());
 					}
-
 				}
 			}
 			fclose($fp);

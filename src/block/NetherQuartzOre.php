@@ -29,7 +29,6 @@ use pocketmine\item\VanillaItems;
 use function mt_rand;
 
 class NetherQuartzOre extends Opaque{
-
 	public function getDropsForCompatibleTool(Item $item) : array{
 		return [
 			VanillaItems::NETHER_QUARTZ()->setCount(FortuneDropHelper::weighted($item, min: 1, maxBase: 1))

@@ -30,7 +30,6 @@ use pocketmine\player\Player;
 use function mt_rand;
 
 class Netherrack extends Opaque{
-
 	public function burnsForever() : bool{
 		return true;
 	}

@@ -29,9 +29,6 @@ use pocketmine\event\Cancellable;
 use pocketmine\event\CancellableTrait;
 use pocketmine\player\Player;
 
-/**
- * Called when a sign's text is changed by a player.
- */
 class SignChangeEvent extends BlockEvent implements Cancellable{
 	use CancellableTrait;
 
@@ -55,23 +52,14 @@ class SignChangeEvent extends BlockEvent implements Cancellable{
 		return $this->player;
 	}
 
-	/**
-	 * Returns the text currently on the sign.
-	 */
 	public function getOldText() : SignText{
 		return $this->oldText;
 	}
 
-	/**
-	 * Returns the text which will be on the sign after the event.
-	 */
 	public function getNewText() : SignText{
 		return $this->text;
 	}
 
-	/**
-	 * Sets the text to be written on the sign after the event.
-	 */
 	public function setNewText(SignText $text) : void{
 		$this->text = $text;
 	}

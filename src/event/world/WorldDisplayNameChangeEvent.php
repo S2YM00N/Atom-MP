@@ -25,11 +25,7 @@ namespace pocketmine\event\world;
 
 use pocketmine\world\World;
 
-/**
- * Called when a world's display name is changed.
- */
 final class WorldDisplayNameChangeEvent extends WorldEvent{
-
 	public function __construct(
 		World $world,
 		private string $oldName,

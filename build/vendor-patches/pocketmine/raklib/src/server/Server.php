@@ -44,7 +44,6 @@ use const PHP_INT_MAX;
 use const SOCKET_ECONNRESET;
 
 class Server implements ServerInterface{
-
 	private const RAKLIB_TPS = 100;
 	private const RAKLIB_TIME_PER_TICK = 1 / self::RAKLIB_TPS;
 	private const BLOCK_MESSAGE_SUPPRESSION_THRESHOLD = 2;
@@ -54,9 +53,7 @@ class Server implements ServerInterface{
 	protected int $sendBytes = 0;
 	public int $atomPings = 0;
 
-	/** @var ServerSession[] */
 	protected array $sessionsByAddress = [];
-	/** @var ServerSession[] */
 	protected array $sessions = [];
 
 	protected UnconnectedMessageHandler $unconnectedMessageHandler;
@@ -69,26 +66,19 @@ class Server implements ServerInterface{
 
 	protected int $ticks = 0;
 
-	/** @var int[] string (address) => int (unblock time) */
 	protected array $block = [];
-	/** @var int[] string (address) => int (number of packets) */
 	protected array $ipSec = [];
 
 	private int $blockedSinceLastUpdate = 0;
 
 	private int $packetErrorsSinceLastUpdate = 0;
 
-	/** @var string[] regex filters used to block out unwanted raw packets */
 	protected array $rawPacketFilters = [];
 
 	public bool $portChecking = false;
 
 	protected int $nextSessionId = 0;
 
-	/**
-	 * @phpstan-param positive-int $recvMaxSplitParts
-	 * @phpstan-param positive-int $recvMaxConcurrentSplits
-	 */
 	public function __construct(
 		protected int $serverId,
 		protected \Logger $logger,
@@ -127,13 +117,9 @@ class Server implements ServerInterface{
 	public function tickProcessor() : void{
 		$start = microtime(true);
 
-		/*
-		 * The below code is designed to allow co-op between sending and receiving to avoid slowing down either one
-		 * when high traffic is coming either way. Yielding will occur after 100 messages.
-		 */
 		do{
 			$stream = !$this->shutdown;
-			for($i = 0; $i < 100 && $stream && !$this->shutdown; ++$i){ //if we received a shutdown event, we don't care about any more messages from the event source
+			for($i = 0; $i < 100 && $stream && !$this->shutdown; ++$i){
 				$stream = $this->eventSource->process($this);
 			}
 
@@ -151,16 +137,10 @@ class Server implements ServerInterface{
 		}
 	}
 
-	/**
-	 * Disconnects all sessions and blocks until everything has been shut down properly.
-	 */
 	public function waitShutdown() : void{
 		$this->shutdown = true;
 
 		while($this->eventSource->process($this)){
-			//Ensure that any late messages are processed before we start initiating server disconnects, so that if the
-			//server implementation used a custom disconnect mechanism (e.g. a server transfer), we don't break it in
-			//race conditions.
 		}
 
 		foreach($this->sessions as $session){
@@ -225,13 +205,12 @@ class Server implements ServerInterface{
 		++$this->ticks;
 	}
 
-	/** @phpstan-impure */
 	private function receivePacket() : bool{
 		try{
 			$buffer = $this->socket->readPacket($addressIp, $addressPort);
 		}catch(SocketException $e){
 			$error = $e->getCode();
-			if($error === SOCKET_ECONNRESET){ //client disconnected improperly, maybe crash or lost connection
+			if($error === SOCKET_ECONNRESET){
 				return true;
 			}
 
@@ -239,7 +218,7 @@ class Server implements ServerInterface{
 			return false;
 		}
 		if($buffer === null){
-			return false; //no data
+			return false;
 		}
 		assert($addressIp !== null, "Can't be null if we got a buffer");
 		assert($addressPort !== null, "Can't be null if we got a buffer");
@@ -286,8 +265,6 @@ class Server implements ServerInterface{
 					}
 					return true;
 				}elseif($session->isConnected()){
-					//allows unconnected packets if the session is stuck in DISCONNECTING state, useful if the client
-					//didn't disconnect properly for some reason (e.g. crash)
 					$this->logger->debug("Ignored unconnected packet from $address due to session already opened (0x" . bin2hex($buffer[0]) . ")");
 					return true;
 				}
@@ -334,7 +311,7 @@ class Server implements ServerInterface{
 	}
 
 	public function sendPacket(Packet $packet, InternetAddress $address) : void{
-		$out = new PacketSerializer(); //TODO: reusable streams to reduce allocations
+		$out = new PacketSerializer();
 		$packet->encode($out);
 		try{
 			$this->sendBytes += $this->socket->writePacket($out->getBuffer(), $address->getIp(), $address->getPort());
@@ -387,8 +364,6 @@ class Server implements ServerInterface{
 				$final = PHP_INT_MAX;
 			}
 			if($this->blockedSinceLastUpdate < $this->blockMessageSuppressionThreshold){
-				//Suppress additional log messages if multiple IPs have been banned in quick succession
-				//In the case of IP spoofing attacks we don't want log spam to slow down the server
 				$this->logger->notice("Blocked $address" . ($timeout === -1 ? " forever" : " for $timeout seconds"));
 			}
 			$this->block[$address] = $final;
@@ -426,7 +401,7 @@ class Server implements ServerInterface{
 
 		while(isset($this->sessions[$this->nextSessionId])){
 			$this->nextSessionId++;
-			$this->nextSessionId &= 0x7fffffff; //we don't expect more than 2 billion simultaneous connections, and this fits in 4 bytes
+			$this->nextSessionId &= 0x7fffffff;
 		}
 
 		$session = new ServerSession($this, $this->logger, clone $address, $clientId, $mtuSize, $this->nextSessionId, $this->recvMaxSplitParts, $this->recvMaxConcurrentSplits);

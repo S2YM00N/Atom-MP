@@ -27,8 +27,6 @@ use pocketmine\plugin\Plugin;
 use pocketmine\utils\ObjectSet;
 
 trait PermissibleDelegateTrait{
-
-	/** @var Permissible */
 	private $perm;
 
 	public function setBasePermission(Permission|string $name, bool $grant) : void{
@@ -59,19 +57,11 @@ trait PermissibleDelegateTrait{
 		return $this->perm->recalculatePermissions();
 	}
 
-	/**
-	 * @return ObjectSet|\Closure[]
-	 * @phpstan-return ObjectSet<\Closure(array<string, bool> $changedPermissionsOldValues) : void>
-	 */
 	public function getPermissionRecalculationCallbacks() : ObjectSet{
 		return $this->perm->getPermissionRecalculationCallbacks();
 	}
 
-	/**
-	 * @return PermissionAttachmentInfo[]
-	 */
 	public function getEffectivePermissions() : array{
 		return $this->perm->getEffectivePermissions();
 	}
-
 }

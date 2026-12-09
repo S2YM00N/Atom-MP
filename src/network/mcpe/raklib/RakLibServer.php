@@ -44,13 +44,8 @@ use function ini_set;
 class RakLibServer extends Thread{
 	protected bool $ready = false;
 	protected string $mainPath;
-	/** @phpstan-var NonThreadSafeValue<InternetAddress> */
 	protected NonThreadSafeValue $address;
 
-	/**
-	 * @phpstan-param ThreadSafeArray<int, string> $mainToThreadBuffer
-	 * @phpstan-param ThreadSafeArray<int, string> $threadToMainBuffer
-	 */
 	public function __construct(
 		protected ThreadSafeLogger $logger,
 		protected ThreadSafeArray $mainToThreadBuffer,
@@ -82,8 +77,6 @@ class RakLibServer extends Thread{
 	}
 
 	protected function onRun() : void{
-		 
-		 
 		gc_disable();
 
 		ini_set("display_errors", '1');

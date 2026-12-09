@@ -28,7 +28,6 @@ use pocketmine\block\Farmland;
 use function mt_rand;
 
 final class CropGrowthHelper{
-
 	private const ON_HYDRATED_FARMLAND_BONUS = 3;
 	private const ON_DRY_FARMLAND_BONUS = 1;
 	private const ADJACENT_HYDRATED_FARMLAND_BONUS = 3 / 4;
@@ -39,17 +38,8 @@ final class CropGrowthHelper{
 	private const MIN_LIGHT_LEVEL = 9;
 
 	private function __construct(){
-		 
 	}
 
-	/**
-	 * Returns the speed at which this crop will grow, depending on its surroundings.
-	 * The default is once every 26 random ticks.
-	 *
-	 * Things which influence this include nearby farmland (bonus for hydrated farmland) and the position of other
-	 * nearby crops of the same type (nearby crops of the same type will negatively influence growth speed unless
-	 * planted in rows and properly spaced apart).
-	 */
 	public static function calculateMultiplier(Block $block) : float{
 		$result = 1;
 
@@ -96,7 +86,6 @@ final class CropGrowthHelper{
 			}
 		}
 
-		 
 		if($improperArrangement){
 			$result /= self::IMPROPER_ARRANGEMENT_DIVISOR;
 		}
@@ -108,13 +97,10 @@ final class CropGrowthHelper{
 		$position = $block->getPosition();
 		$world = $position->getWorld();
 
-		 
 		return $world->getPotentialLightAt($position->x, $position->y, $position->z) >= $minLevel;
 	}
 
 	public static function canGrow(Block $block) : bool{
-		 
-		 
 		return mt_rand(0, (int) (25 / self::calculateMultiplier($block))) === 0 && self::hasEnoughLight($block);
 	}
 }

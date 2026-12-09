@@ -29,14 +29,6 @@ use function count;
 use function implode;
 use function mb_strtoupper;
 
-/**
- * Allows getting a new instance of any item implemented by PocketMine-MP
- * Every item here also has a constant of the same name in {@link ItemTypeIds} to enable items to be identified
- *
- * This class is generated automatically from source class {@link VanillaItemsInputs}. Do not modify it manually.
- * It must be regenerated whenever the source class is changed.
- * @see build/codegen/registry-interface.php
- */
 final class VanillaItems{
 	private static Boat $_mACACIA_BOAT;
 	private static HangingSign $_mACACIA_HANGING_SIGN;
@@ -363,37 +355,17 @@ final class VanillaItems{
 	private static WrittenBook $_mWRITTEN_BOOK;
 	private static SpawnEgg $_mZOMBIE_SPAWN_EGG;
 
-	/**
-	 * @var Item[]
-	 * @phpstan-var array<string, Item>
-	 */
 	private static array $members;
 
 	private static bool $initialized = false;
 
 	private function __construct(){
-		//NOOP
 	}
 
-	/**
-	 * Hack to allow ignoring PHPStan wrong type assignment error in one place instead of hundreds or thousands
-	 * Assumes that the input value already matches the expected type. If not, a TypeError will be thrown on assignment.
-	 *
-	 * @phpstan-param \Closure(never) : Item $closure
-	 */
 	private static function unsafeAssign(\Closure $closure, Item $memberValue) : void{
-		/**
-		 * This type is not correct either (the param is actually a subtype of Item) but it's called
-		 * unsafeAssign for a reason :)
-		 * @phpstan-var \Closure(Item) : Item $closure
-		 */
 		$closure($memberValue);
 	}
 
-	/**
-	 * @return \Closure[]
-	 * @phpstan-return array<string, \Closure(never) : Item>
-	 */
 	private static function getInitAssigners() : array{
 		return [
 			"acacia_boat" => fn(Boat $v) => self::$_mACACIA_BOAT = $v,
@@ -724,8 +696,6 @@ final class VanillaItems{
 	}
 
 	private static function init() : void{
-		//This nasty mess of closures allows us to suppress PHPStan type assignment errors in one place instead of
-		//on every single assignment. This will only run one time on first init, so it's fine for performance.
 		if(self::$initialized){
 			throw new \LogicException("Circular dependency detected - use RegistrySource->registerDelayed() if the circular dependency can't be avoided");
 		}
@@ -736,7 +706,6 @@ final class VanillaItems{
 		foreach($source->getAllValues() as $name => $value){
 			$assigner = $assigners[$name] ?? throw new \LogicException("Unexpected source registry member \"$name\" (code probably needs regenerating)");
 			if(isset($assigned[$name])){
-				//this should be prevented by RegistrySource, but it doesn't hurt to have some redundancy
 				throw new \LogicException("Repeated registry source member \"$name\"");
 			}
 			self::$members[mb_strtoupper($name)] = $value;
@@ -749,10 +718,6 @@ final class VanillaItems{
 		}
 	}
 
-	/**
-	 * @return Item[]
-	 * @phpstan-return array<string, Item>
-	 */
 	public static function getAll() : array{
 		if(!isset(self::$members)){ self::init(); }
 		return Utils::cloneObjectArray(self::$members);

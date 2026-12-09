@@ -23,13 +23,8 @@ declare(strict_types=1);
 
 namespace pocketmine\promise;
 
-/**
- * @phpstan-template TValue
- */
 final class PromiseResolver{
-	/** @phpstan-var PromiseSharedData<TValue> */
 	private PromiseSharedData $shared;
-	/** @phpstan-var Promise<TValue> */
 	private Promise $promise;
 
 	public function __construct(){
@@ -37,9 +32,6 @@ final class PromiseResolver{
 		$this->promise = new Promise($this->shared);
 	}
 
-	/**
-	 * @phpstan-param TValue $value
-	 */
 	public function resolve(mixed $value) : void{
 		if($this->shared->state !== null){
 			throw new \LogicException("Promise has already been resolved/rejected");
@@ -65,9 +57,6 @@ final class PromiseResolver{
 		$this->shared->onFailure = [];
 	}
 
-	/**
-	 * @phpstan-return Promise<TValue>
-	 */
 	public function getPromise() : Promise{
 		return $this->promise;
 	}

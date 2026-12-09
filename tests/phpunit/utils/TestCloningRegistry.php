@@ -23,33 +23,15 @@ declare(strict_types=1);
 
 namespace pocketmine\utils;
 
-/**
- * This doc-block is generated automatically, do not modify it manually.
- * This must be regenerated whenever registry members are added, removed or changed.
- * @see RegistryTrait::_generateMethodAnnotations()
- *
- * @method static \stdClass TEST1()
- * @method static \stdClass TEST2()
- * @method static \stdClass TEST3()
- */
 final class TestCloningRegistry{
 	use CloningRegistryTrait;
 
-	/**
-	 * @return \stdClass[]
-	 * @phpstan-return array<string, \stdClass>
-	 */
 	public static function getAll() : array{
-		/**
-		 * @var \stdClass[] $result
-		 * @phpstan-var array<string, \stdClass> $result
-		 */
 		$result = self::_registryGetAll();
 		return $result;
 	}
 
 	public static function fromString(string $s) : \stdClass{
-		/** @var \stdClass $result */
 		$result = self::_registryFromString($s);
 		return $result;
 	}

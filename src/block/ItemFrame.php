@@ -44,7 +44,7 @@ class ItemFrame extends Flowable implements AnyFacing{
 
 	public const ROTATIONS = 8;
 
-	protected bool $hasMap = false;  
+	protected bool $hasMap = false;
 
 	protected ?Item $framedItem = null;
 	protected int $itemRotation = 0;
@@ -84,7 +84,6 @@ class ItemFrame extends Flowable implements AnyFacing{
 		return $this->framedItem !== null ? clone $this->framedItem : null;
 	}
 
-	/** @return $this */
 	public function setFramedItem(?Item $item) : self{
 		if($item === null || $item->isNull()){
 			$this->framedItem = null;
@@ -99,7 +98,6 @@ class ItemFrame extends Flowable implements AnyFacing{
 		return $this->itemRotation;
 	}
 
-	/** @return $this */
 	public function setItemRotation(int $itemRotation) : self{
 		$this->itemRotation = $itemRotation;
 		return $this;
@@ -109,7 +107,6 @@ class ItemFrame extends Flowable implements AnyFacing{
 		return $this->itemDropChance;
 	}
 
-	/** @return $this */
 	public function setItemDropChance(float $itemDropChance) : self{
 		if($itemDropChance < 0.0 || $itemDropChance > 1.0 || is_nan($itemDropChance)){
 			throw new \InvalidArgumentException("Drop chance must be in range 0-1");
@@ -120,12 +117,6 @@ class ItemFrame extends Flowable implements AnyFacing{
 
 	public function hasMap() : bool{ return $this->hasMap; }
 
-	/**
-	 * This can be set irrespective of whether the frame actually contains a map or not. When set, the frame stretches
-	 * to the edges of the block without leaving space around the edges.
-	 *
-	 * @return $this
-	 */
 	public function setHasMap(bool $hasMap) : self{
 		$this->hasMap = $hasMap;
 		return $this;

@@ -23,27 +23,16 @@ declare(strict_types=1);
 
 namespace pocketmine\item\enchantment;
 
-/**
- * Container for enchantment data applied to items.
- *
- * Note: This class is assumed to be immutable. Consider this before making alterations.
- */
 final class EnchantmentInstance{
 	public function __construct(
 		private Enchantment $enchantment,
 		private int $level = 1
 	){}
 
-	/**
-	 * Returns the type of this enchantment.
-	 */
 	public function getType() : Enchantment{
 		return $this->enchantment;
 	}
 
-	/**
-	 * Returns the level of the enchantment.
-	 */
 	public function getLevel() : int{
 		return $this->level;
 	}

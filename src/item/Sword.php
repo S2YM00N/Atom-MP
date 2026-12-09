@@ -28,7 +28,6 @@ use pocketmine\block\BlockToolType;
 use pocketmine\entity\Entity;
 
 class Sword extends TieredTool{
-
 	public function getBlockToolType() : int{
 		return BlockToolType::SWORD;
 	}
@@ -42,7 +41,7 @@ class Sword extends TieredTool{
 	}
 
 	public function getMiningEfficiency(bool $isCorrectTool) : float{
-		return parent::getMiningEfficiency($isCorrectTool) * 1.5;  
+		return parent::getMiningEfficiency($isCorrectTool) * 1.5;
 	}
 
 	protected function getBaseMiningEfficiency() : float{

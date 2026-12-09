@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace pocketmine\world\biome;
 
 class DesertBiome extends SandyBiome{
-
 	public function __construct(){
 		parent::__construct();
 		$this->setElevation(63, 74);

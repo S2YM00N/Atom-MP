@@ -50,29 +50,14 @@ use function microtime;
 use function ord;
 use function time_sleep_until;
 
-/**
- * @internal
- */
 final class NetherNetThread extends Thread{
-
 	private const TPS = 100;
 	private const TIME_PER_TICK = 1 / self::TPS;
 
 	private const SHUTDOWN_DRAIN_TIMEOUT = 3.0;
 
-	/**
-	 * Interval in milliseconds between SCTP heartbeats.
-	 */
 	private const SCTP_HEARTBEAT_INTERVAL = 750;
-	/**
-	 * Maximum number of retransmit attempts for SCTP
-	 * Clients will be disconnected after this threshold is reached.
-	 */
 	private const SCTP_MAX_RETRANSMIT_ATTEMPTS = 4;
-	/**
-	 * Minimum SCTP retransmission timeout in milliseconds.
-	 * Clients delay their acknowledgements by up to 200 ms, so anything at or below that retransmits needlessly.
-	 */
 	private const SCTP_MIN_RETRANSMIT_TIMEOUT = 400;
 
 	protected bool $ready = false;
@@ -81,14 +66,8 @@ final class NetherNetThread extends Thread{
 
 	protected int $consumedBytes = 0;
 
-	/** @phpstan-var ThreadSafeArray<int, NetherNetSignalingFactory> */
 	protected ThreadSafeArray $signalingFactories;
 
-	/**
-	 * @phpstan-param ThreadSafeArray<int, string>                    $mainToThread
-	 * @phpstan-param ThreadSafeArray<int, string>                    $threadToMain
-	 * @phpstan-param ThreadSafeArray<int, NetherNetSignalingFactory> $signalingFactories
-	 */
 	public function __construct(
 		protected ThreadSafeLogger $logger,
 		protected ThreadSafeArray $mainToThread,
@@ -105,9 +84,6 @@ final class NetherNetThread extends Thread{
 		$this->signalingFactories = $signalingFactories;
 	}
 
-	/**
-	 * @throws NetworkInterfaceStartException
-	 */
 	public function startAndWait(int $options = NativeThread::INHERIT_NONE) : void{
 		$this->start($options);
 		$this->synchronized(function() : void{
@@ -136,7 +112,7 @@ final class NetherNetThread extends Thread{
 		$out = new NetherNetChannel($this->threadToMain, $this->sleeperEntry->createNotifier());
 
 		$listener = new NetherNetSessionListener($out);
-		 
+
 		$serverInfo = new MutableServerInfoProvider();
 
 		try{
@@ -182,12 +158,6 @@ final class NetherNetThread extends Thread{
 		$server->shutdown();
 	}
 
-	/**
-	 * @phpstan-return array{NetherNetServer, NetherNetIpcSignaling}
-	 *
-	 * @throws NetherNetException
-	 * @throws \InvalidArgumentException
-	 */
 	private function createServer(NetherNetSessionListener $listener, NetherNetChannel $out, MutableServerInfoProvider $serverInfo) : array{
 		$iceServers = [];
 		foreach($this->iceConfig->getServers() as $iceServer){
@@ -196,7 +166,6 @@ final class NetherNetThread extends Thread{
 				: IceServer::stun($iceServer->getHost(), $iceServer->getPort());
 		}
 
-		 
 		(new SctpConfiguration(
 			heartbeatInterval: self::SCTP_HEARTBEAT_INTERVAL,
 			maxRetransmitAttempts: self::SCTP_MAX_RETRANSMIT_ATTEMPTS,
@@ -287,7 +256,6 @@ final class NetherNetThread extends Thread{
 				continue;
 			}
 
-			 
 			$receiptId = VarInt::readUnsignedInt($reader);
 			$server->sendPacket(
 				$sessionId,

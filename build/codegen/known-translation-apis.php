@@ -62,9 +62,6 @@ function functionify(string $permissionName) : string{
 	return str_replace([".", "-"], "_", $permissionName);
 }
 
-/**
- * @return resource
- */
 function safe_fopen(string $file, string $flags){
 	$dir = dirname($file);
 	if(!@mkdir($dir, recursive: true) && !is_dir($dir)){
@@ -84,10 +81,6 @@ namespace pocketmine\lang;
 
 HEADER;
 
-/**
- * @param string[] $languageDefinitions
- * @phpstan-param array<string, string> $languageDefinitions
- */
 function generate_known_translation_keys(array $languageDefinitions, string $fileHeader) : void{
 	$file = safe_fopen(dirname(__DIR__, 2) . '/generated/lang/KnownTranslationKeys.php', 'wb');
 
@@ -115,10 +108,6 @@ HEADER);
 	echo "Done generating KnownTranslationKeys.\n";
 }
 
-/**
- * @param string[] $languageDefinitions
- * @phpstan-param array<string, string> $languageDefinitions
- */
 function generate_known_translation_parameter_info(array $languageDefinitions, string $fileHeader) : void{
 	$file = safe_fopen(dirname(__DIR__, 2) . '/generated/lang/KnownTranslationParameterInfo.php', 'wb');
 
@@ -157,10 +146,6 @@ HEADER);
 	echo "Done generating KnownTranslationParameterInfo.\n";
 }
 
-/**
- * @param string[] $languageDefinitions
- * @phpstan-param array<string, string> $languageDefinitions
- */
 function generate_known_translation_factory(array $languageDefinitions, string $fileHeader) : void{
 	$file = safe_fopen(dirname(__DIR__, 2) . '/generated/lang/KnownTranslationFactory.php', 'wb');
 	ob_start();

@@ -32,8 +32,5 @@ interface Container extends InventoryHolder{
 
 	public function getRealInventory() : Inventory;
 
-	/**
-	 * Returns whether this container can be opened by an item with the given custom name.
-	 */
 	public function canOpenWith(string $key) : bool;
 }

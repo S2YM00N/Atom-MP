@@ -37,7 +37,6 @@ use function max;
 use function min;
 
 class ExperienceManager{
-
 	private Attribute $levelAttr;
 	private Attribute $progressAttr;
 
@@ -60,23 +59,14 @@ class ExperienceManager{
 		return $attribute;
 	}
 
-	/**
-	 * Returns the player's experience level.
-	 */
 	public function getXpLevel() : int{
 		return (int) $this->levelAttr->getValue();
 	}
 
-	/**
-	 * Sets the player's experience level. This does not affect their total XP or their XP progress.
-	 */
 	public function setXpLevel(int $level) : bool{
 		return $this->setXpAndProgress($level, null);
 	}
 
-	/**
-	 * Adds a number of XP levels to the player.
-	 */
 	public function addXpLevels(int $amount, bool $playSound = true) : bool{
 		$oldLevel = $this->getXpLevel();
 		if($this->setXpLevel($oldLevel + $amount)){
@@ -93,47 +83,26 @@ class ExperienceManager{
 		return false;
 	}
 
-	/**
-	 * Subtracts a number of XP levels from the player.
-	 */
 	public function subtractXpLevels(int $amount) : bool{
 		return $this->addXpLevels(-$amount);
 	}
 
-	/**
-	 * Returns a value between 0.0 and 1.0 to indicate how far through the current level the player is.
-	 */
 	public function getXpProgress() : float{
 		return $this->progressAttr->getValue();
 	}
 
-	/**
-	 * Sets the player's progress through the current level to a value between 0.0 and 1.0.
-	 */
 	public function setXpProgress(float $progress) : bool{
 		return $this->setXpAndProgress(null, $progress);
 	}
 
-	/**
-	 * Returns the number of XP points the player has progressed into their current level.
-	 */
 	public function getRemainderXp() : int{
 		return (int) (ExperienceUtils::getXpToCompleteLevel($this->getXpLevel()) * $this->getXpProgress());
 	}
 
-	/**
-	 * Returns the amount of XP points the player currently has, calculated from their current level and progress
-	 * through their current level. This will be reduced by enchanting deducting levels and is used to calculate the
-	 * amount of XP the player drops on death.
-	 */
 	public function getCurrentTotalXp() : int{
 		return ExperienceUtils::getXpToReachLevel($this->getXpLevel()) + $this->getRemainderXp();
 	}
 
-	/**
-	 * Sets the current total of XP the player has, recalculating their XP level and progress.
-	 * Note that this DOES NOT update the player's lifetime total XP.
-	 */
 	public function setCurrentTotalXp(int $amount) : bool{
 		$newLevel = ExperienceUtils::getLevelFromXp($amount);
 
@@ -142,12 +111,6 @@ class ExperienceManager{
 		return $this->setXpAndProgress($xpLevel, $xpProgress);
 	}
 
-	/**
-	 * Adds an amount of XP to the player, recalculating their XP level and progress. XP amount will be added to the
-	 * player's lifetime XP.
-	 *
-	 * @param bool $playSound Whether to play level-up and XP gained sounds.
-	 */
 	public function addXp(int $amount, bool $playSound = true) : bool{
 		$amount = min($amount, Limits::INT32_MAX - $this->totalXp);
 		$oldLevel = $this->getXpLevel();
@@ -172,9 +135,6 @@ class ExperienceManager{
 		return false;
 	}
 
-	/**
-	 * Takes an amount of XP from the player, recalculating their XP level and progress.
-	 */
 	public function subtractXp(int $amount) : bool{
 		return $this->addXp(-$amount);
 	}
@@ -201,26 +161,15 @@ class ExperienceManager{
 		return true;
 	}
 
-	/**
-	 * @internal
-	 */
 	public function setXpAndProgressNoEvent(int $level, float $progress) : void{
 		$this->levelAttr->setValue($level);
 		$this->progressAttr->setValue($progress);
 	}
 
-	/**
-	 * Returns the total XP the player has collected in their lifetime. Resets when the player dies.
-	 * XP levels being removed in enchanting do not reduce this number.
-	 */
 	public function getLifetimeTotalXp() : int{
 		return $this->totalXp;
 	}
 
-	/**
-	 * Sets the lifetime total XP of the player. This does not recalculate their level or progress. Used for player
-	 * score when they die. (TODO: add this when MCPE supports it)
-	 */
 	public function setLifetimeTotalXp(int $amount) : void{
 		if($amount < 0 || $amount > Limits::INT32_MAX){
 			throw new \InvalidArgumentException("XP must be greater than 0 and less than " . Limits::INT32_MAX);
@@ -229,9 +178,6 @@ class ExperienceManager{
 		$this->totalXp = $amount;
 	}
 
-	/**
-	 * Returns whether the human can pickup XP orbs (checks cooldown time)
-	 */
 	public function canPickupXp() : bool{
 		return $this->xpCooldown === 0;
 	}
@@ -240,7 +186,6 @@ class ExperienceManager{
 		$mainHandIndex = -1;
 		$offHandIndex = -2;
 
-		 
 		$equipment = [];
 
 		if(($item = $this->entity->getInventory()->getItemInHand()) instanceof Durable && $item->hasEnchantment(VanillaEnchantments::MENDING())){
@@ -272,13 +217,10 @@ class ExperienceManager{
 			}
 		}
 
-		$this->addXp($xpValue);  
+		$this->addXp($xpValue);
 		$this->resetXpCooldown();
 	}
 
-	/**
-	 * Sets the duration in ticks until the human can pick up another XP orb.
-	 */
 	public function resetXpCooldown(int $value = 2) : void{
 		$this->xpCooldown = $value;
 	}

@@ -38,21 +38,15 @@ use pocketmine\world\World;
 use function abs;
 
 class Nether extends Generator{
-
 	private int $waterHeight = 32;
 	private int $emptyHeight = 64;
 	private int $emptyAmplitude = 1;
 	private float $density = 0.5;
 
-	/** @var Populator[] */
 	private array $populators = [];
-	/** @var Populator[] */
 	private array $generationPopulators = [];
 	private Simplex $noiseBase;
 
-	/**
-	 * @throws InvalidGeneratorOptionsException
-	 */
 	public function __construct(int $seed, string $preset){
 		parent::__construct($seed, $preset);
 
@@ -71,7 +65,6 @@ class Nether extends Generator{
 
 		$noise = $this->noiseBase->getFastNoise3D(Chunk::EDGE_LENGTH, 128, Chunk::EDGE_LENGTH, 4, 8, 4, $chunkX * Chunk::EDGE_LENGTH, 0, $chunkZ * Chunk::EDGE_LENGTH);
 
-		 
 		$chunk = $world->getChunk($chunkX, $chunkZ) ?? throw new \InvalidArgumentException("Chunk $chunkX $chunkZ does not yet exist");
 
 		$bedrock = VanillaBlocks::BEDROCK()->getStateId();

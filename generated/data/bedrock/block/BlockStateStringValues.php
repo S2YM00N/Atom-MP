@@ -23,12 +23,8 @@ declare(strict_types=1);
 
 namespace pocketmine\data\bedrock\block;
 
-/**
- * This class is generated automatically from the block palette for the current version. Do not edit it manually.
- */
 final class BlockStateStringValues{
 	private function __construct(){
-		//NOOP
 	}
 
 	public const ATTACHMENT_HANGING = "hanging";
@@ -205,5 +201,4 @@ final class BlockStateStringValues{
 	public const WALL_CONNECTION_TYPE_WEST_NONE = "none";
 	public const WALL_CONNECTION_TYPE_WEST_SHORT = "short";
 	public const WALL_CONNECTION_TYPE_WEST_TALL = "tall";
-
 }

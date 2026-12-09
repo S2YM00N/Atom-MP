@@ -31,13 +31,6 @@ use pocketmine\world\light\LightUpdate;
 use function count;
 use function min;
 
-/**
- * Blocks are stored as state IDs in chunks at runtime (it would waste far too much memory to represent every block as
- * an object). This class maps block state IDs to their corresponding block objects when reading blocks from chunks at
- * runtime.
- *
- * @internal Plugin devs shouldn't need to interact with this class at all, unless registering a new block type.
- */
 class RuntimeBlockStateRegistry{
 	use SingletonTrait;
 
@@ -46,45 +39,15 @@ class RuntimeBlockStateRegistry{
 	public const COLLISION_NONE = 2;
 	public const COLLISION_MAY_OVERFLOW = 3;
 
-	/**
-	 * @var Block[]
-	 * @phpstan-var array<int, Block>
-	 */
 	private array $fullList = [];
 
-	/**
-	 * Index of default states for every block type
-	 * @var Block[]
-	 * @phpstan-var array<int, Block>
-	 */
 	private array $typeIndex = [];
 
-	/**
-	 * @var int[]
-	 * @phpstan-var array<int, int>
-	 */
 	public array $light = [];
-	/**
-	 * @var int[]
-	 * @phpstan-var array<int, int>
-	 */
 	public array $lightFilter = [];
-	/**
-	 * @var true[]
-	 * @phpstan-var array<int, true>
-	 */
 	public array $blocksDirectSkyLight = [];
-	/**
-	 * @var float[]
-	 * @phpstan-var array<int, float>
-	 */
 	public array $blastResistance = [];
 
-	/**
-	 * Map of state ID -> useful AABB info to avoid unnecessary block allocations
-	 * @var int[]
-	 * @phpstan-var array<int, int>
-	 */
 	public array $collisionInfo = [];
 
 	public function __construct(){
@@ -93,12 +56,6 @@ class RuntimeBlockStateRegistry{
 		}
 	}
 
-	/**
-	 * Maps a block type's state permutations to its corresponding state IDs. This is necessary for the block to be
-	 * recognized when fetching it by its state ID from chunks at runtime.
-	 *
-	 * @throws \InvalidArgumentException if the desired block type ID is already registered
-	 */
 	public function register(Block $block) : void{
 		$typeId = $block->getTypeId();
 
@@ -113,40 +70,19 @@ class RuntimeBlockStateRegistry{
 		}
 	}
 
-	/**
-	 * Checks if the given class method overrides a method in Block.
-	 * Used to determine if a block might need to disable fast path optimizations.
-	 *
-	 * @phpstan-param anyClosure $closure
-	 */
 	private static function overridesBlockMethod(\Closure $closure) : bool{
 		$declarer = (new \ReflectionFunction($closure))->getClosureScopeClass();
 		return $declarer !== null && $declarer->getName() !== Block::class;
 	}
 
-	/**
-	 * A big ugly hack to set up fast paths for handling collisions on blocks with common shapes.
-	 * The information returned here is stored in RuntimeBlockStateRegistry->collisionInfo, and is used during entity
-	 * collision box calculations to avoid complex logic and unnecessary block object allocations.
-	 * This hack allows significant performance improvements.
-	 *
-	 * TODO: We'll want to redesign block collision box handling and block shapes in the future, but that's a job for a
-	 * major version. For now, this hack nets major performance wins.
-	 */
 	private static function calculateCollisionInfo(Block $block) : int{
 		if(
 			self::overridesBlockMethod($block->getModelPositionOffset(...)) ||
 			self::overridesBlockMethod($block->readStateFromWorld(...))
 		){
-			 
-			 
-			 
-			 
 			return self::COLLISION_MAY_OVERFLOW;
 		}
 
-		 
-		 
 		$boxes = $block->getCollisionBoxes();
 		if(count($boxes) === 0){
 			return self::COLLISION_NONE;
@@ -198,7 +134,7 @@ class RuntimeBlockStateRegistry{
 		if($stateId < 0){
 			throw new \InvalidArgumentException("Block state ID cannot be negative");
 		}
-		if(isset($this->fullList[$stateId])) {  
+		if(isset($this->fullList[$stateId])) {
 			$block = clone $this->fullList[$stateId];
 		}else{
 			$typeId = $stateId >> Block::INTERNAL_STATE_DATA_BITS;
@@ -213,10 +149,6 @@ class RuntimeBlockStateRegistry{
 		return isset($this->fullList[$stateId]);
 	}
 
-	/**
-	 * @return Block[]
-	 * @phpstan-return array<int, Block>
-	 */
 	public function getAllKnownStates() : array{
 		return $this->fullList;
 	}

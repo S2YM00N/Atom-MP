@@ -43,9 +43,5 @@ class PermissionAttachmentInfo{
 		return $this->value;
 	}
 
-	/**
-	 * Returns the info of the permission group that caused this permission to be set, if any.
-	 * If null, the permission was set explicitly, either by a permission attachment or base permission.
-	 */
 	public function getGroupPermissionInfo() : ?PermissionAttachmentInfo{ return $this->groupPermission; }
 }

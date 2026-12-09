@@ -28,7 +28,6 @@ use function is_bool;
 use function strtolower;
 
 class PermissionParser{
-
 	public const DEFAULT_OP = "op";
 	public const DEFAULT_NOT_OP = "notop";
 	public const DEFAULT_TRUE = "true";
@@ -57,9 +56,6 @@ class PermissionParser{
 	private const KEY_CHILDREN = "children";
 	private const KEY_DESCRIPTION = "description";
 
-	/**
-	 * @throws PermissionParserException
-	 */
 	public static function defaultFromString(bool|string $value) : string{
 		if(is_bool($value)){
 			return $value ? self::DEFAULT_TRUE : self::DEFAULT_FALSE;
@@ -72,14 +68,6 @@ class PermissionParser{
 		throw new PermissionParserException("Unknown permission default name \"$value\"");
 	}
 
-	/**
-	 * @param mixed[][] $data
-	 * @phpstan-param array<string, array<string, mixed>> $data
-	 *
-	 * @return Permission[][]
-	 * @phpstan-return array<string, list<Permission>>
-	 * @throws PermissionParserException
-	 */
 	public static function loadPermissions(array $data, string $default = self::DEFAULT_FALSE) : array{
 		$result = [];
 		foreach(Utils::stringifyKeys($data) as $name => $entry){

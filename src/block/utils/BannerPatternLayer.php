@@ -25,10 +25,6 @@ namespace pocketmine\block\utils;
 
 use pocketmine\block\BaseBanner;
 
-/**
- * Contains information about a pattern layer on a banner.
- * @see BaseBanner
- */
 class BannerPatternLayer{
 	public function __construct(
 		private BannerPatternType $type,

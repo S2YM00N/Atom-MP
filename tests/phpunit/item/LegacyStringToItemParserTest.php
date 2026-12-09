@@ -27,11 +27,6 @@ use PHPUnit\Framework\TestCase;
 use pocketmine\block\VanillaBlocks;
 
 class LegacyStringToItemParserTest extends TestCase{
-
-	/**
-	 * @return mixed[][]
-	 * @phpstan-return list<array{string,Item}>
-	 */
 	public static function itemFromStringProvider() : array{
 		return [
 			["dye:4", VanillaItems::LAPIS_LAZULI()],
@@ -43,9 +38,6 @@ class LegacyStringToItemParserTest extends TestCase{
 		];
 	}
 
-	/**
-	 * @dataProvider itemFromStringProvider
-	 */
 	public function testFromStringSingle(string $string, Item $expected) : void{
 		$item = LegacyStringToItemParser::getInstance()->parse($string);
 

@@ -26,7 +26,6 @@ namespace pocketmine\event\player;
 use pocketmine\player\Player;
 
 class PlayerDisplayNameChangeEvent extends PlayerEvent{
-
 	public function __construct(
 		Player $player,
 		private string $oldName,

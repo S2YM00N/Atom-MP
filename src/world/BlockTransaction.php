@@ -28,16 +28,8 @@ use pocketmine\math\Vector3;
 use pocketmine\utils\Utils;
 
 class BlockTransaction{
-	/**
-	 * @var Block[][][]
-	 * @phpstan-var array<int, array<int, array<int, Block>>>
-	 */
 	private array $blocks = [];
 
-	/**
-	 * @var \Closure[]
-	 * @phpstan-var (\Closure(ChunkManager $world, int $x, int $y, int $z) : bool)[]
-	 */
 	private array $validators = [];
 
 	public function __construct(private ChunkManager $world){
@@ -46,46 +38,23 @@ class BlockTransaction{
 		});
 	}
 
-	/**
-	 * Adds a block to the transaction at the given position.
-	 *
-	 * @return $this
-	 */
 	public function addBlock(Vector3 $pos, Block $state) : self{
 		return $this->addBlockAt($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ(), $state);
 	}
 
-	/**
-	 * Adds a block to the batch at the given coordinates.
-	 *
-	 * @return $this
-	 */
 	public function addBlockAt(int $x, int $y, int $z, Block $state) : self{
 		$this->blocks[$x][$y][$z] = $state;
 		return $this;
 	}
 
-	/**
-	 * Reads a block from the given world, masked by the blocks in this transaction. This can be useful if you want to
-	 * add blocks to the transaction that depend on previous blocks should they exist.
-	 */
 	public function fetchBlock(Vector3 $pos) : Block{
 		return $this->fetchBlockAt($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ());
 	}
 
-	/**
-	 * @see BlockTransaction::fetchBlock()
-	 */
 	public function fetchBlockAt(int $x, int $y, int $z) : Block{
 		return $this->blocks[$x][$y][$z] ?? $this->world->getBlockAt($x, $y, $z);
 	}
 
-	/**
-	 * Validates and attempts to apply the transaction to the given world. If any part of the transaction fails to
-	 * validate, no changes will be made to the world.
-	 *
-	 * @return bool if the application was successful
-	 */
 	public function apply() : bool{
 		foreach($this->getBlocks() as [$x, $y, $z, $_]){
 			foreach($this->validators as $validator){
@@ -105,10 +74,6 @@ class BlockTransaction{
 		return $changedBlocks !== 0;
 	}
 
-	/**
-	 * @return \Generator|mixed[] [int $x, int $y, int $z, Block $block]
-	 * @phpstan-return \Generator<int, array{int, int, int, Block}, void, void>
-	 */
 	public function getBlocks() : \Generator{
 		foreach($this->blocks as $x => $yLine){
 			foreach($yLine as $y => $zLine){
@@ -119,24 +84,11 @@ class BlockTransaction{
 		}
 	}
 
-	/**
-	 * Add a validation predicate which will be used to validate every block.
-	 * The callable signature should be the same as the below dummy function.
-	 * @see BlockTransaction::dummyValidator()
-	 *
-	 * @phpstan-param \Closure(ChunkManager $world, int $x, int $y, int $z) : bool $validator
-	 */
 	public function addValidator(\Closure $validator) : void{
 		Utils::validateCallableSignature([$this, 'dummyValidator'], $validator);
 		$this->validators[] = $validator;
 	}
 
-	/**
-	 * Dummy function demonstrating the required closure signature for validators.
-	 * @see BlockTransaction::addValidator()
-	 *
-	 * @dummy
-	 */
 	public function dummyValidator(ChunkManager $world, int $x, int $y, int $z) : bool{
 		return true;
 	}

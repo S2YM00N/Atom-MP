@@ -25,14 +25,7 @@ namespace pocketmine\world\generator\executor;
 
 use pocketmine\world\generator\Generator;
 
-/**
- * Manages thread-local caches for generators and the things needed to support them
- */
 final class ThreadLocalGeneratorContext{
-	/**
-	 * @var self[]
-	 * @phpstan-var array<int, self>
-	 */
 	private static array $contexts = [];
 
 	public static function register(self $context, int $worldId) : void{

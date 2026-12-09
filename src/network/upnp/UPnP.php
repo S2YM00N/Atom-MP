@@ -19,40 +19,8 @@
  *
  */
 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
-
 declare(strict_types=1);
 
-/**
- * UPnP port forwarding support.
- */
 namespace pocketmine\network\upnp;
 
 use pocketmine\utils\Internet;
@@ -85,9 +53,6 @@ use const SOCKET_ETIMEDOUT;
 use const SOL_SOCKET;
 use const SOL_UDP;
 
-/**
- * @deprecated Deprecated along with {@link UPnPNetworkInterface} as of Minecraft Bedrock 1.26.50.
- */
 class UPnP{
 	private const MAX_DISCOVERY_ATTEMPTS = 3;
 
@@ -104,9 +69,6 @@ class UPnP{
 		throw new \RuntimeException("PCRE error: $message");
 	}
 
-	/**
-	 * @throws UPnPException
-	 */
 	public static function getServiceUrl() : string{
 		$socket = Utils::assumeNotFalse(@socket_create(AF_INET, SOCK_DGRAM, SOL_UDP), fn() => "Socket error: " . trim(socket_strerror(socket_last_error())));
 		Utils::assumeNotFalse(@socket_set_option($socket, SOL_SOCKET, SO_RCVTIMEO, ["sec" => 3, "usec" => 0]), "Socket error: " . trim(socket_strerror(socket_last_error($socket))));
@@ -134,10 +96,9 @@ class UPnP{
 				}
 				$pregResult = preg_match('/location\s*:\s*(.+)\n/i', $buffer, $matches);
 				if($pregResult === false){
-					 
 					throw self::makePcreError();
 				}
-				if($pregResult !== 0){  
+				if($pregResult !== 0){
 					$location = trim($matches[1]);
 					break 2;
 				}
@@ -192,9 +153,6 @@ class UPnP{
 		return $serviceURL;
 	}
 
-	/**
-	 * @throws UPnPException
-	 */
 	public static function portForward(string $serviceURL, string $internalIP, int $internalPort, int $externalPort) : void{
 		$body =
 			'<u:AddPortMapping xmlns:u="urn:schemas-upnp-org:service:WANIPConnection:1">' .

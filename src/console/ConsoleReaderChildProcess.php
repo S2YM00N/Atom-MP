@@ -45,12 +45,8 @@ require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
 @cli_set_process_title('PocketMine-MP Console Reader');
 
-/** @phpstan-var ThreadSafeArray<int, string> $channel */
 $channel = new ThreadSafeArray();
 $thread = new class($channel) extends NativeThread{
-	/**
-	 * @phpstan-param ThreadSafeArray<int, string> $channel
-	 */
 	public function __construct(
 		private ThreadSafeArray $channel,
 	){}
@@ -60,7 +56,7 @@ $thread = new class($channel) extends NativeThread{
 
 		$channel = $this->channel;
 		$reader = new ConsoleReader();
-		while(true){  
+		while(true){
 			$line = $reader->readLine();
 			if($line !== null){
 				$channel->synchronized(function() use ($channel, $line) : void{
@@ -82,14 +78,8 @@ while(true){
 	});
 	$message = $line !== null ? ConsoleReaderChildProcessUtils::createMessage($line, $commandTokenSeed) : "";
 	if(@fwrite(STDOUT, $message . "\n") === false){
-		 
-		 
-		 
 		break;
 	}
 }
 
- 
- 
- 
 Process::kill(Process::pid());

@@ -34,8 +34,6 @@ use pocketmine\world\BlockTransaction;
 final class OminousFloorBanner extends BaseOminousBanner implements SignLikeRotation{
 	use SignLikeRotationTrait;
 
-	 
-
 	protected function getSupportingFace() : int{
 		return Facing::DOWN;
 	}

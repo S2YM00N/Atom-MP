@@ -23,16 +23,6 @@ declare(strict_types=1);
 
 namespace pocketmine\utils;
 
-/**
- * This doc-block is generated automatically, do not modify it manually.
- * This must be regenerated whenever registry members are added, removed or changed.
- * @see RegistryTrait::_generateMethodAnnotations()
- *
- * @method static self ONE()
- * @method static self TWO()
- * @method static self THREE()
- */
-
 class TestEnum{
 	use EnumTrait;
 

@@ -28,7 +28,6 @@ use pocketmine\utils\SingletonTrait;
 
 final class SuspiciousStewTypeIdMap{
 	use SingletonTrait;
-	/** @phpstan-use IntSaveIdMapTrait<SuspiciousStewType> */
 	use IntSaveIdMapTrait;
 
 	private function __construct(){
@@ -46,6 +45,5 @@ final class SuspiciousStewTypeIdMap{
 				SuspiciousStewType::WITHER_ROSE => SuspiciousStewTypeIds::WITHER_ROSE,
 			}, $case);
 		}
-
 	}
 }

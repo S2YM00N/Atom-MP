@@ -46,7 +46,6 @@ class Wood extends Opaque implements PillarRotation, WoodMaterial{
 
 	public function isStripped() : bool{ return $this->stripped; }
 
-	/** @return $this */
 	public function setStripped(bool $stripped) : self{
 		$this->stripped = $stripped;
 		return $this;

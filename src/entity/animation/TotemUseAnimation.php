@@ -28,8 +28,6 @@ use pocketmine\network\mcpe\protocol\ActorEventPacket;
 use pocketmine\network\mcpe\protocol\types\ActorEvent;
 
 final class TotemUseAnimation implements Animation{
-
-	 
 	public function __construct(private Human $human){}
 
 	public function encode() : array{

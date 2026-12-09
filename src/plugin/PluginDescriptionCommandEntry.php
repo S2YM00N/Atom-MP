@@ -24,11 +24,6 @@ declare(strict_types=1);
 namespace pocketmine\plugin;
 
 final class PluginDescriptionCommandEntry{
-
-	/**
-	 * @param string[] $aliases
-	 * @phpstan-param list<string> $aliases
-	 */
 	public function __construct(
 		private ?string $description,
 		private ?string $usageMessage,
@@ -41,10 +36,6 @@ final class PluginDescriptionCommandEntry{
 
 	public function getUsageMessage() : ?string{ return $this->usageMessage; }
 
-	/**
-	 * @return string[]
-	 * @phpstan-return list<string>
-	 */
 	public function getAliases() : array{ return $this->aliases; }
 
 	public function getPermission() : string{ return $this->permission; }

@@ -23,11 +23,7 @@ declare(strict_types=1);
 
 namespace pocketmine\plugin;
 
-/**
- * @internal
- */
 final class PluginLoadTriageEntry{
-
 	public function __construct(
 		private string $file,
 		private PluginLoader $loader,

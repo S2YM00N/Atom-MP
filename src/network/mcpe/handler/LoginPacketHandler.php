@@ -58,14 +58,7 @@ use function ord;
 use function substr;
 use const JSON_THROW_ON_ERROR;
 
-/**
- * Handles the initial login phase of the session. This handler is used as the initial state.
- */
 class LoginPacketHandler extends PacketHandler{
-	/**
-	 * @phpstan-param \Closure(PlayerInfo) : void $playerInfoConsumer
-	 * @phpstan-param \Closure(bool $isAuthenticated, bool $authRequired, Translatable|string|null $error, ?string $clientPubKey) : void $authCallback
-	 */
 	public function __construct(
 		private Server $server,
 		private NetworkSession $session,
@@ -75,8 +68,8 @@ class LoginPacketHandler extends PacketHandler{
 
 	private static function calculateUuidFromXuid(string $xuid) : UuidInterface{
 		$hash = md5("pocket-auth-1-xuid:" . $xuid, binary: true);
-		$hash[6] = chr((ord($hash[6]) & 0x0f) | 0x30);  
-		$hash[8] = chr((ord($hash[8]) & 0x3f) | 0x80);  
+		$hash[6] = chr((ord($hash[6]) & 0x0f) | 0x30);
+		$hash[8] = chr((ord($hash[8]) & 0x3f) | 0x80);
 
 		return Uuid::fromBytes($hash);
 	}
@@ -100,11 +93,9 @@ class LoginPacketHandler extends PacketHandler{
 
 			$authRequired = $this->processLoginCommon($packet, $username, $legacyUuid, $xuid, $clientData);
 			if($authRequired === null){
-				 
 				return true;
 			}
 			$this->processOpenIdLogin($authInfo->Token, $header->kid, $packet->clientDataJwt, $authRequired);
-
 		}elseif($authInfo->AuthenticationType === AuthenticationType::SELF_SIGNED->value){
 			try{
 				[, $claimsArray, ] = JwtUtils::parse($authInfo->Token);
@@ -125,13 +116,12 @@ class LoginPacketHandler extends PacketHandler{
 				throw new PacketHandlingException("Invalid self-signed key");
 			}
 
-			if($username === ""){  
+			if($username === ""){
 				$username = $clientData->ThirdPartyName;
 			}
 
 			$authRequired = $this->processLoginCommon($packet, $username, $legacyUuid, $xuid, $clientData);
 			if($authRequired === null){
-				 
 				return true;
 			}
 			$this->processSelfSignedLogin($authInfo->Token, $selfSignedKey, $packet->clientDataJwt, $authRequired);
@@ -214,9 +204,6 @@ class LoginPacketHandler extends PacketHandler{
 		return $ev->isAuthRequired();
 	}
 
-	/**
-	 * @throws PacketHandlingException
-	 */
 	protected function parseAuthInfo(string $authInfo) : AuthenticationInfo{
 		try{
 			$authInfoJson = json_decode($authInfo, associative: false, flags: JSON_THROW_ON_ERROR);
@@ -236,10 +223,6 @@ class LoginPacketHandler extends PacketHandler{
 		return $clientData;
 	}
 
-	/**
-	 * @param array<string, mixed> $headerArray
-	 * @throws PacketHandlingException
-	 */
 	protected function mapXboxTokenHeader(array $headerArray) : XboxAuthJwtHeader{
 		$mapper = $this->defaultJsonMapper("OpenID JWT header");
 		try{
@@ -250,10 +233,6 @@ class LoginPacketHandler extends PacketHandler{
 		return $header;
 	}
 
-	/**
-	 * @param array<string, mixed> $bodyArray
-	 * @throws PacketHandlingException
-	 */
 	protected function mapXboxTokenBody(array $bodyArray) : XboxAuthJwtBody{
 		$mapper = $this->defaultJsonMapper("OpenID JWT body");
 		try{
@@ -264,10 +243,6 @@ class LoginPacketHandler extends PacketHandler{
 		return $header;
 	}
 
-	/**
-	 * @param array<string, mixed> $bodyArray
-	 * @throws PacketHandlingException
-	 */
 	protected function mapSelfSignedTokenBody(array $bodyArray) : SelfSignedJwtBody{
 		$mapper = $this->defaultJsonMapper("OpenID JWT body");
 		try{
@@ -278,9 +253,6 @@ class LoginPacketHandler extends PacketHandler{
 		return $header;
 	}
 
-	/**
-	 * @throws PacketHandlingException
-	 */
 	protected function parseClientData(string $clientDataJwt) : ClientData{
 		try{
 			[, $clientDataClaims, ] = JwtUtils::parse($clientDataJwt);
@@ -297,14 +269,8 @@ class LoginPacketHandler extends PacketHandler{
 		return $clientData;
 	}
 
-	/**
-	 * TODO: This is separated for the purposes of allowing plugins (like Specter) to hack it and bypass authentication.
-	 * In the future this won't be necessary.
-	 *
-	 * @throws \InvalidArgumentException
-	 */
 	protected function processOpenIdLogin(string $token, string $keyId, string $clientData, bool $authRequired) : void{
-		$this->session->setHandler(null);  
+		$this->session->setHandler(null);
 
 		$authKeyProvider = $this->server->getAuthKeyProvider();
 
@@ -318,7 +284,7 @@ class LoginPacketHandler extends PacketHandler{
 	}
 
 	protected function processSelfSignedLogin(string $token, string $clientPublicKey, string $clientData, bool $authRequired) : void{
-		$this->session->setHandler(null);  
+		$this->session->setHandler(null);
 
 		$this->server->getAsyncPool()->submitTask(new ProcessSelfSignedLoginTask($token, $clientPublicKey, $clientData, $authRequired, onCompletion: $this->authCallback));
 	}
@@ -332,9 +298,6 @@ class LoginPacketHandler extends PacketHandler{
 		return $mapper;
 	}
 
-	/**
-	 * @phpstan-return \Closure(object, string, mixed) : void
-	 */
 	private function warnUndefinedJsonPropertyHandler(string $context) : \Closure{
 		return function(object $object, string $name, mixed $value) use ($context) : void{
 			static $count = 0;

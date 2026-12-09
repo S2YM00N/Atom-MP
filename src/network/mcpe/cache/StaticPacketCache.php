@@ -50,16 +50,10 @@ use function json_decode;
 class StaticPacketCache{
 	use SingletonTrait;
 
-	/**
-	 * @phpstan-return CacheableNbt<CompoundTag>
-	 */
 	private static function loadCompoundFromFile(string $filePath) : CacheableNbt{
 		return new CacheableNbt((new NetworkNbtSerializer())->read(Filesystem::fileGetContents($filePath))->mustGetCompoundTag());
 	}
 
-	/**
-	 * @return list<BiomeDefinitionEntry>
-	 */
 	private static function loadBiomeDefinitionModel(string $filePath) : array{
 		$biomeEntries = json_decode(Filesystem::fileGetContents($filePath), associative: true);
 		if(!is_array($biomeEntries)){
@@ -139,7 +133,6 @@ class StaticPacketCache{
 		return VoxelShapesPacket::create($shapes, $data->nameMap, 0);
 	}
 
-	/** @phpstan-return list<BlockPaletteEntry> */
 	private static function loadDataDrivenBlockPalette(string $filePath) : array{
 		$nbt = self::loadCompoundFromFile($filePath)->getRoot();
 		if(!$nbt instanceof CompoundTag){
@@ -174,7 +167,6 @@ class StaticPacketCache{
 		);
 	}
 
-	/** @phpstan-param list<BlockPaletteEntry> $blockPaletteEntries */
 	public function __construct(
 		private BiomeDefinitionListPacket $biomeDefs,
 		private AvailableActorIdentifiersPacket $availableActorIdentifiers,
@@ -200,10 +192,6 @@ class StaticPacketCache{
 		return $this->voxelShapes;
 	}
 
-	/**
-	 * @return BlockPaletteEntry[]
-	 * @phpstan-return list<BlockPaletteEntry>
-	 */
 	public function getBlockPaletteEntries() : array{
 		return $this->blockPaletteEntries;
 	}

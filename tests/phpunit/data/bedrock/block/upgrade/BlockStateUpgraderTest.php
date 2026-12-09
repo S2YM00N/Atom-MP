@@ -31,7 +31,6 @@ use pocketmine\nbt\tag\StringTag;
 use const PHP_INT_MAX;
 
 class BlockStateUpgraderTest extends TestCase{
-
 	private const TEST_BLOCK = "pocketmine:test_block";
 	private const TEST_BLOCK_2 = "pocketmine:test_block_2";
 	private const TEST_PROPERTY = "test_property";
@@ -58,9 +57,6 @@ class BlockStateUpgraderTest extends TestCase{
 		return $schema;
 	}
 
-	/**
-	 * @phpstan-param \Closure() : BlockStateData $getStateData
-	 */
 	private function upgrade(BlockStateData $stateData, \Closure $getStateData) : BlockStateData{
 		$result = $this->upgrader->upgrade($stateData);
 		self::assertTrue($stateData->equals($getStateData()), "Upgrading states must not alter the original input");
@@ -109,7 +105,6 @@ class BlockStateUpgraderTest extends TestCase{
 		$stateData = $getStateData();
 		$upgradedStateData = $this->upgrade($stateData, $getStateData);
 
-		//the object may not be the same due to
 		self::assertTrue($stateData->equals($upgradedStateData), "Adding a property that already exists with a different value should not alter the state");
 	}
 
@@ -117,18 +112,11 @@ class BlockStateUpgraderTest extends TestCase{
 		$schema->removedProperties[self::TEST_BLOCK][] = self::TEST_PROPERTY;
 	}
 
-	/**
-	 * @phpstan-return \Generator<int, array{\Closure() : BlockStateData}, void, void>
-	 */
 	public static function removePropertyProvider() : \Generator{
 		yield [fn() => self::getEmptyPreimage()];
 		yield [fn() => self::getPreimageOneProperty(self::TEST_PROPERTY, self::TEST_PROPERTY_VALUE_1)];
 	}
 
-	/**
-	 * @dataProvider removePropertyProvider
-	 * @phpstan-param \Closure() : BlockStateData $getStateData
-	 */
 	public function testRemoveProperty(\Closure $getStateData) : void{
 		$this->prepareRemovePropertySchema($this->getNewSchema());
 
@@ -141,19 +129,12 @@ class BlockStateUpgraderTest extends TestCase{
 		$schema->renamedProperties[self::TEST_BLOCK][self::TEST_PROPERTY] = self::TEST_PROPERTY_2;
 	}
 
-	/**
-	 * @phpstan-return \Generator<int, array{\Closure() : BlockStateData, ?int}, void, void>
-	 */
 	public static function renamePropertyProvider() : \Generator{
 		yield [fn() => self::getEmptyPreimage(), null];
 		yield [fn() => self::getPreimageOneProperty(self::TEST_PROPERTY, self::TEST_PROPERTY_VALUE_1), self::TEST_PROPERTY_VALUE_1];
 		yield [fn() => self::getPreimageOneProperty(self::TEST_PROPERTY_2, self::TEST_PROPERTY_VALUE_1), self::TEST_PROPERTY_VALUE_1];
 	}
 
-	/**
-	 * @dataProvider renamePropertyProvider
-	 * @phpstan-param \Closure() : BlockStateData $getStateData
-	 */
 	public function testRenameProperty(\Closure $getStateData, ?int $valueAfter) : void{
 		$this->prepareRenamePropertySchema($this->getNewSchema());
 
@@ -169,27 +150,16 @@ class BlockStateUpgraderTest extends TestCase{
 		);
 	}
 
-	/**
-	 * @phpstan-return \Generator<int, array{\Closure() : BlockStateData, ?int}, void, void>
-	 */
 	public static function remapPropertyValueProvider() : \Generator{
-		//no property to remap
 		yield [fn() => self::getEmptyPreimage(), null];
 
-		//value that will be remapped
 		yield [fn() => self::getPreimageOneProperty(self::TEST_PROPERTY, self::TEST_PROPERTY_VALUE_1), self::TEST_PROPERTY_VALUE_2];
 
-		//value that is already at the target value
 		yield [fn() => self::getPreimageOneProperty(self::TEST_PROPERTY, self::TEST_PROPERTY_VALUE_2), self::TEST_PROPERTY_VALUE_2];
 
-		//value that is not remapped and is different from target value (to detect unconditional overwrite bugs)
 		yield [fn() => self::getPreimageOneProperty(self::TEST_PROPERTY, self::TEST_PROPERTY_VALUE_3), self::TEST_PROPERTY_VALUE_3];
 	}
 
-	/**
-	 * @dataProvider remapPropertyValueProvider
-	 * @phpstan-param \Closure() : BlockStateData $getStateData
-	 */
 	public function testRemapPropertyValue(\Closure $getStateData, ?int $valueAfter) : void{
 		$this->prepareRemapPropertyValueSchema($this->getNewSchema());
 
@@ -198,10 +168,6 @@ class BlockStateUpgraderTest extends TestCase{
 		self::assertSame($upgradedStateData->getState(self::TEST_PROPERTY)?->getValue(), $valueAfter);
 	}
 
-	/**
-	 * @dataProvider remapPropertyValueProvider
-	 * @phpstan-param \Closure() : BlockStateData $getStateData
-	 */
 	public function testRemapAndRenameProperty(\Closure $getStateData, ?int $valueAfter) : void{
 		$schema = $this->getNewSchema();
 		$this->prepareRenamePropertySchema($schema);
@@ -229,19 +195,13 @@ class BlockStateUpgraderTest extends TestCase{
 		self::assertEmpty($upgradedStateData->getStates());
 	}
 
-	/**
-	 * @phpstan-return \Generator<int, array{int, int, bool, int}, void, void>
-	 */
 	public static function upgraderVersionCompatibilityProvider() : \Generator{
-		yield [0x1_00_00_00, 0x1_00_00_00, true, 2]; //Same version, multiple schemas targeting version - must be altered, we don't know which schemas are applicable
-		yield [0x1_00_00_00, 0x1_00_00_00, false, 1]; //Same version, one schema targeting version - do not change
-		yield [0x1_00_01_00, 0x1_00_00_00, true, 1]; //Schema newer than block: must be altered
-		yield [0x1_00_00_00, 0x1_00_01_00, false, 1]; //Block newer than schema: block must NOT be altered
+		yield [0x1_00_00_00, 0x1_00_00_00, true, 2];
+		yield [0x1_00_00_00, 0x1_00_00_00, false, 1];
+		yield [0x1_00_01_00, 0x1_00_00_00, true, 1];
+		yield [0x1_00_00_00, 0x1_00_01_00, false, 1];
 	}
 
-	/**
-	 * @dataProvider upgraderVersionCompatibilityProvider
-	 */
 	public function testUpgraderVersionCompatibility(int $schemaVersion, int $stateVersion, bool $shouldChange, int $schemaCount) : void{
 		for($i = 0; $i < $schemaCount; $i++){
 			$schema = $this->getNewSchemaVersion($schemaVersion, $i);

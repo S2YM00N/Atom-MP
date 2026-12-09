@@ -23,18 +23,6 @@ declare(strict_types=1);
 
 namespace pocketmine\data\bedrock\block;
 
-/**
- * Implementors of this interface decide how blockstate IDs will be represented as NBT.
- *
- * @phpstan-type BlockStateId int
- */
 interface BlockStateSerializer{
-
-	/**
-	 * Serializes an implementation-defined blockstate ID to NBT for storage.
-	 *
-	 * @phpstan-param BlockStateId $stateId
-	 * @throws BlockStateSerializeException
-	 */
 	public function serialize(int $stateId) : BlockStateData;
 }

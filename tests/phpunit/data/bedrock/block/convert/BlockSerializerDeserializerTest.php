@@ -65,16 +65,9 @@ final class BlockSerializerDeserializerTest extends TestCase{
 				BlockTypeIds::OMINOUS_WALL_BANNER => true,
 				default => false
 			}){
-				//these pretend to be something else in the blockstate, and the variant switching is done via block entity data
 				continue;
 			}
 
-			//The following are workarounds for differences in blockstate representation in Bedrock vs PM
-			//In some cases, some properties are not stored in the blockstate (but rather in the block entity NBT), but
-			//they do form part of the internal blockstate hash in PM. In other cases, PM allows representing states
-			//that don't exist in Bedrock, such as the cave vines head without berries, which is a state that visually
-			//exists in Bedrock, but doesn't have its own ID.
-			//This leads to inconsistencies when serializing and deserializing blockstates which we need to correct for.
 			if(
 				($block instanceof BaseBanner && $newBlock instanceof BaseBanner) ||
 				($block instanceof Bed && $newBlock instanceof Bed)

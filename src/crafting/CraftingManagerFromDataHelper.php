@@ -50,11 +50,8 @@ use function is_object;
 use function json_decode;
 
 final class CraftingManagerFromDataHelper{
-
 	private static function deserializeIngredient(RecipeIngredientData $data) : ?RecipeIngredient{
 		if(isset($data->count) && $data->count !== 1){
-			 
-			 
 			throw new SavedDataLoadingException("Recipe inputs should have a count of exactly 1");
 		}
 		if(isset($data->tag)){
@@ -63,9 +60,6 @@ final class CraftingManagerFromDataHelper{
 
 		$meta = $data->meta ?? null;
 		if($meta === RecipeIngredientData::WILDCARD_META_VALUE){
-			 
-			 
-			 
 			return new MetaWildcardRecipeIngredient($data->name);
 		}
 
@@ -79,14 +73,12 @@ final class CraftingManagerFromDataHelper{
 			[]
 		);
 		if($itemStack === null){
-			 
 			return null;
 		}
 		return new ExactRecipeIngredient($itemStack);
 	}
 
 	public static function deserializeItemStack(ItemStackData $data) : ?Item{
-		 
 		return self::deserializeItemStackFromFields(
 			$data->name,
 			$data->meta ?? null,
@@ -98,10 +90,6 @@ final class CraftingManagerFromDataHelper{
 		);
 	}
 
-	/**
-	 * @param string[] $canPlaceOn
-	 * @param string[] $canDestroy
-	 */
 	private static function deserializeItemStackFromFields(string $name, ?int $meta, ?int $count, ?string $blockStatesRaw, ?string $nbtRaw, array $canPlaceOn, array $canDestroy) : ?Item{
 		$meta ??= 0;
 		$count ??= 1;
@@ -143,18 +131,10 @@ final class CraftingManagerFromDataHelper{
 		try{
 			return GlobalItemDataHandlers::getDeserializer()->deserializeStack($itemStackData);
 		}catch(ItemTypeDeserializeException){
-			 
 			return null;
 		}
 	}
 
-	/**
-	 * @return mixed[]
-	 *
-	 * @phpstan-template TData of object
-	 * @phpstan-param class-string<TData> $modelCLass
-	 * @phpstan-return list<TData>
-	 */
 	public static function loadJsonArrayOfObjectsFile(string $filePath, string $modelCLass) : array{
 		$recipes = json_decode(Filesystem::fileGetContents($filePath));
 		if(!is_array($recipes)){
@@ -162,20 +142,14 @@ final class CraftingManagerFromDataHelper{
 		}
 
 		$mapper = new \JsonMapper();
-		$mapper->bStrictObjectTypeChecking = false;  
+		$mapper->bStrictObjectTypeChecking = false;
 		$mapper->bExceptionOnUndefinedProperty = true;
 		$mapper->bExceptionOnMissingData = true;
 
 		return self::loadJsonObjectListIntoModel($mapper, $modelCLass, $recipes);
 	}
 
-	/**
-	 * @phpstan-template TRecipeData of object
-	 * @phpstan-param class-string<TRecipeData> $modelClass
-	 * @phpstan-return TRecipeData
-	 */
 	private static function loadJsonObjectIntoModel(\JsonMapper $mapper, string $modelClass, object $data) : object{
-		 
 		try{
 			return $mapper->map($data, (new \ReflectionClass($modelClass))->newInstanceWithoutConstructor());
 		}catch(\JsonMapper_Exception $e){
@@ -183,14 +157,6 @@ final class CraftingManagerFromDataHelper{
 		}
 	}
 
-	/**
-	 * @param mixed[] $data
-	 * @return object[]
-	 *
-	 * @phpstan-template TRecipeData of object
-	 * @phpstan-param class-string<TRecipeData> $modelClass
-	 * @phpstan-return list<TRecipeData>
-	 */
 	private static function loadJsonObjectListIntoModel(\JsonMapper $mapper, string $modelClass, array $data) : array{
 		$result = [];
 		foreach(Utils::promoteKeys($data) as $i => $item){
@@ -228,7 +194,7 @@ final class CraftingManagerFromDataHelper{
 			$inputs = [];
 			foreach($recipe->input as $inputData){
 				$input = self::deserializeIngredient($inputData);
-				if($input === null){  
+				if($input === null){
 					continue 2;
 				}
 				$inputs[] = $input;
@@ -236,12 +202,11 @@ final class CraftingManagerFromDataHelper{
 			$outputs = [];
 			foreach($recipe->output as $outputData){
 				$output = self::deserializeItemStack($outputData);
-				if($output === null){  
+				if($output === null){
 					continue 2;
 				}
 				$outputs[] = $output;
 			}
-			 
 
 			if($recipeType instanceof FurnaceType){
 				if(count($inputs) !== 1 || count($outputs) !== 1){
@@ -261,13 +226,13 @@ final class CraftingManagerFromDataHelper{
 			}
 		}
 		foreach(self::loadJsonArrayOfObjectsFile(Path::join($directoryPath, 'shaped_crafting.json'), ShapedRecipeData::class) as $recipe){
-			if($recipe->block !== "crafting_table"){  
+			if($recipe->block !== "crafting_table"){
 				continue;
 			}
 			$inputs = [];
 			foreach(Utils::stringifyKeys($recipe->input) as $symbol => $inputData){
 				$input = self::deserializeIngredient($inputData);
-				if($input === null){  
+				if($input === null){
 					continue 2;
 				}
 				$inputs[$symbol] = $input;
@@ -275,12 +240,12 @@ final class CraftingManagerFromDataHelper{
 			$outputs = [];
 			foreach($recipe->output as $outputData){
 				$output = self::deserializeItemStack($outputData);
-				if($output === null){  
+				if($output === null){
 					continue 2;
 				}
 				$outputs[] = $output;
 			}
-			 
+
 			$result->registerShapedRecipe(new ShapedRecipe(
 				$recipe->shape,
 				$inputs,
@@ -310,12 +275,10 @@ final class CraftingManagerFromDataHelper{
 			$inputId = $recipe->input_item_name;
 			$outputId = $recipe->output_item_name;
 
-			 
 			if(
 				self::deserializeItemStackFromFields($inputId, null, null, null, null, [], []) === null ||
 				self::deserializeItemStackFromFields($outputId, null, null, null, null, [], []) === null
 			){
-				 
 				continue;
 			}
 			$result->registerPotionContainerChangeRecipe(new PotionContainerChangeRecipe(
@@ -324,8 +287,6 @@ final class CraftingManagerFromDataHelper{
 				$outputId
 			));
 		}
-
-		 
 
 		return $result;
 	}

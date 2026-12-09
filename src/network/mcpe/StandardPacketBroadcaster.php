@@ -39,8 +39,6 @@ final class StandardPacketBroadcaster implements PacketBroadcaster{
 	){}
 
 	public function broadcastPackets(array $recipients, array $packets) : void{
-		 
-		 
 		if(DataPacketSendEvent::hasHandlers()){
 			$ev = new DataPacketSendEvent($recipients, $packets);
 			$ev->call();
@@ -54,7 +52,6 @@ final class StandardPacketBroadcaster implements PacketBroadcaster{
 
 		$targetsByCompressor = [];
 		foreach($recipients as $recipient){
-			 
 			$compressor = $recipient->getCompressor();
 			$compressors[spl_object_id($compressor)] = $compressor;
 
@@ -65,9 +62,9 @@ final class StandardPacketBroadcaster implements PacketBroadcaster{
 		$packetBuffers = [];
 		$writer = new ByteBufferWriter();
 		foreach($packets as $packet){
-			$writer->clear();  
+			$writer->clear();
 			$buffer = NetworkSession::encodePacketTimed($writer, $packet);
-			 
+
 			$totalLength += (((int) log(strlen($buffer), 128)) + 1) + strlen($buffer);
 			$packetBuffers[] = $buffer;
 		}
@@ -77,7 +74,6 @@ final class StandardPacketBroadcaster implements PacketBroadcaster{
 
 			$threshold = $compressor->getCompressionThreshold();
 			if(count($compressorTargets) > 1 && $threshold !== null && $totalLength >= $threshold){
-				 
 				$stream = new ByteBufferWriter();
 				PacketBatch::encodeRaw($stream, $packetBuffers);
 				$batchBuffer = $stream->getData();

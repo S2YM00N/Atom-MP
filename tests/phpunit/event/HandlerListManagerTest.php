@@ -32,29 +32,14 @@ use pocketmine\event\fixtures\TestConcreteExtendsAllowHandleEvent;
 use pocketmine\event\fixtures\TestConcreteExtendsConcreteEvent;
 
 class HandlerListManagerTest extends TestCase{
-
-	/**
-	 * @var \Closure
-	 * @phpstan-var \Closure(\ReflectionClass<covariant Event>) : bool
-	 */
 	private $isValidFunc;
-	/**
-	 * @var \Closure
-	 * @phpstan-var \Closure(\ReflectionClass<covariant Event>) : ?\ReflectionClass<covariant Event>
-	 */
 	private $resolveParentFunc;
 
 	public function setUp() : void{
-		/** @see HandlerListManager::isValidClass() */
 		$this->isValidFunc = (new \ReflectionMethod(HandlerListManager::class, 'isValidClass'))->getClosure();
-		/** @see HandlerListManager::resolveNearestHandleableParent() */
 		$this->resolveParentFunc = (new \ReflectionMethod(HandlerListManager::class, 'resolveNearestHandleableParent'))->getClosure();
 	}
 
-	/**
-	 * @return \Generator|mixed[][]
-	 * @phpstan-return \Generator<int, array{\ReflectionClass<covariant Event>, bool, string}, void, void>
-	 */
 	public static function isValidClassProvider() : \Generator{
 		yield [new \ReflectionClass(Event::class), false, "event base should not be handleable"];
 		yield [new \ReflectionClass(TestConcreteEvent::class), true, ""];
@@ -62,19 +47,10 @@ class HandlerListManagerTest extends TestCase{
 		yield [new \ReflectionClass(TestAbstractAllowHandleEvent::class), true, "abstract event declaring @allowHandle should be handleable"];
 	}
 
-	/**
-	 * @dataProvider isValidClassProvider
-	 *
-	 * @phpstan-param \ReflectionClass<covariant Event> $class
-	 */
 	public function testIsValidClass(\ReflectionClass $class, bool $isValid, string $reason) : void{
 		self::assertSame($isValid, ($this->isValidFunc)($class), $reason);
 	}
 
-	/**
-	 * @return \Generator|\ReflectionClass[][]
-	 * @phpstan-return \Generator<int, array{\ReflectionClass<covariant Event>, \ReflectionClass<covariant Event>|null}, void, void>
-	 */
 	public static function resolveParentClassProvider() : \Generator{
 		yield [new \ReflectionClass(TestConcreteExtendsAllowHandleEvent::class), new \ReflectionClass(TestAbstractAllowHandleEvent::class)];
 		yield [new \ReflectionClass(TestConcreteEvent::class), null];
@@ -82,12 +58,6 @@ class HandlerListManagerTest extends TestCase{
 		yield [new \ReflectionClass(TestConcreteExtendsConcreteEvent::class), new \ReflectionClass(TestConcreteEvent::class)];
 	}
 
-	/**
-	 * @dataProvider resolveParentClassProvider
-	 *
-	 * @phpstan-param \ReflectionClass<covariant Event>      $class
-	 * @phpstan-param \ReflectionClass<covariant Event>|null $expect
-	 */
 	public function testResolveParentClass(\ReflectionClass $class, ?\ReflectionClass $expect) : void{
 		if($expect === null){
 			self::assertNull(($this->resolveParentFunc)($class));

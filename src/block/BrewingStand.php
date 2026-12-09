@@ -37,11 +37,6 @@ use function array_key_exists;
 use function spl_object_id;
 
 class BrewingStand extends Transparent{
-
-	/**
-	 * @var BrewingStandSlot[]
-	 * @phpstan-var array<int, BrewingStandSlot>
-	 */
 	protected array $slots = [];
 
 	protected function describeBlockOnlyState(RuntimeDataDescriber $w) : void{
@@ -50,10 +45,8 @@ class BrewingStand extends Transparent{
 
 	protected function recalculateCollisionBoxes() : array{
 		return [
-			 
 			AxisAlignedBB::one()->trim(Facing::UP, 7 / 8),
 
-			 
 			AxisAlignedBB::one()
 				->squash(Axis::X, 7 / 16)
 				->squash(Axis::Z, 7 / 16)
@@ -78,15 +71,10 @@ class BrewingStand extends Transparent{
 		return $this;
 	}
 
-	/**
-	 * @return BrewingStandSlot[]
-	 * @phpstan-return array<int, BrewingStandSlot>
-	 */
 	public function getSlots() : array{
 		return $this->slots;
 	}
 
-	/** @param BrewingStandSlot[] $slots */
 	public function setSlots(array $slots) : self{
 		$this->slots = [];
 		foreach($slots as $slot){

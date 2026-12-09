@@ -48,16 +48,10 @@ class Slab extends Transparent{
 		return $this->slabType !== SlabType::DOUBLE;
 	}
 
-	/**
-	 * Returns the type of slab block.
-	 */
 	public function getSlabType() : SlabType{
 		return $this->slabType;
 	}
 
-	/**
-	 * @return $this
-	 */
 	public function setSlabType(SlabType $slabType) : self{
 		$this->slabType = $slabType;
 		return $this;
@@ -69,7 +63,7 @@ class Slab extends Transparent{
 		}
 
 		if($blockReplace instanceof Slab && $blockReplace->slabType !== SlabType::DOUBLE && $blockReplace->hasSameTypeId($this)){
-			if($blockReplace->slabType === SlabType::TOP){  
+			if($blockReplace->slabType === SlabType::TOP){
 				return $clickVector->y <= 0.5 || (!$isClickedBlock && $face === Facing::UP);
 			}else{
 				return $clickVector->y >= 0.5 || (!$isClickedBlock && $face === Facing::DOWN);
@@ -84,7 +78,6 @@ class Slab extends Transparent{
 			($blockReplace->slabType === SlabType::TOP && ($clickVector->y <= 0.5 || $face === Facing::UP)) ||
 			($blockReplace->slabType === SlabType::BOTTOM && ($clickVector->y >= 0.5 || $face === Facing::DOWN))
 		)){
-			 
 			$this->slabType = SlabType::DOUBLE;
 		}else{
 			$this->slabType = (($face !== Facing::UP && $clickVector->y > 0.5) || $face === Facing::DOWN) ? SlabType::TOP : SlabType::BOTTOM;

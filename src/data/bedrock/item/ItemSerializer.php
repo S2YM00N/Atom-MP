@@ -35,19 +35,8 @@ use pocketmine\item\VanillaItems as Items;
 use function get_class;
 
 final class ItemSerializer{
-	/**
-	 * These callables actually accept Item, but for the sake of type completeness, it has to be never, since we can't
-	 * describe the bottom type of a type hierarchy only containing Item.
-	 *
-	 * @var \Closure[]
-	 * @phpstan-var array<int, \Closure(never) : Data>
-	 */
 	private array $itemSerializers = [];
 
-	/**
-	 * @var \Closure[]
-	 * @phpstan-var array<int, \Closure(never) : Data>
-	 */
 	private array $blockItemSerializers = [];
 
 	public function __construct(
@@ -57,11 +46,6 @@ final class ItemSerializer{
 		new ItemSerializerDeserializerRegistrar(null, $this);
 	}
 
-	/**
-	 * @phpstan-template TItemType of Item
-	 * @phpstan-param TItemType $item
-	 * @phpstan-param \Closure(TItemType) : Data $serializer
-	 */
 	public function map(Item $item, \Closure $serializer) : void{
 		$index = $item->getTypeId();
 		if(isset($this->itemSerializers[$index])){
@@ -70,11 +54,6 @@ final class ItemSerializer{
 		$this->itemSerializers[$index] = $serializer;
 	}
 
-	/**
-	 * @phpstan-template TBlockType of Block
-	 * @phpstan-param TBlockType $block
-	 * @phpstan-param \Closure(TBlockType) : Data $serializer
-	 */
 	public function mapBlock(Block $block, \Closure $serializer) : void{
 		$index = $block->getTypeId();
 		if(isset($this->blockItemSerializers[$index])){
@@ -83,12 +62,6 @@ final class ItemSerializer{
 		$this->blockItemSerializers[$index] = $serializer;
 	}
 
-	/**
-	 * @phpstan-template TItemType of Item
-	 * @phpstan-param TItemType $item
-	 *
-	 * @throws ItemTypeSerializeException
-	 */
 	public function serializeType(Item $item) : Data{
 		if($item->isNull()){
 			throw new \InvalidArgumentException("Cannot serialize a null itemstack");
@@ -103,17 +76,8 @@ final class ItemSerializer{
 				throw new ItemTypeSerializeException("No serializer registered for " . get_class($item) . " ($index) " . $item->getName());
 			}
 
-			/**
-			 * TODO: there is no guarantee that this type actually matches that of $item - a plugin may have stolen
-			 * the type ID of the item (which never makes sense, even in a world where overriding item types is a thing).
-			 * In the future we'll need some way to guarantee that type IDs are never reused (perhaps spl_object_id()?)
-			 *
-			 * @var \Closure $serializer
-			 * @phpstan-var \Closure(TItemType) : Data $serializer
-			 */
 			$serializer = $locatedSerializer;
 
-			/** @var Data $data */
 			$data = $serializer($item);
 		}
 
@@ -135,29 +99,16 @@ final class ItemSerializer{
 			$item->getCount(),
 			$slot,
 			null,
-			[],  
+			[],
 			[]
 		);
 	}
 
-	/**
-	 * @phpstan-template TBlockType of Block
-	 * @phpstan-param TBlockType $block
-	 *
-	 * @throws ItemTypeSerializeException
-	 */
 	private function serializeBlockItem(Block $block) : Data{
 		$index = $block->getTypeId();
 
 		$locatedSerializer = $this->blockItemSerializers[$index] ?? null;
 		if($locatedSerializer !== null){
-			/**
-			 * TODO: there is no guarantee that this type actually matches that of $block - a plugin may have stolen
-			 * the type ID of the block (which never makes sense, even in a world where overriding block types is a thing).
-			 * In the future we'll need some way to guarantee that type IDs are never reused (perhaps spl_object_id()?)
-			 *
-			 * @phpstan-var \Closure(TBlockType) : Data $serializer
-			 */
 			$serializer = $locatedSerializer;
 			$data = $serializer($block);
 		}else{
@@ -167,9 +118,6 @@ final class ItemSerializer{
 		return $data;
 	}
 
-	/**
-	 * @throws ItemTypeSerializeException
-	 */
 	private function standardBlock(Block $block) : Data{
 		try{
 			$blockStateData = $this->blockStateSerializer->serialize($block->getStateId());
@@ -177,15 +125,12 @@ final class ItemSerializer{
 			throw new ItemTypeSerializeException($e->getMessage(), 0, $e);
 		}
 
-		 
 		$itemNameId = BlockItemIdMap::getInstance()->lookupItemId($blockStateData->getName()) ?? $blockStateData->getName();
 
 		return new Data($itemNameId, 0, $blockStateData);
 	}
 
 	private function registerSpecialBlockSerializers() : void{
-		 
-		 
 		$this->map(Items::BAMBOO(), fn() => $this->standardBlock(Blocks::BAMBOO()));
 		$this->map(Items::CORAL_FAN(), fn(CoralFan $item) => $this->standardBlock($item->getBlock()));
 	}

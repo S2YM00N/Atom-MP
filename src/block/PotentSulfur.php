@@ -26,16 +26,12 @@ namespace pocketmine\block;
 use pocketmine\math\Facing;
 
 class PotentSulfur extends Opaque{
-
 	public function onNearbyBlockChange() : void{
 		$result = $this->computeVariant();
 		if($result->getTypeId() !== $this->getTypeId()){
 			$world = $this->position->getWorld();
 			$world->setBlock($this->position, $result);
 
-			 
-			 
-			 
 			$applied = $world->getBlock($this->position);
 			if($applied instanceof PotentSulfur){
 				$applied->onGeyserVariantApplied();
@@ -43,16 +39,12 @@ class PotentSulfur extends Opaque{
 		}
 	}
 
-	/**
-	 * Called on the new target block immediately after a variant swap.
-	 */
 	protected function onGeyserVariantApplied() : void{
-		 
 	}
 
 	private function computeVariant() : PotentSulfur{
 		$above = $this->getSide(Facing::UP);
-		if(!($above instanceof Water) || !$above->isSource()){  
+		if(!($above instanceof Water) || !$above->isSource()){
 			return VanillaBlocks::POTENT_SULFUR();
 		}
 

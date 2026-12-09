@@ -26,21 +26,11 @@ namespace pocketmine\data\bedrock\block\convert\property;
 use pocketmine\block\utils\WallConnectionType;
 use pocketmine\data\bedrock\block\BlockStateStringValues;
 
-/**
- * Internally we use null for no connections, but accepting this in the mapping code would require a fair amount of
- * extra complexity for this one case. This shim allows us to use the regular systems for handling walls.
- * TODO: get rid of this in PM6 and make the internal enum have a NONE case
- * @internal
- */
 enum WallConnectionTypeShim{
 	case NONE;
 	case SHORT;
 	case TALL;
 
-	/**
-	 * TODO: Would've just put this as enum values, but enum backing values can't reference constants in other files in
-	 * PHP 8.1 :(
-	 */
 	public function getValue() : string{
 		return match($this){
 			self::NONE => BlockStateStringValues::WALL_CONNECTION_TYPE_EAST_NONE,

@@ -38,15 +38,7 @@ use function reset;
 final class TileFactory{
 	use SingletonTrait;
 
-	/**
-	 * @var string[] classes that extend Tile
-	 * @phpstan-var array<string, class-string<Tile>>
-	 */
 	private array $knownTiles = [];
-	/**
-	 * @var string[]
-	 * @phpstan-var array<class-string<Tile>, string>
-	 */
 	private array $saveNames = [];
 
 	public function __construct(){
@@ -68,12 +60,12 @@ final class TileFactory{
 		$this->register(FlowerPot::class, ["FlowerPot", "minecraft:flower_pot"]);
 		$this->register(NormalFurnace::class, ["Furnace", "minecraft:furnace"]);
 		$this->register(Hopper::class, ["Hopper", "minecraft:hopper"]);
-		$this->register(ItemFrame::class, ["ItemFrame"]);  
+		$this->register(ItemFrame::class, ["ItemFrame"]);
 		$this->register(Jukebox::class, ["Jukebox", "RecordPlayer", "minecraft:jukebox"]);
 		$this->register(Lectern::class, ["Lectern", "minecraft:lectern"]);
 		$this->register(MonsterSpawner::class, ["MobSpawner", "minecraft:mob_spawner"]);
 		$this->register(Note::class, ["Music", "minecraft:noteblock"]);
-		$this->register(PotentSulfur::class, ["PotentSulfurBlock", "minecraft:potent_sulfur"]);  
+		$this->register(PotentSulfur::class, ["PotentSulfurBlock", "minecraft:potent_sulfur"]);
 		$this->register(ShulkerBox::class, ["ShulkerBox", "minecraft:shulker_box"]);
 		$this->register(Sign::class, ["Sign", "minecraft:sign"]);
 		$this->register(Smoker::class, ["Smoker", "minecraft:smoker"]);
@@ -81,26 +73,8 @@ final class TileFactory{
 		$this->register(MobHead::class, ["Skull", "minecraft:skull"]);
 		$this->register(GlowingItemFrame::class, ["GlowItemFrame"]);
 		$this->register(HangingSign::class, ["HangingSign", "minecraft:hanging_sign"]);
-
-		 
-		 
-		 
-		 
-		 
-		 
-		 
-		 
-		 
-		 
-		 
-		 
-		 
 	}
 
-	/**
-	 * @param string[] $saveNames
-	 * @phpstan-param class-string<Tile> $className
-	 */
 	public function register(string $className, array $saveNames = []) : void{
 		Utils::testValidInstance($className, Tile::class);
 
@@ -116,17 +90,10 @@ final class TileFactory{
 		$this->saveNames[$className] = reset($saveNames);
 	}
 
-	/**
-	 * @phpstan-param class-string<Tile> $class
-	 */
 	public function isRegistered(string $class) : bool{
 		return isset($this->saveNames[$class]);
 	}
 
-	/**
-	 * @internal
-	 * @throws SavedDataLoadingException
-	 */
 	public function createFromData(World $world, CompoundTag $nbt) : ?Tile{
 		try{
 			$type = $nbt->getString(Tile::TAG_ID, "");
@@ -135,10 +102,6 @@ final class TileFactory{
 			}
 			$class = $this->knownTiles[$type];
 			assert(is_a($class, Tile::class, true));
-			/**
-			 * @var Tile $tile
-			 * @see Tile::__construct()
-			 */
 			$tile = new $class($world, new Vector3($nbt->getInt(Tile::TAG_X), $nbt->getInt(Tile::TAG_Y), $nbt->getInt(Tile::TAG_Z)));
 			$tile->readSaveData($nbt);
 		}catch(NbtException $e){
@@ -148,9 +111,6 @@ final class TileFactory{
 		return $tile;
 	}
 
-	/**
-	 * @phpstan-param class-string<Tile> $class
-	 */
 	public function getSaveId(string $class) : string{
 		if(isset($this->saveNames[$class])){
 			return $this->saveNames[$class];

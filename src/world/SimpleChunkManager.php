@@ -30,8 +30,6 @@ use pocketmine\utils\Limits;
 use pocketmine\world\format\Chunk;
 
 class SimpleChunkManager implements ChunkManager{
-
-	/** @var Chunk[] */
 	protected array $chunks = [];
 
 	public function __construct(

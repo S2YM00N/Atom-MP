@@ -41,17 +41,15 @@ final class AcaciaTree extends Tree{
 		parent::__construct(
 			VanillaBlocks::ACACIA_LOG(),
 			VanillaBlocks::ACACIA_LEAVES(),
-			0  
+			0
 		);
 	}
 
 	protected function generateTrunkHeight(Random $random) : int{
-		 
 		return self::MIN_HEIGHT + $random->nextRange(0, 2) + $random->nextRange(0, 2);
 	}
 
 	protected function placeTrunk(int $x, int $y, int $z, Random $random, int $trunkHeight, BlockTransaction $transaction) : void{
-		 
 		$transaction->addBlockAt($x, $y - 1, $z, VanillaBlocks::DIRT());
 
 		$firstBranchHeight = $trunkHeight - 1 - $random->nextRange(0, 3);
@@ -62,7 +60,6 @@ final class AcaciaTree extends Tree{
 
 		$mainBranchFacing = Facing::HORIZONTAL[array_rand(Facing::HORIZONTAL)];
 
-		 
 		$this->mainBranchTip = $this->placeBranch(
 			$transaction,
 			new Vector3($x, $y + $firstBranchHeight, $z),
@@ -79,7 +76,7 @@ final class AcaciaTree extends Tree{
 				new Vector3($x, $y + ($firstBranchHeight - $random->nextRange(0, 1)), $z),
 				$secondBranchFacing,
 				$secondBranchLength,
-				$secondBranchLength  
+				$secondBranchLength
 			);
 		}
 	}

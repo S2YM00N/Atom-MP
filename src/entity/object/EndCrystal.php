@@ -41,11 +41,11 @@ use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataProperties;
 use pocketmine\world\Explosion;
 
 class EndCrystal extends Entity implements Explosive{
-	private const TAG_SHOWBASE = "ShowBottom";  
+	private const TAG_SHOWBASE = "ShowBottom";
 
-	private const TAG_BLOCKTARGET_X = "BlockTargetX";  
-	private const TAG_BLOCKTARGET_Y = "BlockTargetY";  
-	private const TAG_BLOCKTARGET_Z = "BlockTargetZ";  
+	private const TAG_BLOCKTARGET_X = "BlockTargetX";
+	private const TAG_BLOCKTARGET_Y = "BlockTargetY";
+	private const TAG_BLOCKTARGET_Z = "BlockTargetZ";
 
 	public static function getNetworkTypeId() : string{ return EntityIds::ENDER_CRYSTAL; }
 

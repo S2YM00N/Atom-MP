@@ -22,7 +22,6 @@
 declare(strict_types=1);
 
 namespace pocketmine {
-
 	use Composer\InstalledVersions;
 	use pocketmine\errorhandler\ErrorToExceptionHandler;
 	use pocketmine\network\mcpe\protocol\ProtocolInfo;
@@ -57,22 +56,12 @@ namespace pocketmine {
 
 	const MIN_PHP_VERSION = "8.1.0";
 
-	/**
-	 * @param string $message
-	 * @return void
-	 */
 	function critical_error($message){
 		echo "[ERROR] $message" . PHP_EOL;
 	}
 
-	 
-
-	/**
-	 * @return string[]
-	 */
 	function check_platform_dependencies(){
 		if(version_compare(MIN_PHP_VERSION, PHP_VERSION) > 0){
-			 
 			return [
 				"PHP >= " . MIN_PHP_VERSION . " is required, but you have PHP " . PHP_VERSION . "."
 			];
@@ -140,13 +129,12 @@ namespace pocketmine {
 		$wantedVersionMin = "$wantedVersionLock.0";
 		if($chunkutils2_version !== false && (
 			version_compare($chunkutils2_version, $wantedVersionMin) < 0 ||
-			preg_match("/^" . preg_quote($wantedVersionLock, "/") . "\.\d+(?:-dev)?$/", $chunkutils2_version) === 0  
+			preg_match("/^" . preg_quote($wantedVersionLock, "/") . "\.\d+(?:-dev)?$/", $chunkutils2_version) === 0
 		)){
 			$messages[] = "chunkutils2 ^$wantedVersionMin is required, while you have $chunkutils2_version.";
 		}
 
 		if(($libdeflate_version = phpversion("libdeflate")) !== false){
-			 
 			if(version_compare($libdeflate_version, "0.2.0") < 0 || version_compare($libdeflate_version, "0.3.0") >= 0){
 				$messages[] = "php-libdeflate ^0.2.0 is required, while you have $libdeflate_version.";
 			}
@@ -169,9 +157,6 @@ namespace pocketmine {
 		return $messages;
 	}
 
-	/**
-	 * @return void
-	 */
 	function emit_performance_warnings(\Logger $logger){
 		if(ZEND_DEBUG_BUILD){
 			$logger->warning("This PHP binary was compiled in debug mode. This has a major impact on performance.");
@@ -205,9 +190,6 @@ JIT_WARNING
 		}
 	}
 
-	/**
-	 * @return void
-	 */
 	function set_ini_entries(){
 		ini_set("allow_url_fopen", '1');
 		ini_set("display_errors", '1');
@@ -232,9 +214,6 @@ JIT_WARNING
 		return null;
 	}
 
-	/**
-	 * @return void
-	 */
 	function server(){
 		if(count($messages = check_platform_dependencies()) > 0){
 			echo PHP_EOL;
@@ -266,7 +245,6 @@ JIT_WARNING
 
 		$composerGitHash = InstalledVersions::getReference('axolotl-pm/pocketmine-mp');
 		if($composerGitHash !== null){
-			 
 			$currentGitHash = explode("-", VersionInfo::GIT_HASH(), 2)[0];
 			if($currentGitHash !== $composerGitHash){
 				critical_error("Composer dependencies and/or autoloader are out of sync.");
@@ -286,7 +264,6 @@ JIT_WARNING
 		}
 
 		if(defined('pocketmine\ORIGINAL_PHAR_PATH')){
-			 
 			Filesystem::addCleanedPath(ORIGINAL_PHAR_PATH, Filesystem::CLEAN_PATH_SRC_PREFIX);
 		}
 
@@ -299,7 +276,7 @@ JIT_WARNING
 			critical_error("Unable to create/access data directory at $dataPath. Check that the target location is accessible by the current user.");
 			exit(1);
 		}
-		 
+
 		$dataPath = realpath($dataPath) . DIRECTORY_SEPARATOR;
 
 		$lockFilePath = Path::join($dataPath, 'server.lock');
@@ -322,7 +299,6 @@ JIT_WARNING
 		}
 		$pluginPath = realpath($pluginPath) . DIRECTORY_SEPARATOR;
 
-		 
 		Timezone::init();
 
 		$opts = getopt("", [BootstrapOptions::NO_WIZARD, BootstrapOptions::ENABLE_ANSI, BootstrapOptions::DISABLE_ANSI, BootstrapOptions::NO_LOG_FILE]);
@@ -354,7 +330,6 @@ JIT_WARNING
 				}
 			}
 
-			 
 			$autoloader = new ThreadSafeClassLoader();
 			$autoloader->register(false);
 
@@ -364,7 +339,7 @@ JIT_WARNING
 
 			$killer = new ServerKiller(8);
 			$killer->start();
-			usleep(10000);  
+			usleep(10000);
 
 			if(ThreadManager::getInstance()->stopAll() > 0){
 				$logger->debug("Some threads could not be stopped, performing a force-kill");

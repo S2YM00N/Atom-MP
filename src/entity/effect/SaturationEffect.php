@@ -28,7 +28,6 @@ use pocketmine\entity\Human;
 use pocketmine\entity\Living;
 
 class SaturationEffect extends InstantEffect{
-
 	public function applyEffect(Living $entity, EffectInstance $instance, float $potency = 1.0, ?Entity $source = null) : void{
 		if($entity instanceof Human){
 			$manager = $entity->getHungerManager();

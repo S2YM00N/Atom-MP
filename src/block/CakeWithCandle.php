@@ -41,7 +41,7 @@ class CakeWithCandle extends BaseCake implements Lightable{
 		return [
 			AxisAlignedBB::one()
 				->contract(1 / 16, 0, 1 / 16)
-				->trim(Facing::UP, 0.5)  
+				->trim(Facing::UP, 0.5)
 		];
 	}
 

@@ -42,7 +42,7 @@ class RedstoneOre extends Opaque implements Lightable{
 	public function onInteract(Item $item, int $face, Vector3 $clickVector, ?Player $player = null, array &$returnedItems = []) : bool{
 		if(!$this->lit){
 			$this->lit = true;
-			$this->position->getWorld()->setBlock($this->position, $this);  
+			$this->position->getWorld()->setBlock($this->position, $this);
 		}
 		return false;
 	}

@@ -24,13 +24,19 @@ declare(strict_types=1);
 namespace pocketmine\crafting\json;
 
 final class PotionContainerChangeRecipeData{
-	/** @required */
+	/**
+	 * @required
+	 */
 	public string $input_item_name;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public RecipeIngredientData $ingredient;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public string $output_item_name;
 
 	public function __construct(string $input_item_name, RecipeIngredientData $ingredient, string $output_item_name){

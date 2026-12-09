@@ -55,11 +55,11 @@ class CocoaBlock extends Flowable implements Ageable, HorizontalFacing{
 	protected function recalculateCollisionBoxes() : array{
 		return [
 			AxisAlignedBB::one()
-				->squash(Facing::axis(Facing::rotateY($this->facing, true)), (6 - $this->age) / 16)  
+				->squash(Facing::axis(Facing::rotateY($this->facing, true)), (6 - $this->age) / 16)
 				->trim(Facing::DOWN, (7 - $this->age * 2) / 16)
 				->trim(Facing::UP, 0.25)
-				->trim(Facing::opposite($this->facing), 1 / 16)  
-				->trim($this->facing, (11 - $this->age * 2) / 16)  
+				->trim(Facing::opposite($this->facing), 1 / 16)
+				->trim($this->facing, (11 - $this->age * 2) / 16)
 		];
 	}
 

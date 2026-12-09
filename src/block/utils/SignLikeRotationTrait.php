@@ -27,7 +27,6 @@ use pocketmine\data\runtime\RuntimeDataDescriber;
 use function floor;
 
 trait SignLikeRotationTrait{
-	/** @var int */
 	private $rotation = 0;
 
 	protected function describeBlockOnlyState(RuntimeDataDescriber $w) : void{
@@ -36,7 +35,6 @@ trait SignLikeRotationTrait{
 
 	public function getRotation() : int{ return $this->rotation; }
 
-	/** @return $this */
 	public function setRotation(int $rotation) : self{
 		if($rotation < 0 || $rotation > 15){
 			throw new \InvalidArgumentException("Rotation must be in range 0-15");

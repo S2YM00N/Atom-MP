@@ -57,14 +57,9 @@ use const JSON_UNESCAPED_SLASHES;
 use const SORT_NUMERIC;
 
 final class MemoryDump{
-
 	private function __construct(){
-		 
 	}
 
-	/**
-	 * Static memory dumper accessible from any thread.
-	 */
 	public static function dumpMemory(mixed $startingObject, string $outputFolder, int $maxNesting, int $maxStringSize, \Logger $logger) : void{
 		$hardLimit = Utils::assumeNotFalse(ini_get('memory_limit'), "memory_limit INI directive should always exist");
 		ini_set('memory_limit', '-1');
@@ -231,7 +226,6 @@ final class MemoryDump{
 
 				fwrite($obData, json_encode($info, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n");
 			}
-
 		}while($continue);
 
 		$logger->info("Wrote " . count($objects) . " objects");
@@ -252,15 +246,6 @@ final class MemoryDump{
 		}
 	}
 
-	/**
-	 * @param object[]|true[] $objects   reference parameter
-	 * @param int[]           $refCounts reference parameter
-	 *
-	 * @phpstan-param array<string, object|true> $objects
-	 * @phpstan-param array<string, int> $refCounts
-	 * @phpstan-param-out array<string, object|true> $objects
-	 * @phpstan-param-out array<string, int> $refCounts
-	 */
 	private static function continueDump(mixed $from, array &$objects, array &$refCounts, int $recursion, int $maxNesting, int $maxStringSize) : mixed{
 		if($maxNesting <= 0){
 			return "(error) NESTING LIMIT REACHED";

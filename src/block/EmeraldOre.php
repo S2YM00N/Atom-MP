@@ -29,7 +29,6 @@ use pocketmine\item\VanillaItems;
 use function mt_rand;
 
 class EmeraldOre extends Opaque{
-
 	public function getDropsForCompatibleTool(Item $item) : array{
 		return [
 			VanillaItems::EMERALD()->setCount(FortuneDropHelper::weighted($item, min: 1, maxBase: 1))

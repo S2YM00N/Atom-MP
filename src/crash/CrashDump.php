@@ -78,13 +78,6 @@ use const SORT_STRING;
 use const ZLIB_ENCODING_DEFLATE;
 
 class CrashDump{
-
-	/**
-	 * Crashdump data format version, used by the crash archive to decide how to decode the crashdump
-	 * This should be incremented when backwards incompatible changes are introduced, such as fields being removed or
-	 * having their content changed, version format changing, etc.
-	 * It is not necessary to increase this when adding new fields.
-	 */
 	private const FORMAT_VERSION = 4;
 
 	public const PLUGIN_INVOLVEMENT_NONE = "none";
@@ -183,7 +176,7 @@ class CrashDump{
 		if($this->server->getConfigGroup()->getPropertyBool(YmlServerProperties::AUTO_REPORT_SEND_PHPINFO, true)){
 			ob_start();
 			phpinfo();
-			$this->data->phpinfo = ob_get_contents();  
+			$this->data->phpinfo = ob_get_contents();
 			ob_end_clean();
 		}
 	}
@@ -198,13 +191,12 @@ class CrashDump{
 			if($error === null || ($error["type"] & self::FATAL_ERROR_MASK) === 0){
 				throw new \RuntimeException("Crash error information missing - did something use exit()?");
 			}
-			$error["trace"] = Utils::printableTrace(Utils::currentTrace(3));  
+			$error["trace"] = Utils::printableTrace(Utils::currentTrace(3));
 			$error["fullFile"] = $error["file"];
 			$error["file"] = Filesystem::cleanPath($error["file"]);
 			try{
 				$error["type"] = ErrorTypeToStringMap::get($error["type"]);
 			}catch(\InvalidArgumentException $e){
-				 
 			}
 			if(($pos = strpos($error["message"], "\n")) !== false){
 				$error["message"] = substr($error["message"], 0, $pos);
@@ -224,11 +216,11 @@ class CrashDump{
 		unset($this->data->error["trace"]);
 
 		$this->data->plugin_involvement = self::PLUGIN_INVOLVEMENT_NONE;
-		if(!$this->determinePluginFromFile($error["fullFile"], true)){  
+		if(!$this->determinePluginFromFile($error["fullFile"], true)){
 			foreach($error["trace"] as $frame){
 				$frameFile = $frame->getFile();
 				if($frameFile === null){
-					continue;  
+					continue;
 				}
 				if($this->determinePluginFromFile($frameFile, false)){
 					break;

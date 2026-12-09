@@ -34,7 +34,6 @@ use function openssl_pkey_new;
 use function random_bytes;
 
 class PrepareEncryptionTask extends AsyncTask{
-
 	private const TLS_KEY_ON_COMPLETION = "completion";
 
 	private static ?\OpenSSLAsymmetricKey $SERVER_PRIVATE_KEY = null;
@@ -44,15 +43,10 @@ class PrepareEncryptionTask extends AsyncTask{
 	private ?string $aesKey = null;
 	private ?string $handshakeJwt = null;
 
-	/**
-	 * @phpstan-param \Closure(string $encryptionKey, string $handshakeJwt) : void $onCompletion
-	 */
 	public function __construct(
 		private string $clientPub,
 		\Closure $onCompletion
 	){
-		 
-		 
 		JwtUtils::parseDerPublicKey($this->clientPub);
 		if(self::$SERVER_PRIVATE_KEY === null){
 			$serverPrivateKey = openssl_pkey_new(["ec" => ["curve_name" => "secp384r1"]]);
@@ -67,7 +61,6 @@ class PrepareEncryptionTask extends AsyncTask{
 	}
 
 	public function onRun() : void{
-		/** @var mixed[] $serverPrivDetails */
 		$serverPrivDetails = igbinary_unserialize($this->serverPrivateKey);
 		$serverPriv = openssl_pkey_new($serverPrivDetails);
 		if($serverPriv === false) throw new AssumptionFailedError("Failed to restore server signing key from details");
@@ -80,10 +73,6 @@ class PrepareEncryptionTask extends AsyncTask{
 	}
 
 	public function onCompletion() : void{
-		/**
-		 * @var \Closure $callback
-		 * @phpstan-var \Closure(string $encryptionKey, string $handshakeJwt) : void $callback
-		 */
 		$callback = $this->fetchLocal(self::TLS_KEY_ON_COMPLETION);
 		if($this->aesKey === null || $this->handshakeJwt === null){
 			throw new AssumptionFailedError("Something strange happened here ...");

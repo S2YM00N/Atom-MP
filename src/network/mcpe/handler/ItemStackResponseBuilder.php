@@ -34,11 +34,6 @@ use pocketmine\network\mcpe\protocol\types\inventory\stackresponse\ItemStackResp
 use pocketmine\utils\AssumptionFailedError;
 
 final class ItemStackResponseBuilder{
-
-	/**
-	 * @var int[][]
-	 * @phpstan-var array<int, array<int, int>>
-	 */
 	private array $changedSlots = [];
 
 	public function __construct(
@@ -50,9 +45,6 @@ final class ItemStackResponseBuilder{
 		$this->changedSlots[$containerInterfaceId][$slotId] = $slotId;
 	}
 
-	/**
-	 * @phpstan-return array{Inventory, int}
-	 */
 	private function getInventoryAndSlot(int $containerInterfaceId, int $slotId) : ?array{
 		[$windowId, $slotId] = ItemStackContainerIdTranslator::translate($containerInterfaceId, $this->inventoryManager->getCurrentWindowId(), $slotId);
 		$windowAndSlot = $this->inventoryManager->locateWindowAndSlot($windowId, $slotId);
@@ -76,7 +68,6 @@ final class ItemStackResponseBuilder{
 			foreach($slotIds as $slotId){
 				$inventoryAndSlot = $this->getInventoryAndSlot($containerInterfaceId, $slotId);
 				if($inventoryAndSlot === null){
-					 
 					continue;
 				}
 				[$inventory, $slot] = $inventoryAndSlot;

@@ -37,10 +37,6 @@ use function strlen;
 use function substr;
 
 class UnconnectedMessageHandler{
-	/**
-	 * @var OfflineMessage[]|\SplFixedArray
-	 * @phpstan-var \SplFixedArray<OfflineMessage>
-	 */
 	private \SplFixedArray $packetPool;
 
 	public function __construct(
@@ -50,9 +46,6 @@ class UnconnectedMessageHandler{
 		$this->registerPackets();
 	}
 
-	/**
-	 * @throws BinaryDataException
-	 */
 	public function handleRaw(string $payload, InternetAddress $address) : bool{
 		if($payload === ""){
 			return false;
@@ -82,7 +75,6 @@ class UnconnectedMessageHandler{
 				$this->server->sendPacket(IncompatibleProtocolVersion::create($this->protocolAcceptor->getPrimaryVersion(), $this->server->getID()), $address);
 				$this->server->getLogger()->notice("Refused connection from $address due to incompatible RakNet protocol version (version $packet->protocol)");
 			}else{
-				//IP header size (20 bytes) + UDP header size (8 bytes)
 				$this->server->sendPacket(OpenConnectionReply1::create($this->server->getID(), false, $packet->mtuSize + 28), $address);
 			}
 		}elseif($packet instanceof OpenConnectionRequest2){
@@ -93,12 +85,10 @@ class UnconnectedMessageHandler{
 				}
 				$existingSession = $this->server->getSessionByAddress($address);
 				if($existingSession !== null && $existingSession->isConnected()){
-					//for redundancy, in case someone rips up Server - we really don't want connected sessions getting
-					//overwritten
 					$this->server->getLogger()->debug("Not creating session for $address due to session already opened");
 					return true;
 				}
-				$mtuSize = min($packet->mtuSize, $this->server->getMaxMtuSize()); //Max size, do not allow creating large buffers to fill server memory
+				$mtuSize = min($packet->mtuSize, $this->server->getMaxMtuSize());
 				$this->server->sendPacket(OpenConnectionReply2::create($this->server->getID(), $address, $mtuSize, false), $address);
 				$this->server->createSession($address, $packet->clientID, $mtuSize);
 			}else{
@@ -111,9 +101,6 @@ class UnconnectedMessageHandler{
 		return true;
 	}
 
-	/**
-	 * @phpstan-param class-string<OfflineMessage> $class
-	 */
 	private function registerPacket(int $id, string $class) : void{
 		$this->packetPool[$id] = new $class;
 	}
@@ -135,5 +122,4 @@ class UnconnectedMessageHandler{
 		$this->registerPacket(MessageIdentifiers::ID_OPEN_CONNECTION_REQUEST_1, OpenConnectionRequest1::class);
 		$this->registerPacket(MessageIdentifiers::ID_OPEN_CONNECTION_REQUEST_2, OpenConnectionRequest2::class);
 	}
-
 }

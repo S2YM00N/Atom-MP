@@ -169,22 +169,13 @@ use const M_PI;
 use const M_SQRT3;
 use const PHP_INT_MAX;
 
-/**
- * Main class that handles networking, recovery, and packet sending to the server part
- */
 class Player extends Human implements CommandSender, ChunkListener, IPlayer, NeverSavedWithChunkEntity{
 	use PermissibleDelegateTrait;
 
 	private const MOVES_PER_TICK = 2;
-	private const MOVE_BACKLOG_SIZE = 100 * self::MOVES_PER_TICK;  
+	private const MOVE_BACKLOG_SIZE = 100 * self::MOVES_PER_TICK;
 
-	/** Max length of a chat message (UTF-8 codepoints, not bytes) */
 	private const MAX_CHAT_CHAR_LENGTH = 512;
-	/**
-	 * Max length of a chat message in bytes. This is a theoretical maximum (if every character was 4 bytes).
-	 * Since mb_strlen() is O(n), it gets very slow with large messages. Checking byte length with strlen() is O(1) and
-	 * is a useful heuristic to filter out oversized messages.
-	 */
 	private const MAX_CHAT_BYTE_LENGTH = self::MAX_CHAT_CHAR_LENGTH * 4;
 	private const MAX_REACH_DISTANCE_CREATIVE = 13;
 	private const MAX_REACH_DISTANCE_SURVIVAL = 7;
@@ -192,23 +183,20 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 
 	public const DEFAULT_FLIGHT_SPEED_MULTIPLIER = 0.05;
 
-	public const TAG_FIRST_PLAYED = "firstPlayed";  
-	public const TAG_LAST_PLAYED = "lastPlayed";  
-	private const TAG_GAME_MODE = "playerGameType";  
-	private const TAG_SPAWN_WORLD = "SpawnLevel";  
-	private const TAG_SPAWN_X = "SpawnX";  
-	private const TAG_SPAWN_Y = "SpawnY";  
-	private const TAG_SPAWN_Z = "SpawnZ";  
-	private const TAG_DEATH_WORLD = "DeathLevel";  
-	private const TAG_DEATH_X = "DeathPositionX";  
-	private const TAG_DEATH_Y = "DeathPositionY";  
-	private const TAG_DEATH_Z = "DeathPositionZ";  
-	public const TAG_LEVEL = "Level";  
-	public const TAG_LAST_KNOWN_XUID = "LastKnownXUID";  
+	public const TAG_FIRST_PLAYED = "firstPlayed";
+	public const TAG_LAST_PLAYED = "lastPlayed";
+	private const TAG_GAME_MODE = "playerGameType";
+	private const TAG_SPAWN_WORLD = "SpawnLevel";
+	private const TAG_SPAWN_X = "SpawnX";
+	private const TAG_SPAWN_Y = "SpawnY";
+	private const TAG_SPAWN_Z = "SpawnZ";
+	private const TAG_DEATH_WORLD = "DeathLevel";
+	private const TAG_DEATH_X = "DeathPositionX";
+	private const TAG_DEATH_Y = "DeathPositionY";
+	private const TAG_DEATH_Z = "DeathPositionZ";
+	public const TAG_LEVEL = "Level";
+	public const TAG_LAST_KNOWN_XUID = "LastKnownXUID";
 
-	/**
-	 * Validates the given username.
-	 */
 	public static function isValidUserName(?string $name) : bool{
 		if($name === null){
 			return false;
@@ -230,7 +218,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 	protected PlayerInfo $playerInfo;
 
 	protected ?Inventory $currentWindow = null;
-	/** @var Inventory[] */
 	protected array $permanentWindows = [];
 	protected PlayerCursorInventory $cursorInventory;
 	protected PlayerCraftingInventory $craftingGrid;
@@ -242,24 +229,11 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 	protected int $lastPlayed;
 	protected GameMode $gamemode;
 
-	/**
-	 * @var UsedChunkStatus[] chunkHash => status
-	 * @phpstan-var array<int, UsedChunkStatus>
-	 */
 	protected array $usedChunks = [];
-	/**
-	 * @var true[]
-	 * @phpstan-var array<int, true>
-	 */
 	private array $activeChunkGenerationRequests = [];
-	/**
-	 * @var true[] chunkHash => dummy
-	 * @phpstan-var array<int, true>
-	 */
 	protected array $loadQueue = [];
 	protected int $nextChunkOrderRun = 5;
 
-	/** @var true[] */
 	private array $tickingChunks = [];
 
 	protected int $viewDistance = -1;
@@ -271,7 +245,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 	protected ChunkLoader $chunkLoader;
 	protected ChunkTicker $chunkTicker;
 
-	/** @var bool[] map: raw UUID (string) => bool */
 	protected array $hiddenPlayers = [];
 
 	protected float $moveRateLimit = 10 * self::MOVES_PER_TICK;
@@ -288,7 +261,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 
 	private ?Position $deathPosition = null;
 
-	 
 	protected bool $autoJump = true;
 	protected bool $allowFlight = false;
 	protected bool $blockCollision = true;
@@ -297,22 +269,16 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 
 	protected float $flightSpeedMultiplier = self::DEFAULT_FLIGHT_SPEED_MULTIPLIER;
 
-	/** @phpstan-var positive-int|null  */
 	protected ?int $lineHeight = null;
 	protected string $locale = "en_US";
 
 	protected int $startAction = -1;
 
-	/**
-	 * @phpstan-var array<int|string, int>
-	 * @var int[] stateId|cooldownTag => ticks map
-	 */
 	protected array $usedItemsCooldown = [];
 
 	private int $lastEmoteTick = 0;
 
 	protected int $formIdCounter = 0;
-	/** @var Form[] */
 	protected array $forms = [];
 
 	protected \Logger $logger;
@@ -349,7 +315,7 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		$this->chunkLoader = new class implements ChunkLoader{};
 		$this->chunkTicker = new ChunkTicker();
 		$world = $spawnLocation->getWorld();
-		 
+
 		$xSpawnChunk = $spawnLocation->getFloorX() >> Chunk::COORD_BIT_SIZE;
 		$zSpawnChunk = $spawnLocation->getFloorZ() >> Chunk::COORD_BIT_SIZE;
 		$world->registerChunkLoader($this->chunkLoader, $xSpawnChunk, $zSpawnChunk, true);
@@ -368,9 +334,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 
 		$event = new PlayerItemHeldEvent($this, $this->inventory->getItem($slot), $slot);
 		$event->call();
-		 
-		 
-		 
 	}
 
 	protected function initEntity(CompoundTag $nbt) : void{
@@ -395,7 +358,7 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		$this->lastPlayed = $nbt->getLong(self::TAG_LAST_PLAYED, $now);
 
 		if(!$this->server->getForceGamemode() && ($gameModeTag = $nbt->getTag(self::TAG_GAME_MODE)) instanceof IntTag){
-			$this->internalSetGameMode(GameModeIdMap::getInstance()->fromId($gameModeTag->getValue()) ?? GameMode::SURVIVAL);  
+			$this->internalSetGameMode(GameModeIdMap::getInstance()->fromId($gameModeTag->getValue()) ?? GameMode::SURVIVAL);
 		}else{
 			$this->internalSetGameMode($this->server->getGamemode());
 		}
@@ -426,58 +389,28 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return $this->authenticated;
 	}
 
-	/**
-	 * Returns an object containing information about the player, such as their username, skin, and misc extra
-	 * client-specific data.
-	 */
 	public function getPlayerInfo() : PlayerInfo{ return $this->playerInfo; }
 
-	/**
-	 * If the player is logged into Xbox Live, returns their Xbox user ID (XUID) as a string. Returns an empty string if
-	 * the player is not logged into Xbox Live.
-	 */
 	public function getXuid() : string{
 		return $this->xuid;
 	}
 
-	/**
-	 * Returns the player's UUID. This should be the preferred method to identify a player.
-	 * It does not change if the player changes their username.
-	 *
-	 * All players will have a UUID, regardless of whether they are logged into Xbox Live or not. However, note that
-	 * non-XBL players can fake their UUIDs.
-	 */
 	public function getUniqueId() : UuidInterface{
 		return parent::getUniqueId();
 	}
 
-	/**
-	 * TODO: not sure this should be nullable
-	 */
 	public function getFirstPlayed() : ?int{
 		return $this->firstPlayed;
 	}
 
-	/**
-	 * TODO: not sure this should be nullable
-	 */
 	public function getLastPlayed() : ?int{
 		return $this->lastPlayed;
 	}
 
 	public function hasPlayedBefore() : bool{
-		return $this->lastPlayed - $this->firstPlayed > 1;  
+		return $this->lastPlayed - $this->firstPlayed > 1;
 	}
 
-	/**
-	 * Sets whether the player is allowed to toggle flight mode.
-	 *
-	 * If set to false, the player will be locked in its current flight mode (flying/not flying), and attempts by the
-	 * player to enter or exit flight mode will be prevented.
-	 *
-	 * Note: Setting this to false DOES NOT change whether the player is currently flying. Use
-	 * {@link Player::setFlying()} for that purpose.
-	 */
 	public function setAllowFlight(bool $value) : void{
 		if($this->allowFlight !== $value){
 			$this->allowFlight = $value;
@@ -485,24 +418,10 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 	}
 
-	/**
-	 * Returns whether the player is allowed to toggle its flight state.
-	 *
-	 * If false, the player is locked in its current flight mode (flying/not flying), and attempts by the player to
-	 * enter or exit flight mode will be prevented.
-	 */
 	public function getAllowFlight() : bool{
 		return $this->allowFlight;
 	}
 
-	/**
-	 * Sets whether the player's movement may be obstructed by blocks with collision boxes.
-	 * If set to false, the player can move through any block unobstructed.
-	 *
-	 * Note: Enabling flight mode in conjunction with this is recommended. A non-flying player will simply fall through
-	 * the ground into the void.
-	 * @see Player::setFlying()
-	 */
 	public function setHasBlockCollision(bool $value) : void{
 		if($this->blockCollision !== $value){
 			$this->blockCollision = $value;
@@ -510,10 +429,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 	}
 
-	/**
-	 * Returns whether blocks may obstruct the player's movement.
-	 * If false, the player can move through any block unobstructed.
-	 */
 	public function hasBlockCollision() : bool{
 		return $this->blockCollision;
 	}
@@ -530,19 +445,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return $this->flying;
 	}
 
-	/**
-	 * Sets the player's flight speed multiplier.
-	 *
-	 * Normal flying speed in blocks-per-tick is (multiplier * 10) blocks per tick.
-	 * When sprint-flying, this is doubled to 20.
-	 *
-	 * If set to zero, the player will not be able to move in the xz plane when flying.
-	 * Negative values will invert the controls.
-	 *
-	 * Note: Movement speed attribute does not influence flight speed.
-	 *
-	 * @see Player::DEFAULT_FLIGHT_SPEED_MULTIPLIER
-	 */
 	public function setFlightSpeedMultiplier(float $flightSpeedMultiplier) : void{
 		if($this->flightSpeedMultiplier !== $flightSpeedMultiplier){
 			$this->flightSpeedMultiplier = $flightSpeedMultiplier;
@@ -550,17 +452,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 	}
 
-	/**
-	 * Returns the player's flight speed multiplier.
-	 *
-	 * Normal flying speed in blocks-per-tick is (multiplier * 10) blocks per tick.
-	 * When sprint-flying, this is doubled to 20.
-	 *
-	 * If set to zero, the player will not be able to move in the xz plane when flying.
-	 * Negative values will invert the controls.
-	 *
-	 * @see Player::DEFAULT_FLIGHT_SPEED_MULTIPLIER
-	 */
 	public function getFlightSpeedMultiplier() : float{
 		return $this->flightSpeedMultiplier;
 	}
@@ -675,16 +566,10 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return $this->networkSession;
 	}
 
-	/**
-	 * Gets the username
-	 */
 	public function getName() : string{
 		return $this->username;
 	}
 
-	/**
-	 * Returns the "friendly" display name of this player to use in the chat.
-	 */
 	public function getDisplayName() : string{
 		return $this->displayName;
 	}
@@ -700,9 +585,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return false;
 	}
 
-	/**
-	 * Returns the player's locale, e.g. en_US.
-	 */
 	public function getLocale() : string{
 		return $this->locale;
 	}
@@ -711,10 +593,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return $this->server->getLanguage();
 	}
 
-	/**
-	 * Called when a player changes their skin.
-	 * Plugin developers should not use this, use setSkin() and sendSkin() instead.
-	 */
 	public function changeSkin(Skin $skin, string $newSkinName, string $oldSkinName) : bool{
 		$ev = new PlayerChangeSkinEvent($this, $this->getSkin(), $skin);
 		$ev->call();
@@ -729,18 +607,10 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return true;
 	}
 
-	/**
-	 * {@inheritdoc}
-	 *
-	 * If null is given, will additionally send the skin to the player itself as well as its viewers.
-	 */
 	public function sendSkin(?array $targets = null) : void{
 		parent::sendSkin($targets ?? $this->server->getOnlinePlayers());
 	}
 
-	/**
-	 * Returns whether the player is currently using an item (right-click and hold).
-	 */
 	public function isUsingItem() : bool{
 		return $this->startAction > -1;
 	}
@@ -750,33 +620,20 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		$this->networkPropertiesDirty = true;
 	}
 
-	/**
-	 * Returns how long the player has been using their currently-held item for. Used for determining arrow shoot force
-	 * for bows.
-	 */
 	public function getItemUseDuration() : int{
 		return $this->startAction === -1 ? -1 : ($this->server->getTick() - $this->startAction);
 	}
 
-	/**
-	 * Returns the server tick on which the player's cooldown period expires for the given item.
-	 */
 	public function getItemCooldownExpiry(Item $item) : int{
 		$this->checkItemCooldowns();
 		return $this->usedItemsCooldown[$item->getCooldownTag() ?? $item->getStateId()] ?? 0;
 	}
 
-	/**
-	 * Returns whether the player has a cooldown period left before it can use the given item again.
-	 */
 	public function hasItemCooldown(Item $item) : bool{
 		$this->checkItemCooldowns();
 		return isset($this->usedItemsCooldown[$item->getCooldownTag() ?? $item->getStateId()]);
 	}
 
-	/**
-	 * Resets the player's cooldown time for the given item back to the maximum.
-	 */
 	public function resetItemCooldown(Item $item, ?int $ticks = null) : void{
 		$ticks = $ticks ?? $item->getCooldownTicks();
 		if($ticks > 0){
@@ -785,9 +642,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 	}
 
-	/**
-	 * Removes the player's cooldown time for the given item.
-	 */
 	public function removeItemCooldown(Item $item) : void{
 		if($this->hasItemCooldown($item)){
 			unset($this->usedItemsCooldown[$item->getCooldownTag() ?? $item->getStateId()]);
@@ -864,10 +718,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 	}
 
-	/**
-	 * Requests chunks from the world to be sent, up to a set limit every tick. This operates on the results of the most recent chunk
-	 * order.
-	 */
 	protected function requestChunks() : void{
 		if(!$this->isConnected()){
 			return;
@@ -905,9 +755,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 						return;
 					}
 					if($this->usedChunks[$index] !== UsedChunkStatus::REQUESTED_GENERATION){
-						 
-						 
-						 
 						return;
 					}
 					unset($this->activeChunkGenerationRequests[$index]);
@@ -928,7 +775,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 					});
 				},
 				static function() : void{
-					 
 				}
 			);
 		}
@@ -949,10 +795,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 	}
 
-	/**
-	 * Called by the network system when the pre-spawn sequence is completed (e.g. after sending spawn chunks).
-	 * This fires join events and broadcasts join messages to other online players.
-	 */
 	public function doFirstSpawn() : void{
 		if($this->spawned){
 			return;
@@ -983,35 +825,22 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 	}
 
-	/**
-	 * @param true[] $oldTickingChunks
-	 * @param true[] $newTickingChunks
-	 *
-	 * @phpstan-param array<int, true> $oldTickingChunks
-	 * @phpstan-param array<int, true> $newTickingChunks
-	 */
 	private function updateTickingChunkRegistrations(array $oldTickingChunks, array $newTickingChunks) : void{
 		$world = $this->getWorld();
 		foreach($oldTickingChunks as $hash => $_){
 			if(!isset($newTickingChunks[$hash]) && !isset($this->loadQueue[$hash])){
-				 
 				World::getXZ($hash, $tickingChunkX, $tickingChunkZ);
 				$world->unregisterTickingChunk($this->chunkTicker, $tickingChunkX, $tickingChunkZ);
 			}
 		}
 		foreach($newTickingChunks as $hash => $_){
 			if(!isset($oldTickingChunks[$hash]) && !isset($this->loadQueue[$hash])){
-				 
 				World::getXZ($hash, $tickingChunkX, $tickingChunkZ);
 				$world->registerTickingChunk($this->chunkTicker, $tickingChunkX, $tickingChunkZ);
 			}
 		}
 	}
 
-	/**
-	 * Calculates which new chunks this player needs to use, and which currently-used chunks it needs to stop using.
-	 * This is based on factors including the player's current render radius and current position.
-	 */
 	protected function orderChunks() : void{
 		if(!$this->isConnected() || $this->viewDistance === -1){
 			return;
@@ -1057,40 +886,23 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		Timings::$playerChunkOrder->stopTiming();
 	}
 
-	/**
-	 * Returns whether the player is using the chunk with the given coordinates, irrespective of whether the chunk has
-	 * been sent yet.
-	 */
 	public function isUsingChunk(int $chunkX, int $chunkZ) : bool{
 		return isset($this->usedChunks[World::chunkHash($chunkX, $chunkZ)]);
 	}
 
-	/**
-	 * @return UsedChunkStatus[] chunkHash => status
-	 * @phpstan-return array<int, UsedChunkStatus>
-	 */
 	public function getUsedChunks() : array{
 		return $this->usedChunks;
 	}
 
-	/**
-	 * Returns a usage status of the given chunk, or null if the player is not using the given chunk.
-	 */
 	public function getUsedChunkStatus(int $chunkX, int $chunkZ) : ?UsedChunkStatus{
 		return $this->usedChunks[World::chunkHash($chunkX, $chunkZ)] ?? null;
 	}
 
-	/**
-	 * Returns whether the target chunk has been sent to this player.
-	 */
 	public function hasReceivedChunk(int $chunkX, int $chunkZ) : bool{
 		$status = $this->usedChunks[World::chunkHash($chunkX, $chunkZ)] ?? null;
 		return $status === UsedChunkStatus::SENT;
 	}
 
-	/**
-	 * Ticks the chunk-requesting mechanism.
-	 */
 	public function doChunkRequests() : void{
 		if($this->nextChunkOrderRun !== PHP_INT_MAX && $this->nextChunkOrderRun-- <= 0){
 			$this->nextChunkOrderRun = PHP_INT_MAX;
@@ -1109,9 +921,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return $this->deathPosition;
 	}
 
-	/**
-	 * @param Vector3|Position|null $pos
-	 */
 	public function setDeathPosition(?Vector3 $pos) : void{
 		if($pos !== null){
 			if($pos instanceof Position && $pos->world !== null){
@@ -1126,9 +935,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		$this->networkPropertiesDirty = true;
 	}
 
-	/**
-	 * @return Position
-	 */
 	public function getSpawn(){
 		if($this->hasValidCustomSpawn()){
 			return $this->spawnPosition;
@@ -1143,12 +949,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return $this->spawnPosition !== null && $this->spawnPosition->isValid();
 	}
 
-	/**
-	 * Sets the spawnpoint of the player (and the compass direction) to a Vector3, or set it on another world with a
-	 * Position object
-	 *
-	 * @param Vector3|Position|null $pos
-	 */
 	public function setSpawn(?Vector3 $pos) : void{
 		if($pos !== null){
 			if(!($pos instanceof Position)){
@@ -1226,8 +1026,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 			$this->setSilent();
 			$this->onGround = false;
 
-			 
-			 
 			$this->sendPosition($this->location, null, null, MovePlayerPacket::MODE_TELEPORT);
 		}else{
 			if($this->isSurvival()){
@@ -1239,9 +1037,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 	}
 
-	/**
-	 * Sets the provided gamemode.
-	 */
 	public function setGamemode(GameMode $gm) : bool{
 		if($this->gamemode === $gm){
 			return false;
@@ -1265,32 +1060,14 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return true;
 	}
 
-	/**
-	 * NOTE: Because Survival and Adventure Mode share some similar behaviour, this method will also return true if the player is
-	 * in Adventure Mode. Supply the $literal parameter as true to force a literal Survival Mode check.
-	 *
-	 * @param bool $literal whether a literal check should be performed
-	 */
 	public function isSurvival(bool $literal = false) : bool{
 		return $this->gamemode === GameMode::SURVIVAL || (!$literal && $this->gamemode === GameMode::ADVENTURE);
 	}
 
-	/**
-	 * NOTE: Because Creative and Spectator Mode share some similar behaviour, this method will also return true if the player is
-	 * in Spectator Mode. Supply the $literal parameter as true to force a literal Creative Mode check.
-	 *
-	 * @param bool $literal whether a literal check should be performed
-	 */
 	public function isCreative(bool $literal = false) : bool{
 		return $this->gamemode === GameMode::CREATIVE || (!$literal && $this->gamemode === GameMode::SPECTATOR);
 	}
 
-	/**
-	 * NOTE: Because Adventure and Spectator Mode share some similar behaviour, this method will also return true if the player is
-	 * in Spectator Mode. Supply the $literal parameter as true to force a literal Adventure Mode check.
-	 *
-	 * @param bool $literal whether a literal check should be performed
-	 */
 	public function isAdventure(bool $literal = false) : bool{
 		return $this->gamemode === GameMode::ADVENTURE || (!$literal && $this->gamemode === GameMode::SPECTATOR);
 	}
@@ -1303,17 +1080,10 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		$this->sneakPressed = $sneakPressed;
 	}
 
-	/**
-	 * Returns whether the player is pressing the sneak key.
-	 * The player may still be sneaking even if this is false due to gameplay mechanics (e.g. releasing sneak while in a 1.5 block high space).
-	 */
 	public function isSneakPressed() : bool{
 		return $this->sneakPressed;
 	}
 
-	/**
-	 * TODO: make this a dynamic ability instead of being hardcoded
-	 */
 	public function hasFiniteResources() : bool{
 		return $this->gamemode !== GameMode::CREATIVE;
 	}
@@ -1342,8 +1112,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 			$bb->minY = $this->location->y - 0.2;
 			$bb->maxY = $this->location->y + 0.2;
 
-			 
-			 
 			$bb = $bb->addCoord(-$dx, -$dy, -$dz);
 
 			$this->onGround = $this->isCollided = count($this->getWorld()->getCollisionBlocks($bb, true)) > 0;
@@ -1351,7 +1119,7 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 	}
 
 	public function canBeMovedByCurrents() : bool{
-		return false;  
+		return false;
 	}
 
 	protected function checkNearEntities() : void{
@@ -1370,14 +1138,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return $this->inAirTicks;
 	}
 
-	/**
-	 * Attempts to move the player to the given coordinates. Unless you have some particularly specialized logic, you
-	 * probably want to use teleport() instead of this.
-	 *
-	 * This is used for processing movements sent by the player over network.
-	 *
-	 * @param Vector3 $newPos Coordinates of the player's feet, centered horizontally at the base of their bounding box.
-	 */
 	public function handleMovement(Vector3 $newPos) : void{
 		Timings::$playerMove->startTiming();
 		try{
@@ -1398,9 +1158,7 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 
 		$revert = false;
 
-		if($distanceSquared > 225){  
-			 
-			 
+		if($distanceSquared > 225){
 			$this->logger->debug("Moved too fast (" . sqrt($distanceSquared) . " blocks in 1 movement), reverting movement");
 			$this->logger->debug("Old position: " . $oldPos->asVector3() . ", new position: " . $newPos);
 			$revert = true;
@@ -1422,9 +1180,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 	}
 
-	/**
-	 * Fires movement events and synchronizes player movement, every tick.
-	 */
 	protected function processMostRecentMovements() : void{
 		$now = microtime(true);
 		$multiplier = $this->lastMovementProcess !== null ? ($now - $this->lastMovementProcess) * 20 : 1;
@@ -1449,7 +1204,7 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 					return;
 				}
 
-				if($to->distanceSquared($ev->getTo()) > 0.01){  
+				if($to->distanceSquared($ev->getTo()) > 0.01){
 					$this->teleport($ev->getTo());
 					return;
 				}
@@ -1460,7 +1215,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 
 			$horizontalDistanceTravelled = sqrt((($from->x - $to->x) ** 2) + (($from->z - $to->z) ** 2));
 			if($horizontalDistanceTravelled > 0){
-				 
 				if($this->isSprinting()){
 					$this->hungerManager->exhaust(0.01 * $horizontalDistanceTravelled, PlayerExhaustEvent::CAUSE_SPRINTING);
 				}else{
@@ -1473,7 +1227,7 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 			}
 		}
 
-		if($exceededRateLimit){  
+		if($exceededRateLimit){
 			$this->logger->debug("Exceeded movement rate limit, forcing to last accepted position");
 			$this->sendPosition($this->location, $this->location->getYaw(), $this->location->getPitch(), MovePlayerPacket::MODE_RESET);
 		}
@@ -1504,11 +1258,9 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 	}
 
 	protected function updateMovement(bool $teleport = false) : void{
-
 	}
 
 	protected function tryChangeMovement() : void{
-
 	}
 
 	public function onUpdate(int $currentTick) : bool{
@@ -1536,7 +1288,7 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		if($this->spawned){
 			Timings::$playerMove->startTiming();
 			$this->processMostRecentMovements();
-			$this->motion = Vector3::zero();  
+			$this->motion = Vector3::zero();
 			if($this->onGround){
 				$this->inAirTicks = 0;
 			}else{
@@ -1580,11 +1332,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return $this->isCreative() || parent::canBreathe();
 	}
 
-	/**
-	 * Returns whether the player can interact with the specified position. This checks distance and direction.
-	 *
-	 * @param float $maxDiff defaults to half of the 3D diagonal width of a block
-	 */
 	public function canInteract(Vector3 $pos, float $maxDistance, float $maxDiff = M_SQRT3 / 2) : bool{
 		$eyePos = $this->getEyePos();
 		if($eyePos->distanceSquared($pos) > $maxDistance ** 2){
@@ -1597,19 +1344,13 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return ($targetDot - $eyeDot) >= -$maxDiff;
 	}
 
-	/**
-	 * Sends a chat message as this player. If the message begins with a / (forward-slash) it will be treated
-	 * as a command.
-	 */
 	public function chat(string $message) : bool{
 		$this->removeCurrentWindow();
 
 		if($this->messageCounter <= 0){
-			 
 			return false;
 		}
 
-		 
 		$maxTotalLength = $this->messageCounter * (self::MAX_CHAT_BYTE_LENGTH + 1);
 		if(strlen($message) > $maxTotalLength){
 			return false;
@@ -1640,7 +1381,7 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 	}
 
 	public function selectHotbarSlot(int $hotbarSlot) : bool{
-		if(!$this->inventory->isHotbarSlot($hotbarSlot)){  
+		if(!$this->inventory->isHotbarSlot($hotbarSlot)){
 			return false;
 		}
 		if($hotbarSlot === $this->inventory->getHeldItemIndex()){
@@ -1659,15 +1400,10 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return true;
 	}
 
-	/**
-	 * @param Item[] $extraReturnedItems
-	 */
 	private function returnItemsFromAction(Item $oldHeldItem, Item $newHeldItem, array $extraReturnedItems) : void{
 		$heldItemChanged = false;
 
 		if(!$newHeldItem->equalsExact($oldHeldItem) && $oldHeldItem->equalsExact($this->inventory->getItemInHand())){
-			 
-			 
 			$newReplica = clone $oldHeldItem;
 			$newReplica->setCount($newHeldItem->getCount());
 			if($newReplica instanceof Durable && $newHeldItem instanceof Durable){
@@ -1695,7 +1431,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 			$this->inventory->setItemInHand(array_shift($extraReturnedItems));
 		}
 		foreach($this->inventory->addItem(...$extraReturnedItems) as $drop){
-			 
 			$ev = new PlayerDropItemEvent($this, $drop);
 			if($this->isSpectator()){
 				$ev->cancel();
@@ -1707,11 +1442,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 	}
 
-	/**
-	 * Activates the item in hand, for example throwing a projectile.
-	 *
-	 * @return bool if it did something
-	 */
 	public function useHeldItem() : bool{
 		$directionVector = $this->getDirectionVector();
 		$item = $this->inventory->getItemInHand();
@@ -1742,11 +1472,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return true;
 	}
 
-	/**
-	 * Consumes the currently-held item.
-	 *
-	 * @return bool if the consumption succeeded.
-	 */
 	public function consumeHeldItem() : bool{
 		$slot = $this->inventory->getItemInHand();
 		if($slot instanceof ConsumableItem){
@@ -1775,11 +1500,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return false;
 	}
 
-	/**
-	 * Releases the held item, for example to fire a bow. This should be preceded by a call to useHeldItem().
-	 *
-	 * @return bool if it did something.
-	 */
 	public function releaseHeldItem() : bool{
 		try{
 			$item = $this->inventory->getItemInHand();
@@ -1827,8 +1547,7 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 
 	public function pickEntity(int $entityId) : bool{
 		$entity = $this->getWorld()->getEntity($entityId);
-		 
-		 
+
 		if($entity === null || $entity->isFlaggedForDespawn()){
 			return true;
 		}
@@ -1861,7 +1580,7 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 			}
 		}else{
 			$firstEmpty = $this->inventory->firstEmpty();
-			if($firstEmpty === -1){  
+			if($firstEmpty === -1){
 				$this->inventory->setItemInHand($item);
 			}elseif($firstEmpty < $this->inventory->getHotbarSize()){
 				$this->inventory->setItem($firstEmpty, $item);
@@ -1873,14 +1592,9 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 	}
 
-	/**
-	 * Performs a left-click (attack) action on the block.
-	 *
-	 * @return bool if an action took place successfully
-	 */
 	public function attackBlock(Vector3 $pos, int $face) : bool{
 		if($pos->distanceSquared($this->location) > 10000){
-			return false;  
+			return false;
 		}
 
 		$target = $this->getWorld()->getBlock($pos);
@@ -1924,11 +1638,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 	}
 
-	/**
-	 * Breaks the block at the given position using the currently-held item.
-	 *
-	 * @return bool if the block was successfully broken, false if a rollback needs to take place.
-	 */
 	public function breakBlock(Vector3 $pos) : bool{
 		$this->removeCurrentWindow();
 
@@ -1950,11 +1659,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return false;
 	}
 
-	/**
-	 * Touches the block at the given position with the currently-held item.
-	 *
-	 * @return bool if it did something
-	 */
 	public function interactBlock(Vector3 $pos, int $face, Vector3 $clickOffset) : bool{
 		$this->setUsingItem(false);
 
@@ -1964,7 +1668,7 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 
 		if($this->canInteract($pos->add(0.5, 0.5, 0.5), $this->isCreative() ? self::MAX_REACH_DISTANCE_CREATIVE : self::MAX_REACH_DISTANCE_SURVIVAL)){
 			$this->broadcastAnimation(new ArmSwingAnimation($this), $this->getViewers());
-			$item = $this->inventory->getItemInHand();  
+			$item = $this->inventory->getItemInHand();
 			$oldItem = clone $item;
 			$returnedItems = [];
 			if($this->getWorld()->useItemOn($pos, $item, $face, $clickOffset, $this, true, $returnedItems)){
@@ -1978,12 +1682,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return false;
 	}
 
-	/**
-	 * Attacks the given entity with the currently-held item.
-	 * TODO: move this up the class hierarchy
-	 *
-	 * @return bool if the entity was dealt damage
-	 */
 	public function attackEntity(Entity $entity) : bool{
 		if(!$entity->isAlive()){
 			return false;
@@ -2007,7 +1705,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 
 		$meleeEnchantmentDamage = 0;
-		/** @var EnchantmentInstance[] $meleeEnchantments */
 		$meleeEnchantments = [];
 		foreach($heldItem->getEnchantments() as $enchantment){
 			$type = $enchantment->getType();
@@ -2046,8 +1743,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 
 		if($this->isAlive()){
-			 
-			 
 			$returnedItems = [];
 			$heldItem->onAttackEntity($entity, $returnedItems);
 			$this->returnItemsFromAction($oldItem, $heldItem, $returnedItems);
@@ -2058,10 +1753,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return true;
 	}
 
-	/**
-	 * Performs actions associated with the attack action (left-click) without a target entity.
-	 * Under normal circumstances, this will just play the no-damage attack sound and the arm-swing animation.
-	 */
 	public function missSwing() : void{
 		$ev = new PlayerMissSwingEvent($this);
 		$ev->call();
@@ -2071,9 +1762,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 	}
 
-	/**
-	 * Interacts with the given entity using the currently-held item.
-	 */
 	public function interactEntity(Entity $entity, Vector3 $clickPos) : bool{
 		$ev = new PlayerEntityInteractEvent($this, $entity, $clickPos);
 
@@ -2187,21 +1875,11 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 	}
 
-	/**
-	 * Drops an item on the ground in front of the player.
-	 */
 	public function dropItem(Item $item) : void{
 		$this->broadcastAnimation(new ArmSwingAnimation($this), $this->getViewers());
 		$this->getWorld()->dropItem($this->location->add(0, 1.3, 0), $item, $this->getDirectionVector()->multiply(0.4), 40);
 	}
 
-	/**
-	 * Adds a title text to the user's screen, with an optional subtitle.
-	 *
-	 * @param int $fadeIn  Duration in ticks for fade-in. If -1 is given, client-sided defaults will be used.
-	 * @param int $stay    Duration in ticks to stay on screen for
-	 * @param int $fadeOut Duration in ticks for fade-out.
-	 */
 	public function sendTitle(string $title, string $subtitle = "", int $fadeIn = -1, int $stay = -1, int $fadeOut = -1) : void{
 		$this->setTitleDuration($fadeIn, $stay, $fadeOut);
 		if($subtitle !== ""){
@@ -2210,50 +1888,28 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		$this->getNetworkSession()->onTitle($title);
 	}
 
-	/**
-	 * Sets the subtitle message, without sending a title.
-	 */
 	public function sendSubTitle(string $subtitle) : void{
 		$this->getNetworkSession()->onSubTitle($subtitle);
 	}
 
-	/**
-	 * Adds small text to the user's screen.
-	 */
 	public function sendActionBarMessage(string $message) : void{
 		$this->getNetworkSession()->onActionBar($message);
 	}
 
-	/**
-	 * Removes the title from the client's screen.
-	 */
 	public function removeTitles() : void{
 		$this->getNetworkSession()->onClearTitle();
 	}
 
-	/**
-	 * Resets the title duration settings to defaults and removes any existing titles.
-	 */
 	public function resetTitles() : void{
 		$this->getNetworkSession()->onResetTitleOptions();
 	}
 
-	/**
-	 * Sets the title duration.
-	 *
-	 * @param int $fadeIn  Title fade-in time in ticks.
-	 * @param int $stay    Title stay time in ticks.
-	 * @param int $fadeOut Title fade-out time in ticks.
-	 */
 	public function setTitleDuration(int $fadeIn, int $stay, int $fadeOut) : void{
 		if($fadeIn >= 0 && $stay >= 0 && $fadeOut >= 0){
 			$this->getNetworkSession()->onTitleDuration($fadeIn, $stay, $fadeOut);
 		}
 	}
 
-	/**
-	 * Sends a direct chat message to a player
-	 */
 	public function sendMessage(Translatable|string $message) : void{
 		$this->getNetworkSession()->onChatMessage($message);
 	}
@@ -2262,11 +1918,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		$this->getNetworkSession()->onJukeboxPopup($message);
 	}
 
-	/**
-	 * Sends a popup message to the player
-	 *
-	 * TODO: add translation type popups
-	 */
 	public function sendPopup(string $message) : void{
 		$this->getNetworkSession()->onPopup($message);
 	}
@@ -2275,18 +1926,10 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		$this->getNetworkSession()->onTip($message);
 	}
 
-	/**
-	 * Sends a toast message to the player, or queue to send it if a toast message is already shown.
-	 */
 	public function sendToastNotification(string $title, string $body) : void{
 		$this->getNetworkSession()->onToastNotification($title, $body);
 	}
 
-	/**
-	 * Sends a Form to the player, or queue to send it if a form is already open.
-	 *
-	 * @throws \InvalidArgumentException
-	 */
 	public function sendForm(Form $form) : void{
 		$id = $this->formIdCounter++;
 		if($this->getNetworkSession()->onFormSent($id, $form)){
@@ -2312,30 +1955,14 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return true;
 	}
 
-	/**
-	 * @internal
-	 * Returns whether the server is waiting for a response for a form with the given ID.
-	 */
 	public function hasPendingForm(int $formId) : bool{
 		return isset($this->forms[$formId]);
 	}
 
-	/**
-	 * Closes the current viewing form and forms in queue.
-	 */
 	public function closeAllForms() : void{
 		$this->getNetworkSession()->onCloseAllForms();
 	}
 
-	/**
-	 * Transfers a player to another server.
-	 *
-	 * @param string                   $address The IP address or hostname of the destination server
-	 * @param int                      $port    The destination port, defaults to 19132
-	 * @param Translatable|string|null $message Message to show in the console when closing the player, null will use the default message
-	 *
-	 * @return bool if transfer was successful.
-	 */
 	public function transfer(string $address, int $port = 19132, Translatable|string|null $message = null) : bool{
 		$ev = new PlayerTransferEvent($this, $address, $port, $message ?? KnownTranslationFactory::pocketmine_disconnect_transfer());
 		$ev->call();
@@ -2347,13 +1974,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return false;
 	}
 
-	/**
-	 * Kicks a player from the server
-	 *
-	 * @param Translatable|string      $reason                  Shown in the server log - this should be a short one-line message
-	 * @param Translatable|string|null $quitMessage             Message to broadcast to online players (null will use default)
-	 * @param Translatable|string|null $disconnectScreenMessage Shown on the player's disconnection screen (null will use the reason)
-	 */
 	public function kick(Translatable|string $reason = "", Translatable|string|null $quitMessage = null, Translatable|string|null $disconnectScreenMessage = null) : bool{
 		$ev = new PlayerKickEvent($this, $reason, $quitMessage ?? $this->getLeaveMessage(), $disconnectScreenMessage);
 		$ev->call();
@@ -2374,19 +1994,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return false;
 	}
 
-	/**
-	 * Removes the player from the server. This cannot be cancelled.
-	 * This is used for remote disconnects and for uninterruptible disconnects (for example, when the server shuts down).
-	 *
-	 * Note for plugin developers: Prefer kick() instead of this method.
-	 * That way other plugins can have a say in whether the player is removed or not.
-	 *
-	 * Note for internals developers: Do not call this from network sessions. It will cause a feedback loop.
-	 *
-	 * @param Translatable|string      $reason                  Shown in the server log - this should be a short one-line message
-	 * @param Translatable|string|null $quitMessage             Message to broadcast to online players (null will use default)
-	 * @param Translatable|string|null $disconnectScreenMessage Shown on the player's disconnection screen (null will use the reason)
-	 */
 	public function disconnect(Translatable|string $reason, Translatable|string|null $quitMessage = null, Translatable|string|null $disconnectScreenMessage = null) : void{
 		if(!$this->isConnected()){
 			return;
@@ -2396,19 +2003,11 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		$this->onPostDisconnect($reason, $quitMessage);
 	}
 
-	/**
-	 * @internal
-	 * This method executes post-disconnect actions and cleanups.
-	 *
-	 * @param Translatable|string      $reason      Shown in the server log - this should be a short one-line message
-	 * @param Translatable|string|null $quitMessage Message to broadcast to online players (null will use default)
-	 */
 	public function onPostDisconnect(Translatable|string $reason, Translatable|string|null $quitMessage) : void{
 		if($this->isConnected()){
 			throw new \LogicException("Player is still connected");
 		}
 
-		 
 		$this->server->unsubscribeFromAllBroadcastChannels($this);
 
 		$this->removeCurrentWindow();
@@ -2471,9 +2070,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		parent::destroyCycles();
 	}
 
-	/**
-	 * @return mixed[]
-	 */
 	public function __debugInfo() : array{
 		return [];
 	}
@@ -2522,16 +2118,11 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return $nbt;
 	}
 
-	/**
-	 * Handles player data saving
-	 */
 	public function save() : void{
 		$this->server->saveOfflinePlayerData($this->username, $this->getSaveData());
 	}
 
 	protected function onDeath() : void{
-		 
-		 
 		$this->removeCurrentWindow();
 
 		$this->setDeathPosition($this->getPosition());
@@ -2567,12 +2158,12 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 
 	protected function onDeathUpdate(int $tickDiff) : bool{
 		parent::onDeathUpdate($tickDiff);
-		return false;  
+		return false;
 	}
 
 	public function respawn() : void{
 		if($this->server->isHardcore()){
-			if($this->kick(KnownTranslationFactory::pocketmine_disconnect_ban(KnownTranslationFactory::pocketmine_disconnect_ban_hardcore()))){  
+			if($this->kick(KnownTranslationFactory::pocketmine_disconnect_ban(KnownTranslationFactory::pocketmine_disconnect_ban_hardcore()))){
 				$this->server->getNameBans()->addBan($this->getName(), "Died in hardcore mode");
 			}
 			return;
@@ -2629,7 +2220,7 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 				$this->setHealth($this->getMaxHealth());
 
 				foreach($this->attributeMap->getAll() as $attr){
-					if($attr->getId() === Attribute::EXPERIENCE || $attr->getId() === Attribute::EXPERIENCE_LEVEL){  
+					if($attr->getId() === Attribute::EXPERIENCE || $attr->getId() === Attribute::EXPERIENCE_LEVEL){
 						continue;
 					}
 					$attr->resetToDefault();
@@ -2679,15 +2270,12 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 
 		$properties->setPlayerFlag(PlayerMetadataFlags::SLEEP, $this->sleeping !== null);
 		if($this->sleeping !== null){
-			 
-			 
-			 
 			$properties->setBlockPos(EntityMetadataProperties::PLAYER_BED_POSITION, BlockPosition::fromVector3($this->sleeping));
 		}
 
 		if($this->deathPosition !== null && $this->deathPosition->world === $this->location->world){
 			$properties->setBlockPos(EntityMetadataProperties::PLAYER_DEATH_POSITION, BlockPosition::fromVector3($this->deathPosition));
-			 
+
 			$properties->setInt(EntityMetadataProperties::PLAYER_DEATH_DIMENSION, DimensionIds::OVERWORLD);
 			$properties->setByte(EntityMetadataProperties::PLAYER_HAS_DIED, 1);
 		}else{
@@ -2721,9 +2309,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		parent::broadcastSound($sound, $targets);
 	}
 
-	/**
-	 * TODO: remove this
-	 */
 	protected function sendPosition(Vector3 $pos, ?float $yaw = null, ?float $pitch = null, int $mode = MovePlayerPacket::MODE_NORMAL) : void{
 		$this->getNetworkSession()->syncMovement($pos, $yaw, $pitch, $mode);
 
@@ -2732,7 +2317,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 
 	public function teleport(Vector3 $pos, ?float $yaw = null, ?float $pitch = null) : bool{
 		if(parent::teleport($pos, $yaw, $pitch)){
-
 			$this->removeCurrentWindow();
 			$this->stopSleep();
 
@@ -2748,8 +2332,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 			}
 			$this->blockBreakHandler = null;
 
-			 
-			 
 			$this->resetLastMovements();
 
 			return true;
@@ -2763,8 +2345,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		$this->craftingGrid = new PlayerCraftingInventory($this);
 
 		$this->addPermanentInventories($this->inventory, $this->armorInventory, $this->cursorInventory, $this->offHandInventory, $this->craftingGrid);
-
-		 
 	}
 
 	public function getCursorInventory() : PlayerCursorInventory{
@@ -2775,17 +2355,10 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		return $this->craftingGrid;
 	}
 
-	/**
-	 * Returns the creative inventory shown to the player.
-	 * Unless changed by a plugin, this is usually the same for all players.
-	 */
 	public function getCreativeInventory() : CreativeInventory{
 		return $this->creativeInventory;
 	}
 
-	/**
-	 * To set a custom creative inventory, you need to make a clone of a CreativeInventory instance.
-	 */
 	public function setCreativeInventory(CreativeInventory $inventory) : void{
 		$this->creativeInventory = $inventory;
 		if($this->spawned && $this->isConnected()){
@@ -2793,10 +2366,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 	}
 
-	/**
-	 * @internal Called to clean up crafting grid and cursor inventory when it is detected that the player closed their
-	 * inventory.
-	 */
 	private function doCloseInventory() : void{
 		$inventories = [$this->craftingGrid, $this->cursorInventory];
 		if($this->currentWindow instanceof TemporaryInventory){
@@ -2834,16 +2403,10 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		}
 	}
 
-	/**
-	 * Returns the inventory the player is currently viewing. This might be a chest, furnace, or any other container.
-	 */
 	public function getCurrentWindow() : ?Inventory{
 		return $this->currentWindow;
 	}
 
-	/**
-	 * Opens an inventory window to the player. Returns if it was successful.
-	 */
 	public function setCurrentWindow(Inventory $inventory) : bool{
 		if($inventory === $this->currentWindow){
 			return true;
@@ -2894,9 +2457,6 @@ class Player extends Human implements CommandSender, ChunkListener, IPlayer, Nev
 		$this->permanentWindows = [];
 	}
 
-	/**
-	 * Opens the player's sign editor GUI for the sign at the given position.
-	 */
 	public function openSignEditor(Vector3 $position, bool $frontFace = true) : void{
 		$block = $this->getWorld()->getBlock($position);
 		if($block instanceof BaseSign){

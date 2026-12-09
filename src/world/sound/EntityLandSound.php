@@ -30,9 +30,6 @@ use pocketmine\network\mcpe\convert\TypeConverter;
 use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
 use pocketmine\network\mcpe\protocol\types\LevelSoundEvent;
 
-/**
- * Played when an entity hits the ground after falling a distance that doesn't cause damage, e.g. due to jumping.
- */
 class EntityLandSound implements Sound{
 	public function __construct(
 		private Entity $entity,
@@ -45,7 +42,7 @@ class EntityLandSound implements Sound{
 			$pos,
 			TypeConverter::getInstance()->getBlockTranslator()->internalIdToNetworkId($this->blockLandedOn->getStateId()),
 			$this->entity::getNetworkTypeId(),
-			false,  
+			false,
 			false,
 			$this->entity->getId(),
 			null

@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace pocketmine\block;
 
 final class StructureVoid extends Transparent{
-
 	protected function recalculateCollisionBoxes() : array{
 		return [];
 	}

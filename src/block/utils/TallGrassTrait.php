@@ -26,9 +26,6 @@ namespace pocketmine\block\utils;
 use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 
-/**
- * @internal
- */
 trait TallGrassTrait{
 	public function canBeReplaced() : bool{
 		return true;

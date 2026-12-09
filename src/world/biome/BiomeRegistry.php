@@ -30,10 +30,6 @@ use pocketmine\world\generator\object\TreeType;
 final class BiomeRegistry{
 	use SingletonTrait;
 
-	/**
-	 * @var Biome[]|\SplFixedArray
-	 * @phpstan-var \SplFixedArray<Biome>
-	 */
 	private \SplFixedArray $biomes;
 
 	public function __construct(){

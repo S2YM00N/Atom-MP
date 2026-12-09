@@ -29,21 +29,9 @@ use pocketmine\nethernet\protocol\Reliability;
 use pocketmine\nethernet\server\ServerEventListener;
 use pocketmine\nethernet\utils\InternetAddress;
 
-/**
- * Forwards everything the NetherNet server reports to the main thread.
- *
- * @internal
- */
 final class NetherNetSessionListener implements ServerEventListener{
-
-	/**
-	 * Maximum bytes waiting for the main thread before packets stop being read from sessions.
-	 */
 	private const MAX_BACKLOG_SIZE = 4 * 1024 * 1024;
 
-	/**
-	 * Maximum messages waiting for the main thread before packets stop being read from sessions.
-	 */
 	private const MAX_BACKLOG_MESSAGES = 32768;
 
 	private int $consumedBytes = 0;
@@ -55,7 +43,7 @@ final class NetherNetSessionListener implements ServerEventListener{
 	public function onSessionOpen(int $sessionId, string $networkId, InternetAddress $address, ?string $clientAddress, ?PeerIdentity $identity) : void{
 		$this->out->write(NetherNetIpc::sessionOpen(
 			$sessionId,
-			 
+
 			$clientAddress ?? $address->ip,
 			$address->port,
 			$identity?->publicKey->getDigest() ?? ""

@@ -26,7 +26,6 @@ namespace pocketmine\world\format;
 use PHPUnit\Framework\TestCase;
 
 class ChunkTest extends TestCase{
-
 	public function testClone() : void{
 		$chunk = new Chunk([], false);
 		$chunk->setBlockStateId(0, 0, 0, 1);

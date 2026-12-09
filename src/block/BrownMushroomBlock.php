@@ -27,7 +27,6 @@ use pocketmine\item\Item;
 use function mt_rand;
 
 class BrownMushroomBlock extends RedMushroomBlock{
-
 	public function getDropsForCompatibleTool(Item $item) : array{
 		return [
 			VanillaBlocks::BROWN_MUSHROOM()->asItem()->setCount(mt_rand(0, 2))

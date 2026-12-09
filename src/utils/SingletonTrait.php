@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace pocketmine\utils;
 
 trait SingletonTrait{
-	/** @var self|null */
 	private static $instance = null;
 
 	private static function make() : self{

@@ -46,11 +46,6 @@ use function get_class;
 use function implode;
 
 final class BlockStateReader{
-
-	/**
-	 * @var Tag[]
-	 * @phpstan-var array<string, Tag>
-	 */
 	private array $unusedStates;
 
 	public function __construct(
@@ -70,7 +65,6 @@ final class BlockStateReader{
 		));
 	}
 
-	/** @throws BlockStateDeserializeException */
 	public function readBool(string $name) : bool{
 		unset($this->unusedStates[$name]);
 		$tag = $this->data->getState($name);
@@ -84,7 +78,6 @@ final class BlockStateReader{
 		throw $this->missingOrWrongTypeException($name, $tag);
 	}
 
-	/** @throws BlockStateDeserializeException */
 	public function readInt(string $name) : int{
 		unset($this->unusedStates[$name]);
 		$tag = $this->data->getState($name);
@@ -94,7 +87,6 @@ final class BlockStateReader{
 		throw $this->missingOrWrongTypeException($name, $tag);
 	}
 
-	/** @throws BlockStateDeserializeException */
 	public function readBoundedInt(string $name, int $min, int $max) : int{
 		$result = $this->readInt($name);
 		if($result < $min || $result > $max){
@@ -103,10 +95,9 @@ final class BlockStateReader{
 		return $result;
 	}
 
-	/** @throws BlockStateDeserializeException */
 	public function readString(string $name) : string{
 		unset($this->unusedStates[$name]);
-		 
+
 		$tag = $this->data->getState($name);
 		if($tag instanceof StringTag){
 			return $tag->getValue();
@@ -114,49 +105,26 @@ final class BlockStateReader{
 		throw $this->missingOrWrongTypeException($name, $tag);
 	}
 
-	/**
-	 * @deprecated
-	 * @phpstan-param IntFromRawStateMap<string> $map
-	 * @throws BlockStateDeserializeException
-	 */
 	public function mapIntFromString(string $name, IntFromRawStateMap $map) : int{
 		$raw = $this->readString($name);
 
 		return $map->rawToValue($raw) ?? throw $this->badValueException($name, $raw);
 	}
 
-	/**
-	 * @deprecated
-	 * @phpstan-param IntFromRawStateMap<int> $map
-	 * @throws BlockStateDeserializeException
-	 */
 	public function mapIntFromInt(string $name, IntFromRawStateMap $map) : int{
 		$raw = $this->readInt($name);
 
 		return $map->rawToValue($raw) ?? throw $this->badValueException($name, (string) $raw);
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public function readFacingDirection() : int{
 		return $this->mapIntFromInt(BlockStateNames::FACING_DIRECTION, ValueMappings::getInstance()->facing);
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public function readBlockFace() : int{
 		return $this->mapIntFromString(BlockStateNames::MC_BLOCK_FACE, ValueMappings::getInstance()->blockFace);
 	}
 
-	/**
-	 * @deprecated
-	 * @return int[]
-	 * @phpstan-return array<int, int>
-	 */
 	public function readFacingFlags() : array{
 		$result = [];
 		$flags = $this->readBoundedInt(BlockStateNames::MULTI_FACE_DIRECTION_BITS, 0, 63);
@@ -176,101 +144,55 @@ final class BlockStateReader{
 		return $result;
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public function readEndRodFacingDirection() : int{
 		$result = $this->readFacingDirection();
 		return Facing::axis($result) !== Axis::Y ? Facing::opposite($result) : $result;
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public function readHorizontalFacing() : int{
 		return $this->mapIntFromInt(BlockStateNames::FACING_DIRECTION, ValueMappings::getInstance()->horizontalFacingClassic);
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public function readWeirdoHorizontalFacing() : int{
 		return $this->mapIntFromInt(BlockStateNames::WEIRDO_DIRECTION, ValueMappings::getInstance()->horizontalFacing5Minus);
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public function readLegacyHorizontalFacing() : int{
 		return $this->mapIntFromInt(BlockStateNames::DIRECTION, ValueMappings::getInstance()->horizontalFacingSWNE);
 	}
 
-	/**
-	 * @deprecated
-	 * This is for trapdoors, because Mojang botched the conversion in 1.13
-	 * @throws BlockStateDeserializeException
-	 */
 	public function read5MinusHorizontalFacing() : int{
 		return $this->mapIntFromInt(BlockStateNames::DIRECTION, ValueMappings::getInstance()->horizontalFacing5Minus);
 	}
 
-	/**
-	 * @deprecated
-	 * Used by pumpkins as of 1.20.0.23 beta
-	 * @throws BlockStateDeserializeException
-	 */
 	public function readCardinalHorizontalFacing() : int{
 		return $this->mapIntFromString(BlockStateNames::MC_CARDINAL_DIRECTION, ValueMappings::getInstance()->cardinalDirection);
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public function readCoralFacing() : int{
 		return $this->mapIntFromInt(BlockStateNames::CORAL_DIRECTION, ValueMappings::getInstance()->horizontalFacingCoral);
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public function readFacingWithoutDown() : int{
 		$result = $this->readFacingDirection();
-		if($result === Facing::DOWN){  
+		if($result === Facing::DOWN){
 			$result = Facing::UP;
 		}
 		return $result;
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public function readFacingWithoutUp() : int{
 		$result = $this->readFacingDirection();
 		if($result === Facing::UP){
-			$result = Facing::DOWN;  
+			$result = Facing::DOWN;
 		}
 		return $result;
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public function readPillarAxis() : int{
 		return $this->mapIntFromString(BlockStateNames::PILLAR_AXIS, ValueMappings::getInstance()->pillarAxis);
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public function readSlabPosition() : SlabType{
 		return match($rawValue = $this->readString(BlockStateNames::MC_VERTICAL_HALF)){
 			StringValues::MC_VERTICAL_HALF_BOTTOM => SlabType::BOTTOM,
@@ -279,31 +201,16 @@ final class BlockStateReader{
 		};
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public function readTorchFacing() : int{
 		return $this->mapIntFromString(BlockStateNames::TORCH_FACING_DIRECTION, ValueMappings::getInstance()->torchFacing);
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public function readBellAttachmentType() : BellAttachmentType{
 		return $this->readUnitEnum(BlockStateNames::ATTACHMENT, ValueMappings::getInstance()->bellAttachmentType);
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public function readWallConnectionType(string $name) : ?WallConnectionType{
 		return match($type = $this->readString($name)){
-			 
-			 
-			 
 			StringValues::WALL_CONNECTION_TYPE_EAST_NONE => null,
 			StringValues::WALL_CONNECTION_TYPE_EAST_SHORT => WallConnectionType::SHORT,
 			StringValues::WALL_CONNECTION_TYPE_EAST_TALL => WallConnectionType::TALL,
@@ -311,13 +218,6 @@ final class BlockStateReader{
 		};
 	}
 
-	/**
-	 * @deprecated
-	 * @phpstan-template TEnum of \UnitEnum
-	 * @phpstan-param EnumFromRawStateMap<TEnum, string> $map
-	 * @phpstan-return TEnum
-	 * @throws BlockStateDeserializeException
-	 */
 	public function readUnitEnum(string $name, EnumFromRawStateMap $map) : \UnitEnum{
 		$value = $this->readString($name);
 
@@ -328,9 +228,6 @@ final class BlockStateReader{
 		return $mapped;
 	}
 
-	/**
-	 * Explicitly mark a property as unused, so it doesn't get flagged as an error when debug mode is enabled
-	 */
 	public function ignored(string $name) : void{
 		if($this->data->getState($name) !== null){
 			unset($this->unusedStates[$name]);
@@ -339,16 +236,10 @@ final class BlockStateReader{
 		}
 	}
 
-	/**
-	 * Used to mark unused properties that haven't been implemented yet
-	 */
 	public function todo(string $name) : void{
 		$this->ignored($name);
 	}
 
-	/**
-	 * @throws BlockStateDeserializeException
-	 */
 	public function checkUnreadProperties() : void{
 		if(count($this->unusedStates) > 0){
 			throw new BlockStateDeserializeException("Unread properties: " . implode(", ", array_keys($this->unusedStates)));

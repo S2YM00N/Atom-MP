@@ -38,23 +38,21 @@ use pocketmine\player\Player;
 use function assert;
 
 final class Cauldron extends Transparent{
-
 	public function writeStateToWorld() : void{
 		parent::writeStateToWorld();
 		$tile = $this->position->getWorld()->getTile($this->position);
 		assert($tile instanceof TileCauldron);
 
-		 
 		$tile->setCustomWaterColor(null);
 		$tile->setPotionItem(null);
 	}
 
 	protected function recalculateCollisionBoxes() : array{
 		$result = [
-			AxisAlignedBB::one()->trim(Facing::UP, 11 / 16)  
+			AxisAlignedBB::one()->trim(Facing::UP, 11 / 16)
 		];
 
-		foreach(Facing::HORIZONTAL as $f){  
+		foreach(Facing::HORIZONTAL as $f){
 			$result[] = AxisAlignedBB::one()->trim($f, 14 / 16);
 		}
 		return $result;
@@ -64,9 +62,6 @@ final class Cauldron extends Transparent{
 		return $facing === Facing::UP ? SupportType::EDGE : SupportType::NONE;
 	}
 
-	/**
-	 * @param Item[] &$returnedItems
-	 */
 	private function fill(int $amount, FillableCauldron $result, Item $usedItem, Item $returnedItem, array &$returnedItems) : void{
 		$this->position->getWorld()->setBlock($this->position, $result->setFillLevel($amount));
 		$this->position->getWorld()->addSound($this->position->add(0.5, 0.5, 0.5), $result->getFillSound());
@@ -81,7 +76,6 @@ final class Cauldron extends Transparent{
 		}elseif($item->getTypeId() === ItemTypeIds::LAVA_BUCKET){
 			$this->fill(FillableCauldron::MAX_FILL_LEVEL, VanillaBlocks::LAVA_CAULDRON(), $item, VanillaItems::BUCKET(), $returnedItems);
 		}elseif($item->getTypeId() === ItemTypeIds::POWDER_SNOW_BUCKET){
-			 
 		}elseif($item instanceof Potion || $item instanceof SplashPotion){
 			if($item->getType() === PotionType::WATER){
 				$this->fill(WaterCauldron::WATER_BOTTLE_FILL_AMOUNT, VanillaBlocks::WATER_CAULDRON(), $item, VanillaItems::GLASS_BOTTLE(), $returnedItems);

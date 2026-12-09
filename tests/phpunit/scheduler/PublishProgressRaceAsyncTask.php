@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace pocketmine\scheduler;
 
 class PublishProgressRaceAsyncTask extends AsyncTask{
-	/** @var bool */
 	public static $success = false;
 
 	public function onRun() : void{
@@ -33,7 +32,6 @@ class PublishProgressRaceAsyncTask extends AsyncTask{
 
 	public function onProgressUpdate($progress) : void{
 		if($progress === "hello"){
-			// thread local on main thread
 			self::$success = true;
 		}
 	}

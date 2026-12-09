@@ -36,9 +36,6 @@ class ProjectileHitEntityEvent extends ProjectileHitEvent{
 		parent::__construct($entity, $rayTraceResult);
 	}
 
-	/**
-	 * Returns the Entity struck by the projectile.
-	 */
 	public function getEntityHit() : Entity{
 		return $this->entityHit;
 	}

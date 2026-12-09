@@ -29,17 +29,6 @@ use pocketmine\utils\LegacyEnumShimTrait;
 use function mb_strtolower;
 use function spl_object_id;
 
-/**
- * TODO: These tags need to be removed once we get rid of LegacyEnumShimTrait (PM6)
- *  These are retained for backwards compatibility only.
- *
- * @method static GameMode ADVENTURE()
- * @method static GameMode CREATIVE()
- * @method static GameMode SPECTATOR()
- * @method static GameMode SURVIVAL()
- *
- * @phpstan-type TMetadata array{0: string, 1: Translatable, 2: list<string>}
- */
 enum GameMode{
 	use LegacyEnumShimTrait;
 
@@ -49,10 +38,6 @@ enum GameMode{
 	case SPECTATOR;
 
 	public static function fromString(string $str) : ?self{
-		/**
-		 * @var self[]|null $aliasMap
-		 * @phpstan-var array<string, self>|null $aliasMap
-		 */
 		static $aliasMap = null;
 
 		if($aliasMap === null){
@@ -67,11 +52,7 @@ enum GameMode{
 		return $aliasMap[mb_strtolower($str)] ?? null;
 	}
 
-	/**
-	 * @phpstan-return TMetadata
-	 */
 	private function getMetadata() : array{
-		/** @phpstan-var array<int, TMetadata> $cache */
 		static $cache = [];
 
 		return $cache[spl_object_id($this)] ??= match($this){
@@ -90,12 +71,7 @@ enum GameMode{
 		return $this->getMetadata()[1];
 	}
 
-	/**
-	 * @return string[]
-	 */
 	public function getAliases() : array{
 		return $this->getMetadata()[2];
 	}
-
-	 
 }

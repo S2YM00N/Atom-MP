@@ -23,10 +23,6 @@ declare(strict_types=1);
 
 namespace pocketmine\world\format\io;
 
-/**
- * Encapsulates information returned when loading a chunk. This includes more information than saving a chunk, since the
- * data might have been upgraded or need post-processing.
- */
 final class LoadedChunkData{
 	public const FIXER_FLAG_NONE = 0;
 	public const FIXER_FLAG_ALL = ~0;

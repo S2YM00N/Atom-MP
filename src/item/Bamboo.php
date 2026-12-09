@@ -27,7 +27,6 @@ use pocketmine\block\Block;
 use pocketmine\block\VanillaBlocks;
 
 final class Bamboo extends Item{
-
 	public function getFuelTime() : int{
 		return 50;
 	}

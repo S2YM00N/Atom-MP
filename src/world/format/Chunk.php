@@ -19,9 +19,6 @@
  *
  */
 
-/**
- * Implementation of MCPE-style chunks with subchunks with XZY ordering.
- */
 declare(strict_types=1);
 
 namespace pocketmine\world\format;
@@ -51,73 +48,38 @@ class Chunk{
 	protected ?bool $lightPopulated = false;
 	protected bool $terrainPopulated = false;
 
-	/**
-	 * @var \SplFixedArray|SubChunk[]
-	 * @phpstan-var \SplFixedArray<SubChunk>
-	 */
 	protected \SplFixedArray $subChunks;
 
-	/**
-	 * @var Tile[]
-	 * @phpstan-var array<int, Tile>
-	 */
 	protected array $tiles = [];
 
 	protected HeightArray $heightMap;
 
-	/**
-	 * @param SubChunk[] $subChunks
-	 */
 	public function __construct(array $subChunks, bool $terrainPopulated){
 		$this->subChunks = new \SplFixedArray(Chunk::MAX_SUBCHUNKS);
 
 		foreach($this->subChunks as $y => $null){
-			 
 			$this->subChunks[$y] = $subChunks[$y + self::MIN_SUBCHUNK_INDEX] ?? new SubChunk(Block::EMPTY_STATE_ID, [], new PalettedBlockArray(BiomeIds::OCEAN));
 		}
 
 		$val = (self::MAX_SUBCHUNK_INDEX + 1) * SubChunk::EDGE_LENGTH;
-		$this->heightMap = HeightArray::fill($val);  
+		$this->heightMap = HeightArray::fill($val);
 
 		$this->terrainPopulated = $terrainPopulated;
 	}
 
-	/**
-	 * Returns the chunk height in count of subchunks.
-	 */
 	public function getHeight() : int{
 		return $this->subChunks->getSize();
 	}
 
-	/**
-	 * Returns the internal ID of the blockstate at the given coordinates.
-	 *
-	 * @param int $x 0-15
-	 * @param int $y dependent on the height of the world
-	 * @param int $z 0-15
-	 *
-	 * @return int the blockstate ID of the given block
-	 */
 	public function getBlockStateId(int $x, int $y, int $z) : int{
 		return $this->getSubChunk($y >> SubChunk::COORD_BIT_SIZE)->getBlockStateId($x, $y & SubChunk::COORD_MASK, $z);
 	}
 
-	/**
-	 * Sets the blockstate at the given coordinate by internal ID.
-	 */
 	public function setBlockStateId(int $x, int $y, int $z, int $block) : void{
 		$this->getSubChunk($y >> SubChunk::COORD_BIT_SIZE)->setBlockStateId($x, $y & SubChunk::COORD_MASK, $z, $block);
 		$this->terrainDirtyFlags |= self::DIRTY_FLAG_BLOCKS;
 	}
 
-	/**
-	 * Returns the Y coordinate of the highest non-air block at the specified X/Z chunk block coordinates
-	 *
-	 * @param int $x 0-15
-	 * @param int $z 0-15
-	 *
-	 * @return int|null the Y coordinate, or null if there are no blocks in the column
-	 */
 	public function getHighestBlockAt(int $x, int $z) : ?int{
 		for($y = self::MAX_SUBCHUNK_INDEX; $y >= self::MIN_SUBCHUNK_INDEX; --$y){
 			$height = $this->getSubChunk($y)->getHighestBlockAt($x, $z);
@@ -129,49 +91,18 @@ class Chunk{
 		return null;
 	}
 
-	/**
-	 * Returns the heightmap value at the specified X/Z chunk block coordinates
-	 *
-	 * @param int $x 0-15
-	 * @param int $z 0-15
-	 */
 	public function getHeightMap(int $x, int $z) : int{
 		return $this->heightMap->get($x, $z);
 	}
 
-	/**
-	 * Returns the heightmap value at the specified X/Z chunk block coordinates
-	 *
-	 * @param int $x 0-15
-	 * @param int $z 0-15
-	 */
 	public function setHeightMap(int $x, int $z, int $value) : void{
 		$this->heightMap->set($x, $z, $value);
 	}
 
-	/**
-	 * Returns the biome ID at the specified X/Z chunk block coordinates
-	 *
-	 * @param int $x 0-15
-	 * @param int $y dependent on the height of the world
-	 * @param int $z 0-15
-	 *
-	 * @see BiomeIds
-	 */
 	public function getBiomeId(int $x, int $y, int $z) : int{
 		return $this->getSubChunk($y >> SubChunk::COORD_BIT_SIZE)->getBiomeArray()->get($x, $y, $z);
 	}
 
-	/**
-	 * Sets the biome ID at the specified X/Z chunk block coordinates
-	 *
-	 * @param int $x       0-15
-	 * @param int $y       dependent on the height of the world
-	 * @param int $z       0-15
-	 * @param int $biomeId A valid biome ID
-	 *
-	 * @see BiomeIds
-	 */
 	public function setBiomeId(int $x, int $y, int $z, int $biomeId) : void{
 		$this->getSubChunk($y >> SubChunk::COORD_BIT_SIZE)->getBiomeArray()->set($x, $y, $z, $biomeId);
 		$this->terrainDirtyFlags |= self::DIRTY_FLAG_BIOMES;
@@ -211,46 +142,24 @@ class Chunk{
 		unset($this->tiles[Chunk::blockHash($pos->x, $pos->y, $pos->z)]);
 	}
 
-	/**
-	 * @return Tile[]
-	 * @phpstan-return array<int, Tile>
-	 */
 	public function getTiles() : array{
 		return $this->tiles;
 	}
 
-	/**
-	 * Returns the tile at the specified chunk block coordinates, or null if no tile exists.
-	 *
-	 * @param int $x 0-15
-	 * @param int $y dependent on the height of the world
-	 * @param int $z 0-15
-	 */
 	public function getTile(int $x, int $y, int $z) : ?Tile{
 		return $this->tiles[Chunk::blockHash($x, $y, $z)] ?? null;
 	}
 
-	/**
-	 * Called when the chunk is unloaded, closing entities and tiles.
-	 */
 	public function onUnload() : void{
 		foreach($this->getTiles() as $tile){
 			$tile->close();
 		}
 	}
 
-	/**
-	 * @return int[]
-	 * @phpstan-return non-empty-list<int>
-	 */
 	public function getHeightMapArray() : array{
 		return $this->heightMap->getValues();
 	}
 
-	/**
-	 * @param int[] $values
-	 * @phpstan-param non-empty-list<int> $values
-	 */
 	public function setHeightMapArray(array $values) : void{
 		$this->heightMap = new HeightArray($values);
 	}
@@ -290,9 +199,6 @@ class Chunk{
 		return $this->subChunks[$y - self::MIN_SUBCHUNK_INDEX];
 	}
 
-	/**
-	 * Sets a subchunk in the chunk index
-	 */
 	public function setSubChunk(int $y, ?SubChunk $subChunk) : void{
 		if($y < self::MIN_SUBCHUNK_INDEX || $y > self::MAX_SUBCHUNK_INDEX){
 			throw new \InvalidArgumentException("Invalid subchunk Y coordinate $y");
@@ -302,10 +208,6 @@ class Chunk{
 		$this->terrainDirtyFlags |= self::DIRTY_FLAG_BLOCKS;
 	}
 
-	/**
-	 * @return SubChunk[]
-	 * @phpstan-return array<int, SubChunk>
-	 */
 	public function getSubChunks() : array{
 		$result = [];
 		foreach($this->subChunks as $yOffset => $subChunk){
@@ -314,9 +216,6 @@ class Chunk{
 		return $result;
 	}
 
-	/**
-	 * Disposes of empty subchunks and frees data where possible
-	 */
 	public function collectGarbage() : void{
 		foreach($this->subChunks as $y => $subChunk){
 			$subChunk->collectGarbage();
@@ -324,20 +223,12 @@ class Chunk{
 	}
 
 	public function __clone(){
-		 
 		$this->subChunks = \SplFixedArray::fromArray(array_map(function(SubChunk $subChunk) : SubChunk{
 			return clone $subChunk;
 		}, $this->subChunks->toArray()));
 		$this->heightMap = clone $this->heightMap;
 	}
 
-	/**
-	 * Hashes the given chunk block coordinates into a single integer.
-	 *
-	 * @param int $x 0-15
-	 * @param int $y dependent on the height of the world
-	 * @param int $z 0-15
-	 */
 	public static function blockHash(int $x, int $y, int $z) : int{
 		return ($y << (2 * SubChunk::COORD_BIT_SIZE)) |
 			(($z & SubChunk::COORD_MASK) << SubChunk::COORD_BIT_SIZE) |

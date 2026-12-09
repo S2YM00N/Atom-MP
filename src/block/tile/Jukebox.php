@@ -30,7 +30,7 @@ use pocketmine\network\mcpe\convert\TypeConverter;
 use pocketmine\world\sound\RecordStopSound;
 
 class Jukebox extends Spawnable{
-	private const TAG_RECORD = "RecordItem";  
+	private const TAG_RECORD = "RecordItem";
 
 	private ?Record $record = null;
 
@@ -58,7 +58,6 @@ class Jukebox extends Spawnable{
 	}
 
 	protected function addAdditionalSpawnData(CompoundTag $nbt) : void{
-		 
 		if($this->record !== null){
 			$nbt->setTag(self::TAG_RECORD, TypeConverter::getInstance()->getItemTranslator()->toNetworkNbt($this->record));
 		}

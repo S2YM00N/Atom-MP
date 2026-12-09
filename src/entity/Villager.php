@@ -38,7 +38,7 @@ class Villager extends Living implements Ageable{
 	public const PROFESSION_BLACKSMITH = 3;
 	public const PROFESSION_BUTCHER = 4;
 
-	private const TAG_PROFESSION = "Profession";  
+	private const TAG_PROFESSION = "Profession";
 
 	public static function getNetworkTypeId() : string{ return EntityIds::VILLAGER; }
 
@@ -46,7 +46,7 @@ class Villager extends Living implements Ageable{
 	private int $profession = self::PROFESSION_FARMER;
 
 	protected function getInitialSizeInfo() : EntitySizeInfo{
-		return new EntitySizeInfo(1.9, 0.6);  
+		return new EntitySizeInfo(1.9, 0.6);
 	}
 
 	public function getName() : string{
@@ -56,7 +56,6 @@ class Villager extends Living implements Ageable{
 	protected function initEntity(CompoundTag $nbt) : void{
 		parent::initEntity($nbt);
 
-		/** @var int $profession */
 		$profession = $nbt->getInt(self::TAG_PROFESSION, self::PROFESSION_FARMER);
 
 		if($profession > 4 || $profession < 0){
@@ -73,11 +72,8 @@ class Villager extends Living implements Ageable{
 		return $nbt;
 	}
 
-	/**
-	 * Sets the villager profession
-	 */
 	public function setProfession(int $profession) : void{
-		$this->profession = $profession;  
+		$this->profession = $profession;
 		$this->networkPropertiesDirty = true;
 	}
 

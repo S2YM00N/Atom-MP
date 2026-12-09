@@ -71,16 +71,8 @@ class Campfire extends Transparent implements Lightable, HorizontalFacing{
 
 	private const UPDATE_INTERVAL_TICKS = 10;
 
-	/**
-	 * @deprecated This was added by mistake. It can't be relied on as the inventory won't be initialized if this block
-	 * has never been set in the world.
-	 */
 	protected CampfireInventory $inventory;
 
-	/**
-	 * @var int[] slot => ticks
-	 * @phpstan-var array<int, int>
-	 */
 	protected array $cookingTimes = [];
 
 	protected function describeBlockOnlyState(RuntimeDataDescriber $w) : void{
@@ -135,10 +127,6 @@ class Campfire extends Transparent implements Lightable, HorizontalFacing{
 		return [AxisAlignedBB::one()->trim(Facing::UP, 9 / 16)];
 	}
 
-	/**
-	 * @deprecated This was added by mistake. It can't be relied on as the inventory won't be initialized if this block
-	 * has never been set in the world.
-	 */
 	public function getInventory() : CampfireInventory{
 		return $this->inventory;
 	}
@@ -151,9 +139,6 @@ class Campfire extends Transparent implements Lightable, HorizontalFacing{
 		return 1;
 	}
 
-	/**
-	 * Sets the number of ticks during the item in the given slot has been cooked.
-	 */
 	public function setCookingTime(int $slot, int $time) : void{
 		if($slot < 0 || $slot > 3){
 			throw new \InvalidArgumentException("Slot must be in range 0-3");
@@ -164,9 +149,6 @@ class Campfire extends Transparent implements Lightable, HorizontalFacing{
 		$this->cookingTimes[$slot] = $time;
 	}
 
-	/**
-	 * Returns the number of ticks during the item in the given slot has been cooked.
-	 */
 	public function getCookingTime(int $slot) : int{
 		return $this->cookingTimes[$slot] ?? 0;
 	}
@@ -217,7 +199,6 @@ class Campfire extends Transparent implements Lightable, HorizontalFacing{
 	public function onNearbyBlockChange() : void{
 		if($this->lit && $this->getSide(Facing::UP)->getTypeId() === BlockTypeIds::WATER){
 			$this->extinguish();
-			 
 		}
 	}
 

@@ -36,7 +36,6 @@ trait HorizontalFacingTrait{
 
 	public function getFacing() : int{ return $this->facing; }
 
-	/** @return $this */
 	public function setFacing(int $facing) : self{
 		$axis = Facing::axis($facing);
 		if($axis !== Axis::X && $axis !== Axis::Z){

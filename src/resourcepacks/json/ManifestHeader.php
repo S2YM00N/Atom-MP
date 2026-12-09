@@ -24,25 +24,26 @@ declare(strict_types=1);
 namespace pocketmine\resourcepacks\json;
 
 final class ManifestHeader{
-
 	public string $description;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public string $name;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public string $uuid;
 
 	/**
 	 * @var int[]
-	 * @phpstan-var array{int, int, int}
 	 * @required
 	 */
 	public array $version;
 
 	/**
 	 * @var int[]
-	 * @phpstan-var array{int, int, int}
 	 */
 	public array $min_engine_version;
 }

@@ -48,17 +48,12 @@ use function count;
 use function sqrt;
 
 class FireworkRocket extends Entity implements Explosive, NeverSavedWithChunkEntity{
-
 	public static function getNetworkTypeId() : string{ return EntityIds::FIREWORKS_ROCKET; }
 
 	protected int $maxFlightTimeTicks;
 
-	/** @var FireworkRocketExplosion[] */
 	protected array $explosions = [];
 
-	/**
-	 * @param FireworkRocketExplosion[] $explosions
-	 */
 	public function __construct(Location $location, int $maxFlightTimeTicks, array $explosions, ?CompoundTag $nbt = null){
 		if($maxFlightTimeTicks < 0){
 			throw new \InvalidArgumentException("Life ticks cannot be negative");
@@ -75,18 +70,10 @@ class FireworkRocket extends Entity implements Explosive, NeverSavedWithChunkEnt
 
 	protected function getInitialGravity() : float{ return 0.0; }
 
-	/**
-	 * Returns the total number of ticks the firework will fly for before it explodes.
-	 */
 	public function getMaxFlightTimeTicks() : int{
 		return $this->maxFlightTimeTicks;
 	}
 
-	/**
-	 * Sets the total number of ticks the firework will fly for before it explodes.
-	 *
-	 * @return $this
-	 */
 	public function setMaxFlightTimeTicks(int $maxFlightTimeTicks) : self{
 		if($maxFlightTimeTicks < 0){
 			throw new \InvalidArgumentException("Max flight time ticks cannot be negative");
@@ -95,18 +82,10 @@ class FireworkRocket extends Entity implements Explosive, NeverSavedWithChunkEnt
 		return $this;
 	}
 
-	/**
-	 * @return FireworkRocketExplosion[]
-	 */
 	public function getExplosions() : array{
 		return $this->explosions;
 	}
 
-	/**
-	 * @param FireworkRocketExplosion[] $explosions
-	 *
-	 * @return $this
-	 */
 	public function setExplosions(array $explosions) : self{
 		Utils::validateArrayValueType($explosions, function(FireworkRocketExplosion $_) : void{});
 		$this->explosions = $explosions;
@@ -123,9 +102,6 @@ class FireworkRocket extends Entity implements Explosive, NeverSavedWithChunkEnt
 		$hasUpdate = parent::entityBaseTick($tickDiff);
 
 		if(!$this->isFlaggedForDespawn()){
-			 
-			 
-			 
 			if($this->ticksLived < 60){
 				$this->addMotion($this->motion->x * 0.15, 0.04, $this->motion->z * 0.15);
 			}
@@ -162,18 +138,15 @@ class FireworkRocket extends Entity implements Explosive, NeverSavedWithChunkEnt
 					continue;
 				}
 
-				 
-				 
 				$height = $entity->getBoundingBox()->getYLength();
 				for($i = 0; $i < 2; $i++){
 					$target = $position->add(0, 0.5 * $i * $height, 0);
 					foreach(VoxelRayTrace::betweenPoints($this->location, $target) as $blockPos){
 						if($world->getBlock($blockPos)->calculateIntercept($this->location, $target) !== null){
-							continue 2;  
+							continue 2;
 						}
 					}
 
-					 
 					$damage = $force * sqrt((5 - $position->distance($this->location)) / 5);
 					$ev = new EntityDamageByEntityEvent($this, $entity, EntityDamageEvent::CAUSE_ENTITY_EXPLOSION, $damage);
 					$entity->attack($ev);

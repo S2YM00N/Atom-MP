@@ -35,10 +35,6 @@ use pocketmine\utils\Utils;
 class CraftItemEvent extends Event implements Cancellable{
 	use CancellableTrait;
 
-	/**
-	 * @param Item[] $inputs
-	 * @param Item[] $outputs
-	 */
 	public function __construct(
 		private CraftingTransaction $transaction,
 		private CraftingRecipe $recipe,
@@ -47,42 +43,22 @@ class CraftItemEvent extends Event implements Cancellable{
 		private array $outputs
 	){}
 
-	/**
-	 * Returns the inventory transaction involved in this crafting event.
-	 */
 	public function getTransaction() : CraftingTransaction{
 		return $this->transaction;
 	}
 
-	/**
-	 * Returns the recipe crafted.
-	 */
 	public function getRecipe() : CraftingRecipe{
 		return $this->recipe;
 	}
 
-	/**
-	 * Returns the number of times the recipe was crafted. This is usually 1, but might be more in the case of recipe
-	 * book shift-clicks (which craft lots of items in a batch).
-	 */
 	public function getRepetitions() : int{
 		return $this->repetitions;
 	}
 
-	/**
-	 * Returns a list of items destroyed as ingredients of the recipe.
-	 *
-	 * @return Item[]
-	 */
 	public function getInputs() : array{
 		return Utils::cloneObjectArray($this->inputs);
 	}
 
-	/**
-	 * Returns a list of items created by crafting the recipe.
-	 *
-	 * @return Item[]
-	 */
 	public function getOutputs() : array{
 		return Utils::cloneObjectArray($this->outputs);
 	}

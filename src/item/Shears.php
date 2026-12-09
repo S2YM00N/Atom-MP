@@ -27,7 +27,6 @@ use pocketmine\block\Block;
 use pocketmine\block\BlockToolType;
 
 class Shears extends Tool{
-
 	public function getMaxDurability() : int{
 		return 239;
 	}

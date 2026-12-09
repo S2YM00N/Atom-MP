@@ -41,11 +41,6 @@ use function array_keys;
 use function count;
 use function strtolower;
 
-/**
- * Handles parsing items from strings. This is used to interpret names from the /give command (and others).
- *
- * @phpstan-extends StringToTParser<Item>
- */
 final class StringToItemParser extends StringToTParser{
 	use SingletonTrait;
 
@@ -63,7 +58,7 @@ final class StringToItemParser extends StringToTParser{
 	private static function registerDynamicBlocks(self $result) : void{
 		foreach(DyeColor::cases() as $color){
 			$register = fn(string $name, \Closure $callback) => $result->registerBlock(strtolower($color->name) . "_" . $name, $callback);
-			 
+
 			$register("banner", fn() => Blocks::BANNER()->setColor($color));
 			$register("bed", fn() => Blocks::BED()->setColor($color));
 			$register("candle", fn() => Blocks::DYED_CANDLE()->setColor($color));
@@ -84,11 +79,10 @@ final class StringToItemParser extends StringToTParser{
 			$register = fn(string $name, \Closure $callback) => $result->registerBlock(strtolower($coralType->name) . "_" . $name, $callback);
 			$register("coral", fn() => Blocks::CORAL()->setCoralType($coralType));
 			$register("coral_block", fn() => Blocks::CORAL_BLOCK()->setCoralType($coralType));
-			 
+
 			$register("coral_fan", fn() => Blocks::CORAL_FAN()->setCoralType($coralType));
 		}
 		for($i = Light::MIN_LIGHT_LEVEL; $i <= Light::MAX_LIGHT_LEVEL; $i++){
-			 
 			$result->registerBlock("light_$i", fn() => Blocks::LIGHT()->setLightLevel($i));
 			$result->registerBlock("light_block_$i", fn() => Blocks::LIGHT()->setLightLevel($i));
 		}
@@ -1289,7 +1283,6 @@ final class StringToItemParser extends StringToTParser{
 	}
 
 	private static function registerItems(self $result) : void{
-
 		$result->register("acacia_boat", fn() => Items::ACACIA_BOAT());
 		$result->register("acacia_hanging_sign", fn() => Items::ACACIA_HANGING_SIGN());
 		$result->register("amethyst_shard", fn() => Items::AMETHYST_SHARD());
@@ -1656,10 +1649,6 @@ final class StringToItemParser extends StringToTParser{
 		$result->register("zombie_spawn_egg", fn() => Items::ZOMBIE_SPAWN_EGG());
 	}
 
-	/**
-	 * @var true[][]
-	 * @phpstan-var array<int, array<string, true>>
-	 */
 	private array $reverseMap = [];
 
 	public function register(string $alias, \Closure $callback) : void{
@@ -1682,7 +1671,6 @@ final class StringToItemParser extends StringToTParser{
 		$this->reverseMap[$newItem->getStateId()][$alias] = true;
 	}
 
-	/** @phpstan-param \Closure(string $input) : Block $callback */
 	public function registerBlock(string $alias, \Closure $callback) : void{
 		$this->register($alias, fn(string $input) => $callback($input)->asItem());
 	}
@@ -1691,23 +1679,11 @@ final class StringToItemParser extends StringToTParser{
 		return parent::parse($input);
 	}
 
-	/**
-	 * Returns a list of currently registered aliases that resolve to the given item.
-	 *
-	 * @return string[]
-	 * @phpstan-return list<string>
-	 */
 	public function lookupAliases(Item $item) : array{
 		$aliases = $this->reverseMap[$item->getStateId()] ?? [];
 		return array_keys($aliases);
 	}
 
-	/**
-	 * Returns a list of currently registered aliases that resolve to the item form of the given block.
-	 *
-	 * @return string[]
-	 * @phpstan-return list<string>
-	 */
 	public function lookupBlockAliases(Block $block) : array{
 		return $this->lookupAliases($block->asItem());
 	}

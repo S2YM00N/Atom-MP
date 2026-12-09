@@ -56,7 +56,6 @@ use const SORT_NUMERIC;
 use const STR_PAD_LEFT;
 
 final class BlockStateUpgradeSchemaUtils{
-
 	public static function describe(BlockStateUpgradeSchema $schema) : string{
 		$lines = [];
 		$lines[] = "Renames:";
@@ -215,13 +214,11 @@ final class BlockStateUpgradeSchemaUtils{
 							}
 						}
 
-						 
 						$dedupMapping[$blockName][$propertyName] = $k;
 						continue 2;
 					}
 				}
 
-				 
 				$dedupTableMap[$propertyName][] = $remappedValuesMap;
 				$dedupMapping[$blockName][$propertyName] = array_key_last($dedupTableMap[$propertyName]);
 			}
@@ -264,7 +261,7 @@ final class BlockStateUpgradeSchemaUtils{
 			$flattenRule->suffix,
 			$flattenRule->flattenedValueRemaps,
 			match($flattenRule->flattenedPropertyType){
-				StringTag::class => null,  
+				StringTag::class => null,
 				ByteTag::class => "byte",
 				IntTag::class => "int",
 				default => throw new \LogicException("Unexpected tag type " . $flattenRule->flattenedPropertyType . " in flattened property type")
@@ -307,7 +304,7 @@ final class BlockStateUpgradeSchemaUtils{
 		$result->removedProperties = $schema->removedProperties;
 		ksort($result->removedProperties);
 		foreach(Utils::stringifyKeys($result->removedProperties) as $blockName => $properties){
-			sort($properties);  
+			sort($properties);
 			$result->removedProperties[$blockName] = $properties;
 		}
 
@@ -342,7 +339,7 @@ final class BlockStateUpgradeSchemaUtils{
 					$remap->copiedState
 				);
 				if(count($modelRemap->copiedState) === 0){
-					unset($modelRemap->copiedState);  
+					unset($modelRemap->copiedState);
 				}
 				$key = json_encode($modelRemap);
 				assert(!isset($keyedRemaps[$key]));
@@ -352,15 +349,14 @@ final class BlockStateUpgradeSchemaUtils{
 				$keyedRemaps[$key] = $modelRemap;
 			}
 			usort($keyedRemaps, function(BlockStateUpgradeSchemaModelBlockRemap $a, BlockStateUpgradeSchemaModelBlockRemap $b) : int{
-				 
 				$filterSizeCompare = count($b->oldState ?? []) <=> count($a->oldState ?? []);
 				if($filterSizeCompare !== 0){
 					return $filterSizeCompare;
 				}
-				 
+
 				return json_encode($a->oldState ?? []) <=> json_encode($b->oldState ?? []);
 			});
-			$result->remappedStates[$oldBlockName] = $keyedRemaps;  
+			$result->remappedStates[$oldBlockName] = $keyedRemaps;
 		}
 		if(isset($result->remappedStates)){
 			ksort($result->remappedStates);
@@ -369,11 +365,6 @@ final class BlockStateUpgradeSchemaUtils{
 		return $result;
 	}
 
-	/**
-	 * Returns a list of schemas ordered by schema ID. Oldest schemas appear first.
-	 *
-	 * @return BlockStateUpgradeSchema[]
-	 */
 	public static function loadSchemas(string $path, int $maxSchemaId) : array{
 		$iterator = new \RegexIterator(
 			new \FilesystemIterator(
@@ -387,7 +378,6 @@ final class BlockStateUpgradeSchemaUtils{
 
 		$result = [];
 
-		/** @var string[] $matches */
 		foreach($iterator as $matches){
 			$filename = $matches[0];
 			$schemaId = (int) $matches[1];

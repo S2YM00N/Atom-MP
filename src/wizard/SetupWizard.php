@@ -21,10 +21,6 @@
 
 declare(strict_types=1);
 
-/**
- * Set-up wizard used on the first run
- * Can be disabled with --no-wizard
- */
 namespace pocketmine\wizard;
 
 use pocketmine\lang\KnownTranslationFactory;
@@ -48,11 +44,8 @@ use const PHP_EOL;
 use const STDIN;
 
 class SetupWizard{
-	/** @deprecated */
 	public const DEFAULT_NAME = Server::DEFAULT_SERVER_NAME;
-	/** @deprecated */
 	public const DEFAULT_PORT = Server::DEFAULT_PORT_IPV4;
-	/** @deprecated */
 	public const DEFAULT_PLAYERS = Server::DEFAULT_MAX_PLAYERS;
 
 	private Language $lang;
@@ -92,7 +85,6 @@ class SetupWizard{
 			return false;
 		}
 
-		 
 		$config = new Config(Path::join($this->dataPath, "server.properties"), Config::PROPERTIES);
 		$config->set(ServerProperties::LANGUAGE, $lang);
 		$config->save();
@@ -174,7 +166,7 @@ LICENSE;
 				default => null
 			};
 		}while($gamemode === null);
-		 
+
 		$config->set(ServerProperties::GAME_MODE, $gamemode->name);
 
 		$config->set(ServerProperties::MAX_PLAYERS, (int) $this->getInput($this->lang->translate(KnownTranslationFactory::max_players()), (string) Server::DEFAULT_MAX_PLAYERS));

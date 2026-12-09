@@ -29,7 +29,6 @@ use pocketmine\entity\projectile\Throwable;
 use pocketmine\player\Player;
 
 class ExperienceBottle extends ProjectileItem{
-
 	protected function createEntity(Location $location, Player $thrower) : Throwable{
 		return new ExperienceBottleEntity($location, $thrower);
 	}

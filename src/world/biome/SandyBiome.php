@@ -26,7 +26,6 @@ namespace pocketmine\world\biome;
 use pocketmine\block\VanillaBlocks;
 
 abstract class SandyBiome extends Biome{
-
 	public function __construct(){
 		$this->setGroundCover([
 			VanillaBlocks::SAND(),

@@ -23,26 +23,11 @@ declare(strict_types=1);
 
 namespace pocketmine\utils;
 
-/**
- * This trait allows a class to simulate a Java-style enum. Members are exposed as static methods and handled via
- * __callStatic().
- *
- * Classes using this trait need to include \@method tags in their class docblock for every enum member.
- * Alternatively, just put \@generate-registry-docblock in the docblock and run build/codegen/registry-annotations.php
- *
- * @deprecated Use native PHP 8.1 enums instead. Use {@link LegacyEnumShimTrait} if you need to provide backwards
- * compatible EnumTrait-like API for migrated enums.
- */
 trait EnumTrait{
 	use RegistryTrait;
 	use NotCloneable;
 	use NotSerializable;
 
-	/**
-	 * Registers the given object as an enum member.
-	 *
-	 * @throws \InvalidArgumentException
-	 */
 	protected static function register(self $member) : void{
 		self::_registryRegister($member->name(), $member);
 	}
@@ -53,36 +38,21 @@ trait EnumTrait{
 		}
 	}
 
-	/**
-	 * Returns all members of the enum.
-	 * This is overridden to change the return typehint.
-	 *
-	 * @return self[]
-	 * @phpstan-return array<string, self>
-	 */
 	public static function getAll() : array{
-		 
-		/** @var self[] $result */
 		$result = self::_registryGetAll();
 		return $result;
 	}
 
-	/** @var int|null */
 	private static $nextId = null;
 
-	/** @var string */
 	private $enumName;
-	/** @var int */
 	private $runtimeId;
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	private function __construct(string $enumName){
 		self::verifyName($enumName);
 		$this->enumName = $enumName;
 		if(self::$nextId === null){
-			self::$nextId = Process::pid();  
+			self::$nextId = Process::pid();
 		}
 		$this->runtimeId = self::$nextId++;
 	}
@@ -91,18 +61,10 @@ trait EnumTrait{
 		return $this->enumName;
 	}
 
-	/**
-	 * Returns a runtime-only identifier for this enum member. This will be different with each run, so don't try to
-	 * hardcode it.
-	 * This can be useful for switches or array indexing.
-	 */
 	public function id() : int{
 		return $this->runtimeId;
 	}
 
-	/**
-	 * Returns whether the two objects are equivalent.
-	 */
 	public function equals(self $other) : bool{
 		return $this->enumName === $other->enumName;
 	}

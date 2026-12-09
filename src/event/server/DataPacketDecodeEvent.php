@@ -27,10 +27,6 @@ use pocketmine\event\Cancellable;
 use pocketmine\event\CancellableTrait;
 use pocketmine\network\mcpe\NetworkSession;
 
-/**
- * Called before a packet is decoded and handled by the network session.
- * Cancelling this event will drop the packet without decoding it, minimizing wasted CPU time.
- */
 class DataPacketDecodeEvent extends ServerEvent implements Cancellable{
 	use CancellableTrait;
 

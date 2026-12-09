@@ -26,7 +26,6 @@ namespace pocketmine\entity\effect;
 use pocketmine\entity\Living;
 
 class InvisibilityEffect extends Effect{
-
 	public function add(Living $entity, EffectInstance $instance) : void{
 		$entity->setInvisible();
 		$entity->setNameTagVisible(false);

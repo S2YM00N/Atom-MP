@@ -84,10 +84,6 @@ class BlockStateMapping{
 	){}
 }
 
-/**
- * @param Tag[] $properties
- * @phpstan-param array<string, Tag> $properties
- */
 function encodeOrderedProperties(array $properties) : string{
 	ksort($properties, SORT_STRING);
 	return implode("", array_map(fn(Tag $tag) => encodeProperty($tag), array_values($properties)));
@@ -97,13 +93,6 @@ function encodeProperty(Tag $tag) : string{
 	return (new LittleEndianNbtSerializer())->write(new TreeRoot($tag));
 }
 
-/**
- * @param TreeRoot[] $oldNewStateList
- * @phpstan-param list<TreeRoot> $oldNewStateList
- *
- * @return BlockStateMapping[][]
- * @phpstan-return array<string, non-empty-array<string, BlockStateMapping>>
- */
 function buildUpgradeTableFromData(array $oldNewStateList, bool $reverse) : array{
 	$result = [];
 
@@ -122,10 +111,6 @@ function buildUpgradeTableFromData(array $oldNewStateList, bool $reverse) : arra
 	return $result;
 }
 
-/**
- * @return BlockStateMapping[][]
- * @phpstan-return array<string, non-empty-array<string, BlockStateMapping>>
- */
 function loadUpgradeTableFromFile(string $file, bool $reverse) : array{
 	$contents = Filesystem::fileGetContents($file);
 	$data = (new NetworkNbtSerializer())->readMultiple($contents);
@@ -133,13 +118,6 @@ function loadUpgradeTableFromFile(string $file, bool $reverse) : array{
 	return buildUpgradeTableFromData($data, $reverse);
 }
 
-/**
- * @param BlockStateData[] $states
- * @phpstan-param non-empty-array<string, BlockStateData> $states
- *
- * @return Tag[][]
- * @phpstan-return array<string, non-empty-array<string, Tag>>
- */
 function buildStateGroupSchema(array $states) : ?array{
 	$first = $states[array_key_first($states)];
 
@@ -162,10 +140,6 @@ function buildStateGroupSchema(array $states) : ?array{
 	return $properties;
 }
 
-/**
- * @param BlockStateMapping[] $upgradeTable
- * @phpstan-param non-empty-array<string, BlockStateMapping> $upgradeTable
- */
 function processStateGroup(string $oldName, array $upgradeTable, BlockStateUpgradeSchema $result) : bool{
 	$newProperties = buildStateGroupSchema(array_map(fn(BlockStateMapping $m) => $m->new, $upgradeTable));
 	if($newProperties === null){
@@ -174,8 +148,6 @@ function processStateGroup(string $oldName, array $upgradeTable, BlockStateUpgra
 	}
 	$oldProperties = buildStateGroupSchema(array_map(fn(BlockStateMapping $m) => $m->old, $upgradeTable));
 	if($oldProperties === null){
-		//TODO: not sure if this is actually required - we may be able to apply some transformations even if the states are not consistent
-		//however, this should never normally occur anyway
 		\GlobalLogger::get()->warning("Old states for $oldName don't all have the same set of properties - processing as remaps instead");
 		return false;
 	}
@@ -194,14 +166,10 @@ function processStateGroup(string $oldName, array $upgradeTable, BlockStateUpgra
 		if(count($newPropertyValues) === 1){
 			$newPropertyValue = $newPropertyValues[array_key_first($newPropertyValues)];
 			if(isset($oldProperties[$newPropertyName])){
-				//all the old values for this property were mapped to the same new value
-				//it would be more space-efficient to represent this as a remove+add, but we can't guarantee that the
-				//removal of the old value will be done before the addition of the new value
 				foreach($oldProperties[$newPropertyName] as $oldPropertyValue){
 					$remappedPropertyValues[$newPropertyName][encodeProperty($oldPropertyValue)] = $newPropertyValue;
 				}
 			}else{
-				//this property has no relation to any property value in any of the old states - it's a new property
 				$addedProperties[$newPropertyName] = $newPropertyValue;
 			}
 		}
@@ -220,18 +188,14 @@ function processStateGroup(string $oldName, array $upgradeTable, BlockStateUpgra
 		}
 
 		$candidateNewPropertyNames = [];
-		//foreach mappings by unique value, compute the diff across all the states in the list
 		foreach(Utils::stringifyKeys($mappingsContainingOldValue) as $rawOldValue => $mappingList){
 			$first = array_shift($mappingList);
 			foreach(Utils::stringifyKeys($first->new->getStates()) as $newPropertyName => $newPropertyValue){
 				if(isset($addedProperties[$newPropertyName])){
-					//this property was already determined to be unrelated to any old property
 					continue;
 				}
 				foreach($mappingList as $pair){
 					if(!($pair->new->getState($newPropertyName)?->equals($newPropertyValue) ?? false)){
-						//if the new property is different with an unchanged old value,
-						//the property may be influenced by multiple old properties, or be unrelated entirely
 						continue 2;
 					}
 				}
@@ -257,15 +221,9 @@ function processStateGroup(string $oldName, array $upgradeTable, BlockStateUpgra
 		}else{
 			$split = true;
 			if(isset($candidateNewPropertyNames[$oldPropertyName])){
-				//In 1.10, direction wasn't changed at all, but not all state permutations were present in the palette,
-				//making it appear that door_hinge_bit was correlated with direction.
-				//If a new property is present with the same name and values as an old property, we can assume that
-				//the property was unchanged, and that any extra matches properties are probably unrelated.
 				$changedValues = false;
 				foreach(Utils::stringifyKeys($candidateNewPropertyNames[$oldPropertyName]) as $rawOldValue => $newPropertyValue){
 					if(!$newPropertyValue->equals($oldPropertyValues[$rawOldValue])){
-						//if any of the new values are different, we may be dealing with a property being split into
-						//multiple new properties - hand this off to the remap handler
 						$changedValues = true;
 						break;
 					}
@@ -280,13 +238,11 @@ function processStateGroup(string $oldName, array $upgradeTable, BlockStateUpgra
 				);
 				return false;
 			}else{
-				//is it safe to ignore the rest?
 			}
 		}
 	}
 
 	if(count($uniqueNewIds) > 1){
-		//detect possible flattening
 		$flattenedProperty = null;
 		$flattenedPropertyType = null;
 		$flattenedPropertyMap = [];
@@ -302,14 +258,12 @@ function processStateGroup(string $oldName, array $upgradeTable, BlockStateUpgra
 				}
 			}
 
-			//we found a suitable candidate
 			$flattenedProperty = $removedProperty;
 			$flattenedPropertyMap = $valueMap;
 			break;
 		}
 
 		if($flattenedProperty === null){
-			//can't figure out how the new IDs are related to the old states - fallback to remappedStates
 			return false;
 		}
 		if($flattenedPropertyType === null){
@@ -319,8 +273,6 @@ function processStateGroup(string $oldName, array $upgradeTable, BlockStateUpgra
 		$result->flattenedProperties[$oldName] = buildFlattenPropertyRule($flattenedPropertyMap, $flattenedProperty, $flattenedPropertyType);
 		unset($removedProperties[$flattenedProperty]);
 	}
-
-	//finally, write the results to the schema
 
 	if(count($remappedPropertyValues) !== 0){
 		foreach(Utils::stringifyKeys($remappedPropertyValues) as $oldPropertyName => $propertyValues){
@@ -346,9 +298,6 @@ function processStateGroup(string $oldName, array $upgradeTable, BlockStateUpgra
 	return true;
 }
 
-/**
- * @param string[] $strings
- */
 function findCommonPrefix(array $strings) : string{
 	if(count($strings) === 0){
 		return "";
@@ -368,39 +317,25 @@ function findCommonPrefix(array $strings) : string{
 	return substr($first, 0, $maxLength);
 }
 
-/**
- * @param string[] $strings
- */
 function findCommonSuffix(array $strings) : string{
 	$reversed = array_map(strrev(...), $strings);
 
 	return strrev(findCommonPrefix($reversed));
 }
 
-/**
- * @param string[] $valueToIdMap
- * @phpstan-param ?class-string<ByteTag|IntTag|StringTag> $expectedType
- * @phpstan-param-out class-string<ByteTag|IntTag|StringTag> $expectedType
- * @phpstan-param array<string, string> $valueToIdMap
- * @phpstan-param-out array<string, string> $valueToIdMap
- */
 function checkFlattenPropertySuitability(Tag $oldValue, ?string &$expectedType, string $actualNewId, array &$valueToIdMap) : bool{
-	//TODO: lots of similar logic to the remappedStates builder below
 	if(!$oldValue instanceof ByteTag && !$oldValue instanceof IntTag && !$oldValue instanceof StringTag){
-		//unknown property type - bad candidate for flattening
 		return false;
 	}
 	if($expectedType === null){
 		$expectedType = get_class($oldValue);
 	}elseif(!$oldValue instanceof $expectedType){
-		//property type mismatch - bad candidate for flattening
 		return false;
 	}
 
 	$rawValue = (string) $oldValue->getValue();
 	$existingNewId = $valueToIdMap[$rawValue] ?? null;
 	if($existingNewId !== null && $existingNewId !== $actualNewId){
-		//this property value is associated with multiple new IDs - bad candidate for flattening
 		return false;
 	}
 	$valueToIdMap[$rawValue] = $actualNewId;
@@ -408,18 +343,9 @@ function checkFlattenPropertySuitability(Tag $oldValue, ?string &$expectedType, 
 	return true;
 }
 
-/**
- * @param string[] $valueToId
- * @phpstan-param array<string, string> $valueToId
- * @phpstan-param class-string<ByteTag|IntTag|StringTag> $propertyType
- */
 function buildFlattenPropertyRule(array $valueToId, string $propertyName, string $propertyType) : BlockStateUpgradeSchemaFlattenInfo{
 	$ids = array_values($valueToId);
 
-	//TODO: this is a bit too enthusiastic. For example, when flattening the old "stone", it will see that
-	//"granite", "andesite", "stone" etc all have "e" as a common suffix, which works, but looks a bit daft.
-	//This also causes more remaps to be generated than necessary, since some of the values are already
-	//contained in the new ID.
 	$idPrefix = findCommonPrefix($ids);
 	$idSuffix = findCommonSuffix($ids);
 	if(strlen($idSuffix) < 2){
@@ -443,7 +369,6 @@ function buildFlattenPropertyRule(array $valueToId, string $propertyName, string
 			}
 		}
 		if($allNumeric){
-			//add a dummy key to force the JSON to be an object and not a list
 			$valueMap["dummy"] = "map_not_list";
 		}
 	}
@@ -457,15 +382,6 @@ function buildFlattenPropertyRule(array $valueToId, string $propertyName, string
 	);
 }
 
-/**
- * @param string[][][] $candidateFlattenedValues
- * @phpstan-param array<string, array<string, array<string, string>>> $candidateFlattenedValues
- * @param string[] $candidateFlattenPropertyTypes
- * @phpstan-param array<string, class-string<ByteTag|IntTag|StringTag>> $candidateFlattenPropertyTypes
- *
- * @return BlockStateUpgradeSchemaFlattenInfo[][]
- * @phpstan-return array<string, array<string, BlockStateUpgradeSchemaFlattenInfo>>
- */
 function buildFlattenPropertyRules(array $candidateFlattenedValues, array $candidateFlattenPropertyTypes) : array{
 	$flattenPropertyRules = [];
 	foreach(Utils::stringifyKeys($candidateFlattenedValues) as $propertyName => $filters){
@@ -477,23 +393,11 @@ function buildFlattenPropertyRules(array $candidateFlattenedValues, array $candi
 	return $flattenPropertyRules;
 }
 
-/**
- * Attempts to compress a list of remapped states by looking at which state properties were consistently unchanged.
- * This significantly reduces the output size during flattening when the flattened block has many permutations
- * (e.g. walls).
- *
- * @param BlockStateMapping[] $upgradeTable
- * @phpstan-param array<string, BlockStateMapping>        $upgradeTable
- *
- * @return BlockStateUpgradeSchemaBlockRemap[]
- * @phpstan-return list<BlockStateUpgradeSchemaBlockRemap>
- */
 function processRemappedStates(array $upgradeTable) : array{
 	$unchangedStatesByNewName = [];
 
 	foreach($upgradeTable as $pair){
 		if(count($pair->old->getStates()) === 0 || count($pair->new->getStates()) === 0){
-			//all states have changed in some way - no states are copied over
 			$unchangedStatesByNewName[$pair->new->getName()] = [];
 			continue;
 		}
@@ -501,7 +405,6 @@ function processRemappedStates(array $upgradeTable) : array{
 		$oldStates = $pair->old->getStates();
 		$newStates = $pair->new->getStates();
 		if(!isset($unchangedStatesByNewName[$pair->new->getName()])){
-			//build list of unchanged states for this new ID
 			$unchangedStatesByNewName[$pair->new->getName()] = [];
 			foreach(Utils::stringifyKeys($oldStates) as $propertyName => $propertyValue){
 				if(isset($newStates[$propertyName]) && $newStates[$propertyName]->equals($propertyValue)){
@@ -509,16 +412,12 @@ function processRemappedStates(array $upgradeTable) : array{
 				}
 			}
 		}else{
-			//we already have a list of stuff that probably didn't change - verify that this is the case, and remove
-			//any that changed in later states with the same ID
 			foreach($unchangedStatesByNewName[$pair->new->getName()] as $k => $propertyName){
 				if(
 					!isset($oldStates[$propertyName]) ||
 					!isset($newStates[$propertyName]) ||
 					!$oldStates[$propertyName]->equals($newStates[$propertyName])
 				){
-					//this property disappeared or changed its value in another state with the same ID - we can't
-					//compress this state
 					unset($unchangedStatesByNewName[$pair->new->getName()][$k]);
 				}
 			}
@@ -564,7 +463,6 @@ function processRemappedStates(array $upgradeTable) : array{
 	foreach(Utils::stringifyKeys($candidateFlattenedValues) as $propertyName => $filters){
 		foreach($filters as $valuesToIds){
 			if(count(array_unique($valuesToIds)) === 1){
-				//this property doesn't influence the new ID
 				$notFlattenedProperties[$propertyName] = true;
 				continue 2;
 			}
@@ -577,7 +475,6 @@ function processRemappedStates(array $upgradeTable) : array{
 	$flattenedProperties = buildFlattenPropertyRules($candidateFlattenedValues, $candidateFlattenedPropertyTypes);
 	if(count($flattenedProperties) > 0){
 		$flattenProperty = array_key_first($flattenedProperties);
-		//Properties with fewer rules take up less space for the same result
 		foreach(Utils::stringifyKeys($flattenedProperties) as $propertyName => $rules){
 			if(count($rules) < count($flattenedProperties[$flattenProperty])){
 				$flattenProperty = $propertyName;
@@ -626,14 +523,6 @@ function processRemappedStates(array $upgradeTable) : array{
 		if($existing === null || $existing->equals($remap)){
 			$list[$rawOldState] = $remap;
 		}else{
-			//TODO: ambiguous filter - this is a bug in the unchanged states calculation
-			//this is a real pain to fix, so workaround this for now
-			//this arose in 1.20.40 with brown_mushroom_block when variants 10 and 15 were remapped to mushroom_stem
-			//while also keeping the huge_mushroom_bits property with the same value
-			//this causes huge_mushroom_bits to be considered an "unchanged" state, which is *technically* correct, but
-			//means it can't be deleted from the filter
-
-			//move stuff from newState to copiedState where possible, even if we can't delete it from the filter
 			$cleanedNewState2 = $newState;
 			$copiedState = [];
 			foreach(Utils::stringifyKeys($cleanedNewState2) as $newPropertyName => $newPropertyValue){
@@ -658,19 +547,12 @@ function processRemappedStates(array $upgradeTable) : array{
 		}
 	}
 
-	//more specific filters must come before less specific ones, in case of a remap on a certain value which is
-	//otherwise unchanged
 	usort($list, function(BlockStateUpgradeSchemaBlockRemap $a, BlockStateUpgradeSchemaBlockRemap $b) : int{
 		return count($b->oldState) <=> count($a->oldState);
 	});
-	//usort discards keys, so this is already a list<BlockStateUpgradeSchemaBlockRemap>
 	return $list;
 }
 
-/**
- * @param BlockStateMapping[][] $upgradeTable
- * @phpstan-param array<string, non-empty-array<string, BlockStateMapping>> $upgradeTable
- */
 function generateBlockStateUpgradeSchema(array $upgradeTable) : BlockStateUpgradeSchema{
 	$foundVersion = -1;
 	foreach(Utils::stringifyKeys($upgradeTable) as $blockStateMappings){
@@ -714,13 +596,7 @@ function generateBlockStateUpgradeSchema(array $upgradeTable) : BlockStateUpgrad
 				throw new \RuntimeException("States with the same ID should be fully consistent");
 			}
 		}else{
-			//try processing this as a regular state group first
-			//if a property was flattened into the ID, the remaining states will normally be consistent
-			//if not we fall back to remap states and state filters
 			if(!processStateGroup($oldName, $blockStateMappings, $result)){
-				//block mapped to multiple different new IDs; we can't guess these, so we just do a plain old remap
-				//even if some of the states stay under the same ID, the compression techniques used by this function
-				//implicitly rely on knowing the full set of old states and their new transformations
 				$result->remappedStates[$oldName] = processRemappedStates($blockStateMappings);
 			}
 		}
@@ -729,15 +605,7 @@ function generateBlockStateUpgradeSchema(array $upgradeTable) : BlockStateUpgrad
 	return $result;
 }
 
-/**
- * @param BlockStateMapping[][] $upgradeTable
- * @phpstan-param array<string, array<string, BlockStateMapping>> $upgradeTable
- */
 function testBlockStateUpgradeSchema(array $upgradeTable, BlockStateUpgradeSchema $schema) : bool{
-	//TODO: HACK!
-	//the upgrader won't apply the schema if it's the same version and there's only one schema with a matching version
-	//ID (for performance reasons), which is a problem for testing isolated schemas
-	//add a dummy schema to bypass this optimization
 	$dummySchema = new BlockStateUpgradeSchema($schema->maxVersionMajor, $schema->maxVersionMinor, $schema->maxVersionPatch, $schema->maxVersionRevision, $schema->getSchemaId() + 1);
 	$upgrader = new BlockStateUpgrader([$schema, $dummySchema]);
 
@@ -758,9 +626,6 @@ function testBlockStateUpgradeSchema(array $upgradeTable, BlockStateUpgradeSchem
 	return true;
 }
 
-/**
- * @param string[] $argv
- */
 function cmdGenerate(array $argv) : int{
 	$upgradeTableFile = $argv[2];
 	$schemaFile = $argv[3];
@@ -789,9 +654,6 @@ function cmdGenerate(array $argv) : int{
 	return 0;
 }
 
-/**
- * @param string[] $argv
- */
 function cmdTest(array $argv) : int{
 	$upgradeTableFile = $argv[2];
 	$schemaFile = $argv[3];
@@ -810,18 +672,11 @@ function cmdTest(array $argv) : int{
 	return 0;
 }
 
-/**
- * @param string[] $argv
- */
 function cmdUpdate(array $argv) : int{
 	[, , $oldSchemaFile, $oldPaletteFile, $newSchemaFile] = $argv;
 
 	$palette = BlockStateDictionary::loadPaletteFromString(Filesystem::fileGetContents($oldPaletteFile));
 	$schema = BlockStateUpgradeSchemaUtils::loadSchemaFromString(Filesystem::fileGetContents($oldSchemaFile), 0);
-	//TODO: HACK!
-	//the upgrader won't apply the schema if it's the same version and there's only one schema with a matching version
-	//ID (for performance reasons), which is a problem for testing isolated schemas
-	//add a dummy schema to bypass this optimization
 	$dummySchema = new BlockStateUpgradeSchema($schema->maxVersionMajor, $schema->maxVersionMinor, $schema->maxVersionPatch, $schema->maxVersionRevision, $schema->getSchemaId() + 1);
 	$upgrader = new BlockStateUpgrader([$schema, $dummySchema]);
 
@@ -848,9 +703,6 @@ function cmdUpdate(array $argv) : int{
 	return 0;
 }
 
-/**
- * @param string[] $argv
- */
 function cmdUpdateAll(array $argv) : int{
 	$oldPaletteFilenames = [
 		'1.9.0' => '1.09.0',
@@ -878,9 +730,6 @@ function cmdUpdateAll(array $argv) : int{
 		}
 		$oldPaletteFile = Path::join($paletteArchiveDir, ($oldPaletteFilenames[$matches[1]] ?? $matches[1]) . '.nbt');
 
-		//a bit clunky but it avoids having to make yet another function
-		//TODO: perhaps in the future we should write the result to a tmpfile until all schemas are updated,
-		//and then copy the results into place at the end
 		if(cmdUpdate([$argv[0], "update", $schemaFile, $oldPaletteFile, $schemaFile]) !== 0){
 			return 1;
 		}
@@ -890,9 +739,6 @@ function cmdUpdateAll(array $argv) : int{
 	return 0;
 }
 
-/**
- * @param string[] $argv
- */
 function cmdDumpTable(array $argv) : int{
 	$tableFile = $argv[2];
 	$outputFile = $argv[3];
@@ -912,7 +758,6 @@ function cmdDumpTable(array $argv) : int{
 			$oldNbt = $mapping->old->toVanillaNbt();
 			$oldNbt->setInt("version", $mapping->new->getVersion());
 
-			//intentionally not reused result of toVanillaNbt otherwise output wouldn't include version
 			fwrite($output, "OLD: " . $mapping->old->toVanillaNbt() . "\n");
 			if(!$oldNbt->equals($mapping->new->toVanillaNbt())){
 				fwrite($output, "NEW: " . $mapping->new->toVanillaNbt() . "\n");
@@ -928,9 +773,6 @@ function cmdDumpTable(array $argv) : int{
 	return 0;
 }
 
-/**
- * @param string[] $argv
- */
 function main(array $argv) : int{
 	$options = [
 		"generate" => [["palette upgrade table file", "schema output file"], cmdGenerate(...)],

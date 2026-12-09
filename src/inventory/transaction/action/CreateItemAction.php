@@ -28,12 +28,7 @@ use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 use pocketmine\player\Player;
 
-/**
- * This action is used by creative players to balance transactions involving the creative inventory menu.
- * The source item is the item being created ("taken" from the creative menu).
- */
 class CreateItemAction extends InventoryAction{
-
 	public function __construct(Item $sourceItem){
 		parent::__construct($sourceItem, VanillaItems::AIR());
 	}
@@ -48,6 +43,5 @@ class CreateItemAction extends InventoryAction{
 	}
 
 	public function execute(Player $source) : void{
-		 
 	}
 }

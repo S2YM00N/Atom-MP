@@ -27,16 +27,9 @@ use pmmp\thread\ThreadSafeArray;
 use pocketmine\snooze\SleeperNotifier;
 use function strlen;
 
-/**
- * @internal
- */
 final class NetherNetChannel{
-
 	private int $totalBytes = 0;
 
-	/**
-	 * @phpstan-param ThreadSafeArray<int, string> $buffer
-	 */
 	public function __construct(
 		private readonly ThreadSafeArray $buffer,
 		private readonly ?SleeperNotifier $notifier = null
@@ -61,12 +54,6 @@ final class NetherNetChannel{
 		return $this->buffer->count();
 	}
 
-	/**
-	 * Total bytes that have passed through this end of the channel.
-	 *
-	 * Each thread holds its own instance over the shared buffer, so neither end can measure the buffer's
-	 * depth in bytes alone. Subtracting the reading end's total from the writing end's gives it.
-	 */
 	public function getTotalBytes() : int{
 		return $this->totalBytes;
 	}

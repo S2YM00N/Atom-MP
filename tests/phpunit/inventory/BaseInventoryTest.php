@@ -28,7 +28,6 @@ use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 
 class BaseInventoryTest extends TestCase{
-
 	public function testAddItemDifferentUserData() : void{
 		$inv = new SimpleInventory(1);
 		$item1 = VanillaItems::ARROW()->setCount(1);
@@ -46,9 +45,6 @@ class BaseInventoryTest extends TestCase{
 		self::assertNotEmpty($inv->addItem($item1));
 	}
 
-	/**
-	 * @return Item[]
-	 */
 	private function getTestItems() : array{
 		return [
 			VanillaItems::APPLE()->setCount(16),
@@ -69,7 +65,7 @@ class BaseInventoryTest extends TestCase{
 		$inventory = new SimpleInventory(1);
 		$inventory->setItem(0, VanillaItems::APPLE()->setCount(20));
 		$leftover = $inventory->addItem(...$this->getTestItems());
-		self::assertCount(2, $leftover); //the leftovers are not currently stacked - if they were given separately, they'll be returned separately
+		self::assertCount(2, $leftover);
 		self::assertTrue($inventory->getItem(0)->equalsExact(VanillaItems::APPLE()->setCount(64)));
 
 		$leftoverCount = 0;

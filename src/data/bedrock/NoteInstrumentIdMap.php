@@ -28,7 +28,6 @@ use pocketmine\world\sound\NoteInstrument;
 
 final class NoteInstrumentIdMap{
 	use SingletonTrait;
-	/** @phpstan-use IntSaveIdMapTrait<NoteInstrument> */
 	use IntSaveIdMapTrait;
 
 	private function __construct(){

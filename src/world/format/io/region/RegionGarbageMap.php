@@ -30,26 +30,15 @@ use function time;
 use const SORT_NUMERIC;
 
 final class RegionGarbageMap{
-
-	/**
-	 * @var RegionLocationTableEntry[]
-	 * @phpstan-var array<int, RegionLocationTableEntry>
-	 */
 	private array $entries = [];
 	private bool $clean = false;
 
-	/**
-	 * @param RegionLocationTableEntry[] $entries
-	 */
 	public function __construct(array $entries){
 		foreach($entries as $entry){
 			$this->entries[$entry->getFirstSector()] = $entry;
 		}
 	}
 
-	/**
-	 * @param RegionLocationTableEntry[]|null[] $locationTable
-	 */
 	public static function buildFromLocationTable(array $locationTable) : self{
 		$usedMap = [];
 		foreach($locationTable as $entry){
@@ -71,10 +60,8 @@ final class RegionGarbageMap{
 			$prevEndPlusOne = ($prevEntry !== null ? $prevEntry->getLastSector() + 1 : RegionLoader::FIRST_SECTOR);
 			$currentStart = $entry->getFirstSector();
 			if($prevEndPlusOne < $currentStart){
-				 
 				$garbageMap[$prevEndPlusOne] = new RegionLocationTableEntry($prevEndPlusOne, $currentStart - $prevEndPlusOne, 0);
 			}elseif($prevEndPlusOne > $currentStart){
-				 
 				throw new AssumptionFailedError("Overlapping entries detected");
 			}
 			$prevEntry = $entry;
@@ -83,19 +70,13 @@ final class RegionGarbageMap{
 		return new self($garbageMap);
 	}
 
-	/**
-	 * @return RegionLocationTableEntry[]
-	 * @phpstan-return array<int, RegionLocationTableEntry>
-	 */
 	public function getArray() : array{
 		if(!$this->clean){
 			ksort($this->entries, SORT_NUMERIC);
 
-			/** @var int|null $prevIndex */
 			$prevIndex = null;
 			foreach($this->entries as $k => $entry){
 				if($prevIndex !== null && $this->entries[$prevIndex]->getLastSector() + 1 === $entry->getFirstSector()){
-					 
 					$this->entries[$prevIndex] = new RegionLocationTableEntry(
 						$this->entries[$prevIndex]->getFirstSector(),
 						$this->entries[$prevIndex]->getSectorCount() + $entry->getSectorCount(),
@@ -121,7 +102,6 @@ final class RegionGarbageMap{
 
 	public function remove(RegionLocationTableEntry $entry) : void{
 		if(isset($this->entries[$k = $entry->getFirstSector()])){
-			 
 			unset($this->entries[$k]);
 		}
 	}
@@ -142,13 +122,12 @@ final class RegionGarbageMap{
 			$newLocation = new RegionLocationTableEntry($candidate->getFirstSector(), $newSize, time());
 			$this->remove($candidate);
 
-			if($candidateSize > $newSize){  
+			if($candidateSize > $newSize){
 				$newGarbageStart = $candidate->getFirstSector() + $newSize;
 				$newGarbageSize = $candidateSize - $newSize;
 				$this->add(new RegionLocationTableEntry($newGarbageStart, $newGarbageSize, 0));
 			}
 			return $newLocation;
-
 		}
 
 		return null;

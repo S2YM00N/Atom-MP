@@ -25,11 +25,6 @@ namespace pocketmine\event\entity;
 
 use pocketmine\entity\Entity;
 
-/**
- * Called when an entity on fire gets extinguished.
- *
- * @phpstan-extends EntityEvent<Entity>
- */
 class EntityExtinguishEvent extends EntityEvent{
 	public const CAUSE_CUSTOM = 0;
 	public const CAUSE_WATER = 1;

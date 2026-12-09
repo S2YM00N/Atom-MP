@@ -29,7 +29,6 @@ use pocketmine\network\mcpe\protocol\types\LevelEvent;
 use function abs;
 
 class DragonEggTeleportParticle implements Particle{
-
 	private int $xDiff;
 	private int $yDiff;
 	private int $zDiff;

@@ -26,9 +26,6 @@ namespace pocketmine\scheduler;
 use pocketmine\timings\Timings;
 use pocketmine\timings\TimingsHandler;
 
-/**
- * @template TTask of Task
- */
 class TaskHandler{
 	protected int $nextRun;
 
@@ -40,9 +37,6 @@ class TaskHandler{
 	private int $atomFailures = 0;
 	private string $ownerName;
 
-	/**
-	 * @phpstan-param TTask $task
-	 */
 	public function __construct(
 		protected Task $task,
 		protected int $delay = -1,
@@ -66,16 +60,10 @@ class TaskHandler{
 		return $this->nextRun;
 	}
 
-	/**
-	 * @internal
-	 */
 	public function setNextRun(int $ticks) : void{
 		$this->nextRun = $ticks;
 	}
 
-	/**
-	 * @phpstan-return TTask
-	 */
 	public function getTask() : Task{
 		return $this->task;
 	}
@@ -106,17 +94,11 @@ class TaskHandler{
 		}
 	}
 
-	/**
-	 * @internal
-	 */
 	public function remove() : void{
 		$this->cancelled = true;
 		$this->task->setHandler(null);
 	}
 
-	/**
-	 * @internal
-	 */
 	public function run() : void{
 		$this->timings->startTiming();
 		try{

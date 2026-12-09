@@ -48,8 +48,6 @@ class Stair extends Transparent implements HorizontalFacing{
 		$w->enum($this->shape);
 	}
 
-	 
-	 
 	private function recalculateShape() : StairShape{
 		$clockwise = Facing::rotateY($this->facing, true);
 		if(($backFacing = $this->getPossibleCornerFacing(false)) !== null){
@@ -70,7 +68,6 @@ class Stair extends Transparent implements HorizontalFacing{
 
 	public function isUpsideDown() : bool{ return $this->upsideDown; }
 
-	/** @return $this */
 	public function setUpsideDown(bool $upsideDown) : self{
 		$this->upsideDown = $upsideDown;
 		return $this;
@@ -78,7 +75,6 @@ class Stair extends Transparent implements HorizontalFacing{
 
 	public function getShape() : StairShape{ return $this->shape; }
 
-	/** @return $this */
 	public function setShape(StairShape $shape) : self{
 		$this->shape = $shape;
 		return $this;
@@ -97,10 +93,9 @@ class Stair extends Transparent implements HorizontalFacing{
 		if($this->shape === StairShape::OUTER_LEFT || $this->shape === StairShape::OUTER_RIGHT){
 			$topStep->trim(Facing::rotateY($this->facing, $this->shape === StairShape::OUTER_LEFT), 0.5);
 		}elseif($this->shape === StairShape::INNER_LEFT || $this->shape === StairShape::INNER_RIGHT){
-			 
 			$bbs[] = AxisAlignedBB::one()
 				->trim(Facing::opposite($topStepFace), 0.5)
-				->trim($this->facing, 0.5)  
+				->trim($this->facing, 0.5)
 				->trim(Facing::rotateY($this->facing, $this->shape === StairShape::INNER_LEFT), 0.5);
 		}
 
@@ -127,7 +122,7 @@ class Stair extends Transparent implements HorizontalFacing{
 		return (
 			$side instanceof Stair &&
 			$side->upsideDown === $this->upsideDown &&
-			Facing::axis($side->facing) !== Facing::axis($this->facing)  
+			Facing::axis($side->facing) !== Facing::axis($this->facing)
 		) ? $side->facing : null;
 	}
 

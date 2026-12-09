@@ -33,22 +33,13 @@ use pocketmine\Server;
 use pocketmine\ServerProperties;
 use raklib\utils\InternetAddress;
 
-/**
- * @deprecated Deprecated in favor of NetherNet as of Minecraft Bedrock 1.26.50
- */
 final class RakLibTransport implements Transport{
-
 	public const NAME = "raknet";
 
 	public function __construct(
 		private Server $server
 	){}
 
-	/**
-	 * Returns whether a RakLib interface bound to the given address is registered on the network.
-	 *
-	 * @internal
-	 */
 	public static function isListeningOn(Network $network, string $ip, int $port, bool $ipV6) : bool{
 		$address = new InternetAddress($ip, $port, $ipV6 ? 6 : 4);
 		foreach($network->getInterfaces() as $interface){

@@ -27,12 +27,6 @@ use pocketmine\inventory\Inventory;
 use pocketmine\inventory\transaction\TransactionValidationException;
 use pocketmine\item\Item;
 
-/**
- * Validates a slot placement in an inventory.
- */
 interface SlotValidator{
-	/**
-	 * Returns null if the slot placement is valid, or a TransactionValidationException if it is not.
-	 */
 	public function validate(Inventory $inventory, Item $item, int $slot) : ?TransactionValidationException;
 }

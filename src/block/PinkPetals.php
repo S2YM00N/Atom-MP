@@ -55,7 +55,6 @@ class PinkPetals extends Flowable implements HorizontalFacing{
 		return $this->count;
 	}
 
-	/** @return $this */
 	public function setCount(int $count) : self{
 		if($count < self::MIN_COUNT || $count > self::MAX_COUNT){
 			throw new \InvalidArgumentException("Count must be in range " . self::MIN_COUNT . " ... " . self::MAX_COUNT);
@@ -66,7 +65,7 @@ class PinkPetals extends Flowable implements HorizontalFacing{
 
 	private function canBeSupportedAt(Block $block) : bool{
 		$supportBlock = $block->getSide(Facing::DOWN);
-		 
+
 		return $supportBlock->hasTypeTag(BlockTypeTags::DIRT) || $supportBlock->hasTypeTag(BlockTypeTags::MUD);
 	}
 

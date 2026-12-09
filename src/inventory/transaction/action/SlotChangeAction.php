@@ -29,9 +29,6 @@ use pocketmine\inventory\transaction\TransactionValidationException;
 use pocketmine\item\Item;
 use pocketmine\player\Player;
 
-/**
- * Represents an action causing a change in an inventory slot.
- */
 class SlotChangeAction extends InventoryAction{
 	public function __construct(
 		protected Inventory $inventory,
@@ -42,25 +39,14 @@ class SlotChangeAction extends InventoryAction{
 		parent::__construct($sourceItem, $targetItem);
 	}
 
-	/**
-	 * Returns the inventory involved in this action.
-	 */
 	public function getInventory() : Inventory{
 		return $this->inventory;
 	}
 
-	/**
-	 * Returns the slot in the inventory which this action modified.
-	 */
 	public function getSlot() : int{
 		return $this->inventorySlot;
 	}
 
-	/**
-	 * Checks if the item in the inventory at the specified slot is the same as this action's source item.
-	 *
-	 * @throws TransactionValidationException
-	 */
 	public function validate(Player $source) : void{
 		if(!$this->inventory->slotExists($this->inventorySlot)){
 			throw new TransactionValidationException("Slot does not exist");
@@ -84,9 +70,6 @@ class SlotChangeAction extends InventoryAction{
 		}
 	}
 
-	/**
-	 * Sets the item into the target inventory.
-	 */
 	public function execute(Player $source) : void{
 		$this->inventory->setItem($this->inventorySlot, $this->targetItem);
 	}

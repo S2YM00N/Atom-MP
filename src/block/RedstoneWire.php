@@ -42,16 +42,11 @@ class RedstoneWire extends Flowable implements AnalogRedstoneSignalEmitter{
 	use AnalogRedstoneSignalEmitterTrait;
 	use StaticSupportTrait;
 
-	/**
-	 * @var RedstoneWireConnectionType[]
-	 * @phpstan-var array<int, RedstoneWireConnectionType>
-	 */
 	protected array $connections = [];
 
 	protected function describeBlockOnlyState(RuntimeDataDescriber $w) : void{
 		$w->boundedIntAuto(0, 15, $this->signalStrength);
 
-		 
 		$packed = 0;
 		foreach(Facing::HORIZONTAL as $offset => $facing){
 			$packed += match($this->getConnection($facing)){
@@ -71,17 +66,10 @@ class RedstoneWire extends Flowable implements AnalogRedstoneSignalEmitter{
 		}
 	}
 
-	/**
-	 * @param int $facing one of Facing::NORTH/EAST/SOUTH/WEST
-	 */
 	public function getConnection(int $facing) : RedstoneWireConnectionType{
 		return $this->connections[$facing] ?? RedstoneWireConnectionType::NONE;
 	}
 
-	/**
-	 * @param int $facing one of Facing::NORTH/EAST/SOUTH/WEST
-	 * @return $this
-	 */
 	public function setConnection(int $facing, RedstoneWireConnectionType $type) : self{
 		$axis = Facing::axis($facing);
 		if($axis !== Axis::X && $axis !== Axis::Z){
@@ -113,10 +101,6 @@ class RedstoneWire extends Flowable implements AnalogRedstoneSignalEmitter{
 		return $result;
 	}
 
-	/**
-	 * Wires stepping up or down to this one aren't direct neighbours, so they don't get a block update when it changes.
-	 * TODO: this isn't done when the wire is removed without being broken (e.g. by explosions)
-	 */
 	private function updateDiagonalWires() : void{
 		$world = $this->position->getWorld();
 		foreach($this->position->sidesAroundAxis(Axis::Y) as $side){
@@ -130,7 +114,6 @@ class RedstoneWire extends Flowable implements AnalogRedstoneSignalEmitter{
 	}
 
 	private static function isConductor(Block $block) : bool{
-		 
 		return $block->isFullCube() && !$block->isTransparent();
 	}
 
@@ -153,7 +136,6 @@ class RedstoneWire extends Flowable implements AnalogRedstoneSignalEmitter{
 			return RedstoneWireConnectionType::SIDE;
 		}
 
-		 
 		if(!self::isConductor($neighbour) && $neighbour->getSide(Facing::DOWN)->hasSameTypeId($this)){
 			return RedstoneWireConnectionType::SIDE;
 		}
@@ -175,7 +157,6 @@ class RedstoneWire extends Flowable implements AnalogRedstoneSignalEmitter{
 
 		$changed = false;
 		foreach($connections as $facing => $connection){
-			 
 			$crossAxis = Facing::axis(Facing::rotateY($facing, true));
 			if($connection === RedstoneWireConnectionType::NONE && !isset($connectedAxes[$crossAxis])){
 				$connection = RedstoneWireConnectionType::SIDE;

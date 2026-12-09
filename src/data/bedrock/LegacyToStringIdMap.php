@@ -32,11 +32,6 @@ use function is_string;
 use function json_decode;
 
 abstract class LegacyToStringIdMap{
-
-	/**
-	 * @var string[]
-	 * @phpstan-var array<int, string>
-	 */
 	private array $legacyToString = [];
 
 	public function __construct(string $file){
@@ -56,10 +51,6 @@ abstract class LegacyToStringIdMap{
 		return $this->legacyToString[$legacy] ?? null;
 	}
 
-	/**
-	 * @return string[]
-	 * @phpstan-return array<int, string>
-	 */
 	public function getLegacyToStringMap() : array{
 		return $this->legacyToString;
 	}

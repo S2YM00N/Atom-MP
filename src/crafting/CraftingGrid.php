@@ -86,9 +86,6 @@ abstract class CraftingGrid extends SimpleInventory{
 		}
 	}
 
-	/**
-	 * Returns the item at offset x,y, offset by where the starts of the recipe rectangle are.
-	 */
 	public function getIngredient(int $x, int $y) : Item{
 		if($this->startX !== null && $this->startY !== null){
 			return $this->getItem(($y + $this->startY) * $this->gridWidth + ($x + $this->startX));
@@ -97,16 +94,10 @@ abstract class CraftingGrid extends SimpleInventory{
 		throw new \LogicException("No ingredients found in grid");
 	}
 
-	/**
-	 * Returns the width of the recipe we're trying to craft, based on items currently in the grid.
-	 */
 	public function getRecipeWidth() : int{
 		return $this->xLen ?? 0;
 	}
 
-	/**
-	 * Returns the height of the recipe we're trying to craft, based on items currently in the grid.
-	 */
 	public function getRecipeHeight() : int{
 		return $this->yLen ?? 0;
 	}

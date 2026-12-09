@@ -38,39 +38,13 @@ use function min;
 use function spl_object_hash;
 use function spl_object_id;
 
-/**
- * This is the basic type for an inventory transaction. This is used for moving items between inventories, dropping
- * items and more. It allows transactions with multiple inputs and outputs.
- *
- * Validation **does not** depend on ordering. This means that the actions can appear in any order and still be valid.
- * The only validity requirement for this transaction type is that the balance of items must add up to zero. This means:
- * - No new outputs without matching input amounts
- * - No inputs without matching output amounts
- * - No userdata changes (item state, NBT, etc)
- *
- * A transaction is composed of "actions", which are pairs of inputs and outputs which target a specific itemstack in
- * a specific location. There are multiple types of inventory actions which might be involved in a transaction.
- *
- * @see InventoryAction
- */
 class InventoryTransaction{
 	protected bool $hasExecuted = false;
 
-	/**
-	 * @var Inventory[]
-	 * @phpstan-var array<int, Inventory>
-	 */
 	protected array $inventories = [];
 
-	/**
-	 * @var InventoryAction[]
-	 * @phpstan-var array<int, InventoryAction>
-	 */
 	protected array $actions = [];
 
-	/**
-	 * @param InventoryAction[] $actions
-	 */
 	public function __construct(
 		protected Player $source,
 		array $actions = []
@@ -84,26 +58,10 @@ class InventoryTransaction{
 		return $this->source;
 	}
 
-	/**
-	 * @return Inventory[]
-	 * @phpstan-return array<int, Inventory>
-	 */
 	public function getInventories() : array{
 		return $this->inventories;
 	}
 
-	/**
-	 * Returns a set of actions involved in this transaction.
-	 *
-	 * Note: This system is designed to care only about item balances. While you can usually assume that the actions
-	 * are provided in the correct order, it will still successfully complete transactions whose actions are provided in
-	 * the "wrong" order, as long as the transaction balances.
-	 * For example, you may see that an action setting a slot to a particular item may appear before the action that
-	 * removes that item from its original slot. While unintuitive, this is still valid.
-	 *
-	 * @return InventoryAction[]
-	 * @phpstan-return array<int, InventoryAction>
-	 */
 	public function getActions() : array{
 		return $this->actions;
 	}
@@ -120,14 +78,6 @@ class InventoryTransaction{
 		}
 	}
 
-	/**
-	 * @param Item[] $needItems
-	 * @param Item[] $haveItems
-	 * @phpstan-param-out list<Item> $needItems
-	 * @phpstan-param-out list<Item> $haveItems
-	 *
-	 * @throws TransactionValidationException
-	 */
 	protected function matchItems(array &$needItems, array &$haveItems) : void{
 		$needItems = [];
 		$haveItems = [];
@@ -169,16 +119,6 @@ class InventoryTransaction{
 		$haveItems = array_values($haveItems);
 	}
 
-	/**
-	 * Iterates over SlotChangeActions in this transaction and compacts any which refer to the same slot in the same
-	 * inventory so they can be correctly handled.
-	 *
-	 * Under normal circumstances, the same slot would never be changed more than once in a single transaction. However,
-	 * due to the way things like the crafting grid are "implemented" in MCPE 1.2 (a.k.a. hacked-in), we may get
-	 * multiple slot changes referring to the same slot in a single transaction. These multiples are not even guaranteed
-	 * to be in the correct order (slot splitting in the crafting grid for example, causes the actions to be sent in the
-	 * wrong order), so this method also tries to chain them into order.
-	 */
 	protected function squashDuplicateSlotChanges() : void{
 		$slotChanges = [];
 		$inventories = [];
@@ -193,13 +133,13 @@ class InventoryTransaction{
 		}
 
 		foreach(Utils::stringifyKeys($slotChanges) as $hash => $list){
-			if(count($list) === 1){  
+			if(count($list) === 1){
 				continue;
 			}
 
 			$inventory = $inventories[$hash];
 			$slot = $slots[$hash];
-			if(!$inventory->slotExists($slot)){  
+			if(!$inventory->slotExists($slot)){
 				throw new TransactionValidationException("Slot $slot does not exist in inventory " . get_class($inventory));
 			}
 			$sourceItem = $inventory->getItem($slot);
@@ -214,16 +154,11 @@ class InventoryTransaction{
 			}
 
 			if(!$targetItem->equalsExact($sourceItem)){
-				 
 				$this->addAction(new SlotChangeAction($inventory, $slot, $sourceItem, $targetItem));
 			}
 		}
 	}
 
-	/**
-	 * @param SlotChangeAction[] $possibleActions
-	 * @phpstan-param array<int, SlotChangeAction> $possibleActions
-	 */
 	protected function findResultItem(Item $needOrigin, array $possibleActions) : ?Item{
 		assert(count($possibleActions) > 0);
 
@@ -232,7 +167,6 @@ class InventoryTransaction{
 		foreach($possibleActions as $i => $action){
 			if($action->getSourceItem()->equalsExact($needOrigin)){
 				if($candidate !== null){
-					 
 					return null;
 				}
 				$candidate = $action;
@@ -240,7 +174,6 @@ class InventoryTransaction{
 			}
 		}
 		if($candidate === null){
-			 
 			return null;
 		}
 
@@ -250,11 +183,6 @@ class InventoryTransaction{
 		return $this->findResultItem($candidate->getTargetItem(), $newList);
 	}
 
-	/**
-	 * Verifies that the transaction can execute.
-	 *
-	 * @throws TransactionValidationException
-	 */
 	public function validate() : void{
 		$this->squashDuplicateSlotChanges();
 
@@ -279,11 +207,6 @@ class InventoryTransaction{
 		return !$ev->isCancelled();
 	}
 
-	/**
-	 * Executes the group of actions, returning whether the transaction executed successfully or not.
-	 *
-	 * @throws TransactionException
-	 */
 	public function execute() : void{
 		if($this->hasExecuted()){
 			throw new TransactionValidationException("Transaction has already been executed");

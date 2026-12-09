@@ -31,7 +31,6 @@ use pocketmine\permission\DefaultPermissionNames;
 use function count;
 
 class PardonCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"pardon",

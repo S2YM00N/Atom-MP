@@ -32,14 +32,11 @@ class RedMushroomBlock extends Opaque{
 	protected MushroomBlockType $mushroomBlockType = MushroomBlockType::ALL_CAP;
 
 	public function describeBlockItemState(RuntimeDataDescriber $w) : void{
-		 
-		 
 		$w->enum($this->mushroomBlockType);
 	}
 
 	public function getMushroomBlockType() : MushroomBlockType{ return $this->mushroomBlockType; }
 
-	/** @return $this */
 	public function setMushroomBlockType(MushroomBlockType $mushroomBlockType) : self{
 		$this->mushroomBlockType = $mushroomBlockType;
 		return $this;

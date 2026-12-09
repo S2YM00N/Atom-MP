@@ -28,10 +28,6 @@ use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
 use pocketmine\network\mcpe\protocol\types\LevelSoundEvent;
 
-/**
- * Played when an entity hits ground after falling a long distance (damage).
- * This is the bone-breaker "crunch" sound.
- */
 class EntityLongFallSound implements Sound{
 	public function __construct(private Entity $entity){}
 
@@ -41,7 +37,7 @@ class EntityLongFallSound implements Sound{
 			$pos,
 			-1,
 			$this->entity::getNetworkTypeId(),
-			false,  
+			false,
 			false,
 			$this->entity->getId(),
 			null

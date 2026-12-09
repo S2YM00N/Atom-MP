@@ -27,7 +27,6 @@ use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 
 class Snow extends Opaque{
-
 	public function getDropsForCompatibleTool(Item $item) : array{
 		return [
 			VanillaItems::SNOWBALL()->setCount(4)

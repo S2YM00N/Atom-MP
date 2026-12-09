@@ -33,15 +33,10 @@ final class AsyncGeneratorExecutor implements GeneratorExecutor{
 
 	private readonly \Logger $logger;
 
-	/** @phpstan-var \Closure(int) : void */
 	private readonly \Closure $workerStartHook;
 
 	private readonly int $asyncContextId;
 
-	/**
-	 * @var true[]
-	 * @phpstan-var array<int, true>
-	 */
 	private array $generatorRegisteredWorkers = [];
 
 	public function __construct(
@@ -52,7 +47,6 @@ final class AsyncGeneratorExecutor implements GeneratorExecutor{
 	){
 		$this->logger = new \PrefixedLogger($logger, "AsyncGeneratorExecutor");
 
-		 
 		$this->asyncContextId = $asyncContextId ?? self::$nextAsyncContextId++;
 
 		$this->workerStartHook = function(int $workerId) : void{

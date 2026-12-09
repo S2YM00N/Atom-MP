@@ -35,7 +35,6 @@ abstract class SimplePressurePlate extends PressurePlate{
 
 	public function isPressed() : bool{ return $this->pressed; }
 
-	/** @return $this */
 	public function setPressed(bool $pressed) : self{
 		$this->pressed = $pressed;
 		return $this;

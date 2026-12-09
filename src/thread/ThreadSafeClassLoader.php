@@ -39,23 +39,8 @@ use function trait_exists;
 use function trim;
 use const DIRECTORY_SEPARATOR;
 
-/**
- * This autoloader can be used and updated from multiple threads.
- * Useful if classes need to be dynamically added after threads have already been started.
- *
- * This is used to facilitate loading plugin classes, enabling plugins to be loaded after the server has started.
- */
 class ThreadSafeClassLoader extends ThreadSafe{
-
-	/**
-	 * @var ThreadSafeArray|string[]
-	 * @phpstan-var ThreadSafeArray<int, string>
-	 */
 	private ThreadSafeArray $fallbackLookup;
-	/**
-	 * @var ThreadSafeArray|string[][]
-	 * @phpstan-var ThreadSafeArray<string, ThreadSafeArray<int, string>>
-	 */
 	private ThreadSafeArray $psr4Lookup;
 
 	public function __construct(){
@@ -82,7 +67,6 @@ class ThreadSafeClassLoader extends ThreadSafe{
 			$this->psr4Lookup->synchronized(function() use ($namespacePrefix, $path, $prepend) : void{
 				$list = $this->psr4Lookup[$namespacePrefix] ?? null;
 				if($list === null){
-					/** @phpstan-var ThreadSafeArray<int, string> $list */
 					$list = new ThreadSafeArray();
 					$this->psr4Lookup[$namespacePrefix] = $list;
 				}
@@ -91,9 +75,6 @@ class ThreadSafeClassLoader extends ThreadSafe{
 		}
 	}
 
-	/**
-	 * @phpstan-param ThreadSafeArray<int, string> $list
-	 */
 	protected function appendOrPrependLookupEntry(ThreadSafeArray $list, string $entry, bool $prepend) : void{
 		if($prepend){
 			$entries = $this->getAndRemoveLookupEntries($list);
@@ -106,12 +87,6 @@ class ThreadSafeClassLoader extends ThreadSafe{
 		}
 	}
 
-	/**
-	 * @return string[]
-	 *
-	 * @phpstan-param ThreadSafeArray<int, string> $list
-	 * @phpstan-return list<string>
-	 */
 	protected function getAndRemoveLookupEntries(ThreadSafeArray $list) : array{
 		$entries = [];
 		while(($entry = $list->shift()) !== null){
@@ -126,9 +101,6 @@ class ThreadSafeClassLoader extends ThreadSafe{
 		}, true, $prepend);
 	}
 
-	/**
-	 * Called when there is a class to load
-	 */
 	public function loadClass(string $name) : bool{
 		$path = $this->findClass($name);
 		if($path !== null){
@@ -147,9 +119,6 @@ class ThreadSafeClassLoader extends ThreadSafe{
 		return false;
 	}
 
-	/**
-	 * Returns the path for the class, if any
-	 */
 	public function findClass(string $name) : ?string{
 		$baseName = str_replace("\\", DIRECTORY_SEPARATOR, $name);
 
@@ -160,7 +129,6 @@ class ThreadSafeClassLoader extends ThreadSafe{
 			}
 		}
 
-		 
 		$logicalPathPsr4 = $baseName . ".php";
 
 		return $this->psr4Lookup->synchronized(function() use ($name, $logicalPathPsr4) : ?string{

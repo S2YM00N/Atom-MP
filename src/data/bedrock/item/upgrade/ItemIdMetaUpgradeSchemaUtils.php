@@ -34,11 +34,6 @@ use const JSON_THROW_ON_ERROR;
 use const SORT_NUMERIC;
 
 final class ItemIdMetaUpgradeSchemaUtils{
-
-	/**
-	 * @return ItemIdMetaUpgradeSchema[]
-	 * @phpstan-return array<int, ItemIdMetaUpgradeSchema>
-	 */
 	public static function loadSchemas(string $path, int $maxSchemaId) : array{
 		$iterator = new \RegexIterator(
 			new \FilesystemIterator(
@@ -52,7 +47,6 @@ final class ItemIdMetaUpgradeSchemaUtils{
 
 		$result = [];
 
-		/** @var string[] $matches */
 		foreach($iterator as $matches){
 			$filename = $matches[0];
 			$schemaId = (int) $matches[1];

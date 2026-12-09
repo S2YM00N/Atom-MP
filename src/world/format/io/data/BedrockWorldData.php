@@ -50,7 +50,6 @@ use function substr;
 use function time;
 
 class BedrockWorldData extends BaseNbtWorldData{
-
 	public const CURRENT_STORAGE_VERSION = WorldDataVersions::STORAGE;
 	public const CURRENT_STORAGE_NETWORK_VERSION = WorldDataVersions::NETWORK;
 	public const CURRENT_CLIENT_VERSION_TARGET = WorldDataVersions::LAST_OPENED_IN;
@@ -89,11 +88,10 @@ class BedrockWorldData extends BaseNbtWorldData{
 				break;
 			default:
 				$generatorType = self::GENERATOR_INFINITE;
-			 
 		}
 
 		$worldData = CompoundTag::create()
-			 
+
 			->setInt(self::TAG_DAY_CYCLE_STOP_TIME, -1)
 			->setInt(self::TAG_DIFFICULTY, $options->getDifficulty())
 			->setByte(self::TAG_FORCE_GAME_TYPE, 0)
@@ -102,7 +100,7 @@ class BedrockWorldData extends BaseNbtWorldData{
 			->setLong(self::TAG_LAST_PLAYED, time())
 			->setString(self::TAG_LEVEL_NAME, $name)
 			->setInt(self::TAG_NETWORK_VERSION, self::CURRENT_STORAGE_NETWORK_VERSION)
-			 
+
 			->setLong(self::TAG_RANDOM_SEED, $options->getSeed())
 			->setInt(self::TAG_SPAWN_X, $options->getSpawnPosition()->getFloorX())
 			->setInt(self::TAG_SPAWN_Y, $options->getSpawnPosition()->getFloorY())
@@ -112,7 +110,7 @@ class BedrockWorldData extends BaseNbtWorldData{
 			->setByte(self::TAG_IS_EDU, 0)
 			->setByte(self::TAG_FALL_DAMAGE_ENABLED, 1)
 			->setByte(self::TAG_FIRE_DAMAGE_ENABLED, 1)
-			->setByte(self::TAG_ACHIEVEMENTS_DISABLED, 1)  
+			->setByte(self::TAG_ACHIEVEMENTS_DISABLED, 1)
 			->setByte(self::TAG_IMMUTABLE_WORLD, 0)
 			->setFloat(self::TAG_LIGHTNING_LEVEL, 0.0)
 			->setInt(self::TAG_LIGHTNING_TIME, 0)
@@ -120,11 +118,10 @@ class BedrockWorldData extends BaseNbtWorldData{
 			->setFloat(self::TAG_RAIN_LEVEL, 0.0)
 			->setInt(self::TAG_RAIN_TIME, 0)
 			->setByte(self::TAG_SPAWN_MOBS, 1)
-			->setByte(self::TAG_TEXTURE_PACKS_REQUIRED, 0)  
+			->setByte(self::TAG_TEXTURE_PACKS_REQUIRED, 0)
 			->setByte(self::TAG_COMMANDS_ENABLED, 1)
 			->setTag(self::TAG_LAST_OPENED_WITH_VERSION, new ListTag(array_map(fn(int $v) => new IntTag($v), self::CURRENT_CLIENT_VERSION_TARGET)))
 
-			 
 			->setString(self::TAG_GENERATOR_NAME, GeneratorManager::getInstance()->getGeneratorName($options->getGeneratorClass()))
 			->setString(self::TAG_GENERATOR_OPTIONS, $options->getGeneratorOptions());
 
@@ -156,8 +153,7 @@ class BedrockWorldData extends BaseNbtWorldData{
 		if($version > self::CURRENT_STORAGE_VERSION){
 			throw new UnsupportedWorldFormatException("LevelDB world format version $version is currently unsupported");
 		}
-		 
-		 
+
 		$protocolVersion = $worldData->getInt(self::TAG_NETWORK_VERSION, Limits::INT32_MAX);
 		if($protocolVersion === Limits::INT32_MAX){
 			throw new CorruptedWorldException(sprintf("Missing '%s' tag in level.dat", self::TAG_NETWORK_VERSION));
@@ -173,13 +169,13 @@ class BedrockWorldData extends BaseNbtWorldData{
 		$generatorNameTag = $this->compoundTag->getTag(self::TAG_GENERATOR_NAME);
 		if(!($generatorNameTag instanceof StringTag)){
 			if(($mcpeGeneratorTypeTag = $this->compoundTag->getTag(self::TAG_GENERATOR)) instanceof IntTag){
-				switch($mcpeGeneratorTypeTag->getValue()){  
+				switch($mcpeGeneratorTypeTag->getValue()){
 					case self::GENERATOR_FLAT:
 						$this->compoundTag->setString(self::TAG_GENERATOR_NAME, "flat");
 						$this->compoundTag->setString(self::TAG_GENERATOR_OPTIONS, "2;7,3,3,2;1");
 						break;
 					case self::GENERATOR_INFINITE:
-						 
+
 						$this->compoundTag->setString(self::TAG_GENERATOR_NAME, "default");
 						$this->compoundTag->setString(self::TAG_GENERATOR_OPTIONS, "");
 						break;
@@ -216,7 +212,7 @@ class BedrockWorldData extends BaseNbtWorldData{
 	}
 
 	public function setDifficulty(int $difficulty) : void{
-		$this->compoundTag->setInt(self::TAG_DIFFICULTY, $difficulty);  
+		$this->compoundTag->setInt(self::TAG_DIFFICULTY, $difficulty);
 	}
 
 	public function getRainTime() : int{

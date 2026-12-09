@@ -52,10 +52,10 @@ use const PHP_INT_MAX;
 
 abstract class Projectile extends Entity{
 	private const TAG_STUCK_ON_BLOCK_POS = "StuckToBlockPos";
-	private const TAG_DAMAGE = "damage";  
-	private const TAG_TILE_X = "tileX";  
-	private const TAG_TILE_Y = "tileY";  
-	private const TAG_TILE_Z = "tileZ";  
+	private const TAG_DAMAGE = "damage";
+	private const TAG_TILE_X = "tileX";
+	private const TAG_TILE_Y = "tileY";
+	private const TAG_TILE_Z = "tileZ";
 
 	protected float $damage = 0.0;
 	protected ?Vector3 $blockHit = null;
@@ -101,24 +101,14 @@ abstract class Projectile extends Entity{
 		return false;
 	}
 
-	/**
-	 * Returns the base damage applied on collision. This is multiplied by the projectile's speed to give a result
-	 * damage.
-	 */
 	public function getBaseDamage() : float{
 		return $this->damage;
 	}
 
-	/**
-	 * Sets the base amount of damage applied by the projectile.
-	 */
 	public function setBaseDamage(float $damage) : void{
 		$this->damage = $damage;
 	}
 
-	/**
-	 * Returns the amount of damage this projectile will deal to the entity it hits.
-	 */
 	public function getResultDamage() : int{
 		return (int) ceil($this->damage);
 	}
@@ -238,7 +228,6 @@ abstract class Projectile extends Entity{
 			$this->isCollided = $this->onGround = false;
 			$this->blockHit = null;
 
-			 
 			$f = sqrt(($this->motion->x ** 2) + ($this->motion->z ** 2));
 			$this->setRotation(
 				atan2($this->motion->x, $this->motion->z) * 180 / M_PI,
@@ -252,28 +241,13 @@ abstract class Projectile extends Entity{
 		Timings::$projectileMove->stopTiming();
 	}
 
-	/**
-	 * Called by move() when raytracing blocks to discover whether the block should be considered as a point of impact.
-	 * This can be overridden by other projectiles to allow altering the blocks which are collided with (for example
-	 * some projectiles collide with any non-air block).
-	 *
-	 * @return RayTraceResult|null the result of the ray trace if successful, or null if no interception is found.
-	 */
 	protected function calculateInterceptWithBlock(Block $block, Vector3 $start, Vector3 $end) : ?RayTraceResult{
 		return $block->calculateIntercept($start, $end);
 	}
 
-	/**
-	 * Called when the projectile hits something. Override this to perform non-target-specific effects when the
-	 * projectile hits something.
-	 */
 	protected function onHit(ProjectileHitEvent $event) : void{
-
 	}
 
-	/**
-	 * Called when the projectile collides with an Entity.
-	 */
 	protected function onHitEntity(Entity $entityHit, RayTraceResult $hitResult) : void{
 		$damage = $this->getResultDamage();
 
@@ -301,17 +275,11 @@ abstract class Projectile extends Entity{
 		}
 	}
 
-	/**
-	 * Called when the projectile collides with a Block.
-	 */
 	protected function onHitBlock(Block $blockHit, RayTraceResult $hitResult) : void{
 		$this->blockHit = $blockHit->getPosition()->asVector3();
 		$blockHit->onProjectileHit($this, $hitResult);
 	}
 
-	/**
-	 * @deprecated This will be dropped in favor of deciding whether to despawn within `onHitEntity()` method.
-	 */
 	protected function despawnsOnEntityHit() : bool{
 		return true;
 	}

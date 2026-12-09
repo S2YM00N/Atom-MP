@@ -25,10 +25,6 @@ namespace pocketmine\event\server;
 
 use pocketmine\utils\Process;
 
-/**
- * Called when the server is in a low-memory state as defined by the properties
- * Plugins should free caches or other non-essential data.
- */
 class LowMemoryEvent extends ServerEvent{
 	public function __construct(
 		private int $memory,
@@ -37,23 +33,14 @@ class LowMemoryEvent extends ServerEvent{
 		private int $triggerCount = 0
 	){}
 
-	/**
-	 * Returns the memory usage at the time of the event call (in bytes)
-	 */
 	public function getMemory() : int{
 		return $this->memory;
 	}
 
-	/**
-	 * Returns the memory limit defined (in bytes)
-	 */
 	public function getMemoryLimit() : int{
 		return $this->memoryLimit;
 	}
 
-	/**
-	 * Returns the times this event has been called in the current low-memory state
-	 */
 	public function getTriggerCount() : int{
 		return $this->triggerCount;
 	}
@@ -62,9 +49,6 @@ class LowMemoryEvent extends ServerEvent{
 		return $this->isGlobal;
 	}
 
-	/**
-	 * Amount of memory already freed
-	 */
 	public function getMemoryFreed() : int{
 		$usage = Process::getAdvancedMemoryUsage();
 		return $this->getMemory() - ($this->isGlobal() ? $usage[1] : $usage[0]);

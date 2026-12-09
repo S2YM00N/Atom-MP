@@ -32,10 +32,6 @@ use function is_string;
 use function strtolower;
 
 final class ServerConfigGroup{
-	/**
-	 * @var mixed[]
-	 * @phpstan-var array<string, mixed>
-	 */
 	private array $propertyCache = [];
 
 	public function __construct(

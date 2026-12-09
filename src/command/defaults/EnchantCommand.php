@@ -33,7 +33,6 @@ use pocketmine\permission\DefaultPermissionNames;
 use function count;
 
 class EnchantCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"enchant",
@@ -77,7 +76,6 @@ class EnchantCommand extends VanillaCommand{
 			}
 		}
 
-		 
 		$enchantedItem = EnchantingHelper::enchantItem($item, [new EnchantmentInstance($enchantment, $level)]);
 		$player->getInventory()->setItemInHand($enchantedItem);
 

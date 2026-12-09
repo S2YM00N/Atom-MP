@@ -38,7 +38,6 @@ use function count;
 use function min;
 
 class ClearCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"clear",
@@ -68,15 +67,11 @@ class ClearCommand extends VanillaCommand{
 					$targetItem->setCount($maxCount = $this->getInteger($sender, $args[2], -1));
 				}
 			}catch(LegacyStringToItemParserException $e){
-				 
 				$sender->sendMessage(KnownTranslationFactory::commands_give_item_notFound($args[1])->prefix(TextFormat::RED));
 				return true;
 			}
 		}
 
-		/**
-		 * @var Inventory[] $inventories - This is the order that vanilla would clear items in.
-		 */
 		$inventories = [
 			$target->getInventory(),
 			$target->getCursorInventory(),
@@ -84,7 +79,6 @@ class ClearCommand extends VanillaCommand{
 			$target->getOffHandInventory()
 		];
 
-		 
 		if($targetItem !== null && $maxCount === 0){
 			$count = $this->countItems($inventories, $targetItem);
 			if($count > 0){
@@ -98,23 +92,19 @@ class ClearCommand extends VanillaCommand{
 
 		$clearedCount = 0;
 		if($targetItem === null){
-			 
 			$clearedCount += $this->countItems($inventories, null);
 			foreach($inventories as $inventory){
 				$inventory->clearAll();
 			}
 		}else{
-			 
 			if($maxCount === -1){
 				$clearedCount += $this->countItems($inventories, $targetItem);
 				foreach($inventories as $inventory){
 					$inventory->remove($targetItem);
 				}
 			}else{
-				 
 				foreach($inventories as $inventory){
 					foreach($inventory->all($targetItem) as $index => $item){
-						 
 						$reductionCount = min($item->getCount(), $maxCount);
 						$item->pop($reductionCount);
 						$clearedCount += $reductionCount;
@@ -138,9 +128,6 @@ class ClearCommand extends VanillaCommand{
 		return true;
 	}
 
-	/**
-	 * @param Inventory[] $inventories
-	 */
 	protected function countItems(array $inventories, ?Item $target) : int{
 		$count = 0;
 		foreach($inventories as $inventory){

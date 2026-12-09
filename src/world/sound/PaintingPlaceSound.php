@@ -28,9 +28,7 @@ use pocketmine\network\mcpe\protocol\LevelEventPacket;
 use pocketmine\network\mcpe\protocol\types\LevelEvent;
 
 class PaintingPlaceSound implements Sound{
-
 	public function encode(Vector3 $pos) : array{
-		 
 		return [LevelEventPacket::create(LevelEvent::SOUND_ITEMFRAME_PLACE, 0, $pos)];
 	}
 }

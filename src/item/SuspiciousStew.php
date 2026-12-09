@@ -26,7 +26,6 @@ namespace pocketmine\item;
 use pocketmine\data\runtime\RuntimeDataDescriber;
 
 class SuspiciousStew extends Food{
-
 	private SuspiciousStewType $suspiciousStewType = SuspiciousStewType::POPPY;
 
 	protected function describeState(RuntimeDataDescriber $w) : void{
@@ -35,9 +34,6 @@ class SuspiciousStew extends Food{
 
 	public function getType() : SuspiciousStewType{ return $this->suspiciousStewType; }
 
-	/**
-	 * @return $this
-	 */
 	public function setType(SuspiciousStewType $type) : self{
 		$this->suspiciousStewType = $type;
 		return $this;

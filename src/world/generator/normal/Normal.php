@@ -51,11 +51,8 @@ use function max;
 use function min;
 
 class Normal extends Generator{
-
 	private int $waterHeight = 62;
-	/** @var Populator[] */
 	private array $populators = [];
-	/** @var Populator[] */
 	private array $generationPopulators = [];
 	private Simplex $noiseBase;
 	private BiomeSelector $selector;
@@ -63,9 +60,6 @@ class Normal extends Generator{
 
 	private const NOISE_SAMPLING_RATE_Y = 8;
 
-	/**
-	 * @throws InvalidGeneratorOptionsException
-	 */
 	public function __construct(int $seed, string $preset){
 		parent::__construct($seed, $preset);
 
@@ -135,9 +129,7 @@ class Normal extends Generator{
 	private function pickBiome(int $x, int $z) : Biome{
 		$hash = $x * 2345803 ^ $z * 9236449 ^ $this->seed;
 		$hash *= $hash + 223;
-		 
-		 
-		 
+
 		$hash = (int) fmod($hash, 2.0 ** 63);
 		$xNoise = $hash >> 20 & 3;
 		$zNoise = $hash >> 22 & 3;
@@ -154,7 +146,6 @@ class Normal extends Generator{
 	public function generateChunk(ChunkManager $world, int $chunkX, int $chunkZ) : void{
 		$this->random->setSeed(0xdeadbeef ^ ($chunkX << 8) ^ $chunkZ ^ $this->seed);
 
-		 
 		$chunk = $world->getChunk($chunkX, $chunkZ) ?? throw new \InvalidArgumentException("Chunk $chunkX $chunkZ does not yet exist");
 
 		$bedrock = VanillaBlocks::BEDROCK()->getStateId();
@@ -169,13 +160,9 @@ class Normal extends Generator{
 		$lowestNoiseBlock = (int) floor(min($minNoiseHeights));
 		$highestNoiseBlock = (int) ceil(max($maxNoiseHeights));
 
-		 
-		 
 		$noiseMin = (int) floor($lowestNoiseBlock / self::NOISE_SAMPLING_RATE_Y) * self::NOISE_SAMPLING_RATE_Y;
 		$noiseMax = (int) ceil($highestNoiseBlock / self::NOISE_SAMPLING_RATE_Y) * self::NOISE_SAMPLING_RATE_Y;
 
-		 
-		 
 		$noise = $this->noiseBase->getFastNoise3D(
 			xSize: Chunk::EDGE_LENGTH,
 			ySize: $noiseMax - $noiseMin,
@@ -191,8 +178,6 @@ class Normal extends Generator{
 		$minNoiseSubChunk = (int) floor($noiseMin / SubChunk::EDGE_LENGTH);
 		foreach($chunk->getSubChunks() as $y => $subChunk){
 			if($y >= 0 && $y < $minNoiseSubChunk){
-				 
-				 
 				$blocks = [new PalettedBlockArray($stone)];
 			}else{
 				$blocks = [];
@@ -210,13 +195,10 @@ class Normal extends Generator{
 				$maxBlockY = max($maxSum, $this->waterHeight);
 				$smoothHeight = ($maxSum - $minSum) / 2;
 
-				 
-				 
 				for($y = $minNoiseSubChunk * SubChunk::EDGE_LENGTH; $y < $minSum; $y++){
 					$chunk->setBlockStateId($x, $y, $z, $stone);
 				}
 				for($y = (int) floor($minSum); $y <= $maxBlockY; ++$y){
-					 
 					$noiseValue = $y > $noiseMax ?
 						-1 :
 						$noise[$x][$z][$y - $noiseMin] - 1 / $smoothHeight * ($y - $smoothHeight - $minSum);
@@ -246,10 +228,6 @@ class Normal extends Generator{
 		$biome->populateChunk($world, $chunkX, $chunkZ, $this->random);
 	}
 
-	/**
-	 * @return int[][]|PalettedBlockArray[]
-	 * @phpstan-return array{PalettedBlockArray, non-empty-array<int, float>, non-empty-array<int, float>}
-	 */
 	private function generateBiomes(int $baseX, int $baseZ) : array{
 		$biomeCache = [];
 
@@ -283,15 +261,11 @@ class Normal extends Generator{
 		if($uniform === false){
 			[$minHeights, $maxHeights] = $this->gaussianSmoothElevation($start, $end, $biomeCache);
 		}else{
-			 
-			 
 			if(!is_int($uniform)){
 				throw new AssumptionFailedError();
 			}
 			$biome = BiomeRegistry::getInstance()->getBiome($uniform);
-			/** @phpstan-var non-empty-array<int, float> $minHeights */
 			$minHeights = [];
-			/** @phpstan-var non-empty-array<int, float> $maxHeights */
 			$maxHeights = [];
 
 			$minElevation = $biome->getMinElevation() - 1;
@@ -308,20 +282,11 @@ class Normal extends Generator{
 		return [$biomeArray, $minHeights, $maxHeights];
 	}
 
-	/**
-	 * @param Biome[] $biomeCache
-	 * @phpstan-param array<int, Biome> $biomeCache
-	 *
-	 * @return float[][]
-	 * @phpstan-return array{non-empty-array<int, float>, non-empty-array<int, float>}
-	 */
 	private function gaussianSmoothElevation(int $start, int $end, array $biomeCache) : array{
 		$minHeightsX = [];
 		$maxHeightsX = [];
-		 
+
 		for($x = 0; $x < Chunk::EDGE_LENGTH; $x++){
-			 
-			 
 			for($z = $start; $z < $end; $z++){
 				$columnIndex = World::chunkHash($x, $z);
 
@@ -341,12 +306,9 @@ class Normal extends Generator{
 			}
 		}
 
-		/** @phpstan-var non-empty-array<int, float> $minHeights */
 		$minHeights = [];
-		/** @phpstan-var non-empty-array<int, float> $maxHeights */
 		$maxHeights = [];
 
-		 
 		for($x = 0; $x < Chunk::EDGE_LENGTH; $x++){
 			for($z = 0; $z < Chunk::EDGE_LENGTH; $z++){
 				$columnIndex = World::chunkHash($x, $z);

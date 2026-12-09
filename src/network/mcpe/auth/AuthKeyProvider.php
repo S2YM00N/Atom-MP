@@ -36,11 +36,10 @@ use function implode;
 use function time;
 
 class AuthKeyProvider{
-	private const ALLOWED_REFRESH_INTERVAL = 30 * 60;  
+	private const ALLOWED_REFRESH_INTERVAL = 30 * 60;
 
 	private ?AuthKeyring $keyring = null;
 
-	/** @phpstan-var PromiseResolver<AuthKeyring> */
 	private ?PromiseResolver $resolver = null;
 
 	private int $lastFetch = 0;
@@ -51,21 +50,13 @@ class AuthKeyProvider{
 		private readonly int $keyRefreshIntervalSeconds = self::ALLOWED_REFRESH_INTERVAL
 	){}
 
-	/**
-	 * Fetches the key for the given key ID.
-	 * The promise will be resolved with an array of [issuer, pemPublicKey].
-	 *
-	 * @phpstan-return Promise<array{string, string}>
-	 */
 	public function getKey(string $keyId) : Promise{
-		/** @phpstan-var PromiseResolver<array{string, string}> $resolver */
 		$resolver = new PromiseResolver();
 
 		if(
-			$this->keyring === null ||  
-			($this->keyring->getKey($keyId) === null && $this->lastFetch < time() - $this->keyRefreshIntervalSeconds)  
+			$this->keyring === null ||
+			($this->keyring->getKey($keyId) === null && $this->lastFetch < time() - $this->keyRefreshIntervalSeconds)
 		){
-			 
 			$this->fetchKeys()->onCompletion(
 				onSuccess: fn(AuthKeyring $newKeyring) => $this->resolveKey($resolver, $newKeyring, $keyId),
 				onFailure: $resolver->reject(...)
@@ -77,9 +68,6 @@ class AuthKeyProvider{
 		return $resolver->getPromise();
 	}
 
-	/**
-	 * @phpstan-param PromiseResolver<array{string, string}> $resolver
-	 */
 	private function resolveKey(PromiseResolver $resolver, AuthKeyring $keyring, string $keyId) : void{
 		$key = $keyring->getKey($keyId);
 		if($key === null){
@@ -92,10 +80,6 @@ class AuthKeyProvider{
 		$resolver->resolve([$keyring->getIssuer(), $key]);
 	}
 
-	/**
-	 * @phpstan-param array<string, AuthServiceKey>|null $keys
-	 * @phpstan-param string[]|null                      $errors
-	 */
 	private function onKeysFetched(?array $keys, string $issuer, ?array $errors) : void{
 		$resolver = $this->resolver;
 		if($resolver === null){
@@ -104,7 +88,6 @@ class AuthKeyProvider{
 		try{
 			if($errors !== null){
 				$this->logger->error("The following errors occurred while fetching new keys:\n\t- " . implode("\n\t-", $errors));
-				 
 			}
 
 			if($keys === null){
@@ -119,7 +102,6 @@ class AuthKeyProvider{
 					}
 					$derKey = JwtUtils::rsaPublicKeyModExpToDer($keyModel->n, $keyModel->e);
 
-					 
 					try{
 						JwtUtils::parseDerPublicKey($derKey);
 					}catch(JwtException $e){
@@ -128,7 +110,6 @@ class AuthKeyProvider{
 						continue;
 					}
 
-					 
 					$pemKeys[$keyModel->kid] = $derKey;
 				}
 
@@ -147,9 +128,6 @@ class AuthKeyProvider{
 		}
 	}
 
-	/**
-	 * @phpstan-return Promise<AuthKeyring>
-	 */
 	private function fetchKeys() : Promise{
 		if($this->resolver !== null){
 			$this->logger->debug("Key refresh was requested, but it's already in progress");
@@ -158,10 +136,9 @@ class AuthKeyProvider{
 
 		$this->logger->notice("Fetching new authentication keys");
 
-		/** @phpstan-var PromiseResolver<AuthKeyring> $resolver */
 		$resolver = new PromiseResolver();
 		$this->resolver = $resolver;
-		 
+
 		$this->asyncPool->submitTask(new FetchAuthKeysTask($this->onKeysFetched(...)));
 		return $this->resolver->getPromise();
 	}

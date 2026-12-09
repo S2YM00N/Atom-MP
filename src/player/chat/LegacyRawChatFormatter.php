@@ -25,12 +25,7 @@ namespace pocketmine\player\chat;
 
 use function str_replace;
 
-/**
- * Legacy raw string chat formatter with the same behaviour as the old PlayerChatEvent::setFormat() API.
- * The format string should contain the placeholders {%0} and {%1} for the username and message respectively.
- */
 final class LegacyRawChatFormatter implements ChatFormatter{
-
 	public function __construct(
 		private string $format
 	){}

@@ -41,19 +41,7 @@ use pocketmine\world\format\SubChunk;
 use function strlen;
 use function zlib_decode;
 
-/**
- * Trait containing I/O methods for handling legacy Anvil-style chunks.
- *
- * Motivation: In the future PMAnvil will become a legacy read-only format, but Anvil will continue to exist for the sake
- * of handling worlds in the PC 1.13 format. Thus, we don't want PMAnvil getting accidentally influenced by changes
- * happening to the underlying Anvil, because it only uses the legacy part.
- *
- * @internal
- */
 trait LegacyAnvilChunkTrait{
-	/**
-	 * @throws CorruptedChunkException
-	 */
 	protected function deserializeChunk(string $data, \Logger $logger) : ?LoadedChunkData{
 		$decompressed = @zlib_decode($data);
 		if($decompressed === false){
@@ -74,12 +62,12 @@ trait LegacyAnvilChunkTrait{
 			if(strlen($biomeIds) !== 256){
 				throw new CorruptedChunkException("Expected biome array to be exactly 256 bytes, got " . strlen($biomeIds));
 			}
-			 
+
 			return ChunkUtils::extrapolate3DBiomes($biomeIds);
 		};
 
 		if(($biomeColorsTag = $chunk->getTag("BiomeColors")) instanceof IntArrayTag){
-			$biomes3d = $makeBiomeArray(ChunkUtils::convertBiomeColors($biomeColorsTag->getValue()));  
+			$biomes3d = $makeBiomeArray(ChunkUtils::convertBiomeColors($biomeColorsTag->getValue()));
 		}elseif(($biomesTag = $chunk->getTag("Biomes")) instanceof ByteArrayTag){
 			$biomes3d = $makeBiomeArray($biomesTag->getValue());
 		}else{
@@ -111,5 +99,4 @@ trait LegacyAnvilChunkTrait{
 	}
 
 	abstract protected function deserializeSubChunk(CompoundTag $subChunk, PalettedBlockArray $biomes3d, \Logger $logger) : SubChunk;
-
 }

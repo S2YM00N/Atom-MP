@@ -30,13 +30,6 @@ use function str_repeat;
 use function strlen;
 
 class ChunkUtils{
-
-	/**
-	 * Converts pre-MCPE-1.0 biome color array to biome ID array.
-	 *
-	 * @param int[] $array of biome color values
-	 * @phpstan-param list<int> $array
-	 */
 	public static function convertBiomeColors(array $array) : string{
 		$result = str_repeat("\x00", 256);
 		foreach($array as $i => $color){
@@ -45,9 +38,6 @@ class ChunkUtils{
 		return $result;
 	}
 
-	/**
-	 * Converts 2D biomes into a 3D biome palette. This palette can then be cloned for every subchunk.
-	 */
 	public static function extrapolate3DBiomes(string $biomes2d) : PalettedBlockArray{
 		if(strlen($biomes2d) !== 256){
 			throw new \InvalidArgumentException("Biome array is expected to be exactly 256 bytes");

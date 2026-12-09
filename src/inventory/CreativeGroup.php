@@ -27,14 +27,7 @@ use pocketmine\item\Item;
 use pocketmine\lang\Translatable;
 use function strlen;
 
-/**
- * Info for an item group in the creative inventory menu.
- */
 final class CreativeGroup{
-	/**
-	 * @param Translatable|string $name Tooltip shown to the player on hover
-	 * @param Item                $icon Item shown when the group is collapsed
-	 */
 	public function __construct(
 		private readonly Translatable|string $name,
 		private readonly Item $icon

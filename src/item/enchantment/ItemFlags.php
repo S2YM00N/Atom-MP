@@ -23,13 +23,8 @@ declare(strict_types=1);
 
 namespace pocketmine\item\enchantment;
 
-/**
- * @deprecated
- */
 final class ItemFlags{
-
 	private function __construct(){
-		 
 	}
 
 	public const NONE = 0x0;

@@ -32,7 +32,7 @@ final class HangingRoots extends Flowable{
 	use StaticSupportTrait;
 
 	private function canBeSupportedAt(Block $block) : bool{
-		return $block->getAdjacentSupportType(Facing::UP)->hasCenterSupport();  
+		return $block->getAdjacentSupportType(Facing::UP)->hasCenterSupport();
 	}
 
 	public function getDropsForIncompatibleTool(Item $item) : array{

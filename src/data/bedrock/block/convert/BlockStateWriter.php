@@ -43,11 +43,6 @@ use pocketmine\nbt\tag\Tag;
 use pocketmine\utils\AssumptionFailedError;
 
 final class BlockStateWriter{
-
-	/**
-	 * @var Tag[]
-	 * @phpstan-var array<string, Tag>
-	 */
 	private array $states = [];
 
 	public function __construct(
@@ -58,69 +53,42 @@ final class BlockStateWriter{
 		return new self($id);
 	}
 
-	/** @return $this */
 	public function writeBool(string $name, bool $value) : self{
 		$this->states[$name] = new ByteTag($value ? 1 : 0);
 		return $this;
 	}
 
-	/** @return $this */
 	public function writeInt(string $name, int $value) : self{
 		$this->states[$name] = new IntTag($value);
 		return $this;
 	}
 
-	/** @return $this */
 	public function writeString(string $name, string $value) : self{
 		$this->states[$name] = new StringTag($value);
 		return $this;
 	}
 
-	/**
-	 * @deprecated
-	 * @phpstan-param IntFromRawStateMap<string> $map
-	 * @return $this
-	 */
 	public function mapIntToString(string $name, IntFromRawStateMap $map, int $value) : self{
 		$raw = $map->valueToRaw($value);
 		$this->writeString($name, $raw);
 		return $this;
 	}
 
-	/**
-	 * @deprecated
-	 * @phpstan-param IntFromRawStateMap<int> $map
-	 * @return $this
-	 */
 	public function mapIntToInt(string $name, IntFromRawStateMap $map, int $value) : self{
 		$raw = $map->valueToRaw($value);
 		$this->writeInt($name, $raw);
 		return $this;
 	}
 
-	/**
-	 * @deprecated
-	 * @return $this
-	 */
 	public function writeFacingDirection(int $value) : self{
 		return $this->mapIntToInt(BlockStateNames::FACING_DIRECTION, ValueMappings::getInstance()->facing, $value);
 	}
 
-	/**
-	 * @deprecated
-	 * @return $this
-	 */
 	public function writeBlockFace(int $value) : self{
 		$this->mapIntToString(BlockStateNames::MC_BLOCK_FACE, ValueMappings::getInstance()->blockFace, $value);
 		return $this;
 	}
 
-	/**
-	 * @deprecated
-	 * @param int[] $faces
-	 * @phpstan-param array<int, int> $faces
-	 * @return $this
-	 */
 	public function writeFacingFlags(array $faces) : self{
 		$result = 0;
 		foreach($faces as $face){
@@ -138,69 +106,34 @@ final class BlockStateWriter{
 		return $this->writeInt(BlockStateNames::MULTI_FACE_DIRECTION_BITS, $result);
 	}
 
-	/**
-	 * @deprecated
-	 * @return $this
-	 */
 	public function writeEndRodFacingDirection(int $value) : self{
-		 
 		return $this->writeFacingDirection(Facing::axis($value) !== Axis::Y ? Facing::opposite($value) : $value);
 	}
 
-	/**
-	 * @deprecated
-	 * @return $this
-	 */
 	public function writeHorizontalFacing(int $value) : self{
 		return $this->mapIntToInt(BlockStateNames::FACING_DIRECTION, ValueMappings::getInstance()->horizontalFacingClassic, $value);
 	}
 
-	/**
-	 * @deprecated
-	 * @return $this
-	 */
 	public function writeWeirdoHorizontalFacing(int $value) : self{
 		return $this->mapIntToInt(BlockStateNames::WEIRDO_DIRECTION, ValueMappings::getInstance()->horizontalFacing5Minus, $value);
 	}
 
-	/**
-	 * @deprecated
-	 * @return $this
-	 */
 	public function writeLegacyHorizontalFacing(int $value) : self{
 		return $this->mapIntToInt(BlockStateNames::DIRECTION, ValueMappings::getInstance()->horizontalFacingSWNE, $value);
 	}
 
-	/**
-	 * @deprecated
-	 * This is for trapdoors, because Mojang botched the conversion in 1.13
-	 * @return $this
-	 */
 	public function write5MinusHorizontalFacing(int $value) : self{
 		return $this->mapIntToInt(BlockStateNames::DIRECTION, ValueMappings::getInstance()->horizontalFacing5Minus, $value);
 	}
 
-	/**
-	 * @deprecated
-	 * Used by pumpkins as of 1.20.0.23 beta
-	 * @return $this
-	 */
 	public function writeCardinalHorizontalFacing(int $value) : self{
 		return $this->mapIntToString(BlockStateNames::MC_CARDINAL_DIRECTION, ValueMappings::getInstance()->cardinalDirection, $value);
 	}
 
-	/**
-	 * @deprecated
-	 * @return $this
-	 */
 	public function writeCoralFacing(int $value) : self{
 		return $this->mapIntToInt(BlockStateNames::CORAL_DIRECTION, ValueMappings::getInstance()->horizontalFacingCoral, $value);
 	}
 
-	/**
-	 * @deprecated
-	 * @return $this
-	 */
 	public function writeFacingWithoutDown(int $value) : self{
 		if($value === Facing::DOWN){
 			throw new BlockStateSerializeException("Invalid facing DOWN");
@@ -209,10 +142,6 @@ final class BlockStateWriter{
 		return $this;
 	}
 
-	/**
-	 * @deprecated
-	 * @return $this
-	 */
 	public function writeFacingWithoutUp(int $value) : self{
 		if($value === Facing::UP){
 			throw new BlockStateSerializeException("Invalid facing UP");
@@ -221,19 +150,11 @@ final class BlockStateWriter{
 		return $this;
 	}
 
-	/**
-	 * @deprecated
-	 * @return $this
-	 */
 	public function writePillarAxis(int $axis) : self{
 		$this->mapIntToString(BlockStateNames::PILLAR_AXIS, ValueMappings::getInstance()->pillarAxis, $axis);
 		return $this;
 	}
 
-	/**
-	 * @deprecated
-	 * @return $this
-	 */
 	public function writeSlabPosition(SlabType $slabType) : self{
 		$this->writeString(BlockStateNames::MC_VERTICAL_HALF, match($slabType){
 			SlabType::TOP => StringValues::MC_VERTICAL_HALF_TOP,
@@ -243,27 +164,15 @@ final class BlockStateWriter{
 		return $this;
 	}
 
-	/**
-	 * @deprecated
-	 * @return $this
-	 */
 	public function writeTorchFacing(int $facing) : self{
 		$this->mapIntToString(BlockStateNames::TORCH_FACING_DIRECTION, ValueMappings::getInstance()->torchFacing, $facing);
 		return $this;
 	}
 
-	/**
-	 * @deprecated
-	 * @return $this
-	 */
 	public function writeBellAttachmentType(BellAttachmentType $attachmentType) : self{
 		return $this->writeUnitEnum(BlockStateNames::ATTACHMENT, ValueMappings::getInstance()->bellAttachmentType, $attachmentType);
 	}
 
-	/**
-	 * @deprecated
-	 * @return $this
-	 */
 	public function writeWallConnectionType(string $name, ?WallConnectionType $wallConnectionType) : self{
 		$this->writeString($name, match($wallConnectionType){
 			null => StringValues::WALL_CONNECTION_TYPE_EAST_NONE,
@@ -273,14 +182,6 @@ final class BlockStateWriter{
 		return $this;
 	}
 
-	/**
-	 * @deprecated
-	 * @phpstan-template TEnum of \UnitEnum
-	 * @phpstan-param EnumFromRawStateMap<TEnum, string> $map
-	 * @phpstan-param TEnum                         $case
-	 *
-	 * @return $this
-	 */
 	public function writeUnitEnum(string $name, EnumFromRawStateMap $map, \UnitEnum $case) : self{
 		$value = $map->valueToRaw($case);
 		$this->writeString($name, $value);

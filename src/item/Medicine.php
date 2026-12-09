@@ -28,7 +28,6 @@ use pocketmine\entity\Living;
 use pocketmine\player\Player;
 
 class Medicine extends Item implements ConsumableItem{
-
 	private MedicineType $medicineType = MedicineType::EYE_DROPS;
 
 	protected function describeState(RuntimeDataDescriber $w) : void{
@@ -37,9 +36,6 @@ class Medicine extends Item implements ConsumableItem{
 
 	public function getType() : MedicineType{ return $this->medicineType; }
 
-	/**
-	 * @return $this
-	 */
 	public function setType(MedicineType $type) : self{
 		$this->medicineType = $type;
 		return $this;

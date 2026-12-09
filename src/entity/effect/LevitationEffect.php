@@ -28,13 +28,12 @@ use pocketmine\entity\Living;
 use pocketmine\player\Player;
 
 class LevitationEffect extends Effect{
-
 	public function getApplyInterval(EffectInstance $instance) : int{
 		return 1;
 	}
 
 	public function applyEffect(Living $entity, EffectInstance $instance, float $potency = 1.0, ?Entity $source = null) : void{
-		if(!($entity instanceof Player)){  
+		if(!($entity instanceof Player)){
 			$entity->addMotion(0, ($instance->getEffectLevel() / 20 - $entity->getMotion()->y) / 5, 0);
 		}
 	}

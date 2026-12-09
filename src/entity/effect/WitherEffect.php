@@ -29,7 +29,6 @@ use pocketmine\event\entity\EntityDamageEvent;
 use function max;
 
 class WitherEffect extends Effect{
-
 	public function getApplyInterval(EffectInstance $instance) : int{
 		return max(1, 40 >> $instance->getAmplifier());
 	}

@@ -45,7 +45,6 @@ trait CopperTrait{
 
 	public function getOxidation() : CopperOxidation{ return $this->oxidation; }
 
-	/** @return $this */
 	public function setOxidation(CopperOxidation $oxidation) : self{
 		$this->oxidation = $oxidation;
 		return $this;
@@ -53,21 +52,16 @@ trait CopperTrait{
 
 	public function isWaxed() : bool{ return $this->waxed; }
 
-	/** @return $this */
 	public function setWaxed(bool $waxed) : self{
 		$this->waxed = $waxed;
 		return $this;
 	}
 
-	/**
-	 * @param Item[] &$returnedItems
-	 * @see Block::onInteract()
-	 */
 	public function onInteract(Item $item, int $face, Vector3 $clickVector, ?Player $player = null, array &$returnedItems = []) : bool{
 		if(!$this->waxed && $item->getTypeId() === ItemTypeIds::HONEYCOMB){
 			$this->waxed = true;
 			$this->position->getWorld()->setBlock($this->position, $this);
-			 
+
 			$this->position->getWorld()->addSound($this->position, new CopperWaxApplySound());
 			$item->pop();
 			return true;
@@ -77,7 +71,7 @@ trait CopperTrait{
 			if($this->waxed){
 				$this->waxed = false;
 				$this->position->getWorld()->setBlock($this->position, $this);
-				 
+
 				$this->position->getWorld()->addSound($this->position, new CopperWaxRemoveSound());
 				$item->applyDamage(1);
 				return true;
@@ -87,7 +81,7 @@ trait CopperTrait{
 			if($previousOxidation !== null){
 				$this->oxidation = $previousOxidation;
 				$this->position->getWorld()->setBlock($this->position, $this);
-				 
+
 				$this->position->getWorld()->addSound($this->position, new ScrapeSound());
 				$item->applyDamage(1);
 				return true;

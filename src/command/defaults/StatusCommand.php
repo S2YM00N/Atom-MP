@@ -37,7 +37,6 @@ use function round;
 use function strval;
 
 class StatusCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"status",
@@ -55,7 +54,6 @@ class StatusCommand extends VanillaCommand{
 	}
 
 	private static function formatBandwidth(float $bytes) : Translatable{
-		 
 		return l10n::pocketmine_command_status_network_stat(strval(round($bytes / 1024, 2)))->prefix(TextFormat::RED);
 	}
 

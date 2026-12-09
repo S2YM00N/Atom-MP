@@ -28,7 +28,6 @@ use pocketmine\utils\SingletonTrait;
 
 final class GoatHornTypeIdMap{
 	use SingletonTrait;
-	/** @phpstan-use IntSaveIdMapTrait<GoatHornType> */
 	use IntSaveIdMapTrait;
 
 	private function __construct(){

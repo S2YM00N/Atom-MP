@@ -44,7 +44,7 @@ abstract class PressurePlate extends Transparent implements RedstoneSignalEmitte
 		BlockIdentifier $idInfo,
 		string $name,
 		BlockTypeInfo $typeInfo,
-		int $deactivationDelayTicks = 20  
+		int $deactivationDelayTicks = 20
 	){
 		parent::__construct($idInfo, $name, $typeInfo);
 		$this->deactivationDelayTicks = $deactivationDelayTicks;
@@ -77,11 +77,6 @@ abstract class PressurePlate extends Transparent implements RedstoneSignalEmitte
 		return true;
 	}
 
-	/**
-	 * Returns the AABB that entities must intersect to activate the pressure plate.
-	 * Note that this is not the same as the collision box (pressure plate doesn't have one), nor the visual bounding
-	 * box. The activation area has a height of 0.25 blocks.
-	 */
 	protected function getActivationBox() : AxisAlignedBB{
 		return AxisAlignedBB::one()
 			->squash(Axis::X, 1 / 8)
@@ -90,31 +85,14 @@ abstract class PressurePlate extends Transparent implements RedstoneSignalEmitte
 			->offset($this->position->x, $this->position->y, $this->position->z);
 	}
 
-	/**
-	 * TODO: make this abstract in PM6
-	 */
 	protected function hasOutputSignal() : bool{
 		return false;
 	}
 
-	/**
-	 * TODO: make this abstract in PM6
-	 *
-	 * @param Entity[] $entities
-	 *
-	 * @return mixed[]
-	 * @phpstan-return array{Block, ?bool}
-	 */
 	protected function calculatePlateState(array $entities) : array{
 		return [$this, null];
 	}
 
-	/**
-	 * Filters entities which don't affect the pressure plate state from the given list.
-	 *
-	 * @param Entity[] $entities
-	 * @return Entity[]
-	 */
 	protected function filterIrrelevantEntities(array $entities) : array{
 		return $entities;
 	}
@@ -125,13 +103,9 @@ abstract class PressurePlate extends Transparent implements RedstoneSignalEmitte
 		$intersectionAABB = $this->getActivationBox();
 		$activatingEntities = $this->filterIrrelevantEntities($world->getNearbyEntities($intersectionAABB));
 
-		 
-		 
-		 
 		if(count($activatingEntities) > 0 || $this->hasOutputSignal()){
 			[$newState, $pressedChange] = $this->calculatePlateState($activatingEntities);
 
-			 
 			if(PressurePlateUpdateEvent::hasHandlers()){
 				$ev = new PressurePlateUpdateEvent($this, $newState, $activatingEntities);
 				$ev->call();

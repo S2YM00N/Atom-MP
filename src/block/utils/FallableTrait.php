@@ -32,13 +32,7 @@ use pocketmine\utils\AssumptionFailedError;
 use pocketmine\world\Position;
 use pocketmine\world\sound\Sound;
 
-/**
- * This trait handles falling behaviour for blocks that need them.
- * TODO: convert this into a dynamic component
- * @see Fallable
- */
 trait FallableTrait{
-
 	abstract protected function getPosition() : Position;
 
 	public function onNearbyBlockChange() : void{

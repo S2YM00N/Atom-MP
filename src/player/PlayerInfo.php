@@ -27,14 +27,7 @@ use pocketmine\entity\Skin;
 use pocketmine\utils\TextFormat;
 use Ramsey\Uuid\UuidInterface;
 
-/**
- * Encapsulates data needed to create a player.
- */
 class PlayerInfo{
-	/**
-	 * @param mixed[] $extraData
-	 * @phpstan-param array<string, mixed> $extraData
-	 */
 	public function __construct(
 		private string $username,
 		private UuidInterface $uuid,
@@ -61,10 +54,6 @@ class PlayerInfo{
 		return $this->locale;
 	}
 
-	/**
-	 * @return mixed[]
-	 * @phpstan-return array<string, mixed>
-	 */
 	public function getExtraData() : array{
 		return $this->extraData;
 	}

@@ -21,9 +21,6 @@
 
 declare(strict_types=1);
 
-/**
- * Command handling related classes
- */
 namespace pocketmine\command;
 
 use pocketmine\command\utils\CommandException;
@@ -40,22 +37,13 @@ use function str_replace;
 use const PHP_INT_MAX;
 
 abstract class Command{
-
 	private string $name;
 
 	private string $nextLabel;
 	private string $label;
 
-	/**
-	 * @var string[]
-	 * @phpstan-var list<string>
-	 */
 	private array $aliases = [];
 
-	/**
-	 * @var string[]
-	 * @phpstan-var list<string>
-	 */
 	private array $activeAliases = [];
 
 	private ?CommandMap $commandMap = null;
@@ -64,14 +52,9 @@ abstract class Command{
 
 	protected Translatable|string $usageMessage;
 
-	/** @var string[] */
 	private array $permission = [];
 	private ?string $permissionMessage = null;
 
-	/**
-	 * @param string[] $aliases
-	 * @phpstan-param list<string> $aliases
-	 */
 	public function __construct(string $name, Translatable|string $description = "", Translatable|string|null $usageMessage = null, array $aliases = []){
 		$this->name = $name;
 		$this->setLabel($name);
@@ -80,29 +63,16 @@ abstract class Command{
 		$this->setAliases($aliases);
 	}
 
-	/**
-	 * @param string[] $args
-	 * @phpstan-param list<string> $args
-	 *
-	 * @return mixed
-	 * @throws CommandException
-	 */
 	abstract public function execute(CommandSender $sender, string $commandLabel, array $args);
 
 	public function getName() : string{
 		return $this->name;
 	}
 
-	/**
-	 * @return string[]
-	 */
 	public function getPermissions() : array{
 		return $this->permission;
 	}
 
-	/**
-	 * @param string[] $permissions
-	 */
 	public function setPermissions(array $permissions) : void{
 		$permissionManager = PermissionManager::getInstance();
 		foreach($permissions as $perm){
@@ -157,9 +127,6 @@ abstract class Command{
 		return false;
 	}
 
-	/**
-	 * Registers the command into a Command map
-	 */
 	public function register(CommandMap $commandMap) : bool{
 		if($this->allowChangesFrom($commandMap)){
 			$this->commandMap = $commandMap;
@@ -190,10 +157,6 @@ abstract class Command{
 		return $this->commandMap !== null;
 	}
 
-	/**
-	 * @return string[]
-	 * @phpstan-return list<string>
-	 */
 	public function getAliases() : array{
 		return $this->activeAliases;
 	}
@@ -210,12 +173,8 @@ abstract class Command{
 		return $this->usageMessage;
 	}
 
-	/**
-	 * @param string[] $aliases
-	 * @phpstan-param list<string> $aliases
-	 */
 	public function setAliases(array $aliases) : void{
-		$aliases = array_values($aliases);  
+		$aliases = array_values($aliases);
 		$this->aliases = $aliases;
 		if(!$this->isRegistered()){
 			$this->activeAliases = $aliases;

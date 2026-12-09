@@ -35,13 +35,6 @@ use function mb_strtolower;
 use const JSON_THROW_ON_ERROR;
 use const pocketmine\BEDROCK_ITEM_UPGRADE_SCHEMA_PATH;
 
-/**
- * Maps all known 1.12 and lower item IDs to their respective block IDs, where appropriate.
- * If an item ID does not have a corresponding 1.12 block ID, assume the item is not a blockitem.
- *
- * This is only needed for deserializing blockitems from 1.8 and lower (or 1.12 and lower in the case of PM). In 1.9 and
- * above, the blockstate NBT is stored in the itemstack NBT, and the item ID is not used.
- */
 final class R12ItemIdToBlockIdMap{
 	use SingletonTrait;
 
@@ -69,21 +62,9 @@ final class R12ItemIdToBlockIdMap{
 		return new self($builtMap);
 	}
 
-	/**
-	 * @var string[]
-	 * @phpstan-var array<string, string>
-	 */
 	private array $itemToBlock = [];
-	/**
-	 * @var string[]
-	 * @phpstan-var array<string, string>
-	 */
 	private array $blockToItem = [];
 
-	/**
-	 * @param string[] $itemToBlock
-	 * @phpstan-param array<string, string> $itemToBlock
-	 */
 	public function __construct(array $itemToBlock){
 		foreach(Utils::stringifyKeys($itemToBlock) as $itemId => $blockId){
 			$this->itemToBlock[mb_strtolower($itemId, 'US-ASCII')] = $blockId;
@@ -96,7 +77,6 @@ final class R12ItemIdToBlockIdMap{
 	}
 
 	public function blockIdToItemId(string $blockId) : ?string{
-		 
 		return $this->blockToItem[mb_strtolower($blockId, 'US-ASCII')] ?? null;
 	}
 }

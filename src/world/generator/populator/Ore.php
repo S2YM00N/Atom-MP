@@ -30,7 +30,6 @@ use pocketmine\world\generator\object\Ore as ObjectOre;
 use pocketmine\world\generator\object\OreType;
 
 class Ore implements Populator{
-	/** @var OreType[] */
 	private array $oreTypes = [];
 
 	public function populate(ChunkManager $world, int $chunkX, int $chunkZ, Random $random) : void{
@@ -47,9 +46,6 @@ class Ore implements Populator{
 		}
 	}
 
-	/**
-	 * @param OreType[] $types
-	 */
 	public function setOreTypes(array $types) : void{
 		$this->oreTypes = $types;
 	}

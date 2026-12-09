@@ -38,7 +38,6 @@ use function count;
 use function round;
 
 class TeleportCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"tp",
@@ -63,14 +62,14 @@ class TeleportCommand extends VanillaCommand{
 
 	public function execute(CommandSender $sender, string $commandLabel, array $args){
 		switch(count($args)){
-			case 1:  
-			case 3:  
-			case 5:  
-				$subjectName = null;  
+			case 1:
+			case 3:
+			case 5:
+				$subjectName = null;
 				break;
-			case 2:  
-			case 4:  
-			case 6:  
+			case 2:
+			case 4:
+			case 6:
 				$subjectName = array_shift($args);
 				break;
 			default:

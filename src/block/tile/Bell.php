@@ -31,9 +31,9 @@ use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 use pocketmine\utils\AssumptionFailedError;
 
 final class Bell extends Spawnable{
-	public const TAG_DIRECTION = "Direction";  
-	public const TAG_RINGING = "Ringing";  
-	public const TAG_TICKS = "Ticks";  
+	public const TAG_DIRECTION = "Direction";
+	public const TAG_RINGING = "Ringing";
+	public const TAG_TICKS = "Ticks";
 
 	private bool $ringing = false;
 	private int $facing = Facing::NORTH;
@@ -69,14 +69,6 @@ final class Bell extends Spawnable{
 		$nbt->setInt(self::TAG_TICKS, $this->ticks);
 	}
 
-	/**
-	 * TODO: HACK!
-	 * Creates a BlockActorDataPacket that triggers the ringing animation on a bell block.
-	 *
-	 * Bedrock team overcomplicated making bells ring when they implemented this; this would have been better and much
-	 * simpler as a BlockEventPacket. It's simpler to implement bells with this hack than to follow Mojang's complicated
-	 * mess.
-	 */
 	public function createFakeUpdatePacket(int $bellHitFace) : BlockActorDataPacket{
 		$nbt = $this->getSpawnCompound();
 		$nbt->setByte(self::TAG_RINGING, 1);

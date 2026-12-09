@@ -29,11 +29,6 @@ use function intdiv;
 use function min;
 
 final class PacketRateLimiter{
-	/**
-	 * At most this many more packets can be received. If this reaches zero, any additional packets received will cause
-	 * the player to be kicked from the server.
-	 * This number is increased every tick up to a maximum limit, and decreased by one every time a packet is received.
-	 */
 	private int $budget;
 	private int $lastUpdateTimeNs;
 	private int $maxBudget;
@@ -49,9 +44,6 @@ final class PacketRateLimiter{
 		$this->lastUpdateTimeNs = hrtime(true);
 	}
 
-	/**
-	 * @throws PacketHandlingException if the rate limit has been exceeded
-	 */
 	public function decrement(int $amount = 1) : void{
 		if($this->budget <= 0){
 			$this->update();
@@ -67,7 +59,7 @@ final class PacketRateLimiter{
 		$timeSinceLastUpdateNs = $nowNs - $this->lastUpdateTimeNs;
 		if($timeSinceLastUpdateNs > $this->updateFrequencyNs){
 			$ticksSinceLastUpdate = intdiv($timeSinceLastUpdateNs, $this->updateFrequencyNs);
-			 
+
 			$this->budget = min($this->budget, $this->maxBudget) + ($this->averagePerTick * 2 * $ticksSinceLastUpdate);
 			$this->lastUpdateTimeNs = $nowNs;
 		}

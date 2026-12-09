@@ -26,38 +26,37 @@ namespace pocketmine\crafting\json;
 use function count;
 
 final class ShapelessRecipeData implements \JsonSerializable{
-
 	/**
 	 * @required
 	 * @var RecipeIngredientData[]
-	 * @phpstan-var list<RecipeIngredientData>
 	 */
 	public array $input;
 
 	/**
 	 * @required
 	 * @var ItemStackData[]
-	 * @phpstan-var list<ItemStackData>
 	 */
 	public array $output;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public string $block;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public int $priority;
 
-	/** @var RecipeIngredientData[] */
+	/**
+	 * @var RecipeIngredientData[]
+	 */
 	public array $unlockingIngredients = [];
 
 	/**
 	 * @param RecipeIngredientData[] $input
 	 * @param ItemStackData[]        $output
 	 * @param RecipeIngredientData[] $unlockingIngredients
-	 *
-	 * @phpstan-param list<RecipeIngredientData> $input
-	 * @phpstan-param list<ItemStackData> $output
-	 * @phpstan-param list<RecipeIngredientData> $unlockingIngredients
 	 */
 	public function __construct(array $input, array $output, string $block, int $priority, array $unlockingIngredients = []){
 		$this->block = $block;
@@ -67,9 +66,6 @@ final class ShapelessRecipeData implements \JsonSerializable{
 		$this->unlockingIngredients = $unlockingIngredients;
 	}
 
-	/**
-	 * @return mixed[]
-	 */
 	public function jsonSerialize() : array{
 		$result = (array) $this;
 		if(count($this->unlockingIngredients) === 0){

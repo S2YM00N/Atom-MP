@@ -21,9 +21,6 @@
 
 declare(strict_types=1);
 
-/**
- * World related events
- */
 namespace pocketmine\event\world;
 
 use pocketmine\event\Event;

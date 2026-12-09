@@ -74,7 +74,6 @@ use function mt_rand;
 use function strtolower;
 
 class ParticleCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"particle",
@@ -154,9 +153,9 @@ class ParticleCommand extends VanillaCommand{
 			case "smoke":
 				return new SmokeParticle((int) ($data ?? 0));
 			case "spell":
-				return new EnchantParticle(new Color(0, 0, 0, 255));  
+				return new EnchantParticle(new Color(0, 0, 0, 255));
 			case "instantspell":
-				return new InstantEnchantParticle(new Color(0, 0, 0, 255));  
+				return new InstantEnchantParticle(new Color(0, 0, 0, 255));
 			case "dripwater":
 				return new WaterDripParticle();
 			case "driplava":
@@ -220,10 +219,6 @@ class ParticleCommand extends VanillaCommand{
 				break;
 			case "blockdust":
 				if($data !== null){
-					 
-					 
-					 
-					 
 					$d = explode("_", $data, limit: 5);
 					if(count($d) >= 3){
 						return new DustParticle(new Color(

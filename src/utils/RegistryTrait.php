@@ -28,20 +28,7 @@ use function count;
 use function mb_strtoupper;
 use function preg_match;
 
-/**
- * @deprecated Superseded by {@link RegistrySource}
- *
- * This trait allows a class to simulate object class constants, since PHP doesn't currently support this.
- * These faux constants are exposed in static class methods, which are handled using __callStatic().
- *
- * Classes using this trait need to include \@method tags in their class docblock for every faux constant.
- * Alternatively, just put \@generate-registry-docblock in the docblock and run build/codegen/registry-annotations.php
- */
 trait RegistryTrait{
-	/**
-	 * @var object[]|null
-	 * @phpstan-var array<string, object>|null
-	 */
 	private static $members = null;
 
 	private static function verifyName(string $name) : void{
@@ -50,11 +37,6 @@ trait RegistryTrait{
 		}
 	}
 
-	/**
-	 * Adds the given object to the registry.
-	 *
-	 * @throws \InvalidArgumentException
-	 */
 	private static function _registryRegister(string $name, object $member) : void{
 		if(self::$members === null){
 			throw new AssumptionFailedError("Cannot register members outside of " . self::class . "::setup()");
@@ -67,18 +49,8 @@ trait RegistryTrait{
 		self::$members[$upperName] = $member;
 	}
 
-	/**
-	 * Inserts default entries into the registry.
-	 *
-	 * (This ought to be private, but traits suck too much for that.)
-	 */
 	abstract protected static function setup() : void;
 
-	/**
-	 * @internal Lazy-inits the enum if necessary.
-	 *
-	 * @throws \InvalidArgumentException
-	 */
 	protected static function checkInit() : void{
 		if(self::$members === null){
 			self::$members = [];
@@ -86,9 +58,6 @@ trait RegistryTrait{
 		}
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	private static function _registryFromString(string $name) : object{
 		self::checkInit();
 		if(self::$members === null){
@@ -105,24 +74,15 @@ trait RegistryTrait{
 		return $member;
 	}
 
-	/**
-	 * @param string  $name
-	 * @param mixed[] $arguments
-	 * @phpstan-param list<mixed> $arguments
-	 *
-	 * @return object
-	 */
 	public static function __callStatic($name, $arguments){
 		if(count($arguments) > 0){
 			throw new \ArgumentCountError("Expected exactly 0 arguments, " . count($arguments) . " passed");
 		}
 
-		 
 		if(self::$members !== null && isset(self::$members[$name])){
 			return self::preprocessMember(self::$members[$name]);
 		}
 
-		 
 		try{
 			return self::_registryFromString($name);
 		}catch(\InvalidArgumentException $e){
@@ -130,10 +90,6 @@ trait RegistryTrait{
 		}
 	}
 
-	/**
-	 * @return object[]
-	 * @phpstan-return array<string, object>
-	 */
 	private static function _registryGetAll() : array{
 		self::checkInit();
 		return array_map(self::preprocessMember(...), self::$members ?? throw new AssumptionFailedError(self::class . "::checkInit() did not initialize self::\$members correctly"));

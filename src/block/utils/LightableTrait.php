@@ -36,9 +36,6 @@ trait LightableTrait{
 		return $this->lit;
 	}
 
-	/**
-	 * @return $this
-	 */
 	public function setLit(bool $lit = true) : self{
 		$this->lit = $lit;
 		return $this;

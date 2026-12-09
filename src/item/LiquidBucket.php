@@ -59,7 +59,6 @@ class LiquidBucket extends Item{
 			return ItemUseResult::NONE;
 		}
 
-		 
 		$resultBlock = clone $this->liquid;
 
 		$ev = new PlayerBucketEmptyEvent($player, $blockReplace, $face, $this, VanillaItems::BUCKET());

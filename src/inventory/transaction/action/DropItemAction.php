@@ -29,11 +29,7 @@ use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 use pocketmine\player\Player;
 
-/**
- * Represents an action involving dropping an item into the world.
- */
 class DropItemAction extends InventoryAction{
-
 	public function __construct(Item $targetItem){
 		parent::__construct(VanillaItems::AIR(), $targetItem);
 	}
@@ -60,9 +56,6 @@ class DropItemAction extends InventoryAction{
 		return true;
 	}
 
-	/**
-	 * Drops the target item in front of the player.
-	 */
 	public function execute(Player $source) : void{
 		$source->dropItem($this->targetItem);
 	}

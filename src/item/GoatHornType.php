@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace pocketmine\item;
 
 enum GoatHornType{
-
 	case PONDER;
 	case SING;
 	case SEEK;

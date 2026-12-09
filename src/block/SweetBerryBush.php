@@ -59,11 +59,8 @@ class SweetBerryBush extends Flowable implements Ageable{
 		return 0;
 	}
 
-	/**
-	 * @deprecated
-	 */
 	protected function canBeSupportedBy(Block $block) : bool{
-		return $block->getTypeId() !== BlockTypeIds::FARMLAND &&  
+		return $block->getTypeId() !== BlockTypeIds::FARMLAND &&
 			($block->hasTypeTag(BlockTypeTags::DIRT) || $block->hasTypeTag(BlockTypeTags::MUD));
 	}
 
@@ -124,8 +121,6 @@ class SweetBerryBush extends Flowable implements Ageable{
 		if($this->age >= self::STAGE_BUSH_NO_BERRIES && $entity instanceof Living){
 			$entity->resetFallDistance();
 
-			 
-			 
 			$entity->attack(new EntityDamageByBlockEvent($this, $entity, EntityDamageByBlockEvent::CAUSE_CONTACT, 1));
 		}
 		return true;

@@ -26,12 +26,8 @@ namespace pocketmine\lang;
 use pocketmine\utils\Utils;
 
 final class Translatable{
-	/** @var string[]|Translatable[] $params */
 	protected array $params = [];
 
-	/**
-	 * @param (float|int|string|Translatable)[] $params
-	 */
 	public function __construct(
 		protected string $text,
 		array $params = []
@@ -49,9 +45,6 @@ final class Translatable{
 		return $this->text;
 	}
 
-	/**
-	 * @return string[]|Translatable[]
-	 */
 	public function getParameters() : array{
 		return $this->params;
 	}

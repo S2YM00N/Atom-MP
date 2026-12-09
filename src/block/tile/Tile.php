@@ -21,10 +21,6 @@
 
 declare(strict_types=1);
 
-/**
- * All the Tile classes and related classes
- */
-
 namespace pocketmine\block\tile;
 
 use pocketmine\block\Block;
@@ -40,7 +36,6 @@ use pocketmine\world\World;
 use function get_class;
 
 abstract class Tile{
-
 	public const TAG_ID = "id";
 	public const TAG_X = "x";
 	public const TAG_Y = "y";
@@ -55,16 +50,8 @@ abstract class Tile{
 		$this->timings = Timings::getTileEntityTimings($this);
 	}
 
-	/**
-	 * @internal
-	 * @throws NbtDataException
-	 * Reads additional data from the CompoundTag on tile creation.
-	 */
 	abstract public function readSaveData(CompoundTag $nbt) : void;
 
-	/**
-	 * Writes additional save data to a CompoundTag, not including generic things like ID and coordinates.
-	 */
 	abstract protected function writeSaveData(CompoundTag $nbt) : void;
 
 	public function saveNBT() : CompoundTag{
@@ -84,13 +71,8 @@ abstract class Tile{
 		return $tag->getCount() > 0 ? $tag : null;
 	}
 
-	/**
-	 * @internal
-	 *
-	 * @throws \RuntimeException
-	 */
 	public function copyDataFromItem(Item $item) : void{
-		if(($blockNbt = $item->getCustomBlockData()) !== null){  
+		if(($blockNbt = $item->getCustomBlockData()) !== null){
 			$this->readSaveData($blockNbt);
 		}
 	}
@@ -111,19 +93,12 @@ abstract class Tile{
 		$this->close();
 	}
 
-	/**
-	 * Called when the tile's block is destroyed.
-	 */
 	final public function onBlockDestroyed() : void{
 		$this->onBlockDestroyedHook();
 		$this->close();
 	}
 
-	/**
-	 * Override this method to do actions you need to do when this tile is destroyed due to block being broken.
-	 */
 	protected function onBlockDestroyedHook() : void{
-
 	}
 
 	public function close() : void{

@@ -26,28 +26,9 @@ namespace pocketmine\data\bedrock\block\convert\property;
 use function array_flip;
 use function is_array;
 
-/**
- * @phpstan-template TRaw of int|string
- * @phpstan-implements StateMap<int, TRaw>
- */
 class IntFromRawStateMap implements StateMap{
-
-	/**
-	 * @var int[]
-	 * @phpstan-var array<TRaw, int>
-	 */
 	private array $deserializeMap;
 
-	/**
-	 * Constructs a bidirectional mapping, given a mapping of internal values -> serialized values, and an optional set
-	 * of aliases per internal value (used for deserializing invalid serialized values).
-	 *
-	 * @param (int|string)[]                $serializeMap
-	 * @param (int|int[])|(string|string[]) $deserializeAliases
-	 *
-	 * @phpstan-param array<int, TRaw>              $serializeMap
-	 * @phpstan-param array<int, TRaw|list<TRaw>> $deserializeAliases
-	 */
 	public function __construct(
 		private array $serializeMap,
 		array $deserializeAliases = []
@@ -64,26 +45,8 @@ class IntFromRawStateMap implements StateMap{
 		}
 	}
 
-	/**
-	 * @param int[]       $serializeMap
-	 * @param (int|int[]) $deserializeAliases
-	 *
-	 * @phpstan-param array<int, int>              $serializeMap
-	 * @phpstan-param array<int, int|list<int>> $deserializeAliases
-	 *
-	 * @phpstan-return self<int>
-	 */
 	public static function int(array $serializeMap, array $deserializeAliases = []) : self{ return new self($serializeMap, $deserializeAliases); }
 
-	/**
-	 * @param string[]          $serializeMap
-	 * @param (string|string[]) $deserializeAliases
-	 *
-	 * @phpstan-param array<int, string>              $serializeMap
-	 * @phpstan-param array<int, string|list<string>> $deserializeAliases
-	 *
-	 * @phpstan-return self<string>
-	 */
 	public static function string(array $serializeMap, array $deserializeAliases = []) : self{ return new self($serializeMap, $deserializeAliases); }
 
 	public function getRawToValueMap() : array{

@@ -37,18 +37,17 @@ use pocketmine\world\World;
 class Campfire extends Spawnable implements Container{
 	use ContainerTrait;
 
-	private const TAG_FIRST_INPUT_ITEM = "Item1";  
-	private const TAG_SECOND_INPUT_ITEM = "Item2";  
-	private const TAG_THIRD_INPUT_ITEM = "Item3";  
-	private const TAG_FOURTH_INPUT_ITEM = "Item4";  
+	private const TAG_FIRST_INPUT_ITEM = "Item1";
+	private const TAG_SECOND_INPUT_ITEM = "Item2";
+	private const TAG_THIRD_INPUT_ITEM = "Item3";
+	private const TAG_FOURTH_INPUT_ITEM = "Item4";
 
-	private const TAG_FIRST_COOKING_TIME = "ItemTime1";  
-	private const TAG_SECOND_COOKING_TIME = "ItemTime2";  
-	private const TAG_THIRD_COOKING_TIME = "ItemTime3";  
-	private const TAG_FOURTH_COOKING_TIME = "ItemTime4";  
+	private const TAG_FIRST_COOKING_TIME = "ItemTime1";
+	private const TAG_SECOND_COOKING_TIME = "ItemTime2";
+	private const TAG_THIRD_COOKING_TIME = "ItemTime3";
+	private const TAG_FOURTH_COOKING_TIME = "ItemTime4";
 
 	protected CampfireInventory $inventory;
-	/** @var array<int, int> */
 	private array $cookingTimes = [];
 
 	public function __construct(World $world, Vector3 $pos){
@@ -72,18 +71,10 @@ class Campfire extends Spawnable implements Container{
 		return $this->inventory;
 	}
 
-	/**
-	 * @return int[]
-	 * @phpstan-return array<int, int>
-	 */
 	public function getCookingTimes() : array{
 		return $this->cookingTimes;
 	}
 
-	/**
-	 * @param int[] $cookingTimes
-	 * @phpstan-param array<int, int> $cookingTimes
-	 */
 	public function setCookingTimes(array $cookingTimes) : void{
 		$this->cookingTimes = $cookingTimes;
 	}
@@ -91,7 +82,7 @@ class Campfire extends Spawnable implements Container{
 	public function readSaveData(CompoundTag $nbt) : void{
 		$items = [];
 		$listeners = $this->inventory->getListeners()->toArray();
-		$this->inventory->getListeners()->remove(...$listeners);  
+		$this->inventory->getListeners()->remove(...$listeners);
 
 		$baseErrorContext = "Campfire ($this->position)";
 		foreach([

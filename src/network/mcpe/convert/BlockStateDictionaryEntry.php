@@ -34,18 +34,10 @@ use function ksort;
 use const SORT_STRING;
 
 final class BlockStateDictionaryEntry{
-	/**
-	 * @var string[]
-	 * @phpstan-var array<string, string>
-	 */
 	private static array $uniqueRawStates = [];
 
 	private string $rawStateProperties;
 
-	/**
-	 * @param Tag[] $stateProperties
-	 * @phpstan-param array<string, Tag> $stateProperties
-	 */
 	public function __construct(
 		private string $stateName,
 		array $stateProperties,
@@ -69,9 +61,6 @@ final class BlockStateDictionaryEntry{
 
 	public function getMeta() : int{ return $this->meta; }
 
-	/**
-	 * @return Tag[]
-	 */
 	public static function decodeStateProperties(string $rawProperties) : array{
 		if($rawProperties === ""){
 			return [];
@@ -79,15 +68,11 @@ final class BlockStateDictionaryEntry{
 		return (new LittleEndianNbtSerializer())->read($rawProperties)->mustGetCompoundTag()->getValue();
 	}
 
-	/**
-	 * @param Tag[] $properties
-	 * @phpstan-param array<string, Tag> $properties
-	 */
 	public static function encodeStateProperties(array $properties) : string{
 		if(count($properties) === 0){
 			return "";
 		}
-		 
+
 		ksort($properties, SORT_STRING);
 		$tag = new CompoundTag();
 		foreach(Utils::stringifyKeys($properties) as $k => $v){

@@ -30,18 +30,7 @@ use function array_keys;
 use function array_map;
 use function strval;
 
-/**
- * @phpstan-template TBlock of object
- * @phpstan-template TValue of int|\UnitEnum
- * @phpstan-implements StringProperty<TBlock>
- */
 final class ValueFromStringProperty implements StringProperty{
-
-	/**
-	 * @phpstan-param StateMap<TValue, string>   $map
-	 * @phpstan-param \Closure(TBlock) : TValue        $getter
-	 * @phpstan-param \Closure(TBlock, TValue) : mixed $setter
-	 */
 	public function __construct(
 		private string $name,
 		private StateMap $map,
@@ -51,12 +40,7 @@ final class ValueFromStringProperty implements StringProperty{
 
 	public function getName() : string{ return $this->name; }
 
-	/**
-	 * @return string[]
-	 * @phpstan-return list<string>
-	 */
 	public function getPossibleValues() : array{
-		 
 		return array_map(strval(...), array_keys($this->map->getRawToValueMap()));
 	}
 
@@ -65,7 +49,6 @@ final class ValueFromStringProperty implements StringProperty{
 	}
 
 	public function deserializePlain(object $block, string $raw) : void{
-		 
 		$value = $this->map->rawToValue($raw) ?? throw new BlockStateDeserializeException("Property \"$this->name\" has invalid value \"$raw\"");
 		($this->setter)($block, $value);
 	}

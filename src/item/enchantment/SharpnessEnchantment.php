@@ -26,7 +26,6 @@ namespace pocketmine\item\enchantment;
 use pocketmine\entity\Entity;
 
 class SharpnessEnchantment extends MeleeWeaponEnchantment{
-
 	public function isApplicableTo(Entity $victim) : bool{
 		return true;
 	}

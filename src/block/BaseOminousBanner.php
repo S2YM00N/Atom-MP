@@ -34,7 +34,6 @@ use pocketmine\world\BlockTransaction;
 use function assert;
 
 abstract class BaseOminousBanner extends Transparent{
-
 	public function writeStateToWorld() : void{
 		parent::writeStateToWorld();
 		$tile = $this->position->getWorld()->getTile($this->position);

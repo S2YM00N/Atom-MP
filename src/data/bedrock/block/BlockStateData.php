@@ -33,9 +33,6 @@ use function array_keys;
 use function count;
 use function implode;
 
-/**
- * Contains the common information found in a serialized blockstate.
- */
 final class BlockStateData{
 	public const CURRENT_VERSION = WorldDataVersions::BLOCK_STATES;
 
@@ -43,30 +40,18 @@ final class BlockStateData{
 	public const TAG_STATES = "states";
 	public const TAG_VERSION = "version";
 
-	/**
-	 * @param Tag[] $states
-	 * @phpstan-param array<string, Tag> $states
-	 */
 	public function __construct(
 		private string $name,
 		private array $states,
 		private int $version
 	){}
 
-	/**
-	 * @param Tag[] $states
-	 * @phpstan-param array<string, Tag> $states
-	 */
 	public static function current(string $name, array $states) : self{
 		return new self($name, $states, self::CURRENT_VERSION);
 	}
 
 	public function getName() : string{ return $this->name; }
 
-	/**
-	 * @return Tag[]
-	 * @phpstan-return array<string, Tag>
-	 */
 	public function getStates() : array{ return $this->states; }
 
 	public function getState(string $name) : ?Tag{
@@ -83,15 +68,11 @@ final class BlockStateData{
 		return "$major.$minor.$patch.$revision";
 	}
 
-	/**
-	 * @throws BlockStateDeserializeException
-	 */
 	public static function fromNbt(CompoundTag $nbt) : self{
 		try{
 			$name = $nbt->getString(self::TAG_NAME);
 			$states = $nbt->getCompoundTag(self::TAG_STATES) ?? throw new BlockStateDeserializeException("Missing tag \"" . self::TAG_STATES . "\"");
 			$version = $nbt->getInt(self::TAG_VERSION, 0);
-			 
 		}catch(NbtException $e){
 			throw new BlockStateDeserializeException($e->getMessage(), 0, $e);
 		}
@@ -105,9 +86,6 @@ final class BlockStateData{
 		return new self($name, $states->getValue(), $version);
 	}
 
-	/**
-	 * Encodes the blockstate as a TAG_Compound, exactly as it would be in vanilla Bedrock.
-	 */
 	public function toVanillaNbt() : CompoundTag{
 		$statesTag = CompoundTag::create();
 		foreach(Utils::stringifyKeys($this->states) as $key => $value){
@@ -119,10 +97,6 @@ final class BlockStateData{
 			->setTag(self::TAG_STATES, $statesTag);
 	}
 
-	/**
-	 * Encodes the blockstate as a TAG_Compound, but with extra PM-specific metadata, used for fixing bugs in old saved
-	 * data. This should be used for anything saved to disk.
-	 */
 	public function toNbt() : CompoundTag{
 		return $this->toVanillaNbt()
 			->setLong(VersionInfo::TAG_WORLD_DATA_VERSION, VersionInfo::WORLD_DATA_VERSION);

@@ -23,13 +23,8 @@ declare(strict_types=1);
 
 namespace pocketmine\data\bedrock\block;
 
-/**
- * Constants for legacy metadata for various blocks.
- */
 final class BlockLegacyMetadata{
-
 	private function __construct(){
-		 
 	}
 
 	public const CORAL_VARIANT_TUBE = 0;
@@ -58,7 +53,7 @@ final class BlockLegacyMetadata{
 	public const MUSHROOM_BLOCK_CAP_SOUTH_SIDE = 8;
 	public const MUSHROOM_BLOCK_CAP_SOUTHEAST_CORNER = 9;
 	public const MUSHROOM_BLOCK_STEM = 10;
-	 
+
 	public const MUSHROOM_BLOCK_ALL_CAP = 14;
 	public const MUSHROOM_BLOCK_ALL_STEM = 15;
 

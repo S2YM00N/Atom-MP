@@ -31,18 +31,6 @@ use pocketmine\world\sound\SmokerSound;
 use pocketmine\world\sound\Sound;
 use function spl_object_id;
 
-/**
- * TODO: These tags need to be removed once we get rid of LegacyEnumShimTrait (PM6)
- *  These are retained for backwards compatibility only.
- *
- * @method static FurnaceType BLAST_FURNACE()
- * @method static FurnaceType CAMPFIRE()
- * @method static FurnaceType FURNACE()
- * @method static FurnaceType SMOKER()
- * @method static FurnaceType SOUL_CAMPFIRE()
- *
- * @phpstan-type TMetadata array{0: int, 1: Sound}
- */
 enum FurnaceType{
 	use LegacyEnumShimTrait;
 
@@ -52,11 +40,7 @@ enum FurnaceType{
 	case CAMPFIRE;
 	case SOUL_CAMPFIRE;
 
-	/**
-	 * @phpstan-return TMetadata
-	 */
 	private function getMetadata() : array{
-		/** @phpstan-var array<int, TMetadata> $cache */
 		static $cache = [];
 
 		return $cache[spl_object_id($this)] ??= match($this){

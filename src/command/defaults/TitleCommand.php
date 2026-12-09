@@ -32,7 +32,6 @@ use function count;
 use function implode;
 
 class TitleCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"title",

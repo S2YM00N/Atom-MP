@@ -38,7 +38,6 @@ use function max;
 use function min;
 
 final class AzaleaTree extends Tree{
-	/** @var Vector3[] */
 	private array $foliageAttachments = [];
 
 	private const TREE_HEIGHT_BASE = 4;

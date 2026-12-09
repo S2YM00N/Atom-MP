@@ -26,17 +26,8 @@ namespace pocketmine\network\mcpe;
 use pocketmine\inventory\Inventory;
 
 final class ComplexInventoryMapEntry{
-
-	/**
-	 * @var int[]
-	 * @phpstan-var array<int, int>
-	 */
 	private array $reverseSlotMap = [];
 
-	/**
-	 * @param int[] $slotMap
-	 * @phpstan-param array<int, int> $slotMap
-	 */
 	public function __construct(
 		private Inventory $inventory,
 		private array $slotMap
@@ -48,10 +39,6 @@ final class ComplexInventoryMapEntry{
 
 	public function getInventory() : Inventory{ return $this->inventory; }
 
-	/**
-	 * @return int[]
-	 * @phpstan-return array<int, int>
-	 */
 	public function getSlotMap() : array{ return $this->slotMap; }
 
 	public function mapNetToCore(int $slot) : ?int{

@@ -34,7 +34,6 @@ trait AnalogRedstoneSignalEmitterTrait{
 
 	public function getOutputSignalStrength() : int{ return $this->signalStrength; }
 
-	/** @return $this */
 	public function setOutputSignalStrength(int $signalStrength) : self{
 		if($signalStrength < 0 || $signalStrength > 15){
 			throw new \InvalidArgumentException("Signal strength must be in range 0-15");

@@ -29,45 +29,41 @@ final class ShapedRecipeData implements \JsonSerializable{
 	/**
 	 * @required
 	 * @var string[]
-	 * @phpstan-var list<string>
 	 */
 	public array $shape;
 
 	/**
 	 * @required
 	 * @var RecipeIngredientData[]
-	 * @phpstan-var array<string, RecipeIngredientData>
 	 */
 	public array $input;
 
 	/**
 	 * @required
 	 * @var ItemStackData[]
-	 * @phpstan-var list<ItemStackData>
 	 */
 	public array $output;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public string $block;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public int $priority;
 
-	/** @var RecipeIngredientData[] */
+	/**
+	 * @var RecipeIngredientData[]
+	 */
 	public array $unlockingIngredients = [];
 
 	/**
-	 * TODO: convert this to use promoted properties - avoiding them for now since it would break JsonMapper
-	 *
 	 * @param string[]               $shape
 	 * @param RecipeIngredientData[] $input
 	 * @param ItemStackData[]        $output
 	 * @param RecipeIngredientData[] $unlockingIngredients
-	 *
-	 * @phpstan-param list<string> $shape
-	 * @phpstan-param array<string, RecipeIngredientData> $input
-	 * @phpstan-param list<ItemStackData> $output
-	 * @phpstan-param list<RecipeIngredientData> $unlockingIngredients
 	 */
 	public function __construct(array $shape, array $input, array $output, string $block, int $priority, array $unlockingIngredients = []){
 		$this->block = $block;
@@ -78,9 +74,6 @@ final class ShapedRecipeData implements \JsonSerializable{
 		$this->unlockingIngredients = $unlockingIngredients;
 	}
 
-	/**
-	 * @return mixed[]
-	 */
 	public function jsonSerialize() : array{
 		$result = (array) $this;
 		if(count($this->unlockingIngredients) === 0){

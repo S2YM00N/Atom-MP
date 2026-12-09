@@ -50,7 +50,6 @@ use function assert;
 use function count;
 
 final class WaterCauldron extends FillableCauldron{
-
 	public const WATER_BOTTLE_FILL_AMOUNT = 2;
 
 	public const DYE_ARMOR_USE_AMOUNT = 1;
@@ -58,7 +57,6 @@ final class WaterCauldron extends FillableCauldron{
 	public const CLEAN_BANNER_USE_AMOUNT = 1;
 	public const CLEAN_SHULKER_BOX_USE_AMOUNT = 1;
 
-	 
 	public const ENTITY_EXTINGUISH_USE_AMOUNT = 1;
 
 	private ?Color $customWaterColor = null;
@@ -73,9 +71,6 @@ final class WaterCauldron extends FillableCauldron{
 
 		$potionItem = $tile instanceof TileCauldron ? $tile->getPotionItem() : null;
 		if($potionItem !== null){
-			 
-			 
-			 
 			return VanillaBlocks::POTION_CAULDRON()->setFillLevel($this->getFillLevel())->setPotionItem($potionItem);
 		}
 
@@ -94,7 +89,6 @@ final class WaterCauldron extends FillableCauldron{
 
 	public function getCustomWaterColor() : ?Color{ return $this->customWaterColor; }
 
-	/** @return $this */
 	public function setCustomWaterColor(?Color $customWaterColor) : self{
 		$this->customWaterColor = $customWaterColor;
 		return $this;
@@ -131,7 +125,7 @@ final class WaterCauldron extends FillableCauldron{
 			}
 		}elseif($item instanceof Armor){
 			if($this->customWaterColor !== null){
-				if(match($item->getTypeId()){  
+				if(match($item->getTypeId()){
 					ItemTypeIds::LEATHER_CAP,
 					ItemTypeIds::LEATHER_TUNIC,
 					ItemTypeIds::LEATHER_PANTS,
@@ -185,7 +179,6 @@ final class WaterCauldron extends FillableCauldron{
 	public function onEntityInside(Entity $entity) : bool{
 		if($entity->isOnFire()){
 			$entity->extinguish(EntityExtinguishEvent::CAUSE_WATER_CAULDRON);
-			 
 
 			$this->position->getWorld()->setBlock($this->position, $this->withFillLevel($this->getFillLevel() - self::ENTITY_EXTINGUISH_USE_AMOUNT));
 		}
@@ -199,7 +192,6 @@ final class WaterCauldron extends FillableCauldron{
 			$world = $this->position->getWorld();
 			if($world->getBlock($this->position->up())->getTypeId() === BlockTypeIds::WATER){
 				if($hasCustomWaterColor){
-					 
 				}
 				$world->setBlock($this->position, $this->setCustomWaterColor(null)->setFillLevel(FillableCauldron::MAX_FILL_LEVEL));
 				$world->addSound($this->position->add(0.5, 0.5, 0.5), $this->getFillSound());

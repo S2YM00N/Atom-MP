@@ -29,11 +29,10 @@ use pocketmine\network\mcpe\protocol\types\entity\EntityIds;
 use function mt_rand;
 
 class Zombie extends Living{
-
 	public static function getNetworkTypeId() : string{ return EntityIds::ZOMBIE; }
 
 	protected function getInitialSizeInfo() : EntitySizeInfo{
-		return new EntitySizeInfo(1.9, 0.6);  
+		return new EntitySizeInfo(1.9, 0.6);
 	}
 
 	public function getName() : string{
@@ -63,7 +62,6 @@ class Zombie extends Living{
 	}
 
 	public function getXpDropAmount() : int{
-		 
 		return 5;
 	}
 

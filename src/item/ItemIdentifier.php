@@ -31,7 +31,6 @@ class ItemIdentifier{
 	){}
 
 	public static function fromBlock(Block $block) : self{
-		 
 		return new self(ItemTypeIds::fromBlockTypeId($block->getTypeId()));
 	}
 

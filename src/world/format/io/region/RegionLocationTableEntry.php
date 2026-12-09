@@ -27,13 +27,9 @@ use function range;
 
 class RegionLocationTableEntry{
 	private int $firstSector;
-	/** @phpstan-var positive-int */
 	private int $sectorCount;
 	private int $timestamp;
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	public function __construct(int $firstSector, int $sectorCount, int $timestamp){
 		if($firstSector < 0 || $firstSector >= 2 ** 24){
 			throw new \InvalidArgumentException("Start sector must be positive, got $firstSector");
@@ -54,17 +50,10 @@ class RegionLocationTableEntry{
 		return $this->firstSector + $this->sectorCount - 1;
 	}
 
-	/**
-	 * Returns an array of sector offsets reserved by this chunk.
-	 * @return int[]
-	 */
 	public function getUsedSectors() : array{
 		return range($this->getFirstSector(), $this->getLastSector());
 	}
 
-	/**
-	 * @phpstan-return positive-int
-	 */
 	public function getSectorCount() : int{
 		return $this->sectorCount;
 	}

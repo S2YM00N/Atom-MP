@@ -32,7 +32,6 @@ use pocketmine\player\GameMode;
 use function count;
 
 class GamemodeCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"gamemode",

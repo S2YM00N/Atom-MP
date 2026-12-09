@@ -32,7 +32,6 @@ use pocketmine\permission\DefaultPermissionNames;
 use function count;
 
 class KillCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"kill",

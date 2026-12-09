@@ -28,7 +28,6 @@ use pocketmine\entity\EntitySizeInfo;
 use pocketmine\math\RayTraceResult;
 
 abstract class Throwable extends Projectile{
-
 	protected function getInitialSizeInfo() : EntitySizeInfo{ return new EntitySizeInfo(0.25, 0.25); }
 
 	protected function getInitialDragMultiplier() : float{ return 0.01; }

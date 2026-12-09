@@ -30,16 +30,9 @@ use pocketmine\player\Player;
 use pocketmine\world\sound\Sound;
 use pocketmine\world\World;
 
-/**
- * Called when a sound is played in a world
- * @see World::addSound()
- */
 class WorldSoundEvent extends WorldEvent implements Cancellable{
 	use CancellableTrait;
 
-	/**
-	 * @param Player[] $recipients
-	 */
 	public function __construct(
 		World $world,
 		private Sound $sound,
@@ -61,16 +54,10 @@ class WorldSoundEvent extends WorldEvent implements Cancellable{
 		return $this->position;
 	}
 
-	/**
-	 * @return Player[]
-	 */
 	public function getRecipients() : array{
 		return $this->recipients;
 	}
 
-	/**
-	 * @param Player[] $recipients
-	 */
 	public function setRecipients(array $recipients) : void{
 		$this->recipients = $recipients;
 	}

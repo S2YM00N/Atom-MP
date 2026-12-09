@@ -68,7 +68,7 @@ final class ChorusFlower extends Flowable implements Ageable{
 			$block = $world->getBlock($sidePosition);
 
 			if($block->getTypeId() === BlockTypeIds::CHORUS_PLANT){
-				if($plantAdjacent){  
+				if($plantAdjacent){
 					return false;
 				}
 				$plantAdjacent = true;
@@ -84,9 +84,6 @@ final class ChorusFlower extends Flowable implements Ageable{
 		$this->position->getWorld()->useBreakOn($this->position);
 	}
 
-	/**
-	 * @phpstan-return array{int, bool}
-	 */
 	private function scanStem() : array{
 		$world = $this->position->getWorld();
 
@@ -124,11 +121,11 @@ final class ChorusFlower extends Flowable implements Ageable{
 
 		$up = $this->position->up();
 		if(
-			 
+
 			!$world->isInWorld($up->x, $up->y, $up->z) ||
 			$world->getBlock($up)->getTypeId() !== BlockTypeIds::AIR ||
 			(
-				 
+
 				$world->isInWorld($up->x, $up->y + 1, $up->z) &&
 				$world->getBlock($up->up())->getTypeId() !== BlockTypeIds::AIR
 			)
@@ -141,7 +138,7 @@ final class ChorusFlower extends Flowable implements Ageable{
 				return false;
 			}
 
-			if($stemHeight > 1 && $stemHeight > mt_rand(0, $endStoneBelow ? 4 : 3)){  
+			if($stemHeight > 1 && $stemHeight > mt_rand(0, $endStoneBelow ? 4 : 3)){
 				return false;
 			}
 		}

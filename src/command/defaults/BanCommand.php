@@ -34,7 +34,6 @@ use function count;
 use function implode;
 
 class BanCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"ban",

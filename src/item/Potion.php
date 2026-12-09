@@ -29,7 +29,6 @@ use pocketmine\player\Player;
 use pocketmine\world\sound\BottleEmptySound;
 
 class Potion extends Item implements ConsumableItem{
-
 	private PotionType $potionType = PotionType::WATER;
 
 	protected function describeState(RuntimeDataDescriber $w) : void{
@@ -38,9 +37,6 @@ class Potion extends Item implements ConsumableItem{
 
 	public function getType() : PotionType{ return $this->potionType; }
 
-	/**
-	 * @return $this
-	 */
 	public function setType(PotionType $type) : self{
 		$this->potionType = $type;
 		return $this;
@@ -55,7 +51,6 @@ class Potion extends Item implements ConsumableItem{
 	}
 
 	public function getAdditionalEffects() : array{
-		 
 		return $this->potionType->getEffects();
 	}
 

@@ -40,17 +40,12 @@ class Banner extends ItemBlockWallOrFloor{
 
 	private DyeColor $color = DyeColor::BLACK;
 
-	/**
-	 * @var BannerPatternLayer[]
-	 * @phpstan-var list<BannerPatternLayer>
-	 */
 	private array $patterns = [];
 
 	public function getColor() : DyeColor{
 		return $this->color;
 	}
 
-	/** @return $this */
 	public function setColor(DyeColor $color) : self{
 		$this->color = $color;
 		return $this;
@@ -60,21 +55,10 @@ class Banner extends ItemBlockWallOrFloor{
 		$w->enum($this->color);
 	}
 
-	/**
-	 * @return BannerPatternLayer[]
-	 * @phpstan-return list<BannerPatternLayer>
-	 */
 	public function getPatterns() : array{
 		return $this->patterns;
 	}
 
-	/**
-	 * @param BannerPatternLayer[] $patterns
-	 *
-	 * @phpstan-param list<BannerPatternLayer> $patterns
-	 *
-	 * @return $this
-	 */
 	public function setPatterns(array $patterns) : self{
 		$this->patterns = $patterns;
 		return $this;
@@ -94,10 +78,10 @@ class Banner extends ItemBlockWallOrFloor{
 		$patterns = $tag->getListTag(self::TAG_PATTERNS, CompoundTag::class);
 		if($patterns !== null){
 			foreach($patterns as $t){
-				$patternColor = $colorIdMap->fromInvertedId($t->getInt(self::TAG_PATTERN_COLOR)) ?? DyeColor::BLACK;  
+				$patternColor = $colorIdMap->fromInvertedId($t->getInt(self::TAG_PATTERN_COLOR)) ?? DyeColor::BLACK;
 				$patternType = $patternIdMap->fromId($t->getString(self::TAG_PATTERN_NAME));
 				if($patternType === null){
-					continue;  
+					continue;
 				}
 				$this->patterns[] = new BannerPatternLayer($patternType, $patternColor);
 			}

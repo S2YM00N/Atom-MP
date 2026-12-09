@@ -58,13 +58,8 @@ class Explosion{
 	private int $rays = 16;
 	public World $world;
 
-	/**
-	 * @var Block[]
-	 * @phpstan-var array<int, Block>
-	 */
 	public array $affectedBlocks = [];
 	public float $stepLen = 0.3;
-	/** @var Block[] */
 	private array $fireIgnitions = [];
 
 	private SubChunkExplorer $subChunkExplorer;
@@ -89,10 +84,6 @@ class Explosion{
 		$this->subChunkExplorer = new SubChunkExplorer($this->world);
 	}
 
-	/**
-	 * Calculates which blocks will be destroyed by this explosion. If explodeB() is called without calling this, no blocks
-	 * will be destroyed.
-	 */
 	public function explodeA() : bool{
 		if($this->radius < 0.1){
 			return false;
@@ -106,7 +97,6 @@ class Explosion{
 			for($j = 0; $j < $this->rays; ++$j){
 				for($k = 0; $k < $this->rays; ++$k){
 					if($i === 0 || $i === $mRays || $j === 0 || $j === $mRays || $k === 0 || $k === $mRays){
-						 
 						[$shiftX, $shiftY, $shiftZ] = [$i / $mRays * 2 - 1, $j / $mRays * 2 - 1, $k / $mRays * 2 - 1];
 						$len = sqrt($shiftX ** 2 + $shiftY ** 2 + $shiftZ ** 2);
 						[$shiftX, $shiftY, $shiftZ] = [($shiftX / $len) * $this->stepLen, ($shiftY / $len) * $this->stepLen, ($shiftZ / $len) * $this->stepLen];
@@ -163,10 +153,6 @@ class Explosion{
 		return true;
 	}
 
-	/**
-	 * Executes the explosion's effects on the world. This includes destroying blocks (if any), harming and knocking back entities,
-	 * and creating sounds and particles.
-	 */
 	public function explodeB() : bool{
 		$source = (new Vector3($this->source->x, $this->source->y, $this->source->z))->floor();
 		$yield = min(100, (1 / $this->radius) * 100);
@@ -211,7 +197,6 @@ class Explosion{
 
 		$explosionBB = new AxisAlignedBB($minX, $minY, $minZ, $maxX, $maxY, $maxZ);
 
-		/** @var Entity[] $list */
 		$list = $this->world->getNearbyEntities($explosionBB, $this->what instanceof Entity ? $this->what : null);
 		foreach($list as $entity){
 			$entityPos = $entity->getPosition();
@@ -256,7 +241,7 @@ class Explosion{
 					}
 				}
 				if(($t = $this->world->getTileAt($pos->x, $pos->y, $pos->z)) !== null){
-					$t->onBlockDestroyed();  
+					$t->onBlockDestroyed();
 				}
 				$targetBlock =
 					isset($this->fireIgnitions[$hash]) &&
@@ -274,9 +259,6 @@ class Explosion{
 		return true;
 	}
 
-	/**
-	 * Returns the explosion exposure of an entity, used to calculate explosion impact.
-	 */
 	private function getExposure(Vector3 $origin, Entity $entity) : float{
 		$bb = $entity->getBoundingBox();
 
@@ -319,12 +301,6 @@ class Explosion{
 		return $checks > 0.0 ? $hits / $checks : 0.0;
 	}
 
-	/**
-	 * Sets a chance between 0 and 1 of creating a fire.
-	 * For example, if the chance is 1/3, then that amount of affected blocks will be ignited.
-	 *
-	 * @param float $fireChance 0 ... 1
-	 */
 	public function setFireChance(float $fireChance) : void{
 		Utils::checkFloatNotInfOrNaN("fireChance", $fireChance);
 		if($fireChance < 0.0 || $fireChance > 1.0){

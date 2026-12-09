@@ -94,7 +94,6 @@ class Lectern extends Transparent implements HorizontalFacing, RedstoneSignalEmi
 
 	public function isProducingSignal() : bool{ return $this->producingSignal; }
 
-	/** @return $this */
 	public function setProducingSignal(bool $producingSignal) : self{
 		$this->producingSignal = $producingSignal;
 		return $this;
@@ -104,7 +103,6 @@ class Lectern extends Transparent implements HorizontalFacing, RedstoneSignalEmi
 		return $this->viewedPage;
 	}
 
-	/** @return $this */
 	public function setViewedPage(int $viewedPage) : self{
 		$this->viewedPage = $viewedPage;
 		return $this;
@@ -114,7 +112,6 @@ class Lectern extends Transparent implements HorizontalFacing, RedstoneSignalEmi
 		return $this->book !== null ? clone $this->book : null;
 	}
 
-	/** @return $this */
 	public function setBook(?WritableBookBase $book) : self{
 		$this->book = $book !== null && !$book->isNull() ? (clone $book)->setCount(1) : null;
 		$this->viewedPage = 0;

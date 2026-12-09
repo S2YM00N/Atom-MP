@@ -30,7 +30,6 @@ use pocketmine\entity\projectile\Throwable;
 use pocketmine\player\Player;
 
 class SplashPotion extends ProjectileItem{
-
 	private PotionType $potionType = PotionType::WATER;
 
 	public function __construct(
@@ -39,7 +38,6 @@ class SplashPotion extends ProjectileItem{
 		array $enchantmentTags = [],
 		private bool $linger = false
 	){
-		 
 		parent::__construct($identifier, $name, $enchantmentTags);
 	}
 
@@ -49,9 +47,6 @@ class SplashPotion extends ProjectileItem{
 
 	public function getType() : PotionType{ return $this->potionType; }
 
-	/**
-	 * @return $this
-	 */
 	public function setType(PotionType $type) : self{
 		$this->potionType = $type;
 		return $this;
@@ -71,9 +66,6 @@ class SplashPotion extends ProjectileItem{
 		return 0.5;
 	}
 
-	/**
-	 * Returns whether this splash potion will create an area-effect cloud on impact.
-	 */
 	public function willLinger() : bool{
 		return $this->linger;
 	}

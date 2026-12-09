@@ -37,7 +37,6 @@ use function sqrt;
 use const M_PI;
 
 class Squid extends WaterAnimal{
-
 	public static function getNetworkTypeId() : string{ return EntityIds::SQUID; }
 
 	public ?Vector3 $swimDirection = null;
@@ -92,7 +91,6 @@ class Squid extends WaterAnimal{
 		$hasUpdate = parent::entityBaseTick($tickDiff);
 
 		if($this->isAlive()){
-
 			if($this->location->y > 62 && $this->swimDirection !== null){
 				$this->swimDirection = $this->swimDirection->withComponents(null, -0.5, null);
 			}

@@ -35,7 +35,7 @@ class WoodenPressurePlate extends SimplePressurePlate implements WoodMaterial{
 		string $name,
 		BlockTypeInfo $typeInfo,
 		WoodType $woodType,
-		int $deactivationDelayTicks = 20  
+		int $deactivationDelayTicks = 20
 	){
 		$this->woodType = $woodType;
 		parent::__construct($idInfo, $name, $typeInfo, $deactivationDelayTicks);

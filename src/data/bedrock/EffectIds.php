@@ -24,9 +24,7 @@ declare(strict_types=1);
 namespace pocketmine\data\bedrock;
 
 final class EffectIds{
-
 	private function __construct(){
-		 
 	}
 
 	public const SPEED = 1;

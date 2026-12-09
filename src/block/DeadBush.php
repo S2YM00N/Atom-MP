@@ -56,14 +56,13 @@ class DeadBush extends Flowable{
 			$supportBlock->hasTypeTag(BlockTypeTags::SAND) ||
 			$supportBlock->hasTypeTag(BlockTypeTags::MUD) ||
 			match($supportBlock->getTypeId()){
-				 
 				BlockTypeIds::PODZOL,
 				BlockTypeIds::MYCELIUM,
 				BlockTypeIds::DIRT,
 				BlockTypeIds::GRASS,
 				BlockTypeIds::HARDENED_CLAY,
 				BlockTypeIds::STAINED_CLAY => true,
-				 
+
 				default => false,
 			};
 	}

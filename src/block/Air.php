@@ -23,11 +23,7 @@ declare(strict_types=1);
 
 namespace pocketmine\block;
 
-/**
- * Air block
- */
 class Air extends Flowable{
-
 	public function canBeReplaced() : bool{
 		return true;
 	}

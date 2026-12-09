@@ -52,7 +52,7 @@ class Ladder extends Transparent implements HorizontalFacing{
 	}
 
 	public function onEntityInside(Entity $entity) : bool{
-		if($entity instanceof Living && $entity->getPosition()->floor()->distanceSquared($this->position) < 1){  
+		if($entity instanceof Living && $entity->getPosition()->floor()->distanceSquared($this->position) < 1){
 			$entity->resetFallDistance();
 			$entity->onGround = true;
 		}
@@ -77,7 +77,7 @@ class Ladder extends Transparent implements HorizontalFacing{
 	}
 
 	public function onNearbyBlockChange() : void{
-		if(!$this->canBeSupportedAt($this, Facing::opposite($this->facing))){  
+		if(!$this->canBeSupportedAt($this, Facing::opposite($this->facing))){
 			$this->position->getWorld()->useBreakOn($this->position);
 		}
 	}

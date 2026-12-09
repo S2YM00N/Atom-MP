@@ -35,14 +35,9 @@ use function is_infinite;
 use function is_nan;
 
 final class EntityDataHelper{
-
 	private function __construct(){
-		 
 	}
 
-	/**
-	 * @throws SavedDataLoadingException
-	 */
 	private static function validateFloat(string $tagName, string $component, float $value) : void{
 		if(is_infinite($value)){
 			throw new SavedDataLoadingException("$component component of '$tagName' contains invalid infinite value");
@@ -52,9 +47,6 @@ final class EntityDataHelper{
 		}
 	}
 
-	/**
-	 * @throws SavedDataLoadingException
-	 */
 	public static function parseLocation(CompoundTag $nbt, World $world) : Location{
 		$pos = self::parseVec3($nbt, Entity::TAG_POS, false);
 
@@ -72,9 +64,6 @@ final class EntityDataHelper{
 		return Location::fromObject($pos, $world, $values[0]->getValue(), $values[1]->getValue());
 	}
 
-	/**
-	 * @throws SavedDataLoadingException
-	 */
 	public static function parseVec3(CompoundTag $nbt, string $tagName, bool $optional) : Vector3{
 		$generic = $nbt->getTag($tagName);
 		if($generic === null && $optional){

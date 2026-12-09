@@ -57,9 +57,6 @@ final class RuntimeDataWriter implements RuntimeDataDescriber{
 		$this->writeInt($bits, $value);
 	}
 
-	/**
-	 * @deprecated Use {@link self::boundedIntAuto()} instead.
-	 */
 	public function boundedInt(int $bits, int $min, int $max, int &$value) : void{
 		$offset = $this->offset;
 		$this->writeBoundedIntAuto($min, $max, $value);
@@ -99,9 +96,6 @@ final class RuntimeDataWriter implements RuntimeDataDescriber{
 		});
 	}
 
-	/**
-	 * @param int[] $faces
-	 */
 	public function facingFlags(array &$faces) : void{
 		$uniqueFaces = array_flip($faces);
 		foreach(Facing::ALL as $facing){
@@ -109,9 +103,6 @@ final class RuntimeDataWriter implements RuntimeDataDescriber{
 		}
 	}
 
-	/**
-	 * @param int[] $faces
-	 */
 	public function horizontalFacingFlags(array &$faces) : void{
 		$uniqueFaces = array_flip($faces);
 		foreach(Facing::HORIZONTAL as $facing){
@@ -152,10 +143,6 @@ final class RuntimeDataWriter implements RuntimeDataDescriber{
 		});
 	}
 
-	/**
-	 * @param WallConnectionType[] $connections
-	 * @phpstan-param array<Facing::NORTH|Facing::EAST|Facing::SOUTH|Facing::WEST, WallConnectionType> $connections
-	 */
 	public function wallConnections(array &$connections) : void{
 		$packed = 0;
 		$offset = 0;
@@ -170,12 +157,6 @@ final class RuntimeDataWriter implements RuntimeDataDescriber{
 		$this->writeBoundedIntAuto(0, (3 ** 4) - 1, $packed);
 	}
 
-	/**
-	 * @param BrewingStandSlot[] $slots
-	 * @phpstan-param array<int, BrewingStandSlot> $slots
-	 *
-	 * @deprecated Use {@link enumSet()} instead.
-	 */
 	public function brewingStandSlots(array &$slots) : void{
 		$this->enumSet($slots, BrewingStandSlot::cases());
 	}

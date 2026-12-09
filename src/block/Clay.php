@@ -27,7 +27,6 @@ use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 
 class Clay extends Opaque{
-
 	public function getDropsForCompatibleTool(Item $item) : array{
 		return [
 			VanillaItems::CLAY()->setCount(4)

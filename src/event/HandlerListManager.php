@@ -27,29 +27,15 @@ use pocketmine\plugin\Plugin;
 use pocketmine\utils\Utils;
 
 class HandlerListManager{
-
 	private static ?self $globalInstance = null;
 
 	public static function global() : self{
 		return self::$globalInstance ?? (self::$globalInstance = new self());
 	}
 
-	/**
-	 * @var HandlerList[] classname => HandlerList
-	 * @phpstan-var array<class-string<Event>, HandlerList<*>>
-	 */
 	private array $allLists = [];
-	/**
-	 * @var RegisteredListenerCache[] event class name => cache
-	 * @phpstan-var array<class-string<Event>, RegisteredListenerCache<*>>
-	 */
 	private array $handlerCaches = [];
 
-	/**
-	 * Unregisters all the listeners
-	 * If a Plugin or Listener is passed, all the listeners with that object will be removed
-	 * @phpstan-param RegisteredListener<*>|Plugin|Listener|null $object
-	 */
 	public function unregisterAll(RegisteredListener|Plugin|Listener|null $object = null) : void{
 		if($object instanceof Listener || $object instanceof Plugin || $object instanceof RegisteredListener){
 			foreach($this->allLists as $h){
@@ -62,46 +48,22 @@ class HandlerListManager{
 		}
 	}
 
-	/**
-	 * @phpstan-param \ReflectionClass<covariant Event> $class
-	 */
 	private static function isValidClass(\ReflectionClass $class) : bool{
 		$tags = Utils::parseDocComment((string) $class->getDocComment());
 		return !$class->isAbstract() || isset($tags["allowHandle"]);
 	}
 
-	/**
-	 * @phpstan-template TEvent of Event
-	 * @phpstan-param \ReflectionClass<TEvent> $class
-	 *
-	 * @phpstan-return (\ReflectionClass<contravariant TEvent>&\ReflectionClass<Event>)|null
-	 */
 	private static function resolveNearestHandleableParent(\ReflectionClass $class) : ?\ReflectionClass{
 		for($parent = $class->getParentClass(); $parent !== false; $parent = $parent->getParentClass()){
 			if(self::isValidClass($parent)){
 				return $parent;
 			}
-			 
 		}
 		return null;
 	}
 
-	/**
-	 * Returns the HandlerList for listeners that explicitly handle this event.
-	 *
-	 * Calling this method also lazily initializes the $classMap inheritance tree of handler lists.
-	 *
-	 * @phpstan-template TEvent of Event
-	 *
-	 * @phpstan-param class-string<TEvent> $event
-	 * @phpstan-return HandlerList<TEvent>
-	 *
-	 * @throws \ReflectionException
-	 * @throws \InvalidArgumentException
-	 */
 	public function getListFor(string $event) : HandlerList{
 		if(isset($this->allLists[$event])){
-			/** @phpstan-var HandlerList<TEvent> $list */
 			$list = $this->allLists[$event];
 			return $list;
 		}
@@ -117,8 +79,6 @@ class HandlerListManager{
 
 		$parentList = $parent !== null ? $this->getListFor($parent->getName()) : null;
 
-		 
-		/** @phpstan-var HandlerList<TEvent> $list */
 		$list = new HandlerList(
 			$event,
 			parentList: $parentList,
@@ -128,24 +88,12 @@ class HandlerListManager{
 		return $list;
 	}
 
-	/**
-	 * @phpstan-template TEvent of Event
-	 * @phpstan-param class-string<TEvent> $event
-	 *
-	 * @return RegisteredListener[]
-	 * @phpstan-return list<RegisteredListener<TEvent>>
-	 */
 	public function getHandlersFor(string $event) : array{
-		/** @phpstan-var ?RegisteredListenerCache<TEvent> $cache */
 		$cache = $this->handlerCaches[$event] ?? null;
-		 
+
 		return $cache->list ?? $this->getListFor($event)->getListenerList();
 	}
 
-	/**
-	 * @return HandlerList[]
-	 * @phpstan-return array<class-string<Event>, HandlerList<*>>
-	 */
 	public function getAll() : array{
 		return $this->allLists;
 	}

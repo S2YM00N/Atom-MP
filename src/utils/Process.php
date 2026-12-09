@@ -43,15 +43,9 @@ use function stream_get_contents;
 use function trim;
 
 final class Process{
-
 	private function __construct(){
-		 
 	}
 
-	/**
-	 * @return int[]
-	 * @phpstan-return array{int,int,int}
-	 */
 	public static function getAdvancedMemoryUsage(){
 		$reserved = memory_get_usage();
 		$VmSize = null;
@@ -60,7 +54,6 @@ final class Process{
 			$status = @file_get_contents("/proc/self/status");
 			if($status === false) throw new AssumptionFailedError("/proc/self/status should always be accessible");
 
-			 
 			if(preg_match("/VmRSS:[ \t]+([0-9]+) kB/", $status, $matches) > 0){
 				$VmRSS = ((int) $matches[1]) * 1024;
 			}
@@ -69,8 +62,6 @@ final class Process{
 				$VmSize = ((int) $matches[1]) * 1024;
 			}
 		}
-
-		 
 
 		if($VmRSS === null){
 			$VmRSS = memory_get_usage();
@@ -87,9 +78,6 @@ final class Process{
 		return self::getAdvancedMemoryUsage()[1];
 	}
 
-	/**
-	 * @return int[]
-	 */
 	public static function getRealMemoryUsage() : array{
 		$stack = 0;
 		$heap = 0;
@@ -120,14 +108,9 @@ final class Process{
 			}
 		}
 
-		 
-
-		return Thread::getRunningCount() + 1;  
+		return Thread::getRunningCount() + 1;
 	}
 
-	/**
-	 * @param bool $subprocesses @deprecated
-	 */
 	public static function kill(int $pid, bool $subprocesses = false) : void{
 		$logger = \GlobalLogger::get();
 		if($logger instanceof MainLogger){
@@ -144,22 +127,13 @@ final class Process{
 					$pid = -$pid;
 				}
 				if(function_exists("posix_kill")){
-					posix_kill($pid, 9);  
+					posix_kill($pid, 9);
 				}else{
 					exec("kill -9 $pid > /dev/null 2>&1");
 				}
 		}
 	}
 
-	/**
-	 * @param string      $command Command to execute
-	 * @param string|null $stdout  Reference parameter to write stdout to
-	 * @param string|null $stderr  Reference parameter to write stderr to
-	 * @phpstan-param-out string $stdout
-	 * @phpstan-param-out string $stderr
-	 *
-	 * @return int process exit code
-	 */
 	public static function execute(string $command, ?string &$stdout = null, ?string &$stderr = null) : int{
 		$process = proc_open($command, [
 			["pipe", "r"],

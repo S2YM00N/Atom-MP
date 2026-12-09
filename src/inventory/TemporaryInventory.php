@@ -24,5 +24,4 @@ declare(strict_types=1);
 namespace pocketmine\inventory;
 
 interface TemporaryInventory extends Inventory{
-
 }

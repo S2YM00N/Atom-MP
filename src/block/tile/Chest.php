@@ -85,7 +85,6 @@ class Chest extends Spawnable implements Container, Nameable{
 	public function getCleanedNBT() : ?CompoundTag{
 		$tag = parent::getCleanedNBT();
 		if($tag !== null){
-			 
 			$tag->removeTag(self::TAG_PAIRX, self::TAG_PAIRZ);
 		}
 		return $tag;
@@ -127,9 +126,7 @@ class Chest extends Spawnable implements Container, Nameable{
 
 	protected function checkPairing() : void{
 		if($this->isPaired() && !$this->position->getWorld()->isInLoadedTerrain(new Vector3($this->pairX, $this->position->y, $this->pairZ))){
-			 
 			$this->doubleInventory = null;
-
 		}elseif(($pair = $this->getPair()) instanceof Chest){
 			if(!$pair->isPaired()){
 				$pair->createPair($this);
@@ -139,7 +136,7 @@ class Chest extends Spawnable implements Container, Nameable{
 				if($pair->doubleInventory !== null){
 					$this->doubleInventory = $pair->doubleInventory;
 				}else{
-					if(($pair->position->x + ($pair->position->z << 15)) > ($this->position->x + ($this->position->z << 15))){  
+					if(($pair->position->x + ($pair->position->z << 15)) > ($this->position->x + ($this->position->z << 15))){
 						$this->doubleInventory = $pair->doubleInventory = new DoubleChestInventory($pair->inventory, $this->inventory);
 					}else{
 						$this->doubleInventory = $pair->doubleInventory = new DoubleChestInventory($this->inventory, $pair->inventory);

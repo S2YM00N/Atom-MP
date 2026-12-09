@@ -42,26 +42,16 @@ use function mt_rand;
 use function ord;
 use function round;
 
-/**
- * Helper methods used for enchanting using the enchanting table.
- */
 final class EnchantingHelper{
 	private const MAX_BOOKSHELF_COUNT = 15;
 
 	private function __construct(){
-		 
 	}
 
-	/**
-	 * Generates a new random seed for enchant option randomization.
-	 */
 	public static function generateSeed() : int{
 		return mt_rand(Limits::INT32_MIN, Limits::INT32_MAX);
 	}
 
-	/**
-	 * @param EnchantmentInstance[] $enchantments
-	 */
 	public static function enchantItem(Item $item, array $enchantments) : Item{
 		$resultItem = $item->getTypeId() === ItemTypeIds::BOOK ? Items::ENCHANTED_BOOK() : clone $item;
 
@@ -72,9 +62,6 @@ final class EnchantingHelper{
 		return $resultItem;
 	}
 
-	/**
-	 * @return EnchantingOption[]
-	 */
 	public static function generateOptions(Position $tablePos, Item $input, int $seed) : array{
 		if($input->isNull() || $input->hasEnchantments()){
 			return [];
@@ -101,14 +88,11 @@ final class EnchantingHelper{
 
 		for($x = -2; $x <= 2; $x++){
 			for($z = -2; $z <= 2; $z++){
-				 
 				if(abs($x) !== 2 && abs($z) !== 2){
 					continue;
 				}
 
-				 
 				for($y = 0; $y <= 1; $y++){
-					 
 					$spaceX = max(min($x, 1), -1);
 					$spaceZ = max(min($z, 1), -1);
 					$spaceBlock = $world->getBlock($tablePos->add($spaceX, $y, $spaceZ));
@@ -117,7 +101,6 @@ final class EnchantingHelper{
 					}
 				}
 
-				 
 				for($y = 0; $y <= 1; $y++){
 					$block = $world->getBlock($tablePos->add($x, $y, $z));
 					if($block->getTypeId() === BlockTypeIds::BOOKSHELF){
@@ -138,7 +121,7 @@ final class EnchantingHelper{
 
 		$enchantability = $inputItem->getEnchantability();
 		$enchantingPower = $enchantingPower + $random->nextRange(0, $enchantability >> 2) + $random->nextRange(0, $enchantability >> 2) + 1;
-		 
+
 		$bonus = 1 + ($random->nextFloat() + $random->nextFloat() - 1) * 0.15;
 		$enchantingPower = (int) round($enchantingPower * $bonus);
 
@@ -149,10 +132,7 @@ final class EnchantingHelper{
 		if($lastEnchantment !== null){
 			$resultEnchantments[] = $lastEnchantment;
 
-			 
 			while($random->nextFloat() <= ($enchantingPower + 1) / 50){
-				 
-				 
 				$availableEnchantments = array_filter(
 					$availableEnchantments,
 					function(EnchantmentInstance $e) use ($lastEnchantment){
@@ -174,9 +154,6 @@ final class EnchantingHelper{
 		return new EnchantingOption($requiredXpLevel, self::getRandomOptionName($random), $resultEnchantments);
 	}
 
-	/**
-	 * @return EnchantmentInstance[]
-	 */
 	private static function getAvailableEnchantments(int $enchantingPower, Item $item) : array{
 		$list = [];
 
@@ -194,9 +171,6 @@ final class EnchantingHelper{
 		return $list;
 	}
 
-	/**
-	 * @param EnchantmentInstance[] $enchantments
-	 */
 	private static function getRandomWeightedEnchantment(Random $random, array $enchantments) : ?EnchantmentInstance{
 		if(count($enchantments) === 0){
 			return null;

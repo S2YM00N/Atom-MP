@@ -44,8 +44,6 @@ use const PATHINFO_EXTENSION;
 use const PATHINFO_FILENAME;
 
 final class MainLoggerThread extends Thread{
-
-	/** @phpstan-var ThreadSafeArray<int, string> */
 	private ThreadSafeArray $buffer;
 	private bool $syncFlush = false;
 	private bool $shutdown = false;
@@ -53,7 +51,7 @@ final class MainLoggerThread extends Thread{
 	public function __construct(
 		private string $logFile,
 		private ?string $archiveDir,
-		private readonly int $maxFileSize = 32 * 1024 * 1024  
+		private readonly int $maxFileSize = 32 * 1024 * 1024
 	){
 		$this->buffer = new ThreadSafeArray();
 		touch($this->logFile);
@@ -73,11 +71,11 @@ final class MainLoggerThread extends Thread{
 	public function syncFlushBuffer() : void{
 		$this->synchronized(function() : void{
 			$this->syncFlush = true;
-			$this->notify();  
+			$this->notify();
 		});
 		$this->synchronized(function() : void{
 			while($this->syncFlush){
-				$this->wait();  
+				$this->wait();
 			}
 		});
 	}
@@ -90,7 +88,6 @@ final class MainLoggerThread extends Thread{
 		$this->join();
 	}
 
-	/** @return resource */
 	private function openLogFile(string $file, int &$size){
 		$logResource = fopen($file, "ab");
 		if(!is_resource($logResource)){
@@ -104,10 +101,6 @@ final class MainLoggerThread extends Thread{
 		return $logResource;
 	}
 
-	/**
-	 * @param resource $logResource
-	 * @return resource
-	 */
 	private function archiveLogFile($logResource, int &$size, string $archiveDir){
 		fclose($logResource);
 
@@ -118,13 +111,11 @@ final class MainLoggerThread extends Thread{
 		$baseName = pathinfo($this->logFile, PATHINFO_FILENAME);
 		$extension = pathinfo($this->logFile, PATHINFO_EXTENSION);
 		do{
-			 
 			$fileName = "$baseName.$date.$i.$extension";
 			$out = $this->archiveDir . "/" . $fileName;
 			$i++;
 		}while(file_exists($out));
 
-		 
 		@mkdir($archiveDir);
 		rename($this->logFile, $out);
 
@@ -138,9 +129,6 @@ final class MainLoggerThread extends Thread{
 		return $size >= $this->maxFileSize;
 	}
 
-	/**
-	 * @param resource $logResource
-	 */
 	private function writeLogStream(&$logResource, int &$size, ?string $archiveDir) : void{
 		while(($chunk = $this->buffer->shift()) !== null){
 			fwrite($logResource, $chunk);
@@ -153,7 +141,7 @@ final class MainLoggerThread extends Thread{
 		$this->synchronized(function() : void{
 			if($this->syncFlush){
 				$this->syncFlush = false;
-				$this->notify();  
+				$this->notify();
 			}
 		});
 	}

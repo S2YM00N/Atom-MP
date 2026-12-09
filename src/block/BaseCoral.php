@@ -66,7 +66,6 @@ abstract class BaseCoral extends Transparent implements CoralMaterial{
 			}
 		}
 
-		 
 		return $hasWater;
 	}
 

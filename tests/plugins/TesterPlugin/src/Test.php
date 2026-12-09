@@ -33,7 +33,7 @@ abstract class Test{
 
 	private int $result = Test::RESULT_WAITING;
 	private int $startTime;
-	private int $timeout = 60; //seconds
+	private int $timeout = 60;
 
 	public function __construct(
 		private \Logger $logger,
@@ -55,12 +55,8 @@ abstract class Test{
 	}
 
 	public function tick() : void{
-
 	}
 
-	/**
-	 * @throws TestFailedException
-	 */
 	abstract public function run() : void;
 
 	public function isFinished() : bool{

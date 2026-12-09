@@ -31,7 +31,6 @@ use function microtime;
 use function round;
 
 class SaveCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"save-all",

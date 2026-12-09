@@ -28,7 +28,6 @@ use pocketmine\utils\SingletonTrait;
 
 final class PotionTypeIdMap{
 	use SingletonTrait;
-	/** @phpstan-use IntSaveIdMapTrait<PotionType> */
 	use IntSaveIdMapTrait;
 
 	private function __construct(){

@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace pocketmine\item;
 
 class RawBeef extends Food{
-
 	public function getFoodRestore() : int{
 		return 3;
 	}

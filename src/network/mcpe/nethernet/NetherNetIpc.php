@@ -29,12 +29,7 @@ use pocketmine\nethernet\protocol\Reliability;
 use function chr;
 use function strlen;
 
-/**
- * @internal
- */
 final class NetherNetIpc{
-
-	 
 	public const T2M_SESSION_OPEN = 0;
 	public const T2M_PACKET = 1;
 	public const T2M_SESSION_CLOSE = 2;
@@ -45,7 +40,6 @@ final class NetherNetIpc{
 	public const T2M_OFFER_FAILURE = 7;
 	public const T2M_UNRELIABLE_PACKET = 8;
 
-	 
 	public const M2T_SEND = 0;
 	public const M2T_CLOSE_SESSION = 1;
 	public const M2T_SET_SERVER_DATA = 2;
@@ -56,7 +50,6 @@ final class NetherNetIpc{
 	public const M2T_SEND_UNRELIABLE = 7;
 
 	private function __construct(){
-		 
 	}
 
 	public static function setServerData(string $encodedServerInfo) : string{
@@ -147,7 +140,7 @@ final class NetherNetIpc{
 		$out = new ByteBufferWriter();
 		$out->writeByteArray(chr($reliability === Reliability::RELIABLE ? self::M2T_SEND : self::M2T_SEND_UNRELIABLE));
 		VarInt::writeUnsignedInt($out, $sessionId);
-		 
+
 		VarInt::writeUnsignedInt($out, $receiptId === null ? 0 : $receiptId + 1);
 		$out->writeByteArray($payload);
 

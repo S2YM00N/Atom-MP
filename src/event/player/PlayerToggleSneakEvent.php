@@ -42,10 +42,6 @@ class PlayerToggleSneakEvent extends PlayerEvent implements Cancellable{
 		return $this->isSneaking;
 	}
 
-	/**
-	 * Returns whether the player is pressing the sneak key.
-	 * The player may still be sneaking even if this is false due to gameplay mechanics (e.g. releasing sneak while in a 1.5 block high space).
-	 */
 	public function isSneakPressed() : bool{
 		return $this->isSneakPressed;
 	}

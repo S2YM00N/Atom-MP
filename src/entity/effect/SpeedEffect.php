@@ -26,7 +26,6 @@ namespace pocketmine\entity\effect;
 use pocketmine\entity\Living;
 
 class SpeedEffect extends Effect{
-
 	public function add(Living $entity, EffectInstance $instance) : void{
 		$entity->setMovementSpeed($entity->getMovementSpeed() * (1 + 0.2 * $instance->getEffectLevel()));
 	}

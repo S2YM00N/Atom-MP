@@ -27,9 +27,5 @@ use pmmp\thread\ThreadSafe;
 use pocketmine\nethernet\signaling\SignalingRegistry;
 
 abstract class NetherNetSignalingFactory extends ThreadSafe{
-
-	/**
-	 * Runs on the NetherNet thread. Signaling must not perform blocking operations.
-	 */
 	abstract public function register(SignalingRegistry $registry, NetherNetSignalingContext $context) : void;
 }

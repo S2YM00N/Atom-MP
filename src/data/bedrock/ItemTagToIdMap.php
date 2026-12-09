@@ -34,11 +34,6 @@ use function is_string;
 use function json_decode;
 use const JSON_THROW_ON_ERROR;
 
-/**
- * Tracks Minecraft Bedrock item tags, and the item IDs which belong to them
- *
- * @internal
- */
 final class ItemTagToIdMap{
 	use SingletonTrait;
 
@@ -68,16 +63,8 @@ final class ItemTagToIdMap{
 		return new self($cleanMap);
 	}
 
-	/**
-	 * @var true[][]
-	 * @phpstan-var array<string, array<string, true>>
-	 */
 	private array $tagToIdsMap = [];
 
-	/**
-	 * @param string[][] $tagToIds
-	 * @phpstan-param array<string, list<string>> $tagToIds
-	 */
 	public function __construct(
 		array $tagToIds
 	){
@@ -88,10 +75,6 @@ final class ItemTagToIdMap{
 		}
 	}
 
-	/**
-	 * @return string[]
-	 * @phpstan-return list<string>
-	 */
 	public function getIdsForTag(string $tag) : array{
 		return array_keys($this->tagToIdsMap[$tag] ?? []);
 	}

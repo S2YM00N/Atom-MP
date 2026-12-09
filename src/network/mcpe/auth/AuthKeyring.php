@@ -24,11 +24,6 @@ declare(strict_types=1);
 namespace pocketmine\network\mcpe\auth;
 
 final class AuthKeyring{
-
-	/**
-	 * @param string[] $keys
-	 * @phpstan-param array<string, string> $keys
-	 */
 	public function __construct(
 		private string $issuer,
 		private array $keys
@@ -36,9 +31,6 @@ final class AuthKeyring{
 
 	public function getIssuer() : string{ return $this->issuer; }
 
-	/**
-	 * Returns a (raw) DER public key associated with the given key ID
-	 */
 	public function getKey(string $keyId) : ?string{
 		return $this->keys[$keyId] ?? null;
 	}

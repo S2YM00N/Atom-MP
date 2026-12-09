@@ -40,7 +40,7 @@ use function mt_rand;
 class Leaves extends Transparent{
 	private const MAX_LOG_DISTANCE = 4;
 
-	protected LeavesType $leavesType;  
+	protected LeavesType $leavesType;
 	protected bool $noDecay = false;
 	protected bool $checkDecay = false;
 
@@ -58,7 +58,6 @@ class Leaves extends Transparent{
 
 	public function isNoDecay() : bool{ return $this->noDecay; }
 
-	/** @return $this */
 	public function setNoDecay(bool $noDecay) : self{
 		$this->noDecay = $noDecay;
 		return $this;
@@ -66,7 +65,6 @@ class Leaves extends Transparent{
 
 	public function isCheckDecay() : bool{ return $this->checkDecay; }
 
-	/** @return $this */
 	public function setCheckDecay(bool $checkDecay) : self{
 		$this->checkDecay = $checkDecay;
 		return $this;
@@ -76,11 +74,6 @@ class Leaves extends Transparent{
 		return true;
 	}
 
-	/**
-	 * @param true[] $visited reference parameter
-	 * @phpstan-param array<int, true> $visited
-	 * @phpstan-param-out array<int, true> $visited
-	 */
 	protected function findLog(Vector3 $pos, array &$visited = [], int $distance = 0) : bool{
 		$index = World::blockHash($pos->x, $pos->y, $pos->z);
 		if(isset($visited[$index])){
@@ -89,7 +82,7 @@ class Leaves extends Transparent{
 		$visited[$index] = true;
 
 		$block = $this->position->getWorld()->getBlock($pos);
-		if($block instanceof Wood){  
+		if($block instanceof Wood){
 			return true;
 		}
 
@@ -135,7 +128,7 @@ class Leaves extends Transparent{
 	}
 
 	public function place(BlockTransaction $tx, Item $item, Block $blockReplace, Block $blockClicked, int $face, Vector3 $clickVector, ?Player $player = null) : bool{
-		$this->noDecay = true;  
+		$this->noDecay = true;
 		return parent::place($tx, $item, $blockReplace, $blockClicked, $face, $clickVector, $player);
 	}
 
@@ -145,8 +138,7 @@ class Leaves extends Transparent{
 		}
 
 		$drops = [];
-		if(FortuneDropHelper::bonusChanceDivisor($item, 20, 4)){  
-			 
+		if(FortuneDropHelper::bonusChanceDivisor($item, 20, 4)){
 			$sapling = (match($this->leavesType){
 				LeavesType::ACACIA => VanillaBlocks::ACACIA_SAPLING(),
 				LeavesType::BIRCH => VanillaBlocks::BIRCH_SAPLING(),
@@ -154,11 +146,11 @@ class Leaves extends Transparent{
 				LeavesType::JUNGLE => VanillaBlocks::JUNGLE_SAPLING(),
 				LeavesType::OAK => VanillaBlocks::OAK_SAPLING(),
 				LeavesType::SPRUCE => VanillaBlocks::SPRUCE_SAPLING(),
-				LeavesType::MANGROVE,  
+				LeavesType::MANGROVE,
 				LeavesType::AZALEA => VanillaBlocks::AZALEA(),
 				LeavesType::FLOWERING_AZALEA => VanillaBlocks::FLOWERING_AZALEA(),
-				LeavesType::CHERRY => null,  
-				LeavesType::PALE_OAK => null,  
+				LeavesType::CHERRY => null,
+				LeavesType::PALE_OAK => null,
 			})?->asItem();
 			if($sapling !== null){
 				$drops[] = $sapling;
@@ -167,7 +159,7 @@ class Leaves extends Transparent{
 		if(
 			($this->leavesType === LeavesType::OAK || $this->leavesType === LeavesType::DARK_OAK) &&
 			FortuneDropHelper::bonusChanceDivisor($item, 200, 20)
-		){  
+		){
 			$drops[] = VanillaItems::APPLE();
 		}
 		if(FortuneDropHelper::bonusChanceDivisor($item, 50, 5)){

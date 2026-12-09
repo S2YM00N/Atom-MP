@@ -63,31 +63,16 @@ use pocketmine\world\World;
 use function count;
 use function reset;
 
-/**
- * This class manages the creation of entities loaded from disk.
- * You need to register your entity into this factory if you want to load/save your entity on disk (saving with chunks).
- */
 final class EntityFactory{
 	use SingletonTrait;
 
-	public const TAG_IDENTIFIER = "identifier";  
-	public const TAG_LEGACY_ID = "id";  
+	public const TAG_IDENTIFIER = "identifier";
+	public const TAG_LEGACY_ID = "id";
 
-	/**
-	 * @var \Closure[] save ID => creator function
-	 * @phpstan-var array<int|string, \Closure(World, CompoundTag) : Entity>
-	 */
 	private array $creationFuncs = [];
-	/**
-	 * @var string[]
-	 * @phpstan-var array<class-string<Entity>, string>
-	 */
 	private array $saveNames = [];
 
 	public function __construct(){
-		 
-		 
-
 		$this->register(AreaEffectCloud::class, function(World $world, CompoundTag $nbt) : AreaEffectCloud{
 			return new AreaEffectCloud(Helper::parseLocation($nbt, $world), $nbt);
 		}, ['AreaEffectCloud', 'minecraft:area_effect_cloud']);
@@ -114,9 +99,9 @@ final class EntityFactory{
 
 		$this->register(ExperienceOrb::class, function(World $world, CompoundTag $nbt) : ExperienceOrb{
 			$value = 1;
-			if(($valuePcTag = $nbt->getTag(ExperienceOrb::TAG_VALUE_PC)) instanceof ShortTag){  
+			if(($valuePcTag = $nbt->getTag(ExperienceOrb::TAG_VALUE_PC)) instanceof ShortTag){
 				$value = $valuePcTag->getValue();
-			}elseif(($valuePeTag = $nbt->getTag(ExperienceOrb::TAG_VALUE_PE)) instanceof IntTag){  
+			}elseif(($valuePeTag = $nbt->getTag(ExperienceOrb::TAG_VALUE_PE)) instanceof IntTag){
 				$value = $valuePeTag->getValue();
 			}
 
@@ -189,10 +174,10 @@ final class EntityFactory{
 			}
 			return new Trident(Helper::parseLocation($nbt, $world), $item, null, $nbt);
 		}, [
-			'minecraft:trident',  
-			'minecraft:thrown_trident',  
-			'Trident',  
-			'ThrownTrident'  
+			'minecraft:trident',
+			'minecraft:thrown_trident',
+			'Trident',
+			'ThrownTrident'
 		]);
 
 		$this->register(Squid::class, function(World $world, CompoundTag $nbt) : Squid{
@@ -212,19 +197,6 @@ final class EntityFactory{
 		}, ['Human']);
 	}
 
-	/**
-	 * Registers an entity type into the index.
-	 *
-	 * @param string   $className Class that extends Entity
-	 * @param string[] $saveNames An array of save names which this entity might be saved under.
-	 * @phpstan-param class-string<Entity> $className
-	 * @phpstan-param list<string> $saveNames
-	 * @phpstan-param \Closure(World $world, CompoundTag $nbt) : Entity $creationFunc
-	 *
-	 * NOTE: The first save name in the $saveNames array will be used when saving the entity to disk.
-	 *
-	 * @throws \InvalidArgumentException
-	 */
 	public function register(string $className, \Closure $creationFunc, array $saveNames) : void{
 		if(count($saveNames) === 0){
 			throw new \InvalidArgumentException("At least one save name must be provided");
@@ -243,33 +215,23 @@ final class EntityFactory{
 		$this->saveNames[$className] = reset($saveNames);
 	}
 
-	/**
-	 * @phpstan-param class-string<Entity> $class
-	 */
 	public function isRegistered(string $class) : bool{
 		return isset($this->saveNames[$class]);
 	}
 
-	/**
-	 * Creates an entity from data stored on a chunk.
-	 *
-	 * @throws SavedDataLoadingException
-	 * @internal
-	 */
 	public function createFromData(World $world, CompoundTag $nbt) : ?Entity{
 		try{
 			$saveId = $nbt->getTag(self::TAG_IDENTIFIER) ?? $nbt->getTag(self::TAG_LEGACY_ID);
 			$func = null;
 			if($saveId instanceof StringTag){
 				$func = $this->creationFuncs[$saveId->getValue()] ?? null;
-			}elseif($saveId instanceof IntTag){  
+			}elseif($saveId instanceof IntTag){
 				$stringId = LegacyEntityIdToStringIdMap::getInstance()->legacyToString($saveId->getValue() & 0xff);
 				$func = $stringId !== null ? $this->creationFuncs[$stringId] ?? null : null;
 			}
 			if($func === null){
 				return null;
 			}
-			/** @var Entity $entity */
 			$entity = $func($world, $nbt);
 
 			return $entity;
@@ -286,9 +248,6 @@ final class EntityFactory{
 		}
 	}
 
-	/**
-	 * @phpstan-param class-string<Entity> $class
-	 */
 	public function getSaveId(string $class) : string{
 		if(isset($this->saveNames[$class])){
 			return $this->saveNames[$class];

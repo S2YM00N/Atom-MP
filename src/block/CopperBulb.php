@@ -44,7 +44,6 @@ class CopperBulb extends Opaque implements CopperMaterial, Lightable, PoweredByR
 		$w->bool($this->powered);
 	}
 
-	/** @return $this */
 	public function togglePowered(bool $powered) : self{
 		if($powered === $this->powered){
 			return $this;

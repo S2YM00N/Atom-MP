@@ -26,20 +26,12 @@ namespace pocketmine\utils;
 use PHPUnit\Framework\TestCase;
 
 final class CloningRegistryTraitTest extends TestCase{
-
-	/**
-	 * @phpstan-return \Generator<int, array{\Closure() : \stdClass}, void, void>
-	 */
 	public static function cloningRegistryMembersProvider() : \Generator{
 		yield [function() : \stdClass{ return TestCloningRegistry::TEST1(); }];
 		yield [function() : \stdClass{ return TestCloningRegistry::TEST2(); }];
 		yield [function() : \stdClass{ return TestCloningRegistry::TEST3(); }];
 	}
 
-	/**
-	 * @dataProvider cloningRegistryMembersProvider
-	 * @phpstan-param \Closure() : \stdClass $provider
-	 */
 	public function testEachMemberClone(\Closure $provider) : void{
 		self::assertNotSame($provider(), $provider(), "Cloning registry should never return the same object twice");
 	}

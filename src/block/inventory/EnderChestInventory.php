@@ -35,9 +35,6 @@ use pocketmine\world\sound\EnderChestCloseSound;
 use pocketmine\world\sound\EnderChestOpenSound;
 use pocketmine\world\sound\Sound;
 
-/**
- * EnderChestInventory is not a real inventory; it's just a gateway to the player's ender inventory.
- */
 class EnderChestInventory extends DelegateInventory implements BlockInventory{
 	use AnimatedBlockInventoryTrait {
 		onClose as animatedBlockInventoryTrait_onClose;
@@ -74,7 +71,6 @@ class EnderChestInventory extends DelegateInventory implements BlockInventory{
 	protected function animateBlock(bool $isOpen) : void{
 		$holder = $this->getHolder();
 
-		 
 		$holder->getWorld()->broadcastPacketToViewers($holder, BlockEventPacket::create(BlockPosition::fromVector3($holder), 1, $isOpen ? 1 : 0));
 	}
 

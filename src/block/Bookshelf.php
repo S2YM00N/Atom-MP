@@ -27,7 +27,6 @@ use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 
 class Bookshelf extends Opaque{
-
 	public function getDropsForCompatibleTool(Item $item) : array{
 		return [
 			VanillaItems::BOOK()->setCount(3)

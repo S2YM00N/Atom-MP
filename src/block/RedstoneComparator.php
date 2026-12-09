@@ -76,7 +76,6 @@ class RedstoneComparator extends Flowable implements AnalogRedstoneSignalEmitter
 		return $this->isSubtractMode;
 	}
 
-	/** @return $this */
 	public function setSubtractMode(bool $isSubtractMode) : self{
 		$this->isSubtractMode = $isSubtractMode;
 		return $this;
@@ -102,6 +101,4 @@ class RedstoneComparator extends Flowable implements AnalogRedstoneSignalEmitter
 	private function canBeSupportedAt(Block $block) : bool{
 		return $block->getAdjacentSupportType(Facing::DOWN) !== SupportType::NONE;
 	}
-
-	 
 }

@@ -61,12 +61,7 @@ use const LOCK_UN;
 use const SCANDIR_SORT_NONE;
 
 final class Filesystem{
-	/** @var resource[] */
 	private static array $lockFileHandles = [];
-	/**
-	 * @var string[]
-	 * @phpstan-var array<string, string>
-	 */
 	private static array $cleanedPaths = [
 		\pocketmine\PATH => self::CLEAN_PATH_SRC_PREFIX
 	];
@@ -75,7 +70,6 @@ final class Filesystem{
 	public const CLEAN_PATH_PLUGINS_PREFIX = "plugins";
 
 	private function __construct(){
-		 
 	}
 
 	public static function recursiveUnlink(string $dir) : void{
@@ -97,9 +91,6 @@ final class Filesystem{
 		}
 	}
 
-	/**
-	 * Recursively copies a directory to a new location. The parent directories for the destination must exist.
-	 */
 	public static function recursiveCopy(string $origin, string $destination) : void{
 		if(!is_dir($origin)){
 			throw new \RuntimeException("$origin does not exist, or is not a directory");
@@ -109,7 +100,6 @@ final class Filesystem{
 				throw new \RuntimeException("$destination already exists, and is not a directory");
 			}
 			if(!is_dir(dirname($destination))){
-				 
 				throw new \RuntimeException("The parent directory of $destination does not exist, or is not a directory");
 			}
 			try{
@@ -129,7 +119,7 @@ final class Filesystem{
 				if(file_exists($destination)){
 					throw new \RuntimeException("Path $destination does not exist, or is not a directory");
 				}
-				mkdir($destination);  
+				mkdir($destination);
 			}
 			$objects = Utils::assumeNotFalse(scandir($origin, SCANDIR_SORT_NONE));
 			foreach($objects as $object){
@@ -140,7 +130,7 @@ final class Filesystem{
 			}
 		}else{
 			$dirName = dirname($destination);
-			if(!is_dir($dirName)){  
+			if(!is_dir($dirName)){
 				throw new AssumptionFailedError("The destination folder should have been created in the parent call");
 			}
 			copy($origin, $destination);
@@ -150,21 +140,15 @@ final class Filesystem{
 	public static function addCleanedPath(string $path, string $replacement) : void{
 		self::$cleanedPaths[$path] = $replacement;
 		uksort(self::$cleanedPaths, function(string $str1, string $str2) : int{
-			return strlen($str2) <=> strlen($str1);  
+			return strlen($str2) <=> strlen($str1);
 		});
 	}
 
-	/**
-	 * @return string[]
-	 * @phpstan-return array<string, string>
-	 */
 	public static function getCleanedPaths() : array{ return self::$cleanedPaths; }
 
 	public static function cleanPath(string $path) : string{
 		$result = str_replace([DIRECTORY_SEPARATOR, ".php", "phar://"], ["/", "", ""], $path);
 
-		 
-		 
 		foreach(Utils::stringifyKeys(self::$cleanedPaths) as $cleanPath => $replacement){
 			$cleanPath = rtrim(str_replace([DIRECTORY_SEPARATOR, "phar://"], ["/", ""], $cleanPath), "/");
 			if(str_starts_with($result, $cleanPath)){
@@ -174,14 +158,6 @@ final class Filesystem{
 		return $result;
 	}
 
-	/**
-	 * Attempts to get a lock on the specified file, creating it if it does not exist. This is typically used for IPC to
-	 * inform other processes that some file or folder is already in use, to avoid data corruption.
-	 * If this function succeeds in gaining a lock on the file, it writes the current PID to the file.
-	 *
-	 * @return int|null process ID of the process currently holding the lock failure, null on success.
-	 * @throws \InvalidArgumentException if the lock file path is invalid (e.g. parent directory doesn't exist, permission denied)
-	 */
 	public static function createLockFile(string $lockFilePath) : ?int{
 		try{
 			$resource = ErrorToExceptionHandler::trapAndRemoveFalse(fn() => fopen($lockFilePath, "a+b"));
@@ -189,8 +165,6 @@ final class Filesystem{
 			throw new \InvalidArgumentException("Failed to open lock file: " . $e->getMessage(), 0, $e);
 		}
 		if(!flock($resource, LOCK_EX | LOCK_NB)){
-			 
-			 
 			flock($resource, LOCK_SH);
 			$pid = Utils::assumeNotFalse(stream_get_contents($resource), "This is a known valid file resource, at worst we should receive an empty string");
 			if(preg_match('/^\d+$/', $pid) === 1){
@@ -201,16 +175,11 @@ final class Filesystem{
 		ftruncate($resource, 0);
 		fwrite($resource, (string) getmypid());
 		fflush($resource);
-		flock($resource, LOCK_SH);  
-		self::$lockFileHandles[realpath($lockFilePath)] = $resource;  
+		flock($resource, LOCK_SH);
+		self::$lockFileHandles[realpath($lockFilePath)] = $resource;
 		return null;
 	}
 
-	/**
-	 * Releases a file lock previously acquired by createLockFile() and deletes the lock file.
-	 *
-	 * @throws \InvalidArgumentException if the lock file path is invalid (e.g. parent directory doesn't exist, permission denied)
-	 */
 	public static function releaseLockFile(string $lockFilePath) : void{
 		$lockFilePath = realpath($lockFilePath);
 		if($lockFilePath === false){
@@ -224,17 +193,6 @@ final class Filesystem{
 		}
 	}
 
-	/**
-	 * Wrapper around file_put_contents() which writes to a temporary file before overwriting the original. If the disk
-	 * is full, writing to the temporary file will fail before the original file is modified, leaving it untouched.
-	 *
-	 * This is necessary because file_put_contents() destroys the data currently in the file if it fails to write the
-	 * new contents.
-	 *
-	 * @param resource|null $context Context to pass to file_put_contents
-	 *
-	 * @throws \RuntimeException if the operation failed for any reason
-	 */
 	public static function safeFilePutContents(string $fileName, string $contents, int $flags = 0, $context = null) : void{
 		$directory = dirname($fileName);
 		if(!is_dir($directory)){
@@ -246,7 +204,6 @@ final class Filesystem{
 
 		$counter = 0;
 		do{
-			 
 			$temporaryFileName = $fileName . ".$counter.tmp";
 			$counter++;
 		}while(is_dir($temporaryFileName));
@@ -267,7 +224,6 @@ final class Filesystem{
 			@rename($temporaryFileName, $fileName, $context) :
 			@rename($temporaryFileName, $fileName);
 		if(!$renameTemporaryFileResult){
-			 
 			try{
 				ErrorToExceptionHandler::trap(fn() => $context !== null ?
 					copy($temporaryFileName, $fileName, $context) :
@@ -280,15 +236,6 @@ final class Filesystem{
 		}
 	}
 
-	/**
-	 * Wrapper around file_get_contents() which throws an exception instead of generating E_* errors.
-	 *
-	 * @phpstan-param resource|null       $context
-	 * @phpstan-param 0|positive-int      $offset
-	 * @phpstan-param 0|positive-int|null $length
-	 *
-	 * @throws \RuntimeException
-	 */
 	public static function fileGetContents(string $fileName, bool $useIncludePath = false, $context = null, int $offset = 0, ?int $length = null) : string{
 		try{
 			return ErrorToExceptionHandler::trapAndRemoveFalse(fn() => file_get_contents($fileName, $useIncludePath, $context, $offset, $length));

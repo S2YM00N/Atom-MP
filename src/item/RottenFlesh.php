@@ -28,7 +28,6 @@ use pocketmine\entity\effect\VanillaEffects;
 use pocketmine\utils\Utils;
 
 class RottenFlesh extends Food{
-
 	public function getFoodRestore() : int{
 		return 4;
 	}

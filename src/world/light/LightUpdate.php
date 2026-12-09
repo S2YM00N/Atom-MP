@@ -32,20 +32,11 @@ use pocketmine\world\World;
 use function assert;
 use function max;
 
- 
 abstract class LightUpdate{
 	public const BASE_LIGHT_FILTER = 1;
 
-	/**
-	 * @var int[][] blockhash => [x, y, z, new light level]
-	 * @phpstan-var array<int, array{int, int, int, int}>
-	 */
 	protected array $updateNodes = [];
 
-	/**
-	 * @param int[] $lightFilters
-	 * @phpstan-param array<int, int> $lightFilters
-	 */
 	public function __construct(
 		protected SubChunkExplorer $subChunkExplorer,
 		protected array $lightFilters
@@ -55,10 +46,6 @@ abstract class LightUpdate{
 
 	abstract public function recalculateNode(int $x, int $y, int $z) : void;
 
-	/**
-	 * Scans for all light sources in the target chunk and adds them to the propagation queue.
-	 * This erases preexisting light in the chunk.
-	 */
 	abstract public function recalculateChunk(int $chunkX, int $chunkZ) : int;
 
 	protected function getEffectiveLight(int $x, int $y, int $z) : int{
@@ -91,10 +78,10 @@ abstract class LightUpdate{
 
 				if($oldLevel !== $newLevel){
 					$lightArray->set($x & SubChunk::COORD_MASK, $y & SubChunk::COORD_MASK, $z & SubChunk::COORD_MASK, $newLevel);
-					if($oldLevel < $newLevel){  
+					if($oldLevel < $newLevel){
 						$context->spreadVisited[$blockHash] = true;
 						$context->spreadQueue->enqueue([$x, $y, $z]);
-					}else{  
+					}else{
 						$context->removalVisited[$blockHash] = true;
 						$context->removalQueue->enqueue([$x, $y, $z, $oldLevel]);
 					}
@@ -158,7 +145,6 @@ abstract class LightUpdate{
 
 			foreach(Facing::OFFSET as $side => [$ox, $oy, $oz]){
 				if($from === $side){
-					 
 					continue;
 				}
 				$cx = $x + $ox;
@@ -215,10 +201,6 @@ abstract class LightUpdate{
 			$lightArray->set($lx, $ly, $lz, $potentialLight);
 
 			if(!isset($context->spreadVisited[$index = World::blockHash($x, $y, $z)]) && $potentialLight > 1){
-				 
-				 
-				 
-				 
 				$context->spreadVisited[$index] = Facing::opposite($side);
 				$context->spreadQueue->enqueue([$x, $y, $z]);
 			}

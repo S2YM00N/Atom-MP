@@ -29,9 +29,6 @@ use pocketmine\item\Item;
 use pocketmine\utils\Utils;
 
 class CallbackSlotValidator implements SlotValidator{
-	/**
-	 * @phpstan-param \Closure(Inventory, Item, int) : ?TransactionValidationException $validate
-	 */
 	public function __construct(
 		private \Closure $validate
 	){

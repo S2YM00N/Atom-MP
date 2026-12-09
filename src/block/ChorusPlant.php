@@ -36,23 +36,16 @@ use function mt_rand;
 final class ChorusPlant extends Flowable implements HorizontalConnectable{
 	use StaticSupportTrait;
 
-	/** @var int[] facing => facing */
 	protected array $connections = [];
 
 	protected function describeBlockOnlyState(RuntimeDataDescriber $w) : void{
 		$w->facingFlags($this->connections);
 	}
 
-	/**
-	 * @param int $facing any of Facing::ALL
-	 */
 	public function isConnectedAt(int $facing) : bool{
 		return isset($this->connections[$facing]);
 	}
 
-	/**
-	 * @param int $facing any of Facing::ALL
-	 */
 	public function setConnectedAt(int $facing, bool $connected) : void{
 		Facing::validate($facing);
 		if($connected){

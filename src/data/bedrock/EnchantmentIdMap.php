@@ -27,12 +27,8 @@ use pocketmine\item\enchantment\Enchantment;
 use pocketmine\item\enchantment\VanillaEnchantments;
 use pocketmine\utils\SingletonTrait;
 
-/**
- * Handles translation of internal enchantment types to and from Minecraft: Bedrock IDs.
- */
 final class EnchantmentIdMap{
 	use SingletonTrait;
-	/** @phpstan-use IntSaveIdMapTrait<Enchantment> */
 	use IntSaveIdMapTrait;
 
 	private function __construct(){
@@ -46,7 +42,6 @@ final class EnchantmentIdMap{
 		$this->register(EnchantmentIds::AQUA_AFFINITY, VanillaEnchantments::AQUA_AFFINITY());
 
 		$this->register(EnchantmentIds::SHARPNESS, VanillaEnchantments::SHARPNESS());
-		 
 
 		$this->register(EnchantmentIds::KNOCKBACK, VanillaEnchantments::KNOCKBACK());
 		$this->register(EnchantmentIds::FIRE_ASPECT, VanillaEnchantments::FIRE_ASPECT());

@@ -27,15 +27,7 @@ use pocketmine\data\bedrock\block\convert\BlockStateReader;
 use pocketmine\data\bedrock\block\convert\BlockStateWriter;
 use pocketmine\utils\Limits;
 
-/**
- * @phpstan-template TBlock of object
- * @phpstan-implements Property<TBlock>
- */
 final class IntProperty implements Property{
-	/**
-	 * @phpstan-param \Closure(TBlock) : int        $getter
-	 * @phpstan-param \Closure(TBlock, int) : mixed $setter
-	 */
 	public function __construct(
 		private string $name,
 		private int $min,
@@ -51,9 +43,6 @@ final class IntProperty implements Property{
 
 	public function getName() : string{ return $this->name; }
 
-	/**
-	 * @phpstan-return self<object>
-	 */
 	public static function unused(string $name, int $serializedValue) : self{
 		return new self($name, Limits::INT32_MIN, Limits::INT32_MAX, fn() => $serializedValue, fn() => null);
 	}

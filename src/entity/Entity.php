@@ -21,9 +21,6 @@
 
 declare(strict_types=1);
 
-/**
- * All the entity classes
- */
 namespace pocketmine\entity;
 
 use pocketmine\block\Block;
@@ -85,32 +82,24 @@ use function spl_object_id;
 use const M_PI_2;
 
 abstract class Entity{
-
 	public const MOTION_THRESHOLD = 0.00001;
 	protected const STEP_CLIP_MULTIPLIER = 0.4;
 
-	private const TAG_FIRE = "Fire";  
-	private const TAG_ON_GROUND = "OnGround";  
-	private const TAG_FALL_DISTANCE = "FallDistance";  
-	private const TAG_CUSTOM_NAME = "CustomName";  
-	private const TAG_CUSTOM_NAME_VISIBLE = "CustomNameVisible";  
-	public const TAG_POS = "Pos";  
-	public const TAG_MOTION = "Motion";  
-	public const TAG_ROTATION = "Rotation";  
+	private const TAG_FIRE = "Fire";
+	private const TAG_ON_GROUND = "OnGround";
+	private const TAG_FALL_DISTANCE = "FallDistance";
+	private const TAG_CUSTOM_NAME = "CustomName";
+	private const TAG_CUSTOM_NAME_VISIBLE = "CustomNameVisible";
+	public const TAG_POS = "Pos";
+	public const TAG_MOTION = "Motion";
+	public const TAG_ROTATION = "Rotation";
 
 	private static int $entityCount = 1;
 
-	/**
-	 * Returns a new runtime entity ID for a new entity.
-	 */
 	public static function nextRuntimeId() : int{
 		return self::$entityCount++;
 	}
 
-	/**
-	 * @var Player[]
-	 * @phpstan-var array<int, Player>
-	 */
 	protected array $hasSpawned = [];
 
 	protected int $id;
@@ -119,7 +108,6 @@ abstract class Entity{
 
 	protected ?EntityDamageEvent $lastDamageCause = null;
 
-	/** @var Block[]|null */
 	protected ?array $blocksAround = null;
 
 	protected Location $location;
@@ -233,19 +221,8 @@ abstract class Entity{
 
 	abstract protected function getInitialSizeInfo() : EntitySizeInfo;
 
-	/**
-	 * Returns the percentage by which the entity's velocity is reduced per tick when moving through air.
-	 * The entity's velocity is multiplied by 1 minus this value.
-	 *
-	 * @return float 0-1
-	 */
 	abstract protected function getInitialDragMultiplier() : float;
 
-	/**
-	 * Returns the downwards acceleration of the entity when falling, in blocks/tick².
-	 *
-	 * @return float minimum 0
-	 */
 	abstract protected function getInitialGravity() : float;
 
 	public function getNameTag() : string{
@@ -260,10 +237,6 @@ abstract class Entity{
 		return $this->alwaysShowNameTag;
 	}
 
-	/**
-	 * Returns whether players can rename this entity using a name tag.
-	 * Note that plugins can still name entities using setNameTag().
-	 */
 	public function canBeRenamed() : bool{
 		return false;
 	}
@@ -284,7 +257,7 @@ abstract class Entity{
 	}
 
 	public function getScoreTag() : ?string{
-		return $this->scoreTag;  
+		return $this->scoreTag;
 	}
 
 	public function setScoreTag(string $score) : void{
@@ -331,22 +304,10 @@ abstract class Entity{
 		$this->networkPropertiesDirty = true;
 	}
 
-	/**
-	 * Returns whether clients may predict this entity's behaviour and movement. Used for things like water movement,
-	 * burning, and movement smoothing (interpolation).
-	 */
 	public function hasNoClientPredictions() : bool{
 		return $this->noClientPredictions;
 	}
 
-	/**
-	 * Things such as movement in water, burning, etc. may be predicted by the client. This is sometimes not desirable,
-	 * since server-side logic may differ from client-side prediction. However, things like movement smoothing
-	 * (interpolation) are also controlled by this, so it should be used with care.
-	 *
-	 * Setting this flag will also disable player movement inputs, but this should not be relied on, as cheat clients
-	 * will be able to bypass it.
-	 */
 	public function setNoClientPredictions(bool $value = true) : void{
 		$this->noClientPredictions = $value;
 		$this->networkPropertiesDirty = true;
@@ -370,55 +331,32 @@ abstract class Entity{
 		$this->networkPropertiesDirty = true;
 	}
 
-	/**
-	 * Returns whether the entity is able to climb blocks such as ladders or vines.
-	 */
 	public function canClimb() : bool{
 		return $this->canClimb;
 	}
 
-	/**
-	 * Sets whether the entity is able to climb climbable blocks.
-	 */
 	public function setCanClimb(bool $value = true) : void{
 		$this->canClimb = $value;
 		$this->networkPropertiesDirty = true;
 	}
 
-	/**
-	 * Returns whether this entity is climbing a block. By default this is only true if the entity is climbing a ladder or vine or similar block.
-	 */
 	public function canClimbWalls() : bool{
 		return $this->canClimbWalls;
 	}
 
-	/**
-	 * Sets whether the entity is climbing a block. If true, the entity can climb anything.
-	 */
 	public function setCanClimbWalls(bool $value = true) : void{
 		$this->canClimbWalls = $value;
 		$this->networkPropertiesDirty = true;
 	}
 
-	/**
-	 * Returns the entity ID of the owning entity, or null if the entity doesn't have an owner.
-	 */
 	public function getOwningEntityId() : ?int{
 		return $this->ownerId;
 	}
 
-	/**
-	 * Returns the owning entity, or null if the entity was not found.
-	 */
 	public function getOwningEntity() : ?Entity{
 		return $this->ownerId !== null ? $this->server->getWorldManager()->findEntity($this->ownerId) : null;
 	}
 
-	/**
-	 * Sets the owner of the entity. Passing null will remove the current owner.
-	 *
-	 * @throws \InvalidArgumentException if the supplied entity is not valid
-	 */
 	public function setOwningEntity(?Entity $owner) : void{
 		if($owner === null){
 			$this->ownerId = null;
@@ -430,26 +368,14 @@ abstract class Entity{
 		$this->networkPropertiesDirty = true;
 	}
 
-	/**
-	 * Returns the entity ID of the entity's target, or null if it doesn't have a target.
-	 */
 	public function getTargetEntityId() : ?int{
 		return $this->targetId;
 	}
 
-	/**
-	 * Returns the entity's target entity, or null if not found.
-	 * This is used for things like hostile mobs attacking entities, and for fishing rods reeling hit entities in.
-	 */
 	public function getTargetEntity() : ?Entity{
 		return $this->targetId !== null ? $this->server->getWorldManager()->findEntity($this->targetId) : null;
 	}
 
-	/**
-	 * Sets the entity's target entity. Passing null will remove the current target.
-	 *
-	 * @throws \InvalidArgumentException if the target entity is not valid
-	 */
 	public function setTargetEntity(?Entity $target) : void{
 		if($target === null){
 			$this->targetId = null;
@@ -461,17 +387,10 @@ abstract class Entity{
 		$this->networkPropertiesDirty = true;
 	}
 
-	/**
-	 * Returns whether this entity will be saved when its chunk is unloaded.
-	 */
 	public function canSaveWithChunk() : bool{
 		return $this->savedWithChunk;
 	}
 
-	/**
-	 * Sets whether this entity will be saved when its chunk is unloaded. This can be used to prevent the entity being
-	 * saved to disk.
-	 */
 	public function setCanSaveWithChunk(bool $value) : void{
 		$this->savedWithChunk = $value;
 	}
@@ -522,7 +441,6 @@ abstract class Entity{
 			$this->setNameTag($customNameTag->getValue());
 
 			if(($customNameVisibleTag = $nbt->getTag(self::TAG_CUSTOM_NAME_VISIBLE)) instanceof StringTag){
-				 
 				$this->setNameTagVisible($customNameVisibleTag->getValue() !== "");
 			}else{
 				$this->setNameTagVisible($nbt->getByte(self::TAG_CUSTOM_NAME_VISIBLE, 1) !== 0);
@@ -531,7 +449,6 @@ abstract class Entity{
 	}
 
 	protected function addAttributes() : void{
-
 	}
 
 	public function attack(EntityDamageEvent $source) : void{
@@ -570,16 +487,9 @@ abstract class Entity{
 		}
 	}
 
-	/**
-	 * Override this to do actions on death.
-	 */
 	protected function onDeath() : void{
-
 	}
 
-	/**
-	 * Called to tick entities while dead. Returns whether the entity should be flagged for despawn yet.
-	 */
 	protected function onDeathUpdate(int $tickDiff) : bool{
 		return true;
 	}
@@ -592,9 +502,6 @@ abstract class Entity{
 		return $this->health;
 	}
 
-	/**
-	 * Sets the health of the Entity. This won't send any update to the players
-	 */
 	public function setHealth(float $amount) : void{
 		if($amount === $this->health){
 			return;
@@ -640,8 +547,6 @@ abstract class Entity{
 	}
 
 	protected function entityBaseTick(int $tickDiff = 1) : bool{
-		 
-
 		if($this->justCreated){
 			$this->justCreated = false;
 			if(!$this->isAlive()){
@@ -700,18 +605,11 @@ abstract class Entity{
 		return $this->fireTicks;
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	public function setFireTicks(int $fireTicks) : void{
 		if($fireTicks < 0){
 			throw new \InvalidArgumentException("Fire ticks cannot be negative");
 		}
 
-		 
-		 
-		 
-		 
 		$fireTicks = min($fireTicks, Limits::INT16_MAX);
 
 		if(!$this->isFireProof()){
@@ -753,9 +651,6 @@ abstract class Entity{
 		return false;
 	}
 
-	/**
-	 * Called to deal damage to entities when they are on fire.
-	 */
 	protected function dealFireDamage() : void{
 		$ev = new EntityDamageEvent($this, EntityDamageEvent::CAUSE_FIRE_TICK, 1);
 		$this->attack($ev);
@@ -778,7 +673,6 @@ abstract class Entity{
 		$still = $this->motion->lengthSquared() === 0.0;
 		$wasStill = $this->lastMotion->lengthSquared() === 0.0;
 		if($wasStill !== $still){
-			 
 			$this->setNoClientPredictions($still);
 		}
 
@@ -788,7 +682,7 @@ abstract class Entity{
 			$this->broadcastMovement($teleport);
 		}
 
-		if($diffMotion > 0.0025 || $wasStill !== $still){  
+		if($diffMotion > 0.0025 || $wasStill !== $still){
 			$this->lastMotion = clone $this->motion;
 
 			$this->broadcastMotion();
@@ -807,11 +701,7 @@ abstract class Entity{
 			$this->location->yaw,
 			$this->location->yaw,
 			(
-				 
-				 
-				 
-				 
-				 
+
 				($this->onGround ? MoveActorAbsolutePacket::FLAG_GROUND : 0)
 			)
 		)]);
@@ -972,10 +862,6 @@ abstract class Entity{
 		return (new Vector2(-cos(deg2rad($this->location->yaw) - M_PI_2), -sin(deg2rad($this->location->yaw) - M_PI_2)))->normalize();
 	}
 
-	/**
-	 * Called from onUpdate() on the first tick of a new entity. This is called before any movement processing or
-	 * main ticking logic. Use this to fire any events related to spawning the entity.
-	 */
 	protected function onFirstUpdate(int $currentTick) : void{
 		(new EntitySpawnEvent($this))->call();
 	}
@@ -1049,27 +935,16 @@ abstract class Entity{
 		$this->scheduleUpdate();
 	}
 
-	/**
-	 * Called when a random update is performed on the chunk the entity is in. This happens when the chunk is within the
-	 * ticking chunk range of a player (or chunk loader).
-	 */
 	public function onRandomUpdate() : void{
 		$this->scheduleUpdate();
 	}
 
-	/**
-	 * Flags the entity as needing a movement update on the next tick. Setting this forces a movement update even if the
-	 * entity's motion is zero. Used to trigger movement updates when blocks change near entities.
-	 */
 	final public function setForceMovementUpdate(bool $value = true) : void{
 		$this->forceMovementUpdate = $value;
 
 		$this->blocksAround = null;
 	}
 
-	/**
-	 * Returns whether the entity needs a movement update on the next tick.
-	 */
 	public function hasMovementUpdate() : bool{
 		return (
 			$this->forceMovementUpdate ||
@@ -1092,12 +967,8 @@ abstract class Entity{
 
 	protected function updateFallState(float $distanceThisTick, bool $onGround) : ?float{
 		if($distanceThisTick < $this->fallDistance){
-			 
-			 
 			$this->fallDistance -= $distanceThisTick;
 		}else{
-			 
-			 
 			$this->fallDistance = 0;
 		}
 		if($onGround && $this->fallDistance > 0){
@@ -1108,9 +979,6 @@ abstract class Entity{
 		return null;
 	}
 
-	/**
-	 * Called when a falling entity hits the ground.
-	 */
 	protected function onHitGround() : ?float{
 		return null;
 	}
@@ -1124,12 +992,8 @@ abstract class Entity{
 	}
 
 	public function onCollideWithPlayer(Player $player) : void{
-
 	}
 
-	/**
-	 * Called when interacted or tapped by a Player. Returns whether something happened as a result of the interaction.
-	 */
 	public function onInteract(Player $player, Vector3 $clickPos) : bool{
 		return false;
 	}
@@ -1264,8 +1128,6 @@ abstract class Entity{
 			$wantedZ !== $dz ? 0 : null
 		);
 
-		 
-
 		Timings::$entityMove->stopTiming();
 	}
 
@@ -1284,11 +1146,6 @@ abstract class Entity{
 		$this->onGround = ($wantedY !== $dy && $wantedY < 0);
 	}
 
-	/**
-	 * Yields all the blocks whose full-cube areas are intersected by the entity's AABB.
-	 *
-	 * @phpstan-return \Generator<int, Block, void, void>
-	 */
 	protected function getBlocksIntersected(float $inset) : \Generator{
 		$minX = (int) floor($this->boundingBox->minX + $inset);
 		$minY = (int) floor($this->boundingBox->minY + $inset);
@@ -1308,14 +1165,11 @@ abstract class Entity{
 		}
 	}
 
-	/**
-	 * @return Block[]
-	 */
 	protected function getBlocksAroundWithEntityInsideActions() : array{
 		if($this->blocksAround === null){
 			$this->blocksAround = [];
 
-			$inset = 0.001;  
+			$inset = 0.001;
 			foreach($this->getBlocksIntersected($inset) as $block){
 				if($block->hasEntityCollision()){
 					$this->blocksAround[] = $block;
@@ -1326,9 +1180,6 @@ abstract class Entity{
 		return $this->blocksAround;
 	}
 
-	/**
-	 * Returns whether this entity can be moved by currents in liquids.
-	 */
 	public function canBeMovedByCurrents() : bool{
 		return true;
 	}
@@ -1445,9 +1296,6 @@ abstract class Entity{
 		return true;
 	}
 
-	/**
-	 * Adds the given values to the entity's motion vector.
-	 */
 	public function addMotion(float $x, float $y, float $z) : void{
 		Utils::checkFloatNotInfOrNaN("x", $x);
 		Utils::checkFloatNotInfOrNaN("y", $y);
@@ -1459,9 +1307,6 @@ abstract class Entity{
 		return $this->onGround;
 	}
 
-	/**
-	 * @param Vector3|Position|Location $pos
-	 */
 	public function teleport(Vector3 $pos, ?float $yaw = null, ?float $pitch = null) : bool{
 		Utils::checkVector3NotInfOrNaN($pos);
 		if($pos instanceof Location){
@@ -1502,44 +1347,36 @@ abstract class Entity{
 		return $this->id;
 	}
 
-	/**
-	 * @return Player[]
-	 */
 	public function getViewers() : array{
 		return $this->hasSpawned;
 	}
 
 	abstract public static function getNetworkTypeId() : string;
 
-	/**
-	 * Called by spawnTo() to send whatever packets needed to spawn the entity to the client.
-	 */
 	protected function sendSpawnPacket(Player $player) : void{
 		$player->getNetworkSession()->sendDataPacket(AddActorPacket::create(
-			$this->getId(),  
+			$this->getId(),
 			$this->getId(),
 			static::getNetworkTypeId(),
 			$this->getOffsetPosition($this->location->asVector3()),
 			$this->getMotion(),
 			$this->location->pitch,
 			$this->location->yaw,
-			$this->location->yaw,  
-			$this->location->yaw,  
+			$this->location->yaw,
+			$this->location->yaw,
 			array_map(function(Attribute $attr) : NetworkAttribute{
 				return new NetworkAttribute($attr->getId(), $attr->getMinValue(), $attr->getMaxValue(), $attr->getValue());
 			}, array_values($this->attributeMap->getAll())),
 			$this->getAllNetworkData(),
 			new PropertySyncData([], []),
-			[],  
-			null  
+			[],
+			null
 		));
 	}
 
 	public function spawnTo(Player $player) : void{
 		$id = spl_object_id($player);
-		 
-		 
-		 
+
 		if(!isset($this->hasSpawned[$id]) && $player->getWorld() === $this->getWorld() && $player->hasReceivedChunk($this->location->getFloorX() >> Chunk::COORD_BIT_SIZE, $this->location->getFloorZ() >> Chunk::COORD_BIT_SIZE)){
 			$this->hasSpawned[$id] = $player;
 
@@ -1563,10 +1400,6 @@ abstract class Entity{
 		}
 	}
 
-	/**
-	 * @deprecated WARNING: This function DOES NOT permanently hide the entity from the player. As soon as the entity or
-	 * player moves, the player will once again be able to see the entity.
-	 */
 	public function despawnFrom(Player $player, bool $send = true) : void{
 		$id = spl_object_id($player);
 		if(isset($this->hasSpawned[$id])){
@@ -1577,10 +1410,6 @@ abstract class Entity{
 		}
 	}
 
-	/**
-	 * @deprecated WARNING: This function DOES NOT permanently hide the entity from viewers. As soon as the entity or
-	 * player moves, viewers will once again be able to see the entity.
-	 */
 	public function despawnFromAll() : void{
 		NetworkBroadcastUtils::broadcastEntityEvent(
 			$this->hasSpawned,
@@ -1589,16 +1418,10 @@ abstract class Entity{
 		$this->hasSpawned = [];
 	}
 
-	/**
-	 * Returns the item that players will equip when middle-clicking on this entity.
-	 */
 	public function getPickedItem() : ?Item{
 		return null;
 	}
 
-	/**
-	 * Flags the entity to be removed from the world on the next tick.
-	 */
 	public function flagForDespawn() : void{
 		$this->needsDespawn = true;
 		$this->scheduleUpdate();
@@ -1608,18 +1431,10 @@ abstract class Entity{
 		return $this->needsDespawn;
 	}
 
-	/**
-	 * Returns whether the entity has been "closed".
-	 */
 	public function isClosed() : bool{
 		return $this->closed;
 	}
 
-	/**
-	 * Closes the entity and frees attached references.
-	 *
-	 * WARNING: Entities are unusable after this has been executed!
-	 */
 	final public function close() : void{
 		if($this->closeInFlight){
 			return;
@@ -1636,10 +1451,6 @@ abstract class Entity{
 		}
 	}
 
-	/**
-	 * Called when the entity is disposed to clean up things like viewers. This SHOULD NOT destroy internal state,
-	 * because it may be needed by descendent classes.
-	 */
 	protected function onDispose() : void{
 		$this->despawnFromAll();
 		if($this->location->isValid()){
@@ -1647,22 +1458,10 @@ abstract class Entity{
 		}
 	}
 
-	/**
-	 * Called when the entity is disposed, after all events have been fired. This should be used to perform destructive
-	 * circular object references and things which could impact memory usage.
-	 *
-	 * It is expected that the object is unusable after this is called.
-	 */
 	protected function destroyCycles() : void{
 		$this->lastDamageCause = null;
 	}
 
-	/**
-	 * @param Player[]|null      $targets
-	 * @param MetadataProperty[] $data    Properly formatted entity data, defaults to everything
-	 *
-	 * @phpstan-param array<int, MetadataProperty> $data
-	 */
 	public function sendData(?array $targets, ?array $data = null) : void{
 		$targets = $targets ?? $this->hasSpawned;
 		$data = $data ?? $this->getAllNetworkData();
@@ -1670,10 +1469,6 @@ abstract class Entity{
 		NetworkBroadcastUtils::broadcastEntityEvent($targets, fn(EntityEventBroadcaster $broadcaster, array $recipients) => $broadcaster->syncActorData($recipients, $this, $data));
 	}
 
-	/**
-	 * @return MetadataProperty[]
-	 * @phpstan-return array<int, MetadataProperty>
-	 */
 	final protected function getDirtyNetworkData() : array{
 		if($this->networkPropertiesDirty){
 			$this->syncNetworkData($this->networkProperties);
@@ -1682,10 +1477,6 @@ abstract class Entity{
 		return $this->networkProperties->getDirty();
 	}
 
-	/**
-	 * @return MetadataProperty[]
-	 * @phpstan-return array<int, MetadataProperty>
-	 */
 	final protected function getAllNetworkData() : array{
 		if($this->networkPropertiesDirty){
 			$this->syncNetworkData($this->networkProperties);
@@ -1717,17 +1508,10 @@ abstract class Entity{
 		$properties->setGenericFlag(EntityMetadataFlags::WALLCLIMBING, $this->canClimbWalls);
 	}
 
-	/**
-	 * @param Player[]|null $targets
-	 */
 	public function broadcastAnimation(Animation $animation, ?array $targets = null) : void{
 		NetworkBroadcastUtils::broadcastPackets($targets ?? $this->getViewers(), $animation->encode());
 	}
 
-	/**
-	 * Broadcasts a sound caused by the entity. If the entity is considered "silent", the sound will be dropped.
-	 * @param Player[]|null $targets
-	 */
 	public function broadcastSound(Sound $sound, ?array $targets = null) : void{
 		if(!$this->silent){
 			$this->getWorld()->addSound($this->location->asVector3(), $sound, $targets ?? $this->getViewers());

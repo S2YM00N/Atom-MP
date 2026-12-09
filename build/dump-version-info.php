@@ -26,14 +26,6 @@ use pocketmine\VersionInfo;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-/*
- * Dumps version info in a machine-readable format for use in GitHub Actions workflows
- */
-
-/**
- * @var string[]|Closure[] $options
- * @phpstan-var array<string, string|Closure() : string> $options
- */
 $options = [
 	"base_version" => VersionInfo::BASE_VERSION,
 	"major_version" => fn() => explode(".", VersionInfo::BASE_VERSION, limit: 2)[0],
@@ -58,10 +50,8 @@ $options = [
 	"prerelease" => fn() : bool => VersionInfo::VERSION()->getSuffix() !== "",
 	"channel" => VersionInfo::BUILD_CHANNEL,
 	"suffix_valid" => function() : bool{
-		//TODO: maybe this should be put into its own script?
 		$suffix = VersionInfo::VERSION()->getSuffix();
 		if(VersionInfo::BUILD_CHANNEL === "stable"){
-			//stable builds may not have suffixes
 			return $suffix === "";
 		}
 		if(VersionInfo::BUILD_CHANNEL === "alpha" || VersionInfo::BUILD_CHANNEL === "beta"){

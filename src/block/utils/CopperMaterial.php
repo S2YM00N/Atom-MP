@@ -23,22 +23,12 @@ declare(strict_types=1);
 
 namespace pocketmine\block\utils;
 
-/**
- * Represents copper blocks that have oxidized and waxed variations.
- */
 interface CopperMaterial{
-
 	public function getOxidation() : CopperOxidation;
 
-	/**
-	 * @return $this
-	 */
 	public function setOxidation(CopperOxidation $oxidation) : CopperMaterial;
 
 	public function isWaxed() : bool;
 
-	/**
-	 * @return $this
-	 */
 	public function setWaxed(bool $waxed) : CopperMaterial;
 }

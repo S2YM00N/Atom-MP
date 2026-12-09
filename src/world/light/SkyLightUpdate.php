@@ -33,12 +33,6 @@ use pocketmine\world\World;
 use function max;
 
 class SkyLightUpdate extends LightUpdate{
-	/**
-	 * @param int[]  $lightFilters
-	 * @param true[] $directSkyLightBlockers
-	 * @phpstan-param array<int, int>  $lightFilters
-	 * @phpstan-param array<int, true> $directSkyLightBlockers
-	 */
 	public function __construct(
 		SubChunkExplorer $subChunkExplorer,
 		array $lightFilters,
@@ -70,28 +64,27 @@ class SkyLightUpdate extends LightUpdate{
 
 		$yPlusOne = $y + 1;
 
-		if($yPlusOne === $oldHeightMap){  
+		if($yPlusOne === $oldHeightMap){
 			$newHeightMap = self::recalculateHeightMapColumn($chunk, $x & Chunk::COORD_MASK, $z & Chunk::COORD_MASK, $this->directSkyLightBlockers);
 			$chunk->setHeightMap($x & Chunk::COORD_MASK, $z & Chunk::COORD_MASK, $newHeightMap);
-		}elseif($yPlusOne > $oldHeightMap){  
+		}elseif($yPlusOne > $oldHeightMap){
 			if(isset($this->directSkyLightBlockers[$source])){
 				$chunk->setHeightMap($x & Chunk::COORD_MASK, $z & Chunk::COORD_MASK, $yPlusOne);
 				$newHeightMap = $yPlusOne;
-			}else{  
+			}else{
 				return;
 			}
-		}else{  
+		}else{
 			$newHeightMap = $oldHeightMap;
 		}
 
 		if($newHeightMap >= $oldHeightMap){
 			for($i = $y - 1; $i >= $oldHeightMap; --$i){
-				$this->setAndUpdateLight($x, $i, $z, 0);  
+				$this->setAndUpdateLight($x, $i, $z, 0);
 			}
 
-			 
 			$this->setAndUpdateLight($x, $y, $z, max(0, $this->getHighestAdjacentLight($x, $y, $z) - ($this->lightFilters[$source] ?? self::BASE_LIGHT_FILTER)));
-		}else{  
+		}else{
 			for($i = $y; $i >= $newHeightMap; --$i){
 				$this->setAndUpdateLight($x, $i, $z, 15);
 			}
@@ -107,8 +100,6 @@ class SkyLightUpdate extends LightUpdate{
 		$newHeightMap = self::recalculateHeightMap($chunk, $this->directSkyLightBlockers);
 		$chunk->setHeightMapArray($newHeightMap->getValues());
 
-		 
-		 
 		$highestHeightMapPlusOne = max($chunk->getHeightMapArray()) + 1;
 		$lowestClearSubChunk = ($highestHeightMapPlusOne >> SubChunk::COORD_BIT_SIZE) + (($highestHeightMapPlusOne & SubChunk::COORD_MASK) !== 0 ? 1 : 0);
 		for($y = Chunk::MIN_SUBCHUNK_INDEX; $y < $lowestClearSubChunk && $y <= Chunk::MAX_SUBCHUNK_INDEX; $y++){
@@ -127,8 +118,6 @@ class SkyLightUpdate extends LightUpdate{
 				$currentHeight = $chunk->getHeightMap($x, $z);
 
 				if($currentHeight === World::Y_MAX){
-					 
-					 
 					$y = $currentHeight - 1;
 					if($this->subChunkExplorer->moveTo($x + $baseX, $y, $z + $baseZ) !== SubChunkExplorerStatus::INVALID){
 						$block = $this->subChunkExplorer->currentSubChunk->getBlockStateId($x, $y & SubChunk::COORD_MASK, $z);
@@ -149,7 +138,6 @@ class SkyLightUpdate extends LightUpdate{
 						$maxAdjacentHeight = max($maxAdjacentHeight, $chunk->getHeightMap($x, $z + 1));
 					}
 
-					 
 					$nodeColumnEnd = max($currentHeight, $maxAdjacentHeight - 2);
 					for($y = $currentHeight; $y <= $nodeColumnEnd; $y++){
 						$this->setAndUpdateLight($x + $baseX, $y, $z + $baseZ, 15);
@@ -167,12 +155,6 @@ class SkyLightUpdate extends LightUpdate{
 		return $lightSources;
 	}
 
-	/**
-	 * Recalculates the heightmap for the whole chunk.
-	 *
-	 * @param true[] $directSkyLightBlockers
-	 * @phpstan-param array<int, true> $directSkyLightBlockers
-	 */
 	private static function recalculateHeightMap(Chunk $chunk, array $directSkyLightBlockers) : HeightArray{
 		$maxSubChunkY = Chunk::MAX_SUBCHUNK_INDEX;
 		for(; $maxSubChunkY >= Chunk::MIN_SUBCHUNK_INDEX; $maxSubChunkY--){
@@ -181,7 +163,7 @@ class SkyLightUpdate extends LightUpdate{
 			}
 		}
 		$result = HeightArray::fill(World::Y_MIN);
-		if($maxSubChunkY < Chunk::MIN_SUBCHUNK_INDEX){  
+		if($maxSubChunkY < Chunk::MIN_SUBCHUNK_INDEX){
 			return $result;
 		}
 
@@ -196,7 +178,7 @@ class SkyLightUpdate extends LightUpdate{
 					}
 				}
 
-				if($y === null){  
+				if($y === null){
 					$result->set($x, $z, World::Y_MIN);
 				}else{
 					for(; $y >= World::Y_MIN; --$y){
@@ -211,16 +193,6 @@ class SkyLightUpdate extends LightUpdate{
 		return $result;
 	}
 
-	/**
-	 * Recalculates the heightmap for the block column at the specified X/Z chunk coordinates
-	 *
-	 * @param int    $x                      0-15
-	 * @param int    $z                      0-15
-	 * @param true[] $directSkyLightBlockers
-	 * @phpstan-param array<int, true> $directSkyLightBlockers
-	 *
-	 * @return int New calculated heightmap value (0-256 inclusive)
-	 */
 	private static function recalculateHeightMapColumn(Chunk $chunk, int $x, int $z, array $directSkyLightBlockers) : int{
 		$y = $chunk->getHighestBlockAt($x, $z);
 		if($y === null){

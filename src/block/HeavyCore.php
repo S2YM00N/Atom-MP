@@ -28,8 +28,6 @@ use pocketmine\math\AxisAlignedBB;
 use pocketmine\math\Facing;
 
 final class HeavyCore extends Transparent{
-	 
-
 	protected function recalculateCollisionBoxes() : array{
 		return [AxisAlignedBB::one()
 			->contract(0.25, 0, 0.25)

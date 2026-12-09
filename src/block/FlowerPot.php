@@ -61,7 +61,6 @@ class FlowerPot extends Flowable{
 		return $this->plant;
 	}
 
-	/** @return $this */
 	public function setPlant(?Block $plant) : self{
 		if($plant === null || $plant instanceof Air){
 			$this->plant = null;
@@ -96,15 +95,11 @@ class FlowerPot extends Flowable{
 		$plant = $item->getBlock();
 		if($this->plant !== null){
 			if($this->isValidPlant($plant)){
-				 
-				 
 				return false;
 			}
 
 			$removedItems = [$this->plant->asItem()];
 			if($player !== null){
-				 
-				 
 				$removedItems = $player->getInventory()->addItem(...$removedItems);
 			}
 			foreach($removedItems as $drops){

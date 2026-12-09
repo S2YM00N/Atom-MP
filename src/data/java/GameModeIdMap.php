@@ -31,16 +31,8 @@ use function spl_object_id;
 final class GameModeIdMap{
 	use SingletonTrait;
 
-	/**
-	 * @var GameMode[]
-	 * @phpstan-var array<int, GameMode>
-	 */
 	private array $idToEnum = [];
 
-	/**
-	 * @var int[]
-	 * @phpstan-var array<int, int>
-	 */
 	private array $enumToId = [];
 
 	public function __construct(){
@@ -66,7 +58,7 @@ final class GameModeIdMap{
 	public function toId(GameMode $type) : int{
 		$k = spl_object_id($type);
 		if(!array_key_exists($k, $this->enumToId)){
-			throw new \InvalidArgumentException("Game mode $type->name does not have a mapped ID");  
+			throw new \InvalidArgumentException("Game mode $type->name does not have a mapped ID");
 		}
 		return $this->enumToId[$k];
 	}

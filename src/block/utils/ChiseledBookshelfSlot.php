@@ -42,7 +42,6 @@ enum ChiseledBookshelfSlot : int{
 		}
 
 		$slot = ($y < 0.5 ? self::SLOTS_PER_SHELF : 0) + match(true){
-			 
 			$x < 6 / 16 => 0,
 			$x < 11 / 16 => 1,
 			default => 2

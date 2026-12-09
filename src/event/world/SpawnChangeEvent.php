@@ -26,10 +26,6 @@ namespace pocketmine\event\world;
 use pocketmine\world\Position;
 use pocketmine\world\World;
 
-/**
- * An event that is called when a world spawn changes.
- * The previous spawn is included
- */
 class SpawnChangeEvent extends WorldEvent{
 	public function __construct(
 		World $world,

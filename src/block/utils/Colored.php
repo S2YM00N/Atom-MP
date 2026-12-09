@@ -24,11 +24,7 @@ declare(strict_types=1);
 namespace pocketmine\block\utils;
 
 interface Colored{
-
 	public function getColor() : DyeColor;
 
-	/**
-	 * @return $this
-	 */
 	public function setColor(DyeColor $color) : self;
 }

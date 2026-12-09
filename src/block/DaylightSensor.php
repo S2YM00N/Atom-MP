@@ -51,9 +51,6 @@ class DaylightSensor extends Transparent implements AnalogRedstoneSignalEmitter{
 		return $this->inverted;
 	}
 
-	/**
-	 * @return $this
-	 */
 	public function setInverted(bool $inverted = true) : self{
 		$this->inverted = $inverted;
 		return $this;
@@ -98,6 +95,4 @@ class DaylightSensor extends Transparent implements AnalogRedstoneSignalEmitter{
 		$sunAngle = $world->getSunAnglePercentage();
 		return max(0, (int) round($lightLevel * cos(($sunAngle + ((($sunAngle < 0.5 ? 0 : 1) - $sunAngle) / 5)) * 2 * M_PI)));
 	}
-
-	 
 }

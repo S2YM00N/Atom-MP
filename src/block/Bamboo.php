@@ -58,7 +58,7 @@ class Bamboo extends Transparent{
 	private const OFFSET_MAX = 4 / 16;
 	private const OFFSET_STEPS = 16;
 
-	protected bool $thick = false;  
+	protected bool $thick = false;
 	protected bool $ready = false;
 	protected int $leafSize = self::NO_LEAVES;
 
@@ -70,7 +70,6 @@ class Bamboo extends Transparent{
 
 	public function isThick() : bool{ return $this->thick; }
 
-	/** @return $this */
 	public function setThick(bool $thick) : self{
 		$this->thick = $thick;
 		return $this;
@@ -78,7 +77,6 @@ class Bamboo extends Transparent{
 
 	public function isReady() : bool{ return $this->ready; }
 
-	/** @return $this */
 	public function setReady(bool $ready) : self{
 		$this->ready = $ready;
 		return $this;
@@ -86,14 +84,12 @@ class Bamboo extends Transparent{
 
 	public function getLeafSize() : int{ return $this->leafSize; }
 
-	/** @return $this */
 	public function setLeafSize(int $leafSize) : self{
 		$this->leafSize = $leafSize;
 		return $this;
 	}
 
 	protected function recalculateCollisionBoxes() : array{
-		 
 		$width = ($this->thick ? 3 : 2) / 16;
 		return [
 			AxisAlignedBB::one()
@@ -185,7 +181,7 @@ class Bamboo extends Transparent{
 		$newHeight = $height + $growAmount;
 
 		$stemBlock = (clone $this)->setReady(false)->setLeafSize(self::NO_LEAVES);
-		if($newHeight >= 4 && !$stemBlock->thick){  
+		if($newHeight >= 4 && !$stemBlock->thick){
 			$stemBlock = $stemBlock->setThick(true);
 		}
 		$smallLeavesBlock = (clone $stemBlock)->setLeafSize(self::SMALL_LEAVES);
@@ -207,7 +203,7 @@ class Bamboo extends Transparent{
 			$newBlocks[] = $bigLeavesBlock;
 			$newBlocks[] = $smallLeavesBlock;
 			for($i = 0, $max = min($growAmount, $newHeight - count($newBlocks)); $i < $max; ++$i){
-				$newBlocks[] = $stemBlock;  
+				$newBlocks[] = $stemBlock;
 			}
 		}
 

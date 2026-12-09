@@ -57,10 +57,6 @@ abstract class Tree{
 		return true;
 	}
 
-	/**
-	 * Returns the BlockTransaction containing all the blocks the tree would change upon growing at the given coordinates
-	 * or null if the tree can't be grown
-	 */
 	public function getBlockTransaction(ChunkManager $world, int $x, int $y, int $z, Random $random) : ?BlockTransaction{
 		if(!$this->canPlaceObject($world, $x, $y, $z, $random)){
 			return null;
@@ -78,7 +74,6 @@ abstract class Tree{
 	}
 
 	protected function placeTrunk(int $x, int $y, int $z, Random $random, int $trunkHeight, BlockTransaction $transaction) : void{
-		 
 		$transaction->addBlockAt($x, $y - 1, $z, VanillaBlocks::DIRT());
 
 		for($yy = 0; $yy < $trunkHeight; ++$yy){

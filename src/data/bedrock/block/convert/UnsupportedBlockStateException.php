@@ -26,5 +26,4 @@ namespace pocketmine\data\bedrock\block\convert;
 use pocketmine\data\bedrock\block\BlockStateDeserializeException;
 
 final class UnsupportedBlockStateException extends BlockStateDeserializeException{
-
 }

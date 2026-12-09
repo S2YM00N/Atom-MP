@@ -31,15 +31,7 @@ use function spl_object_id;
 final class BannerPatternTypeIdMap{
 	use SingletonTrait;
 
-	/**
-	 * @var BannerPatternType[]
-	 * @phpstan-var array<string, BannerPatternType>
-	 */
 	private array $idToEnum = [];
-	/**
-	 * @var string[]
-	 * @phpstan-var array<int, string>
-	 */
 	private array $enumToId = [];
 
 	public function __construct(){

@@ -32,7 +32,6 @@ use pocketmine\ServerProperties;
 use function count;
 
 class DefaultGamemodeCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"defaultgamemode",
@@ -53,7 +52,6 @@ class DefaultGamemodeCommand extends VanillaCommand{
 			return true;
 		}
 
-		 
 		$sender->getServer()->getConfigGroup()->setConfigString(ServerProperties::GAME_MODE, $gameMode->name);
 		$sender->sendMessage(KnownTranslationFactory::commands_defaultgamemode_success($gameMode->getTranslatableName()));
 		return true;

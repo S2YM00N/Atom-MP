@@ -29,14 +29,6 @@ use pocketmine\event\CancellableTrait;
 use pocketmine\utils\Utils;
 use pocketmine\world\Explosion;
 
-/**
- * Called when an entity decides to explode, before the explosion's impact is calculated.
- * This allows changing the force of the explosion and whether it will destroy blocks.
- *
- * @see EntityExplodeEvent
- *
- * @phpstan-extends EntityEvent<Entity>
- */
 class EntityPreExplodeEvent extends EntityEvent implements Cancellable{
 	use CancellableTrait;
 
@@ -68,18 +60,10 @@ class EntityPreExplodeEvent extends EntityEvent implements Cancellable{
 		$this->radius = $radius;
 	}
 
-	/**
-	 * Returns whether the explosion will create a fire.
-	 */
 	public function isIncendiary() : bool{
 		return $this->fireChance > 0;
 	}
 
-	/**
-	 * Sets whether the explosion will create a fire by filling fireChance with default values.
-	 *
-	 * If $incendiary is true, the fire chance will be filled only if explosion isn't currently creating a fire (if fire chance is 0).
-	 */
 	public function setIncendiary(bool $incendiary) : void{
 		if(!$incendiary){
 			$this->fireChance = 0;
@@ -88,19 +72,10 @@ class EntityPreExplodeEvent extends EntityEvent implements Cancellable{
 		}
 	}
 
-	/**
-	 * Returns a chance between 0 and 1 of creating a fire.
-	 */
 	public function getFireChance() : float{
 		return $this->fireChance;
 	}
 
-	/**
-	 * Sets a chance between 0 and 1 of creating a fire.
-	 * For example, if the chance is 1/3, then that amount of affected blocks will be ignited.
-	 *
-	 * @param float $fireChance 0 ... 1
-	 */
 	public function setFireChance(float $fireChance) : void{
 		Utils::checkFloatNotInfOrNaN("fireChance", $fireChance);
 		if($fireChance < 0.0 || $fireChance > 1.0){

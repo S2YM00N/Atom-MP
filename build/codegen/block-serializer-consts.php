@@ -61,22 +61,10 @@ use const STDERR;
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
 class BlockPaletteReport{
-	/**
-	 * @var string[]
-	 * @phpstan-var array<string, string>
-	 */
 	public array $seenTypes = [];
-	/**
-	 * @var string[][]
-	 * @phpstan-var array<string, array<mixed, mixed>>
-	 */
 	public array $seenStateValues = [];
 }
 
-/**
- * @param BlockStateData[] $states
- * @phpstan-param list<BlockStateData> $states
- */
 function generateBlockPaletteReport(array $states) : BlockPaletteReport{
 	$result = new BlockPaletteReport();
 
@@ -125,9 +113,6 @@ final class $shortName{
 HEADER;
 }
 
-/**
- * @return resource
- */
 function safe_fopen(string $file, string $flags){
 	$dir = dirname($file);
 	if(!@mkdir($dir, recursive: true) && !is_dir($dir)){
@@ -140,9 +125,6 @@ function safe_fopen(string $file, string $flags){
 	return $result;
 }
 
-/**
- * @phpstan-param list<string> $seenIds
- */
 function generateBlockIds(array $seenIds, string $fileHeader) : void{
 	$output = safe_fopen(dirname(__DIR__, 2) . '/generated/data/bedrock/block/BlockTypeNames.php', 'wb');
 

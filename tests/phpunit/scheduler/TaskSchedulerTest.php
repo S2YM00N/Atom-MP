@@ -26,8 +26,6 @@ namespace pocketmine\scheduler;
 use PHPUnit\Framework\TestCase;
 
 class TaskSchedulerTest extends TestCase{
-
-	/** @var TaskScheduler */
 	private $scheduler;
 
 	public function setUp() : void{

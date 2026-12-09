@@ -33,9 +33,6 @@ use pocketmine\world\World;
 class WorldParticleEvent extends WorldEvent implements Cancellable{
 	use CancellableTrait;
 
-	/**
-	 * @param Player[] $recipients
-	 */
 	public function __construct(
 		World $world,
 		private Particle $particle,
@@ -57,16 +54,10 @@ class WorldParticleEvent extends WorldEvent implements Cancellable{
 		return $this->position;
 	}
 
-	/**
-	 * @return Player[]
-	 */
 	public function getRecipients() : array{
 		return $this->recipients;
 	}
 
-	/**
-	 * @param Player[] $recipients
-	 */
 	public function setRecipients(array $recipients) : void{
 		$this->recipients = $recipients;
 	}

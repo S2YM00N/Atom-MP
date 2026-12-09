@@ -61,7 +61,6 @@ final class PotionCauldron extends FillableCauldron{
 
 	public function getPotionItem() : ?Item{ return $this->potionItem === null ? null : clone $this->potionItem; }
 
-	/** @return $this */
 	public function setPotionItem(?Item $potionItem) : self{
 		if($potionItem !== null && !match($potionItem->getTypeId()){
 			ItemTypeIds::POTION,
@@ -83,9 +82,6 @@ final class PotionCauldron extends FillableCauldron{
 		return new CauldronEmptyPotionSound();
 	}
 
-	/**
-	 * @param Item[] &$returnedItems
-	 */
 	protected function addFillLevelsOrMix(int $amount, Item $usedItem, Item $returnedItem, array &$returnedItems) : void{
 		if($this->potionItem !== null && !$usedItem->equals($this->potionItem, true, false)){
 			$this->mix($usedItem, $returnedItem, $returnedItems);
@@ -99,7 +95,7 @@ final class PotionCauldron extends FillableCauldron{
 			ItemTypeIds::LINGERING_POTION, ItemTypeIds::POTION, ItemTypeIds::SPLASH_POTION => $this->addFillLevelsOrMix(self::POTION_FILL_AMOUNT, $item, VanillaItems::GLASS_BOTTLE(), $returnedItems),
 			ItemTypeIds::GLASS_BOTTLE => $this->potionItem === null ? null : $this->removeFillLevels(self::POTION_FILL_AMOUNT, $item, clone $this->potionItem, $returnedItems),
 			ItemTypeIds::LAVA_BUCKET, ItemTypeIds::POWDER_SNOW_BUCKET, ItemTypeIds::WATER_BUCKET => $this->mix($item, VanillaItems::BUCKET(), $returnedItems),
-			 
+
 			default => null
 		};
 		return true;

@@ -23,13 +23,6 @@ declare(strict_types=1);
 
 namespace pocketmine\lang;
 
-/**
- * This class contains factory methods for all the translations known to PocketMine-MP as per the used version of
- * pmmp/Language.
- * This class is generated automatically, do NOT modify it by hand.
- *
- * @internal
- */
 final class KnownTranslationFactory{
 	public static function accept_license() : Translatable{
 		return new Translatable(KnownTranslationKeys::ACCEPT_LICENSE, []);
@@ -3201,5 +3194,4 @@ final class KnownTranslationFactory{
 			0 => $param0,
 		]);
 	}
-
 }

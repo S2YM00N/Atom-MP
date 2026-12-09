@@ -26,9 +26,6 @@ namespace pocketmine\event\world;
 use pocketmine\world\format\Chunk;
 use pocketmine\world\World;
 
-/**
- * Called when a Chunk is loaded or newly created by the world generator.
- */
 class ChunkLoadEvent extends ChunkEvent{
 	public function __construct(
 		World $world,
@@ -40,10 +37,6 @@ class ChunkLoadEvent extends ChunkEvent{
 		parent::__construct($world, $chunkX, $chunkZ, $chunk);
 	}
 
-	/**
-	 * Returns whether the chunk is newly generated.
-	 * If false, the chunk was loaded from storage.
-	 */
 	public function isNewChunk() : bool{
 		return $this->newChunk;
 	}

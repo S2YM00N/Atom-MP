@@ -38,34 +38,11 @@ use function intdiv;
 use function min;
 use function uasort;
 
-/**
- * This transaction type is specialized for crafting validation. It shares most of the same semantics of the base
- * inventory transaction type, but the requirement for validity is slightly different.
- *
- * It is expected that the actions in this transaction type will produce an **unbalanced result**, i.e. some inputs won't
- * have corresponding outputs, and vice versa. The reason why is because the unmatched inputs are recipe inputs, and
- * the unmatched outputs are recipe results.
- *
- * Therefore, the validity requirement is that the imbalance of the transaction should match the expected inputs and
- * outputs of a registered crafting recipe.
- *
- * This transaction allows multiple repetitions of the same recipe to be crafted in a single batch. In the case of batch
- * crafting, the number of unmatched inputs and outputs must be exactly divisible by the expected recipe ingredients and
- * results, with no remainder. Any leftovers are expected to be emitted back to the crafting grid.
- */
 class CraftingTransaction extends InventoryTransaction{
 	protected ?CraftingRecipe $recipe = null;
 	protected ?int $repetitions = null;
 
-	/**
-	 * @var Item[]
-	 * @phpstan-var list<Item>
-	 */
 	protected array $inputs = [];
-	/**
-	 * @var Item[]
-	 * @phpstan-var list<Item>
-	 */
 	protected array $outputs = [];
 
 	private CraftingManager $craftingManager;
@@ -77,13 +54,6 @@ class CraftingTransaction extends InventoryTransaction{
 		$this->repetitions = $repetitions;
 	}
 
-	/**
-	 * @param Item[] $providedItems
-	 * @return Item[]
-	 *
-	 * @phpstan-param list<Item> $providedItems
-	 * @phpstan-return list<Item>
-	 */
 	private static function packItems(array $providedItems) : array{
 		$packedProvidedItems = [];
 		while(count($providedItems) > 0){
@@ -100,13 +70,6 @@ class CraftingTransaction extends InventoryTransaction{
 		return $packedProvidedItems;
 	}
 
-	/**
-	 * @param Item[]             $providedItems
-	 * @param RecipeIngredient[] $recipeIngredients
-	 *
-	 * @phpstan-param list<Item> $providedItems
-	 * @phpstan-param list<RecipeIngredient> $recipeIngredients
-	 */
 	public static function matchIngredients(array $providedItems, array $recipeIngredients, int $expectedIterations) : void{
 		if(count($recipeIngredients) === 0){
 			throw new TransactionValidationException("No recipe ingredients given");
@@ -143,9 +106,6 @@ class CraftingTransaction extends InventoryTransaction{
 			}
 		}
 
-		 
-		 
-		 
 		uasort($recipeIngredientMatches, fn(array $a, array $b) => count($a) <=> count($b));
 
 		foreach($recipeIngredientMatches as $ingredientIndex => $acceptedItems){
@@ -165,7 +125,6 @@ class CraftingTransaction extends InventoryTransaction{
 				}
 
 				if($needed === 0){
-					 
 					continue 2;
 				}
 			}
@@ -180,15 +139,6 @@ class CraftingTransaction extends InventoryTransaction{
 		}
 	}
 
-	/**
-	 * @param Item[] $txItems
-	 * @param Item[] $recipeItems
-	 *
-	 * @phpstan-param list<Item> $txItems
-	 * @phpstan-param list<Item> $recipeItems
-	 *
-	 * @throws TransactionValidationException
-	 */
 	protected function matchOutputs(array $txItems, array $recipeItems) : int{
 		if(count($recipeItems) === 0){
 			throw new TransactionValidationException("No recipe items given");
@@ -199,11 +149,10 @@ class CraftingTransaction extends InventoryTransaction{
 
 		$iterations = 0;
 		while(count($recipeItems) > 0){
-			/** @var Item $recipeItem */
 			$recipeItem = array_pop($recipeItems);
 			$needCount = $recipeItem->getCount();
 			foreach($recipeItems as $i => $otherRecipeItem){
-				if($otherRecipeItem->canStackWith($recipeItem)){  
+				if($otherRecipeItem->canStackWith($recipeItem)){
 					$needCount += $otherRecipeItem->getCount();
 					unset($recipeItems[$i]);
 				}
@@ -218,7 +167,6 @@ class CraftingTransaction extends InventoryTransaction{
 			}
 
 			if($haveCount % $needCount !== 0){
-				 
 				throw new TransactionValidationException("Expected an exact multiple of required $recipeItem (given: $haveCount, needed: $needCount)");
 			}
 
@@ -229,13 +177,11 @@ class CraftingTransaction extends InventoryTransaction{
 			if($iterations === 0){
 				$iterations = $multiplier;
 			}elseif($multiplier !== $iterations){
-				 
 				throw new TransactionValidationException("Expected $recipeItem x$iterations, but found x$multiplier");
 			}
 		}
 
 		if(count($txItems) > 0){
-			 
 			throw new TransactionValidationException("Expected 0 items left over, have " . count($txItems));
 		}
 
@@ -243,12 +189,11 @@ class CraftingTransaction extends InventoryTransaction{
 	}
 
 	private function validateRecipe(CraftingRecipe $recipe, ?int $expectedRepetitions) : int{
-		 
 		$repetitions = $this->matchOutputs($this->outputs, $recipe->getResultsFor($this->source->getCraftingGrid()));
 		if($expectedRepetitions !== null && $repetitions !== $expectedRepetitions){
 			throw new TransactionValidationException("Expected $expectedRepetitions repetitions, got $repetitions");
 		}
-		 
+
 		self::matchIngredients($this->inputs, $recipe->getIngredientList(), $repetitions);
 
 		return $repetitions;
@@ -266,16 +211,13 @@ class CraftingTransaction extends InventoryTransaction{
 			$failed = 0;
 			foreach($this->craftingManager->matchRecipeByOutputs($this->outputs) as $recipe){
 				try{
-					 
 					$this->repetitions = $this->matchOutputs($this->outputs, $recipe->getResultsFor($this->source->getCraftingGrid()));
-					 
+
 					self::matchIngredients($this->inputs, $recipe->getIngredientList(), $this->repetitions);
 
-					 
 					$this->recipe = $recipe;
 					break;
 				}catch(TransactionValidationException $e){
-					 
 					++$failed;
 				}
 			}

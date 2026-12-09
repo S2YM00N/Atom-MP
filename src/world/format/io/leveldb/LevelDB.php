@@ -73,7 +73,6 @@ use function unpack;
 use const LEVELDB_ZLIB_RAW_COMPRESSION;
 
 class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
-
 	protected const FINALISATION_NEEDS_INSTATICKING = 0;
 	protected const FINALISATION_NEEDS_POPULATION = 1;
 	protected const FINALISATION_DONE = 2;
@@ -97,13 +96,10 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 		}
 	}
 
-	/**
-	 * @throws \LevelDBException
-	 */
 	private static function createDB(string $path) : \LevelDB{
 		return new \LevelDB(Path::join($path, "db"), [
 			"compression" => LEVELDB_ZLIB_RAW_COMPRESSION,
-			"block_size" => 64 * 1024  
+			"block_size" => 64 * 1024
 		]);
 	}
 
@@ -114,7 +110,6 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 		try{
 			$this->db = self::createDB($path);
 		}catch(\LevelDBException $e){
-			 
 			throw new CorruptedWorldException(trim($e->getMessage()), 0, $e);
 		}
 	}
@@ -146,9 +141,6 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 		BedrockWorldData::generate($path, $name, $options);
 	}
 
-	/**
-	 * @throws CorruptedChunkException
-	 */
 	protected function deserializeBlockPalette(BinaryStream $stream, \Logger $logger) : PalettedBlockArray{
 		$bitsPerBlock = $stream->getByte() >> 1;
 
@@ -162,14 +154,14 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 
 		if($bitsPerBlock === 0){
 			$paletteSize = 1;
-			 
+
 			$offset = $stream->getOffset();
 			$byte1 = $stream->getByte();
-			$stream->setOffset($offset);  
+			$stream->setOffset($offset);
 
-			if($byte1 !== NBT::TAG_Compound){  
+			if($byte1 !== NBT::TAG_Compound){
 				$susLength = $stream->getLInt();
-				if($susLength !== 1){  
+				if($susLength !== 1){
 					throw new CorruptedChunkException("CustomItemAPI borked 0 bpb palette should always have a length of 1");
 				}
 				$logger->error("Unexpected palette size for 0 bpb palette");
@@ -186,15 +178,12 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 				$blockStateNbt = $nbt->read($stream->getBuffer(), $offset)->mustGetCompoundTag();
 				$stream->setOffset($offset);
 			}catch(NbtDataException $e){
-				 
 				throw new CorruptedChunkException("Invalid blockstate NBT at offset $i in paletted storage: " . $e->getMessage(), 0, $e);
 			}
 
-			 
 			try{
 				$blockStateData = $this->blockDataUpgrader->upgradeBlockStateNbt($blockStateNbt);
 			}catch(BlockStateDeserializeException $e){
-				 
 				$errorMessage = "Upgrade error: " . $e->getMessage() . ", NBT: " . $blockStateNbt->toString();
 				$blockDecodeErrors[$errorMessage][] = $i;
 				$palette[] = $this->blockStateDeserializer->deserialize(GlobalBlockStateHandlers::getUnknownBlockStateData());
@@ -225,7 +214,6 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 			}
 		}
 
-		 
 		return PalettedBlockArray::fromData($bitsPerBlock, $words, $palette);
 	}
 
@@ -245,9 +233,6 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 		$stream->put((new LittleEndianNbtSerializer())->writeMultiple($tags));
 	}
 
-	/**
-	 * @throws CorruptedChunkException
-	 */
 	private static function getExpected3dBiomesCount(int $chunkVersion) : int{
 		return match(true){
 			$chunkVersion >= ChunkVersion::v1_18_30 => 24,
@@ -259,9 +244,6 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 		};
 	}
 
-	/**
-	 * @throws CorruptedChunkException
-	 */
 	private static function deserializeBiomePalette(BinaryStream $stream, int $bitsPerBlock) : PalettedBlockArray{
 		try{
 			$words = $stream->get(PalettedBlockArray::getExpectedWordArraySize($bitsPerBlock));
@@ -275,7 +257,6 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 			$palette[] = $stream->getLInt();
 		}
 
-		 
 		return PalettedBlockArray::fromData($bitsPerBlock, $words, $palette);
 	}
 
@@ -292,11 +273,6 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 		}
 	}
 
-	/**
-	 * @throws CorruptedChunkException
-	 * @return PalettedBlockArray[]
-	 * @phpstan-return array<int, PalettedBlockArray>
-	 */
 	private static function deserialize3dBiomes(BinaryStream $stream, int $chunkVersion, \Logger $logger) : array{
 		$previous = null;
 		$result = [];
@@ -315,10 +291,9 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 					$decoded = self::deserializeBiomePalette($stream, $bitsPerBlock);
 				}
 				$previous = $decoded;
-				if($nextIndex <= Chunk::MAX_SUBCHUNK_INDEX){  
+				if($nextIndex <= Chunk::MAX_SUBCHUNK_INDEX){
 					$result[$nextIndex++] = $decoded;
 				}elseif($stream->feof()){
-					 
 					$logger->error("Wrong number of 3D biome palettes for this chunk version: expected $expectedCount, but got " . ($i + 1) . " - this is not a problem, but may indicate a corrupted chunk");
 					break;
 				}
@@ -327,7 +302,6 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 			}
 		}
 		if(!$stream->feof()){
-			 
 			if(\pocketmine\atom\AtomGuard::getInstance()?->worldErrorFirst("Unexpected trailing data after 3D biomes data") ?? true){
 				$logger->error("Unexpected trailing data after 3D biomes data");
 			}
@@ -336,44 +310,29 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 		return $result;
 	}
 
-	/**
-	 * @param SubChunk[] $subChunks
-	 */
 	private static function serialize3dBiomes(BinaryStream $stream, array $subChunks) : void{
-		 
 		for($y = Chunk::MIN_SUBCHUNK_INDEX; $y <= Chunk::MAX_SUBCHUNK_INDEX; $y++){
-			 
-			 
 			self::serializeBiomePalette($stream, $subChunks[$y]->getBiomeArray());
 		}
 	}
 
-	/**
-	 * @phpstan-param-out int $x
-	 * @phpstan-param-out int $y
-	 * @phpstan-param-out int $z
-	 */
 	protected static function deserializeExtraDataKey(int $chunkVersion, int $key, ?int &$x, ?int &$y, ?int &$z) : void{
 		if($chunkVersion >= ChunkVersion::v1_0_0){
 			$x = ($key >> 12) & 0xf;
 			$z = ($key >> 8) & 0xf;
 			$y = $key & 0xff;
-		}else{  
+		}else{
 			$x = ($key >> 11) & 0xf;
 			$z = ($key >> 7) & 0xf;
 			$y = $key & 0x7f;
 		}
 	}
 
-	/**
-	 * @return PalettedBlockArray[]
-	 */
 	protected function deserializeLegacyExtraData(string $index, int $chunkVersion, \Logger $logger) : array{
 		if(($extraRawData = $this->db->get($index . ChunkDataKey::LEGACY_BLOCK_EXTRA_DATA)) === false || $extraRawData === ""){
 			return [];
 		}
 
-		/** @var PalettedBlockArray[] $extraDataLayers */
 		$extraDataLayers = [];
 		$binaryStream = new BinaryStream($extraRawData);
 		$count = $binaryStream->getLInt();
@@ -392,12 +351,10 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 			try{
 				$blockStateData = $this->blockDataUpgrader->upgradeIntIdMeta($blockId, $blockData);
 			}catch(BlockStateDeserializeException $e){
-				 
-				 
 				$logger->error("Failed to upgrade legacy extra block: " . $e->getMessage() . " ($blockId:$blockData)");
 				continue;
 			}
-			 
+
 			$blockStateId = $this->blockStateDeserializer->deserialize($blockStateData);
 
 			if(!isset($extraDataLayers[$ySub])){
@@ -422,13 +379,6 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 		return ord($chunkVersionRaw);
 	}
 
-	/**
-	 * Deserializes terrain data stored in the 0.9 full-chunk format into subchunks.
-	 *
-	 * @return SubChunk[]
-	 * @phpstan-return array<int, SubChunk>
-	 * @throws CorruptedWorldException
-	 */
 	private function deserializeLegacyTerrainData(string $index, int $chunkVersion, \Logger $logger) : array{
 		$convertedLegacyExtraData = $this->deserializeLegacyExtraData($index, $chunkVersion, $logger);
 
@@ -440,16 +390,15 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 		try{
 			$fullIds = $binaryStream->get(32768);
 			$fullData = $binaryStream->get(16384);
-			$binaryStream->get(32768);  
+			$binaryStream->get(32768);
 		}catch(BinaryDataException $e){
 			throw new CorruptedChunkException($e->getMessage(), 0, $e);
 		}
 
 		try{
-			$binaryStream->get(256);  
-			/** @var int[] $unpackedBiomeArray */
-			$unpackedBiomeArray = unpack("N*", $binaryStream->get(1024));  
-			$biomes3d = ChunkUtils::extrapolate3DBiomes(ChunkUtils::convertBiomeColors(array_values($unpackedBiomeArray)));  
+			$binaryStream->get(256);
+			$unpackedBiomeArray = unpack("N*", $binaryStream->get(1024));
+			$biomes3d = ChunkUtils::extrapolate3DBiomes(ChunkUtils::convertBiomeColors(array_values($unpackedBiomeArray)));
 		}catch(BinaryDataException $e){
 			throw new CorruptedChunkException($e->getMessage(), 0, $e);
 		}
@@ -466,7 +415,6 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 			$subChunks[$yy] = new SubChunk(Block::EMPTY_STATE_ID, $storages, clone $biomes3d);
 		}
 
-		 
 		for($yy = Chunk::MIN_SUBCHUNK_INDEX; $yy <= Chunk::MAX_SUBCHUNK_INDEX; ++$yy){
 			if(!isset($subChunks[$yy])){
 				$subChunks[$yy] = new SubChunk(Block::EMPTY_STATE_ID, [], clone $biomes3d);
@@ -476,9 +424,6 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 		return $subChunks;
 	}
 
-	/**
-	 * Deserializes a subchunk stored in the legacy non-paletted format used from 1.0 until 1.2.13.
-	 */
 	private function deserializeNonPalettedSubChunkData(BinaryStream $binaryStream, int $chunkVersion, ?PalettedBlockArray $convertedLegacyExtraData, PalettedBlockArray $biomePalette, \Logger $logger) : SubChunk{
 		try{
 			$blocks = $binaryStream->get(4096);
@@ -489,7 +434,7 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 
 		if($chunkVersion < ChunkVersion::v1_1_0){
 			try{
-				$binaryStream->get(4096);  
+				$binaryStream->get(4096);
 				if(!$binaryStream->feof()){
 					$logger->error("Unexpected trailing data in legacy subchunk data");
 				}
@@ -506,16 +451,10 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 		return new SubChunk(Block::EMPTY_STATE_ID, $storages, $biomePalette);
 	}
 
-	/**
-	 * Deserializes subchunk data stored under a subchunk LevelDB key.
-	 *
-	 * @see ChunkDataKey::SUBCHUNK
-	 * @throws CorruptedChunkException
-	 */
 	private function deserializeSubChunkData(BinaryStream $binaryStream, int $chunkVersion, int $subChunkVersion, ?PalettedBlockArray $convertedLegacyExtraData, PalettedBlockArray $biomePalette, \Logger $logger) : SubChunk{
 		switch($subChunkVersion){
 			case SubChunkVersion::CLASSIC:
-			case SubChunkVersion::CLASSIC_BUG_2:  
+			case SubChunkVersion::CLASSIC_BUG_2:
 			case SubChunkVersion::CLASSIC_BUG_3:
 			case SubChunkVersion::CLASSIC_BUG_4:
 			case SubChunkVersion::CLASSIC_BUG_5:
@@ -530,11 +469,9 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 				return new SubChunk(Block::EMPTY_STATE_ID, $storages, $biomePalette);
 			case SubChunkVersion::PALETTED_MULTI:
 			case SubChunkVersion::PALETTED_MULTI_WITH_OFFSET:
-				 
 
 				$storageCount = $binaryStream->getByte();
 				if($subChunkVersion >= SubChunkVersion::PALETTED_MULTI_WITH_OFFSET){
-					 
 					$binaryStream->getByte();
 				}
 
@@ -544,7 +481,7 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 				}
 				return new SubChunk(Block::EMPTY_STATE_ID, $storages, $biomePalette);
 			default:
-				 
+
 				throw new CorruptedChunkException("don't know how to decode LevelDB subchunk format version $subChunkVersion");
 		}
 	}
@@ -553,19 +490,6 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 		return $chunkVersion >= ChunkVersion::v1_16_220_50_unused && $chunkVersion <= ChunkVersion::v1_16_230_50_unused;
 	}
 
-	/**
-	 * Deserializes any subchunks stored under subchunk LevelDB keys, upgrading them to the current format if necessary.
-	 *
-	 * @param PalettedBlockArray[] $convertedLegacyExtraData
-	 * @param PalettedBlockArray[] $biomeArrays
-	 *
-	 * @phpstan-param array<int, PalettedBlockArray> $convertedLegacyExtraData
-	 * @phpstan-param array<int, PalettedBlockArray> $biomeArrays
-	 * @phpstan-param-out bool                       $hasBeenUpgraded
-	 *
-	 * @return SubChunk[]
-	 * @phpstan-return array<int, SubChunk>
-	 */
 	private function deserializeAllSubChunkData(string $index, int $chunkVersion, bool &$hasBeenUpgraded, array $convertedLegacyExtraData, array $biomeArrays, \Logger $logger) : array{
 		$subChunks = [];
 
@@ -598,20 +522,14 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 		return $subChunks;
 	}
 
-	/**
-	 * Deserializes any available biome data into an array of paletted biomes. Old 2D biomes are extrapolated to 3D.
-	 *
-	 * @return PalettedBlockArray[]
-	 * @phpstan-return array<int, PalettedBlockArray>
-	 */
 	private function deserializeBiomeData(string $index, int $chunkVersion, \Logger $logger) : array{
 		$biomeArrays = [];
 		if(($maps2d = $this->db->get($index . ChunkDataKey::HEIGHTMAP_AND_2D_BIOMES)) !== false){
 			$binaryStream = new BinaryStream($maps2d);
 
 			try{
-				$binaryStream->get(512);  
-				$biomes3d = ChunkUtils::extrapolate3DBiomes($binaryStream->get(256));  
+				$binaryStream->get(512);
+				$biomes3d = ChunkUtils::extrapolate3DBiomes($binaryStream->get(256));
 				if(!$binaryStream->feof()){
 					$logger->error("Unexpected trailing data after 2D biome data");
 				}
@@ -633,35 +551,29 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 		}else{
 			$logger->error("Missing biome data, using default ocean biome");
 			for($i = Chunk::MIN_SUBCHUNK_INDEX; $i <= Chunk::MAX_SUBCHUNK_INDEX; ++$i){
-				$biomeArrays[$i] = new PalettedBlockArray(BiomeIds::OCEAN);  
+				$biomeArrays[$i] = new PalettedBlockArray(BiomeIds::OCEAN);
 			}
 		}
 
 		return $biomeArrays;
 	}
 
-	/**
-	 * @throws CorruptedChunkException
-	 */
 	public function loadChunk(int $chunkX, int $chunkZ) : ?LoadedChunkData{
 		$index = LevelDB::chunkIndex($chunkX, $chunkZ);
 
 		$chunkVersion = $this->readVersion($chunkX, $chunkZ);
 		if($chunkVersion === null){
-			 
 			return null;
 		}
-
-		 
 
 		$logger = new \PrefixedLogger($this->logger, "Loading chunk x=$chunkX z=$chunkZ v$chunkVersion");
 
 		$hasBeenUpgraded = $chunkVersion < self::CURRENT_LEVEL_CHUNK_VERSION;
 
 		switch($chunkVersion){
-			case ChunkVersion::v1_21_120:  
+			case ChunkVersion::v1_21_120:
 			case ChunkVersion::v1_21_40:
-				 
+
 			case ChunkVersion::v1_18_30:
 			case ChunkVersion::v1_18_0_25_beta:
 			case ChunkVersion::v1_18_0_24_unused:
@@ -685,7 +597,7 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 			case ChunkVersion::v1_16_100_52_beta:
 			case ChunkVersion::v1_16_0:
 			case ChunkVersion::v1_16_0_51_beta:
-				 
+
 			case ChunkVersion::v1_12_0_unused2:
 			case ChunkVersion::v1_12_0_unused1:
 			case ChunkVersion::v1_12_0_4_beta:
@@ -700,7 +612,7 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 			case ChunkVersion::v1_2_0_2_beta:
 			case ChunkVersion::v1_1_0_converted_from_console:
 			case ChunkVersion::v1_1_0:
-				 
+
 			case ChunkVersion::v1_0_0:
 				$convertedLegacyExtraData = $this->deserializeLegacyExtraData($index, $chunkVersion, $logger);
 				$biomeArrays = $this->deserializeBiomeData($index, $chunkVersion, $logger);
@@ -739,16 +651,14 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 		if($finalisationChr !== false){
 			$finalisation = ord($finalisationChr);
 			$terrainPopulated = $finalisation === self::FINALISATION_DONE;
-		}else{  
+		}else{
 			$terrainPopulated = true;
 		}
-
-		 
 
 		return new LoadedChunkData(
 			data: new ChunkData($subChunks, $terrainPopulated, $entities, $tiles),
 			upgraded: $hasBeenUpgraded,
-			fixerFlags: LoadedChunkData::FIXER_FLAG_ALL  
+			fixerFlags: LoadedChunkData::FIXER_FLAG_ALL
 		);
 	}
 
@@ -763,7 +673,6 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 		$subChunks = $chunkData->getSubChunks();
 
 		if(($dirtyFlags & Chunk::DIRTY_FLAG_BLOCKS) !== 0){
-
 			foreach($subChunks as $y => $subChunk){
 				$key = $index . ChunkDataKey::SUBCHUNK . chr($y & 0xff);
 				if($subChunk->isEmptyAuthoritative()){
@@ -786,12 +695,11 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 		if(($dirtyFlags & Chunk::DIRTY_FLAG_BIOMES) !== 0){
 			$write->delete($index . ChunkDataKey::HEIGHTMAP_AND_2D_BIOMES);
 			$stream = new BinaryStream();
-			$stream->put(str_repeat("\x00", 512));  
+			$stream->put(str_repeat("\x00", 512));
 			self::serialize3dBiomes($stream, $subChunks);
 			$write->put($index . ChunkDataKey::HEIGHTMAP_AND_3D_BIOMES, $stream->getBuffer());
 		}
 
-		 
 		$write->put($index . ChunkDataKey::FINALIZATION, chr($chunkData->isPopulated() ? self::FINALISATION_DONE : self::FINALISATION_NEEDS_POPULATION));
 
 		$this->writeTags($chunkData->getTileNBT(), $index . ChunkDataKey::BLOCK_ENTITIES, $write);
@@ -803,9 +711,6 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 		$this->db->write($write);
 	}
 
-	/**
-	 * @param CompoundTag[] $targets
-	 */
 	private function writeTags(array $targets, string $index, \LevelDBWriteBatch $write) : void{
 		if(count($targets) > 0){
 			$nbt = new LittleEndianNbtSerializer();
@@ -824,7 +729,6 @@ class LevelDB extends BaseWorldProvider implements WritableWorldProvider{
 	}
 
 	public function doGarbageCollection() : void{
-
 	}
 
 	public function close() : void{

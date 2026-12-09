@@ -26,11 +26,10 @@ namespace pocketmine\scheduler;
 use function usleep;
 
 class LeakTestAsyncTask extends AsyncTask{
-	/** @var bool */
 	public static $destroyed = false;
 
 	public function onRun() : void{
-		usleep(50 * 1000); //1 server tick
+		usleep(50 * 1000);
 	}
 
 	protected function reallyDestruct() : void{

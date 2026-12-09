@@ -68,9 +68,6 @@ class Attribute{
 		return $this->minValue;
 	}
 
-	/**
-	 * @return $this
-	 */
 	public function setMinValue(float $minValue){
 		if($minValue > ($max = $this->getMaxValue())){
 			throw new \InvalidArgumentException("Minimum $minValue is greater than the maximum $max");
@@ -87,9 +84,6 @@ class Attribute{
 		return $this->maxValue;
 	}
 
-	/**
-	 * @return $this
-	 */
 	public function setMaxValue(float $maxValue){
 		if($maxValue < ($min = $this->getMinValue())){
 			throw new \InvalidArgumentException("Maximum $maxValue is less than the minimum $min");
@@ -106,9 +100,6 @@ class Attribute{
 		return $this->defaultValue;
 	}
 
-	/**
-	 * @return $this
-	 */
 	public function setDefaultValue(float $defaultValue){
 		if($defaultValue > $this->getMaxValue() || $defaultValue < $this->getMinValue()){
 			throw new \InvalidArgumentException("Default $defaultValue is outside the range " . $this->getMinValue() . " - " . $this->getMaxValue());
@@ -129,9 +120,6 @@ class Attribute{
 		return $this->currentValue;
 	}
 
-	/**
-	 * @return $this
-	 */
 	public function setValue(float $value, bool $fit = false, bool $forceSend = false){
 		if($value > $this->getMaxValue() || $value < $this->getMinValue()){
 			if(!$fit){

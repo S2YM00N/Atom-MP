@@ -60,44 +60,23 @@ use pocketmine\data\bedrock\block\convert\property\ValueMappings;
 use pocketmine\data\bedrock\MushroomBlockTypeIdMap;
 use pocketmine\math\Facing;
 
-/**
- * @deprecated
- */
 final class BlockStateDeserializerHelper{
-
-	/** @throws BlockStateDeserializeException */
 	public static function decodeButton(Button $block, BlockStateReader $in) : Button{
 		return $block
 			->setFacing($in->readFacingDirection())
 			->setPressed($in->readBool(BlockStateNames::BUTTON_PRESSED_BIT));
 	}
 
-	/**
-	 * @deprecated
-	 * @phpstan-template TCandle of Candle
-	 * @phpstan-param TCandle $block
-	 * @phpstan-return TCandle
-	 *
-	 * @throws BlockStateDeserializeException
-	 */
 	public static function decodeCandle(Candle $block, BlockStateReader $in) : Candle{
 		return $block
 			->setCount($in->readBoundedInt(StateNames::CANDLES, 0, 3) + 1)
 			->setLit($in->readBool(StateNames::LIT));
 	}
 
-	/**
-	 * @phpstan-template TCrops of Crops
-	 * @phpstan-param TCrops $block
-	 * @phpstan-return TCrops
-	 *
-	 * @throws BlockStateDeserializeException
-	 */
 	public static function decodeCrops(Crops $block, BlockStateReader $in) : Crops{
 		return $block->setAge($in->readBoundedInt(BlockStateNames::GROWTH, 0, 7));
 	}
 
-	/** @throws BlockStateDeserializeException */
 	public static function decodeComparator(RedstoneComparator $block, BlockStateReader $in) : RedstoneComparator{
 		return $block
 			->setFacing($in->readCardinalHorizontalFacing())
@@ -105,66 +84,37 @@ final class BlockStateDeserializerHelper{
 			->setSubtractMode($in->readBool(BlockStateNames::OUTPUT_SUBTRACT_BIT));
 	}
 
-	/**
-	 * @deprecated
-	 * @phpstan-template TBlock of CopperMaterial
-	 *
-	 * @phpstan-param TBlock $block
-	 * @phpstan-return TBlock
-	 */
 	public static function decodeCopper(CopperMaterial $block, CopperOxidation $oxidation) : CopperMaterial{
 		$block->setOxidation($oxidation);
 		$block->setWaxed(false);
 		return $block;
 	}
 
-	/**
-	 * @deprecated
-	 * @phpstan-template TBlock of CopperMaterial
-	 *
-	 * @phpstan-param TBlock $block
-	 * @phpstan-return TBlock
-	 */
 	public static function decodeWaxedCopper(CopperMaterial $block, CopperOxidation $oxidation) : CopperMaterial{
 		$block->setOxidation($oxidation);
 		$block->setWaxed(true);
 		return $block;
 	}
 
-	/** @throws BlockStateDeserializeException */
 	public static function decodeDaylightSensor(DaylightSensor $block, BlockStateReader $in) : DaylightSensor{
 		return $block
 			->setOutputSignalStrength($in->readBoundedInt(BlockStateNames::REDSTONE_SIGNAL, 0, 15));
 	}
 
-	/**
-	 * @deprecated
-	 * @phpstan-template TDoor of Door
-	 * @phpstan-param TDoor $block
-	 * @phpstan-return TDoor
-	 *
-	 * @throws BlockStateDeserializeException
-	 */
 	public static function decodeDoor(Door $block, BlockStateReader $in) : Door{
-		 
 		return $block
 			->setTop($in->readBool(BlockStateNames::UPPER_BLOCK_BIT))
-			 
+
 			->setFacing(Facing::rotateY($in->readCardinalHorizontalFacing(), clockwise: false))
 			->setHingeRight($in->readBool(BlockStateNames::DOOR_HINGE_BIT))
 			->setOpen($in->readBool(BlockStateNames::OPEN_BIT));
 	}
 
-	/** @throws BlockStateDeserializeException */
 	public static function decodeDoublePlant(DoublePlant $block, BlockStateReader $in) : DoublePlant{
 		return $block
 			->setTop($in->readBool(BlockStateNames::UPPER_BLOCK_BIT));
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public static function decodeFenceGate(FenceGate $block, BlockStateReader $in) : FenceGate{
 		return $block
 			->setFacing($in->readCardinalHorizontalFacing())
@@ -172,42 +122,29 @@ final class BlockStateDeserializerHelper{
 			->setOpen($in->readBool(BlockStateNames::OPEN_BIT));
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public static function decodeFloorCoralFan(FloorCoralFan $block, BlockStateReader $in) : FloorCoralFan{
 		return $block
 			->setAxis($in->mapIntFromInt(BlockStateNames::CORAL_FAN_DIRECTION, ValueMappings::getInstance()->coralAxis));
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public static function decodeFloorSign(FloorSign $block, BlockStateReader $in) : FloorSign{
 		return $block
 			->setRotation($in->readBoundedInt(BlockStateNames::GROUND_SIGN_DIRECTION, 0, 15));
 	}
 
 	public static function decodeItemFrame(ItemFrame $block, BlockStateReader $in) : ItemFrame{
-		$in->todo(StateNames::ITEM_FRAME_PHOTO_BIT);  
+		$in->todo(StateNames::ITEM_FRAME_PHOTO_BIT);
 		return $block
 			->setFacing($in->readFacingDirection())
 			->setHasMap($in->readBool(StateNames::ITEM_FRAME_MAP_BIT));
 	}
 
-	/**
-	 * @throws BlockStateDeserializeException
-	 * @deprecated
-	 */
 	public static function decodeLeaves(Leaves $block, BlockStateReader $in) : Leaves{
 		return $block
 			->setNoDecay($in->readBool(StateNames::PERSISTENT_BIT))
 			->setCheckDecay($in->readBool(StateNames::UPDATE_BIT));
 	}
 
-	/** @throws BlockStateDeserializeException */
 	public static function decodeLiquid(Liquid $block, BlockStateReader $in, bool $still) : Liquid{
 		$fluidHeightState = $in->readBoundedInt(BlockStateNames::LIQUID_DEPTH, 0, 15);
 		return $block
@@ -224,103 +161,59 @@ final class BlockStateDeserializerHelper{
 		return self::decodeLiquid($block, $in, true);
 	}
 
-	/** @throws BlockStateDeserializeException */
 	public static function decodeLog(Wood $block, bool $stripped, BlockStateReader $in) : Wood{
 		return $block
 			->setAxis($in->readPillarAxis())
 			->setStripped($stripped);
 	}
 
-	/** @throws BlockStateDeserializeException */
 	public static function decodeMushroomBlock(RedMushroomBlock $block, BlockStateReader $in) : Block{
 		switch($type = $in->readBoundedInt(BlockStateNames::HUGE_MUSHROOM_BITS, 0, 15)){
 			case BlockLegacyMetadata::MUSHROOM_BLOCK_ALL_STEM:
 			case BlockLegacyMetadata::MUSHROOM_BLOCK_STEM: throw new BlockStateDeserializeException("This state does not exist");
 			default:
-				 
+
 				$type = MushroomBlockTypeIdMap::getInstance()->fromId($type);
 				return $type !== null ? $block->setMushroomBlockType($type) : $block;
 		}
 	}
 
-	/** @throws BlockStateDeserializeException */
 	public static function decodeRepeater(RedstoneRepeater $block, BlockStateReader $in) : RedstoneRepeater{
 		return $block
 			->setFacing($in->readCardinalHorizontalFacing())
 			->setDelay($in->readBoundedInt(BlockStateNames::REPEATER_DELAY, 0, 3) + 1);
 	}
 
-	/**
-	 * @throws BlockStateDeserializeException
-	 * @deprecated
-	 */
 	public static function decodeSapling(Sapling $block, BlockStateReader $in) : Sapling{
 		return $block
 			->setReady($in->readBool(BlockStateNames::AGE_BIT));
 	}
 
-	/** @throws BlockStateDeserializeException */
 	public static function decodeSimplePressurePlate(SimplePressurePlate $block, BlockStateReader $in) : SimplePressurePlate{
-		 
-		 
 		return $block->setPressed($in->readBoundedInt(BlockStateNames::REDSTONE_SIGNAL, 0, 15) !== 0);
 	}
 
-	/**
-	 * @phpstan-template TSlab of Slab
-	 * @phpstan-param TSlab $block
-	 * @phpstan-return TSlab
-	 *
-	 * @throws BlockStateDeserializeException
-	 */
 	public static function decodeSingleSlab(Slab $block, BlockStateReader $in) : Slab{
 		return $block->setSlabType($in->readSlabPosition());
 	}
 
-	/**
-	 * @phpstan-template TSlab of Slab
-	 * @phpstan-param TSlab $block
-	 * @phpstan-return TSlab
-	 *
-	 * @throws BlockStateDeserializeException
-	 */
 	public static function decodeDoubleSlab(Slab $block, BlockStateReader $in) : Slab{
 		$in->ignored(StateNames::MC_VERTICAL_HALF);
 		return $block->setSlabType(SlabType::DOUBLE);
 	}
 
-	/**
-	 * @deprecated
-	 * @phpstan-template TStair of Stair
-	 * @phpstan-param TStair $block
-	 * @phpstan-return TStair
-	 *
-	 * @throws BlockStateDeserializeException
-	 */
 	public static function decodeStairs(Stair $block, BlockStateReader $in) : Stair{
 		return $block
 			->setUpsideDown($in->readBool(BlockStateNames::UPSIDE_DOWN_BIT))
 			->setFacing($in->readWeirdoHorizontalFacing());
 	}
 
-	/** @throws BlockStateDeserializeException */
 	public static function decodeStem(Stem $block, BlockStateReader $in) : Stem{
-		 
-		 
-		 
 		$facing = $in->readFacingWithoutUp();
 		return self::decodeCrops($block, $in)
 			->setFacing($facing === Facing::DOWN ? Facing::UP : $facing);
 	}
 
-	/**
-	 * @deprecated
-	 * @phpstan-template TTrapdoor of Trapdoor
-	 * @phpstan-param TTrapdoor $block
-	 * @phpstan-return TTrapdoor
-	 *
-	 * @throws BlockStateDeserializeException
-	 */
 	public static function decodeTrapdoor(Trapdoor $block, BlockStateReader $in) : Trapdoor{
 		return $block
 			->setFacing($in->read5MinusHorizontalFacing())
@@ -328,7 +221,6 @@ final class BlockStateDeserializerHelper{
 			->setOpen($in->readBool(BlockStateNames::OPEN_BIT));
 	}
 
-	/** @throws BlockStateDeserializeException */
 	public static function decodeWall(Wall $block, BlockStateReader $in) : Wall{
 		$block->setPost($in->readBool(BlockStateNames::WALL_POST_BIT));
 		$block->setConnection(Facing::NORTH, $in->readWallConnectionType(BlockStateNames::WALL_CONNECTION_TYPE_NORTH));
@@ -339,19 +231,11 @@ final class BlockStateDeserializerHelper{
 		return $block;
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public static function decodeWallSign(WallSign $block, BlockStateReader $in) : WallSign{
 		return $block
 			->setFacing($in->readHorizontalFacing());
 	}
 
-	/**
-	 * @deprecated
-	 * @throws BlockStateDeserializeException
-	 */
 	public static function decodeWeightedPressurePlate(WeightedPressurePlate $block, BlockStateReader $in) : WeightedPressurePlate{
 		return $block
 			->setOutputSignalStrength($in->readBoundedInt(BlockStateNames::REDSTONE_SIGNAL, 0, 15));

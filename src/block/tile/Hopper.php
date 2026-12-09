@@ -29,7 +29,6 @@ use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\world\World;
 
 class Hopper extends Spawnable implements Container, Nameable{
-
 	use ContainerTrait;
 	use NameableTrait;
 

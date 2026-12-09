@@ -57,9 +57,6 @@ if($srcDir === false){
 
 $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($generatedDir, \RecursiveDirectoryIterator::SKIP_DOTS | \RecursiveDirectoryIterator::CURRENT_AS_FILEINFO));
 $count = 0;
-/**
- * @var \SplFileInfo $file
- */
 foreach($iterator as $file) {
 	$genFile = $file->getRealPath();
 

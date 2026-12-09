@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace pocketmine\item;
 
 class Bowl extends Item{
-
 	public function getFuelTime() : int{
 		return 200;
 	}

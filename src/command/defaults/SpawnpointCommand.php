@@ -35,7 +35,6 @@ use function count;
 use function round;
 
 class SpawnpointCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"spawnpoint",

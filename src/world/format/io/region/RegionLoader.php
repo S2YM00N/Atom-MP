@@ -59,25 +59,17 @@ class RegionLoader{
 	public const COMPRESSION_GZIP = 1;
 	public const COMPRESSION_ZLIB = 2;
 
-	private const MAX_SECTOR_LENGTH = 255 << 12;  
-	private const REGION_HEADER_LENGTH = 8192;  
+	private const MAX_SECTOR_LENGTH = 255 << 12;
+	private const REGION_HEADER_LENGTH = 8192;
 
-	public const FIRST_SECTOR = 2;  
+	public const FIRST_SECTOR = 2;
 
-	/** @var resource */
 	protected $filePointer;
 	protected int $nextSector = self::FIRST_SECTOR;
-	/**
-	 * @var RegionLocationTableEntry[]|null[]
-	 * @phpstan-var list<RegionLocationTableEntry|null>
-	 */
 	protected array $locationTable = [];
 	protected RegionGarbageMap $garbageTable;
 	public int $lastUsed;
 
-	/**
-	 * @throws CorruptedRegionException
-	 */
 	private function __construct(
 		protected string $filePath
 	){
@@ -87,13 +79,10 @@ class RegionLoader{
 		$filePointer = fopen($this->filePath, "r+b");
 		if($filePointer === false) throw new AssumptionFailedError("fopen() should not fail here");
 		$this->filePointer = $filePointer;
-		stream_set_read_buffer($this->filePointer, 1024 * 16);  
-		stream_set_write_buffer($this->filePointer, 1024 * 16);  
+		stream_set_read_buffer($this->filePointer, 1024 * 16);
+		stream_set_write_buffer($this->filePointer, 1024 * 16);
 	}
 
-	/**
-	 * @throws CorruptedRegionException
-	 */
 	public static function loadExisting(string $filePath) : self{
 		clearstatcache(false, $filePath);
 		if(!file_exists($filePath)){
@@ -130,10 +119,6 @@ class RegionLoader{
 		return $this->locationTable[$index] !== null;
 	}
 
-	/**
-	 * @throws \InvalidArgumentException if invalid coordinates are given
-	 * @throws CorruptedChunkException if chunk corruption is detected
-	 */
 	public function readChunk(int $x, int $z) : ?string{
 		$index = self::getChunkOffset($x, $z);
 
@@ -145,7 +130,6 @@ class RegionLoader{
 
 		fseek($this->filePointer, $this->locationTable[$index]->getFirstSector() << 12);
 
-		 
 		$bytesToRead = $this->locationTable[$index]->getSectorCount() * 4096;
 		$payload = fread($this->filePointer, $bytesToRead);
 
@@ -156,7 +140,7 @@ class RegionLoader{
 
 		try{
 			$length = $stream->getInt();
-			if($length <= 0){  
+			if($length <= 0){
 				return null;
 			}
 
@@ -165,21 +149,17 @@ class RegionLoader{
 				throw new CorruptedChunkException("Invalid compression type (got $compression, expected " . self::COMPRESSION_ZLIB . " or " . self::COMPRESSION_GZIP . ")");
 			}
 
-			return $stream->get($length - 1);  
+			return $stream->get($length - 1);
 		}catch(BinaryDataException $e){
 			throw new CorruptedChunkException("Corrupted chunk detected: " . $e->getMessage(), 0, $e);
 		}
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	public function chunkExists(int $x, int $z) : bool{
 		return $this->isChunkGenerated(self::getChunkOffset($x, $z));
 	}
 
 	private function disposeGarbageArea(RegionLocationTableEntry $oldLocation) : void{
-		 
 		$this->garbageTable->add($oldLocation);
 
 		$endGarbage = $this->garbageTable->end();
@@ -195,10 +175,6 @@ class RegionLoader{
 		}
 	}
 
-	/**
-	 * @throws ChunkException
-	 * @throws \InvalidArgumentException
-	 */
 	public function writeChunk(int $x, int $z, string $chunkData) : void{
 		$this->lastUsed = time();
 
@@ -210,20 +186,16 @@ class RegionLoader{
 		$newSize = (int) ceil(($length + 4) / 4096);
 		$index = self::getChunkOffset($x, $z);
 
-		 
 		$newLocation = $this->garbageTable->allocate($newSize);
 
-		 
 		if($newLocation === null){
 			$newLocation = new RegionLocationTableEntry($this->nextSector, $newSize, time());
 			$this->bumpNextFreeSector($newLocation);
 		}
 
-		 
 		fseek($this->filePointer, $newLocation->getFirstSector() << 12);
 		fwrite($this->filePointer, str_pad(Binary::writeInt($length) . chr(self::COMPRESSION_ZLIB) . $chunkData, $newSize << 12, "\x00", STR_PAD_RIGHT));
 
-		 
 		$oldLocation = $this->locationTable[$index];
 		$this->locationTable[$index] = $newLocation;
 		$this->writeLocationIndex($index);
@@ -233,9 +205,6 @@ class RegionLoader{
 		}
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	public function removeChunk(int $x, int $z) : void{
 		$index = self::getChunkOffset($x, $z);
 		$oldLocation = $this->locationTable[$index];
@@ -246,9 +215,6 @@ class RegionLoader{
 		}
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	protected static function getChunkOffset(int $x, int $z) : int{
 		if($x < 0 || $x > 31 || $z < 0 || $z > 31){
 			throw new \InvalidArgumentException("Invalid chunk position in region, expected x/z in range 0-31, got x=$x, z=$z");
@@ -256,29 +222,17 @@ class RegionLoader{
 		return $x | ($z << 5);
 	}
 
-	/**
-	 * @param int $x reference parameter
-	 * @param int $z reference parameter
-	 * @phpstan-param-out int $x
-	 * @phpstan-param-out int $z
-	 */
 	protected static function getChunkCoords(int $offset, ?int &$x, ?int &$z) : void{
 		$x = $offset & 0x1f;
 		$z = ($offset >> 5) & 0x1f;
 	}
 
-	/**
-	 * Closes the file
-	 */
 	public function close() : void{
 		if(is_resource($this->filePointer)){
 			fclose($this->filePointer);
 		}
 	}
 
-	/**
-	 * @throws CorruptedRegionException
-	 */
 	protected function loadLocationTable() : void{
 		fseek($this->filePointer, 0);
 
@@ -287,7 +241,6 @@ class RegionLoader{
 			throw new CorruptedRegionException("Corrupted region header (unexpected end of file)");
 		}
 
-		/** @var int[] $data */
 		$data = unpack("N*", $headerRaw);
 
 		for($i = 0; $i < 1024; ++$i){
@@ -313,9 +266,6 @@ class RegionLoader{
 		fseek($this->filePointer, 0);
 	}
 
-	/**
-	 * @throws CorruptedRegionException
-	 */
 	private function checkLocationTableValidity() : void{
 		$usedOffsets = [];
 
@@ -330,8 +280,6 @@ class RegionLoader{
 			self::getChunkCoords($i, $x, $z);
 			$offset = $entry->getFirstSector();
 			$fileOffset = $offset << 12;
-
-			 
 
 			if($fileOffset >= $fileSize){
 				throw new CorruptedRegionException("Region file location offset x=$x,z=$z points to invalid file location $fileOffset");
@@ -371,7 +319,7 @@ class RegionLoader{
 
 	protected function createBlank() : void{
 		fseek($this->filePointer, 0);
-		ftruncate($this->filePointer, 8192);  
+		ftruncate($this->filePointer, 8192);
 		for($i = 0; $i < 1024; ++$i){
 			$this->locationTable[$i] = null;
 		}
@@ -403,12 +351,9 @@ class RegionLoader{
 		return $result;
 	}
 
-	/**
-	 * Returns a float between 0 and 1 indicating what fraction of the file is currently unused space.
-	 */
 	public function getProportionUnusedSpace() : float{
 		$size = $this->nextSector;
-		$used = self::FIRST_SECTOR;  
+		$used = self::FIRST_SECTOR;
 		foreach($this->locationTable as $entry){
 			if($entry !== null){
 				$used += $entry->getSectorCount();

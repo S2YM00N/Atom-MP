@@ -26,7 +26,6 @@ namespace pocketmine\block;
 use pocketmine\item\Item;
 
 final class Sculk extends Opaque{
-
 	public function getDropsForCompatibleTool(Item $item) : array{
 		return [];
 	}

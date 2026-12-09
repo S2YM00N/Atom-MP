@@ -61,7 +61,6 @@ class ShulkerBoxInventory extends SimpleInventory implements BlockInventory{
 	protected function animateBlock(bool $isOpen) : void{
 		$holder = $this->getHolder();
 
-		 
 		$holder->getWorld()->broadcastPacketToViewers($holder, BlockEventPacket::create(BlockPosition::fromVector3($holder), 1, $isOpen ? 1 : 0));
 	}
 }

@@ -26,16 +26,7 @@ namespace pocketmine\block\utils;
 use pocketmine\math\Facing;
 
 interface HorizontalFacing{
-
-	/**
-	 * @see Facing
-	 */
 	public function getFacing() : int;
 
-	/**
-	 * @return $this
-	 *
-	 * @see Facing
-	 */
 	public function setFacing(int $facing) : self;
 }

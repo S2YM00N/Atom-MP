@@ -41,9 +41,6 @@ class MainLogger extends AttachableThreadSafeLogger implements \BufferedLogger{
 	private string $timezone;
 	private ?MainLoggerThread $logWriterThread = null;
 
-	/**
-	 * @throws \RuntimeException
-	 */
 	public function __construct(?string $logFile, bool $useFormattingCodes, string $mainThreadName, \DateTimeZone $timezone, bool $logDebug = false, ?string $logArchiveDir = null){
 		parent::__construct();
 		$this->logDebug = $logDebug;
@@ -58,24 +55,10 @@ class MainLogger extends AttachableThreadSafeLogger implements \BufferedLogger{
 		}
 	}
 
-	/**
-	 * Returns the current logger format used for console output.
-	 */
 	public function getFormat() : string{
 		return $this->format;
 	}
 
-	/**
-	 * Sets the logger format to use for outputting text to the console.
-	 * It should be an sprintf()able string accepting 5 string arguments:
-	 * - time
-	 * - color
-	 * - thread name
-	 * - prefix (debug, info etc)
-	 * - message
-	 *
-	 * @see http://php.net/manual/en/function.sprintf.php
-	 */
 	public function setFormat(string $format) : void{
 		$this->format = $format;
 	}
@@ -119,12 +102,6 @@ class MainLogger extends AttachableThreadSafeLogger implements \BufferedLogger{
 		$this->logDebug = $logDebug;
 	}
 
-	/**
-	 * @param mixed[][]|null $trace
-	 * @phpstan-param list<array<string, mixed>>|null $trace
-	 *
-	 * @return void
-	 */
 	public function logException(\Throwable $e, $trace = null){
 		$this->critical(implode("\n", Utils::printableExceptionInfo($e, $trace)));
 
@@ -160,9 +137,6 @@ class MainLogger extends AttachableThreadSafeLogger implements \BufferedLogger{
 		}
 	}
 
-	/**
-	 * @phpstan-param \Closure() : void $c
-	 */
 	public function buffer(\Closure $c) : void{
 		$this->synchronized($c);
 	}
@@ -192,7 +166,7 @@ class MainLogger extends AttachableThreadSafeLogger implements \BufferedLogger{
 		$message = sprintf($this->format, $time->format("H:i:s.v"), $color, $threadName, $prefix, TextFormat::addBase($color, TextFormat::clean($message, false)));
 
 		if(!Terminal::isInit()){
-			Terminal::init($this->useFormattingCodes);  
+			Terminal::init($this->useFormattingCodes);
 		}
 
 		$this->synchronized(function() use ($message, $level, $time) : void{
@@ -201,9 +175,6 @@ class MainLogger extends AttachableThreadSafeLogger implements \BufferedLogger{
 				$this->logWriterThread->write($time->format("Y-m-d") . " " . TextFormat::clean($message) . PHP_EOL);
 			}
 
-			/**
-			 * @var ThreadSafeLoggerAttachment $attachment
-			 */
 			foreach($this->attachments as $attachment){
 				$attachment->log($level, $message);
 			}

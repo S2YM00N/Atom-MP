@@ -23,10 +23,5 @@ declare(strict_types=1);
 
 namespace pocketmine\network;
 
-/**
- * Thrown when a network interface fails to start for some reason.
- * This should be used when, for example, your network interface can't bind to the port it wants.
- */
 final class NetworkInterfaceStartException extends \RuntimeException{
-
 }

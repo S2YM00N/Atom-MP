@@ -28,28 +28,6 @@ use pocketmine\lang\Translatable;
 use pocketmine\utils\LegacyEnumShimTrait;
 use function spl_object_id;
 
-/**
- * TODO: These tags need to be removed once we get rid of LegacyEnumShimTrait (PM6)
- *  These are retained for backwards compatibility only.
- *
- * @method static RecordType DISK_11()
- * @method static RecordType DISK_13()
- * @method static RecordType DISK_5()
- * @method static RecordType DISK_BLOCKS()
- * @method static RecordType DISK_CAT()
- * @method static RecordType DISK_CHIRP()
- * @method static RecordType DISK_FAR()
- * @method static RecordType DISK_MALL()
- * @method static RecordType DISK_MELLOHI()
- * @method static RecordType DISK_OTHERSIDE()
- * @method static RecordType DISK_PIGSTEP()
- * @method static RecordType DISK_STAL()
- * @method static RecordType DISK_STRAD()
- * @method static RecordType DISK_WAIT()
- * @method static RecordType DISK_WARD()
- *
- * @phpstan-type TMetadata array{0: string, 1: Translatable}
- */
 enum RecordType{
 	use LegacyEnumShimTrait;
 
@@ -74,11 +52,7 @@ enum RecordType{
 	case DISK_11;
 	case DISK_WAIT;
 
-	/**
-	 * @phpstan-return TMetadata
-	 */
 	private function getMetadata() : array{
-		/** @phpstan-var array<int, TMetadata> $cache */
 		static $cache = [];
 
 		return $cache[spl_object_id($this)] ??= match($this){
@@ -109,9 +83,6 @@ enum RecordType{
 		return $this->getMetadata()[0];
 	}
 
-	/**
-	 * @deprecated
-	 */
 	public function getSoundId() : int{
 		return 0;
 	}

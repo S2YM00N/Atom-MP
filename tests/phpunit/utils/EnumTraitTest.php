@@ -26,13 +26,8 @@ namespace pocketmine\utils;
 use PHPUnit\Framework\TestCase;
 
 class EnumTraitTest extends TestCase{
-
-	/**
-	 * @doesNotPerformAssertions
-	 */
 	public function testEnumLazyInit() : void{
 		foreach([TestEnum::ONE(), TestEnum::TWO(), TestEnum::THREE()] as $member){
-			//NOOP
 		}
 	}
 }

@@ -29,38 +29,31 @@ use pocketmine\nbt\tag\IntTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
 
-/**
- * @deprecated
- */
 class MonsterSpawner extends Spawnable{
+	private const TAG_LEGACY_ENTITY_TYPE_ID = "EntityId";
+	private const TAG_ENTITY_TYPE_ID = "EntityIdentifier";
+	private const TAG_SPAWN_DELAY = "Delay";
+	private const TAG_SPAWN_POTENTIALS = "SpawnPotentials";
+	private const TAG_SPAWN_DATA = "SpawnData";
+	private const TAG_MIN_SPAWN_DELAY = "MinSpawnDelay";
+	private const TAG_MAX_SPAWN_DELAY = "MaxSpawnDelay";
+	private const TAG_SPAWN_PER_ATTEMPT = "SpawnCount";
+	private const TAG_MAX_NEARBY_ENTITIES = "MaxNearbyEntities";
+	private const TAG_REQUIRED_PLAYER_RANGE = "RequiredPlayerRange";
+	private const TAG_SPAWN_RANGE = "SpawnRange";
+	private const TAG_ENTITY_WIDTH = "DisplayEntityWidth";
+	private const TAG_ENTITY_HEIGHT = "DisplayEntityHeight";
+	private const TAG_ENTITY_SCALE = "DisplayEntityScale";
 
-	private const TAG_LEGACY_ENTITY_TYPE_ID = "EntityId";  
-	private const TAG_ENTITY_TYPE_ID = "EntityIdentifier";  
-	private const TAG_SPAWN_DELAY = "Delay";  
-	private const TAG_SPAWN_POTENTIALS = "SpawnPotentials";  
-	private const TAG_SPAWN_DATA = "SpawnData";  
-	private const TAG_MIN_SPAWN_DELAY = "MinSpawnDelay";  
-	private const TAG_MAX_SPAWN_DELAY = "MaxSpawnDelay";  
-	private const TAG_SPAWN_PER_ATTEMPT = "SpawnCount";  
-	private const TAG_MAX_NEARBY_ENTITIES = "MaxNearbyEntities";  
-	private const TAG_REQUIRED_PLAYER_RANGE = "RequiredPlayerRange";  
-	private const TAG_SPAWN_RANGE = "SpawnRange";  
-	private const TAG_ENTITY_WIDTH = "DisplayEntityWidth";  
-	private const TAG_ENTITY_HEIGHT = "DisplayEntityHeight";  
-	private const TAG_ENTITY_SCALE = "DisplayEntityScale";  
-
-	public const DEFAULT_MIN_SPAWN_DELAY = 200;  
+	public const DEFAULT_MIN_SPAWN_DELAY = 200;
 	public const DEFAULT_MAX_SPAWN_DELAY = 800;
 
 	public const DEFAULT_MAX_NEARBY_ENTITIES = 6;
-	public const DEFAULT_SPAWN_RANGE = 4;  
+	public const DEFAULT_SPAWN_RANGE = 4;
 	public const DEFAULT_REQUIRED_PLAYER_RANGE = 16;
 
-	/** TODO: replace this with a cached entity or something of that nature */
 	private string $entityTypeId = ":";
-	/** TODO: deserialize this properly and drop the NBT (PC and PE formats are different, just for fun) */
 	private ?ListTag $spawnPotentials = null;
-	/** TODO: deserialize this properly and drop the NBT (PC and PE formats are different, just for fun) */
 	private ?CompoundTag $spawnData = null;
 
 	private float $displayEntityWidth = 1.0;
@@ -77,12 +70,11 @@ class MonsterSpawner extends Spawnable{
 
 	public function readSaveData(CompoundTag $nbt) : void{
 		if(($legacyIdTag = $nbt->getTag(self::TAG_LEGACY_ENTITY_TYPE_ID)) instanceof IntTag){
-			 
 			$this->entityTypeId = LegacyEntityIdToStringIdMap::getInstance()->legacyToString($legacyIdTag->getValue()) ?? ":";
 		}elseif(($idTag = $nbt->getTag(self::TAG_ENTITY_TYPE_ID)) instanceof StringTag){
 			$this->entityTypeId = $idTag->getValue();
 		}else{
-			$this->entityTypeId = ":";  
+			$this->entityTypeId = ":";
 		}
 
 		$this->spawnData = $nbt->getCompoundTag(self::TAG_SPAWN_DATA);
@@ -125,8 +117,6 @@ class MonsterSpawner extends Spawnable{
 
 	protected function addAdditionalSpawnData(CompoundTag $nbt) : void{
 		$nbt->setString(self::TAG_ENTITY_TYPE_ID, $this->entityTypeId);
-
-		 
 
 		$nbt->setFloat(self::TAG_ENTITY_SCALE, $this->displayEntityScale);
 	}

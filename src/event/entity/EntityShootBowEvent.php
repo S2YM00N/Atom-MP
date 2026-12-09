@@ -31,9 +31,6 @@ use pocketmine\event\CancellableTrait;
 use pocketmine\item\Item;
 use function count;
 
-/**
- * @phpstan-extends EntityEvent<Living>
- */
 class EntityShootBowEvent extends EntityEvent implements Cancellable{
 	use CancellableTrait;
 
@@ -49,9 +46,6 @@ class EntityShootBowEvent extends EntityEvent implements Cancellable{
 		$this->projectile = $projectile;
 	}
 
-	/**
-	 * @return Living
-	 */
 	public function getEntity(){
 		return $this->entity;
 	}
@@ -60,11 +54,6 @@ class EntityShootBowEvent extends EntityEvent implements Cancellable{
 		return $this->bow;
 	}
 
-	/**
-	 * Returns the entity considered as the projectile in this event.
-	 *
-	 * NOTE: This might not return a Projectile if a plugin modified the target entity.
-	 */
 	public function getProjectile() : Entity{
 		return $this->projectile;
 	}

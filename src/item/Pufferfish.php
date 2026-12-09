@@ -27,7 +27,6 @@ use pocketmine\entity\effect\EffectInstance;
 use pocketmine\entity\effect\VanillaEffects;
 
 class Pufferfish extends Food{
-
 	public function getFoodRestore() : int{
 		return 1;
 	}

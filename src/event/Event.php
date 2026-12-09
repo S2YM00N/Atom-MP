@@ -21,9 +21,6 @@
 
 declare(strict_types=1);
 
-/**
- * Event related classes
- */
 namespace pocketmine\event;
 
 use pocketmine\timings\Timings;
@@ -41,14 +38,8 @@ abstract class Event{
 		return $this->eventName ?? get_class($this);
 	}
 
-	/**
-	 * Calls event handlers registered for this event.
-	 *
-	 * @throws \RuntimeException if event call recursion reaches the max depth limit
-	 */
 	public function call() : void{
 		if(self::$eventCallDepth >= self::MAX_EVENT_CALL_DEPTH){
-			 
 			throw new \RuntimeException("Recursive event call detected (reached max depth of " . self::MAX_EVENT_CALL_DEPTH . " calls)");
 		}
 
@@ -68,12 +59,6 @@ abstract class Event{
 		}
 	}
 
-	/**
-	 * Returns whether the current class context has any registered global handlers.
-	 * This can be used in hot code paths to avoid unnecessary event object creation.
-	 *
-	 * Usage: SomeEventClass::hasHandlers()
-	 */
 	public static function hasHandlers() : bool{
 		return count(HandlerListManager::global()->getHandlersFor(static::class)) > 0;
 	}

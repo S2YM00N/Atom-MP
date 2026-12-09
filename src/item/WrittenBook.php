@@ -30,15 +30,14 @@ use function sprintf;
 use function strlen;
 
 class WrittenBook extends WritableBookBase{
-
 	public const GENERATION_ORIGINAL = 0;
 	public const GENERATION_COPY = 1;
 	public const GENERATION_COPY_OF_COPY = 2;
 	public const GENERATION_TATTERED = 3;
 
-	public const TAG_GENERATION = "generation";  
-	public const TAG_AUTHOR = "author";  
-	public const TAG_TITLE = "title";  
+	public const TAG_GENERATION = "generation";
+	public const TAG_AUTHOR = "author";
+	public const TAG_TITLE = "title";
 
 	private int $generation = self::GENERATION_ORIGINAL;
 	private string $author = "";
@@ -48,19 +47,10 @@ class WrittenBook extends WritableBookBase{
 		return 16;
 	}
 
-	/**
-	 * Returns the generation of the book.
-	 * Generations higher than 1 can not be copied.
-	 */
 	public function getGeneration() : int{
 		return $this->generation;
 	}
 
-	/**
-	 * Sets the generation of a book.
-	 *
-	 * @return $this
-	 */
 	public function setGeneration(int $generation) : self{
 		if($generation < 0 || $generation > 3){
 			throw new \InvalidArgumentException("Generation \"$generation\" is out of range");
@@ -70,20 +60,10 @@ class WrittenBook extends WritableBookBase{
 		return $this;
 	}
 
-	/**
-	 * Returns the author of this book.
-	 * This is not a reliable way to get the name of the player who signed this book.
-	 * The author can be set to anything when signing a book.
-	 */
 	public function getAuthor() : string{
 		return $this->author;
 	}
 
-	/**
-	 * Sets the author of this book.
-	 *
-	 * @return $this
-	 */
 	public function setAuthor(string $authorName) : self{
 		if(strlen($authorName) > Limits::INT16_MAX){
 			throw new \InvalidArgumentException(sprintf("Author must be at most %d bytes, but have %d bytes", Limits::INT16_MAX, strlen($authorName)));
@@ -93,18 +73,10 @@ class WrittenBook extends WritableBookBase{
 		return $this;
 	}
 
-	/**
-	 * Returns the title of this book.
-	 */
 	public function getTitle() : string{
 		return $this->title;
 	}
 
-	/**
-	 * Sets the author of this book.
-	 *
-	 * @return $this
-	 */
 	public function setTitle(string $title) : self{
 		if(strlen($title) > Limits::INT16_MAX){
 			throw new \InvalidArgumentException(sprintf("Title must be at most %d bytes, but have %d bytes", Limits::INT16_MAX, strlen($title)));

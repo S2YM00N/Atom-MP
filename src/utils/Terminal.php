@@ -85,10 +85,10 @@ abstract class Terminal{
 		$stdout = fopen("php://stdout", "w");
 		if($stdout === false) throw new AssumptionFailedError("Opening php://stdout should never fail");
 		$result = (
-			stream_isatty($stdout) &&  
+			stream_isatty($stdout) &&
 			(
-				getenv('TERM') !== false ||  
-				(function_exists('sapi_windows_vt100_support') && sapi_windows_vt100_support($stdout))  
+				getenv('TERM') !== false ||
+				(function_exists('sapi_windows_vt100_support') && sapi_windows_vt100_support($stdout))
 			)
 		);
 		fclose($stdout);
@@ -145,7 +145,7 @@ abstract class Terminal{
 		self::$FORMAT_OBFUSCATED = $tput("smacs");
 		self::$FORMAT_ITALIC = $tput("sitm");
 		self::$FORMAT_UNDERLINE = $tput("smul");
-		self::$FORMAT_STRIKETHROUGH = "\x1b[9m";  
+		self::$FORMAT_STRIKETHROUGH = "\x1b[9m";
 
 		self::$FORMAT_RESET = $tput("sgr0");
 
@@ -212,18 +212,12 @@ abstract class Terminal{
 				self::getFallbackEscapeCodes();
 				return;
 		}
-
-		 
 	}
 
 	public static function isInit() : bool{
 		return self::$formattingCodes !== null;
 	}
 
-	/**
-	 * Returns a string with colorized ANSI Escape codes for the current terminal
-	 * Note that this is platform-dependent and might produce different results depending on the terminal type and/or OS.
-	 */
 	public static function toANSI(string $string) : string{
 		$newString = "";
 		foreach(TextFormat::tokenize($string) as $token){
@@ -268,17 +262,10 @@ abstract class Terminal{
 		return $newString;
 	}
 
-	/**
-	 * Emits a string containing Minecraft colour codes to the console formatted with native colours.
-	 */
 	public static function write(string $line) : void{
 		echo self::toANSI($line);
 	}
 
-	/**
-	 * Emits a string containing Minecraft colour codes to the console formatted with native colours, followed by a
-	 * newline character.
-	 */
 	public static function writeLine(string $line) : void{
 		echo self::toANSI($line) . self::$FORMAT_RESET . PHP_EOL;
 	}

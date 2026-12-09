@@ -28,7 +28,6 @@ trait PoweredByRedstoneTrait{
 
 	public function isPowered() : bool{ return $this->powered; }
 
-	/** @return $this */
 	public function setPowered(bool $powered) : self{
 		$this->powered = $powered;
 		return $this;

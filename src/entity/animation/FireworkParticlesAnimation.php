@@ -28,7 +28,6 @@ use pocketmine\network\mcpe\protocol\ActorEventPacket;
 use pocketmine\network\mcpe\protocol\types\ActorEvent;
 
 final class FireworkParticlesAnimation implements Animation{
-
 	public function __construct(
 		private FireworkRocket $entity
 	){}

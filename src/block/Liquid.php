@@ -44,7 +44,7 @@ abstract class Liquid extends Transparent{
 	protected ?Vector3 $flowVector = null;
 
 	protected bool $falling = false;
-	protected int $decay = 0;  
+	protected int $decay = 0;
 	protected bool $still = false;
 
 	protected function describeBlockOnlyState(RuntimeDataDescriber $w) : void{
@@ -55,7 +55,6 @@ abstract class Liquid extends Transparent{
 
 	public function isFalling() : bool{ return $this->falling; }
 
-	/** @return $this */
 	public function setFalling(bool $falling) : self{
 		$this->falling = $falling;
 		return $this;
@@ -63,7 +62,6 @@ abstract class Liquid extends Transparent{
 
 	public function getDecay() : int{ return $this->decay; }
 
-	/** @return $this */
 	public function setDecay(int $decay) : self{
 		if($decay < 0 || $decay > self::MAX_DECAY){
 			throw new \InvalidArgumentException("Decay must be in range 0 ... " . self::MAX_DECAY);
@@ -120,9 +118,6 @@ abstract class Liquid extends Transparent{
 		return !$this->falling && $this->decay === 0;
 	}
 
-	/**
-	 * @return float
-	 */
 	public function getFluidHeightPercent(){
 		return (($this->falling ? 0 : $this->decay) + 1) / 9;
 	}
@@ -131,9 +126,6 @@ abstract class Liquid extends Transparent{
 		return $this->still;
 	}
 
-	/**
-	 * @return $this
-	 */
 	public function setStill(bool $still = true) : self{
 		$this->still = $still;
 		return $this;
@@ -229,17 +221,10 @@ abstract class Liquid extends Transparent{
 
 	abstract public function tickRate() : int;
 
-	/**
-	 * Returns how many liquid levels are lost per block flowed horizontally. Affects how far the liquid can flow.
-	 */
 	public function getFlowDecayPerBlock() : int{
 		return 1;
 	}
 
-	/**
-	 * Returns the number of source blocks of this liquid that must be horizontally adjacent to this block in order for
-	 * this block to become a source block itself, or null if the liquid does not exhibit source-forming behaviour.
-	 */
 	public function getMinAdjacentSourcesToFormSource() : ?int{
 		return null;
 	}
@@ -295,7 +280,7 @@ abstract class Liquid extends Transparent{
 
 				$this->falling = $falling;
 				$this->decay = $falling ? 0 : $newDecay;
-				$world->setBlockAt($x, $y, $z, $this);  
+				$world->setBlockAt($x, $y, $z, $this);
 			}
 		}
 
@@ -305,7 +290,7 @@ abstract class Liquid extends Transparent{
 
 		if($this->isSource() || !$bottomBlock->canBeFlowedInto()){
 			if($this->falling){
-				$adjacentDecay = 1;  
+				$adjacentDecay = 1;
 			}else{
 				$adjacentDecay = $this->decay + $multiplier;
 			}
@@ -341,7 +326,6 @@ abstract class Liquid extends Transparent{
 		}
 	}
 
-	/** @phpstan-impure */
 	private function getSmallestFlowDecay(Block $block, int $decay) : int{
 		if(!($block instanceof Liquid) || !$block->hasSameTypeId($this)){
 			return $decay;
@@ -373,6 +357,6 @@ abstract class Liquid extends Transparent{
 		return
 			$this->position->getWorld()->isInWorld($block->position->x, $block->position->y, $block->position->z) &&
 			$block->canBeFlowedInto() &&
-			!($block instanceof Liquid && $block->isSource());  
+			!($block instanceof Liquid && $block->isSource());
 	}
 }

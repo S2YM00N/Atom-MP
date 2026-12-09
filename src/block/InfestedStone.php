@@ -26,7 +26,6 @@ namespace pocketmine\block;
 use pocketmine\item\Item;
 
 class InfestedStone extends Opaque{
-
 	private int $imitated;
 
 	public function __construct(BlockIdentifier $idInfo, string $name, BlockTypeInfo $typeInfo, Block $imitated){
@@ -49,6 +48,4 @@ class InfestedStone extends Opaque{
 	public function isAffectedBySilkTouch() : bool{
 		return true;
 	}
-
-	 
 }

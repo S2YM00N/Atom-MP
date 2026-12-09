@@ -29,10 +29,6 @@ use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\network\mcpe\convert\TypeConverter;
 use function count;
 
-/**
- * @deprecated
- * @see \pocketmine\block\Lectern
- */
 class Lectern extends Spawnable{
 	public const TAG_HAS_BOOK = "hasBook";
 	public const TAG_PAGE = "page";

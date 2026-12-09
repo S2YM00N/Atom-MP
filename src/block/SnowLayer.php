@@ -52,7 +52,6 @@ class SnowLayer extends Flowable implements Fallable{
 
 	public function getLayers() : int{ return $this->layers; }
 
-	/** @return $this */
 	public function setLayers(int $layers) : self{
 		if($layers < self::MIN_LAYERS || $layers > self::MAX_LAYERS){
 			throw new \InvalidArgumentException("Layers must be in range " . self::MIN_LAYERS . " ... " . self::MAX_LAYERS);

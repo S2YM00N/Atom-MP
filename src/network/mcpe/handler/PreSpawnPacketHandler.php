@@ -50,9 +50,6 @@ use pocketmine\VersionInfo;
 use Ramsey\Uuid\Uuid;
 use function sprintf;
 
-/**
- * Handler used for the pre-spawn phase of the session.
- */
 #[SilentDiscard(PlayerAuthInputPacket::class, comment: "Spammed after StartGame even though player has no controls")]
 #[SilentDiscard(ServerboundLoadingScreenPacket::class, "Not needed")]
 class PreSpawnPacketHandler extends PacketHandler{
@@ -80,20 +77,20 @@ class PreSpawnPacketHandler extends PacketHandler{
 			$this->session->getLogger()->debug("Preparing StartGamePacket");
 			$levelSettings = new LevelSettings();
 			$levelSettings->seed = -1;
-			$levelSettings->spawnSettings = new SpawnSettings(SpawnSettings::BIOME_TYPE_DEFAULT, "", DimensionIds::OVERWORLD);  
+			$levelSettings->spawnSettings = new SpawnSettings(SpawnSettings::BIOME_TYPE_DEFAULT, "", DimensionIds::OVERWORLD);
 			$levelSettings->worldGamemode = $typeConverter->coreGameModeToProtocol($this->server->getGamemode());
 			$levelSettings->difficulty = $world->getDifficulty();
 			$levelSettings->spawnPosition = BlockPosition::fromVector3($world->getSpawnLocation());
 			$levelSettings->hasAchievementsDisabled = true;
 			$levelSettings->time = $world->getTime();
 			$levelSettings->eduEditionOffer = 0;
-			$levelSettings->hasEduFeaturesEnabled = true;  
-			$levelSettings->rainLevel = 0;  
+			$levelSettings->hasEduFeaturesEnabled = true;
+			$levelSettings->rainLevel = 0;
 			$levelSettings->lightningLevel = 0;
 			$levelSettings->commandsEnabled = true;
 			$levelSettings->gameRules = [
-				"naturalregeneration" => new BoolGameRule(false, false),  
-				"locatorbar" => new BoolGameRule(false, false)  
+				"naturalregeneration" => new BoolGameRule(false, false),
+				"locatorbar" => new BoolGameRule(false, false)
 			];
 			$levelSettings->experiments = new Experiments([], false);
 
@@ -104,7 +101,7 @@ class PreSpawnPacketHandler extends PacketHandler{
 				$this->player->getOffsetPosition($location),
 				$location->pitch,
 				$location->yaw,
-				new CacheableNbt(CompoundTag::create()),  
+				new CacheableNbt(CompoundTag::create()),
 				$levelSettings,
 				"",
 				$this->server->getMotd(),

@@ -28,23 +28,11 @@ use pocketmine\utils\AssumptionFailedError;
 use function floor;
 use function spl_object_id;
 
-/**
- * Represents a record collected by a timings handler.
- * This record will live until the end of the current timings session, even if its handler goes out of scope. This
- * ensures that timings collected by destroyed timers are still shown in the final report.
- */
 final class TimingsRecord{
-	/**
-	 * @var self[]
-	 * @phpstan-var array<int, self>
-	 */
 	private static array $records = [];
 
 	private static ?self $currentRecord = null;
 
-	/**
-	 * @internal
-	 */
 	public static function reset() : void{
 		foreach(self::$records as $record){
 			$record->handler->reset();
@@ -53,10 +41,6 @@ final class TimingsRecord{
 		self::$currentRecord = null;
 	}
 
-	/**
-	 * @return self[]
-	 * @phpstan-return array<int, self>
-	 */
 	public static function getAll() : array{ return self::$records; }
 
 	public static function tick(bool $measure = true) : void{
@@ -92,7 +76,7 @@ final class TimingsRecord{
 	private int $peakTime = 0;
 
 	public function __construct(
-		 
+
 		private TimingsHandler $handler,
 		private ?TimingsRecord $parentRecord
 	){
@@ -136,7 +120,6 @@ final class TimingsRecord{
 		}
 		if(self::$currentRecord !== $this){
 			if(self::$currentRecord === null){
-				 
 				return;
 			}
 

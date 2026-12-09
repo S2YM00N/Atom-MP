@@ -39,7 +39,6 @@ use pocketmine\world\sound\Sound;
 use function assert;
 
 final class LavaCauldron extends FillableCauldron{
-
 	public function writeStateToWorld() : void{
 		parent::writeStateToWorld();
 		$tile = $this->position->getWorld()->getTile($this->position);

@@ -43,7 +43,6 @@ abstract class FillableCauldron extends Transparent{
 
 	public function getFillLevel() : int{ return $this->fillLevel; }
 
-	/** @return $this */
 	public function setFillLevel(int $fillLevel) : self{
 		if($fillLevel < self::MIN_FILL_LEVEL || $fillLevel > self::MAX_FILL_LEVEL){
 			throw new \InvalidArgumentException("Fill level must be in range " . self::MIN_FILL_LEVEL . " ... " . self::MAX_FILL_LEVEL);
@@ -54,10 +53,10 @@ abstract class FillableCauldron extends Transparent{
 
 	protected function recalculateCollisionBoxes() : array{
 		$result = [
-			AxisAlignedBB::one()->trim(Facing::UP, 11 / 16)  
+			AxisAlignedBB::one()->trim(Facing::UP, 11 / 16)
 		];
 
-		foreach(Facing::HORIZONTAL as $f){  
+		foreach(Facing::HORIZONTAL as $f){
 			$result[] = AxisAlignedBB::one()->trim($f, 14 / 16);
 		}
 		return $result;
@@ -71,9 +70,6 @@ abstract class FillableCauldron extends Transparent{
 		return $fillLevel === 0 ? VanillaBlocks::CAULDRON() : $this->setFillLevel(min(self::MAX_FILL_LEVEL, $fillLevel));
 	}
 
-	/**
-	 * @param Item[] &$returnedItems
-	 */
 	protected function addFillLevels(int $amount, Item $usedItem, Item $returnedItem, array &$returnedItems) : void{
 		if($this->fillLevel >= self::MAX_FILL_LEVEL){
 			return;
@@ -85,9 +81,6 @@ abstract class FillableCauldron extends Transparent{
 		$returnedItems[] = $returnedItem;
 	}
 
-	/**
-	 * @param Item[] &$returnedItems
-	 */
 	protected function removeFillLevels(int $amount, Item $usedItem, Item $returnedItem, array &$returnedItems) : void{
 		if($this->fillLevel < $amount){
 			return;
@@ -100,22 +93,12 @@ abstract class FillableCauldron extends Transparent{
 		$returnedItems[] = $returnedItem;
 	}
 
-	/**
-	 * Returns the sound played when adding levels to the cauldron liquid.
-	 */
 	abstract public function getFillSound() : Sound;
 
-	/**
-	 * Returns the sound played when removing levels from the cauldron liquid.
-	 */
 	abstract public function getEmptySound() : Sound;
 
-	/**
-	 * @param Item[] &$returnedItems
-	 */
 	protected function mix(Item $usedItem, Item $returnedItem, array &$returnedItems) : void{
 		$this->position->getWorld()->setBlock($this->position, VanillaBlocks::CAULDRON());
-		 
 
 		$usedItem->pop();
 		$returnedItems[] = $returnedItem;

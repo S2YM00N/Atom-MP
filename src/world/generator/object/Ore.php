@@ -73,16 +73,6 @@ class Ore{
 		}
 	}
 
-	/**
-	 * Places a sphere of ore blocks centered at the given coordinates with the given radius.
-	 * Only the blocks that are replaceable according to the ore type will be replaced.
-	 *
-	 * @param true[] $visited
-	 * @param bool[] $replaceableStateIds
-	 *
-	 * @phpstan-param array<int, true> $visited
-	 * @phpstan-param array<int, bool> $replaceableStateIds
-	 */
 	private function placeSphere(
 		ChunkManager $world,
 		SubChunkExplorer $explorer,

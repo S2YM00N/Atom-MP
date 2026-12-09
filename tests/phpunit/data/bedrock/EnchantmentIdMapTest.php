@@ -27,7 +27,6 @@ use PHPUnit\Framework\TestCase;
 use pocketmine\item\enchantment\VanillaEnchantments;
 
 class EnchantmentIdMapTest extends TestCase{
-
 	public function testAllEnchantsMapped() : void{
 		foreach(VanillaEnchantments::getAll() as $enchantment){
 			$id = EnchantmentIdMap::getInstance()->toId($enchantment);

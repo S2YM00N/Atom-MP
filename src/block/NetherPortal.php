@@ -30,7 +30,6 @@ use pocketmine\item\Item;
 use pocketmine\math\Axis;
 
 class NetherPortal extends Transparent{
-
 	protected int $axis = Axis::X;
 
 	protected function describeBlockOnlyState(RuntimeDataDescriber $w) : void{
@@ -41,10 +40,6 @@ class NetherPortal extends Transparent{
 		return $this->axis;
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 * @return $this
-	 */
 	public function setAxis(int $axis) : self{
 		if($axis !== Axis::X && $axis !== Axis::Z){
 			throw new \InvalidArgumentException("Invalid axis");
@@ -74,7 +69,6 @@ class NetherPortal extends Transparent{
 	}
 
 	public function onEntityInside(Entity $entity) : bool{
-		 
 		return true;
 	}
 }

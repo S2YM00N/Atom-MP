@@ -29,9 +29,6 @@ use pocketmine\network\mcpe\convert\TypeConverter;
 use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
 use pocketmine\network\mcpe\protocol\types\LevelSoundEvent;
 
-/**
- * Played when a player attacks a block in survival, attempting to break it.
- */
 class BlockPunchSound implements Sound{
 	public function __construct(private Block $block){}
 

@@ -29,19 +29,16 @@ use pocketmine\world\ChunkManager;
 use pocketmine\world\generator\populator\Populator;
 
 abstract class Biome{
-
 	public const MAX_BIOMES = 256;
 
 	private int $id;
 	private bool $registered = false;
 
-	/** @var Populator[] */
 	private array $populators = [];
 
 	private int $minElevation;
 	private int $maxElevation;
 
-	/** @var Block[] */
 	private array $groundCover = [];
 
 	protected float $rainfall = 0.5;
@@ -61,9 +58,6 @@ abstract class Biome{
 		}
 	}
 
-	/**
-	 * @return Populator[]
-	 */
 	public function getPopulators() : array{
 		return $this->populators;
 	}
@@ -94,16 +88,10 @@ abstract class Biome{
 		$this->maxElevation = $max;
 	}
 
-	/**
-	 * @return Block[]
-	 */
 	public function getGroundCover() : array{
 		return $this->groundCover;
 	}
 
-	/**
-	 * @param Block[] $covers
-	 */
 	public function setGroundCover(array $covers) : void{
 		$this->groundCover = $covers;
 	}

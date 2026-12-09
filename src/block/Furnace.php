@@ -74,10 +74,10 @@ class Furnace extends Opaque implements Lightable, HorizontalFacing{
 		$world = $this->position->getWorld();
 		$furnace = $world->getTile($this->position);
 		if($furnace instanceof TileFurnace && $furnace->onUpdate()){
-			if(mt_rand(1, 60) === 1){  
+			if(mt_rand(1, 60) === 1){
 				$world->addSound($this->position, $furnace->getFurnaceType()->getCookSound());
 			}
-			$world->scheduleDelayedBlockUpdate($this->position, 1);  
+			$world->scheduleDelayedBlockUpdate($this->position, 1);
 		}
 	}
 }

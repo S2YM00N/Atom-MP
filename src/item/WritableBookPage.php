@@ -35,9 +35,6 @@ class WritableBookPage{
 	private string $text;
 	private string $photoName;
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	private static function checkLength(string $string, string $name, int $maxLength) : void{
 		if(strlen($string) > $maxLength){
 			throw new \InvalidArgumentException(sprintf("$name must be at most %d bytes, but have %d bytes", $maxLength, strlen($string)));

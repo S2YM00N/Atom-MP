@@ -27,17 +27,14 @@ use pocketmine\block\Block;
 use pocketmine\data\runtime\RuntimeDataDescriber;
 
 trait ColoredTrait{
-	/** @var DyeColor */
 	private $color = DyeColor::WHITE;
 
-	/** @see Block::describeBlockItemState() */
 	public function describeBlockItemState(RuntimeDataDescriber $w) : void{
 		$w->enum($this->color);
 	}
 
 	public function getColor() : DyeColor{ return $this->color; }
 
-	/** @return $this */
 	public function setColor(DyeColor $color) : self{
 		$this->color = $color;
 		return $this;

@@ -39,27 +39,11 @@ use function is_string;
 use function json_decode;
 use const JSON_THROW_ON_ERROR;
 
-/**
- * Handles translation of network block runtime IDs into blockstate data, and vice versa
- */
 final class BlockStateDictionary{
-	/**
-	 * @var int[][]|int[]
-	 * @phpstan-var array<string, array<string, int>|int>
-	 */
 	private array $stateDataToStateIdLookup = [];
 
-	/**
-	 * @var int[][]|null
-	 * @phpstan-var array<string, array<int, int>|int>|null
-	 */
 	private ?array $idMetaToStateIdLookupCache = null;
 
-	/**
-	 * @param BlockStateDictionaryEntry[] $states
-	 *
-	 * @phpstan-param list<BlockStateDictionaryEntry> $states
-	 */
 	public function __construct(
 		private array $states
 	){
@@ -68,7 +52,6 @@ final class BlockStateDictionary{
 			$table[$stateNbt->getStateName()][$stateNbt->getRawStateProperties()] = $stateId;
 		}
 
-		 
 		foreach(Utils::stringifyKeys($table) as $name => $stateIds){
 			if(count($stateIds) === 1){
 				$this->stateDataToStateIdLookup[$name] = $stateIds[array_key_first($stateIds)];
@@ -78,14 +61,9 @@ final class BlockStateDictionary{
 		}
 	}
 
-	/**
-	 * @return int[][]
-	 * @phpstan-return array<string, array<int, int>|int>
-	 */
 	private function getIdMetaToStateIdLookup() : array{
 		if($this->idMetaToStateIdLookupCache === null){
 			$table = [];
-			 
 
 			foreach($this->states as $i => $state){
 				$table[$state->getStateName()][$state->getMeta()] = $i;
@@ -93,7 +71,6 @@ final class BlockStateDictionary{
 
 			$this->idMetaToStateIdLookupCache = [];
 			foreach(Utils::stringifyKeys($table) as $name => $metaToStateId){
-				 
 				if(count($metaToStateId) === 1){
 					$this->idMetaToStateIdLookupCache[$name] = $metaToStateId[array_key_first($metaToStateId)];
 				}else{
@@ -109,10 +86,6 @@ final class BlockStateDictionary{
 		return ($this->states[$networkRuntimeId] ?? null)?->generateStateData();
 	}
 
-	/**
-	 * Searches for the appropriate state ID which matches the given blockstate NBT.
-	 * Returns null if there were no matches.
-	 */
 	public function lookupStateIdFromData(BlockStateData $data) : ?int{
 		$name = $data->getName();
 
@@ -124,18 +97,10 @@ final class BlockStateDictionary{
 		};
 	}
 
-	/**
-	 * Returns the blockstate meta value associated with the given blockstate runtime ID.
-	 * This is used for serializing crafting recipe inputs.
-	 */
 	public function getMetaFromStateId(int $networkRuntimeId) : ?int{
 		return ($this->states[$networkRuntimeId] ?? null)?->getMeta();
 	}
 
-	/**
-	 * Returns the blockstate data associated with the given block ID and meta value.
-	 * This is used for deserializing crafting recipe inputs.
-	 */
 	public function lookupStateIdFromIdMeta(string $id, int $meta) : ?int{
 		$metas = $this->getIdMetaToStateIdLookup()[$id] ?? null;
 		return match(true){
@@ -145,19 +110,8 @@ final class BlockStateDictionary{
 		};
 	}
 
-	/**
-	 * Returns an array mapping runtime ID => blockstate data.
-	 * @return BlockStateDictionaryEntry[]
-	 * @phpstan-return array<int, BlockStateDictionaryEntry>
-	 */
 	public function getStates() : array{ return $this->states; }
 
-	/**
-	 * @return BlockStateData[]
-	 * @phpstan-return list<BlockStateData>
-	 *
-	 * @throws NbtDataException
-	 */
 	public static function loadPaletteFromString(string $blockPaletteContents) : array{
 		return array_map(
 			fn(TreeRoot $root) => BlockStateData::fromNbt($root->mustGetCompoundTag()),
@@ -175,8 +129,6 @@ final class BlockStateDictionary{
 
 		$uniqueNames = [];
 
-		 
-		 
 		foreach((new \ReflectionClass(BlockTypeNames::class))->getConstants() as $value){
 			if(is_string($value)){
 				$uniqueNames[$value] = $value;

@@ -50,34 +50,11 @@ use function trait_exists;
 use const SORT_STRING;
 use const STDERR;
 
-/*
- * To use this, you need a source class that has a @generate-registry-interface tag in its docblock.
- * Docblock tag params: @generate-registry-interface <class name> <getAll function name> [preprocessor function name]
- *
- * In the source class, you need a function that returns an array<string, ?> of all the registry members you want to
- * declare. Optionally, a preprocessor function can be specified that will be run on the value before it's returned
- * from the accessor (e.g. if you need to clone it before returning it to the calling code).
- *
- * This script will generate a static class with a static function for every registry member you declared.
- * The name will be passed through strtoupper, so e.g. "golden_apple" => new GoldenApple will generate
- * public static function GOLDEN_APPLE() : GoldenApple{ ... }
- *
- * This approach has several advantages over the legacy docblock registry approach:
- * - The script will never modify your handwritten class file
- * - Generated code can be kept separate from the source code
- * - Generated code like this is significantly faster than the old __callStatic() approach
- *
- * You can see VanillaBlocksInputs (source example) and VanillaBlocks (generated example) for a look at how this works.
- */
-
 if(!isset($argv) || count($argv) !== 3){
 	fwrite(STDERR, "Usage: " . __FILE__ . " <source file/folder> <destination file/folder>\n");
 	exit(1);
 }
 
-/**
- * @phpstan-param RegistrySource<*> $registrySource
- */
 function generateRegistryInterface(string $namespaceName, string $sourceShortClassName, RegistrySource $registrySource, string $fileHeader) : string{
 	$selfName = basename(__FILE__);
 	$importClasses = [
@@ -330,7 +307,6 @@ function processFile(string $file, string $sourceDir, string $outputDir, string 
 		return;
 	}
 
-	/** @var RegistrySource<object> $source */
 	$source = $reflect->newInstance();
 
 	$interfaceClassName = $source->getTargetClassName();
@@ -344,8 +320,6 @@ function processFile(string $file, string $sourceDir, string $outputDir, string 
 	}
 	$generatedFile = Path::join($generatedRelativeDir, $interfaceClassName . ".php");
 	$conflictCheckFile = Path::join(dirname($file), $interfaceClassName . ".php");
-	//Conflict check is only relevant if the output dir is different from the input. If they're the same, the existing
-	//file is probably the previous version of the generated code.
 	if($generatedFile !== $conflictCheckFile && file_exists($conflictCheckFile)){
 		throw new \RuntimeException("Generated class $interfaceClassName seems to conflict with an existing non-generated class: $conflictCheckFile\n");
 	}
@@ -377,7 +351,6 @@ if(is_dir($argv[1])){
 		fwrite(STDERR, "Destination for generated files isn't a folder: " . $argv[2] . "\n");
 		exit(1);
 	}
-	/** @var string $file */
 	foreach(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($argv[1], \FilesystemIterator::SKIP_DOTS | \FilesystemIterator::CURRENT_AS_PATHNAME)) as $file){
 		if(!str_ends_with($file, ".php")){
 			continue;

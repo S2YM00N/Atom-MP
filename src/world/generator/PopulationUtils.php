@@ -28,11 +28,7 @@ use pocketmine\world\format\Chunk;
 use pocketmine\world\SimpleChunkManager;
 use pocketmine\world\World;
 
-/**
- * @internal
- */
 final class PopulationUtils{
-
 	private static function setOrGenerateChunk(SimpleChunkManager $manager, Generator $generator, int $chunkX, int $chunkZ, ?Chunk $chunk) : Chunk{
 		$manager->setChunk($chunkX, $chunkZ, $chunk ?? new Chunk([], false));
 		if($chunk === null){
@@ -45,18 +41,11 @@ final class PopulationUtils{
 		return $chunk;
 	}
 
-	/**
-	 * @param Chunk[]|null[] $adjacentChunks
-	 * @phpstan-param array<int, Chunk|null> $adjacentChunks
-	 *
-	 * @return Chunk[]|Chunk[][]
-	 * @phpstan-return array{Chunk, array<int, Chunk>}
-	 */
 	public static function populateChunkWithAdjacents(int $minY, int $maxY, Generator $generator, int $chunkX, int $chunkZ, ?Chunk $centerChunk, array $adjacentChunks) : array{
 		$manager = new SimpleChunkManager($minY, $maxY);
 		self::setOrGenerateChunk($manager, $generator, $chunkX, $chunkZ, $centerChunk);
 
-		$resultChunks = [];  
+		$resultChunks = [];
 		foreach($adjacentChunks as $relativeChunkHash => $c){
 			World::getXZ($relativeChunkHash, $relativeX, $relativeZ);
 			$resultChunks[$relativeChunkHash] = self::setOrGenerateChunk($manager, $generator, $chunkX + $relativeX, $chunkZ + $relativeZ, $c);

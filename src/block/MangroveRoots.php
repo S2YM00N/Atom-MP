@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace pocketmine\block;
 
 final class MangroveRoots extends Transparent{
-
 	public function getFlammability() : int{ return 5; }
 
 	public function getFlameEncouragement() : int{ return 5; }

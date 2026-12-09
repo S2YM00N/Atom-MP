@@ -47,7 +47,7 @@ class NetherWartPlant extends Flowable implements Ageable{
 	}
 
 	public function onRandomTick() : void{
-		if($this->age < self::MAX_AGE && mt_rand(0, 10) === 0){  
+		if($this->age < self::MAX_AGE && mt_rand(0, 10) === 0){
 			$block = clone $this;
 			$block->age++;
 			BlockEventHelper::grow($this, $block, null);

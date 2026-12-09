@@ -23,9 +23,5 @@ declare(strict_types=1);
 
 namespace pocketmine\block\tile;
 
-/**
- * @deprecated
- */
 final class HangingSign extends Sign{
-
 }

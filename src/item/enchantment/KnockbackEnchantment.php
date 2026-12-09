@@ -27,7 +27,6 @@ use pocketmine\entity\Entity;
 use pocketmine\entity\Living;
 
 class KnockbackEnchantment extends MeleeWeaponEnchantment{
-
 	public function isApplicableTo(Entity $victim) : bool{
 		return $victim instanceof Living;
 	}

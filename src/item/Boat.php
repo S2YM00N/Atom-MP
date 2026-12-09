@@ -36,12 +36,10 @@ class Boat extends Item{
 	}
 
 	public function getFuelTime() : int{
-		return 1200;  
+		return 1200;
 	}
 
 	public function getMaxStackSize() : int{
 		return 1;
 	}
-
-	 
 }

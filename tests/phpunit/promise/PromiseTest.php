@@ -26,7 +26,6 @@ namespace pocketmine\promise;
 use PHPUnit\Framework\TestCase;
 
 final class PromiseTest extends TestCase{
-
 	public function testPromiseNull() : void{
 		$resolver = new PromiseResolver();
 		$resolver->resolve(null);
@@ -123,9 +122,6 @@ final class PromiseTest extends TestCase{
 		$resolver1->resolve(1);
 	}
 
-	/**
-	 * Promise::all() should return a rejected promise if any of the input promises were rejected at the call time
-	 */
 	public function testAllPartialPreReject() : void{
 		$resolver1 = new PromiseResolver();
 		$resolver2 = new PromiseResolver();

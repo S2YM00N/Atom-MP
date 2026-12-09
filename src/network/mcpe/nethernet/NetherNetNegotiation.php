@@ -25,15 +25,9 @@ namespace pocketmine\network\mcpe\nethernet;
 
 use pocketmine\nethernet\protocol\ErrorCode;
 
-/**
- * Handle for an SDP offer submitted through {@link NetherNetInterface::acceptOffer()}.
- */
 final class NetherNetNegotiation{
-
-	/** @phpstan-var list<\Closure(string) : void> */
 	private array $onAnswer = [];
 
-	/** @phpstan-var list<\Closure(ErrorCode, string) : void> */
 	private array $onFailure = [];
 
 	private ?string $answer = null;
@@ -46,11 +40,6 @@ final class NetherNetNegotiation{
 
 	private bool $cancelled = false;
 
-	/**
-	 * @internal Use {@link NetherNetInterface::acceptOffer()} to obtain an instance.
-	 *
-	 * @phpstan-param \Closure() : void $onCancel
-	 */
 	public function __construct(
 		private string $networkId,
 		private ?string $clientAddress,
@@ -61,13 +50,6 @@ final class NetherNetNegotiation{
 
 	public function getClientAddress() : ?string{ return $this->clientAddress; }
 
-	/**
-	 * Registers completion callbacks for negotiation outcome. If the negotiation has already completed, the
-	 * corresponding callback is invoked immediately.
-	 *
-	 * @phpstan-param \Closure(string $answerSdp) : void               $onAnswer
-	 * @phpstan-param \Closure(ErrorCode $code, string $reason) : void $onFailure
-	 */
 	public function onCompletion(\Closure $onAnswer, \Closure $onFailure) : void{
 		if($this->cancelled){
 			return;
@@ -95,9 +77,6 @@ final class NetherNetNegotiation{
 
 	public function isCancelled() : bool{ return $this->cancelled; }
 
-	/**
-	 * Cancels the negotiation. Has no effect if the negotiation has already finished.
-	 */
 	public function cancel() : void{
 		if($this->finished){
 			return;
@@ -110,9 +89,6 @@ final class NetherNetNegotiation{
 		($this->onCancel)();
 	}
 
-	/**
-	 * @internal
-	 */
 	public function resolve(string $answer) : void{
 		if($this->finished){
 			return;
@@ -128,9 +104,6 @@ final class NetherNetNegotiation{
 		}
 	}
 
-	/**
-	 * @internal
-	 */
 	public function fail(ErrorCode $code, string $reason) : void{
 		if($this->finished){
 			return;

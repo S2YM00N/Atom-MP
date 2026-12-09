@@ -31,7 +31,6 @@ use function min;
 use function mt_rand;
 
 class ChorusFruit extends Food{
-
 	public function getFoodRestore() : int{
 		return 4;
 	}
@@ -76,7 +75,6 @@ class ChorusFruit extends Food{
 				continue;
 			}
 
-			 
 			$world->addSound($origin, new EndermanTeleportSound());
 			$consumer->teleport($target = new Vector3($x + 0.5, $y + 1, $z + 0.5));
 			$world->addSound($target, new EndermanTeleportSound());

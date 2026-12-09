@@ -29,22 +29,9 @@ use function preg_match_all;
 use function preg_replace;
 
 final class CommandStringHelper{
-
 	private function __construct(){
-		 
 	}
 
-	/**
-	 * Parses a command string into its component parts. Parts of the string which are inside unescaped quotes are
-	 * considered as one argument.
-	 *
-	 * Examples:
-	 * - `give "steve jobs" apple` -> ['give', 'steve jobs', 'apple']
-	 * - `say "This is a \"string containing quotes\""` -> ['say', 'This is a "string containing quotes"']
-	 *
-	 * @return string[]
-	 * @phpstan-return list<string>
-	 */
 	public static function parseQuoteAware(string $commandLine) : array{
 		$args = [];
 		preg_match_all('/"((?:\\\\.|[^\\\\"])*)"|(\S+)/u', $commandLine, $matches);

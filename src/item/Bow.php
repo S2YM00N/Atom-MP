@@ -35,7 +35,6 @@ use function intdiv;
 use function min;
 
 class Bow extends Tool implements Releasable{
-
 	public function getFuelTime() : int{
 		return 200;
 	}
@@ -91,7 +90,7 @@ class Bow extends Tool implements Releasable{
 
 		$ev->call();
 
-		$entity = $ev->getProjectile();  
+		$entity = $ev->getProjectile();
 
 		if($ev->isCancelled()){
 			$entity->flagForDespawn();
@@ -115,7 +114,7 @@ class Bow extends Tool implements Releasable{
 		}
 
 		if($player->hasFiniteResources()){
-			if(!$infinity){  
+			if(!$infinity){
 				$inventory?->removeItem($arrow);
 			}
 			$this->applyDamage(1);

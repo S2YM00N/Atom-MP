@@ -26,5 +26,4 @@ namespace pocketmine\block;
 use pocketmine\block\utils\RedstoneSignalEmitter;
 
 class Redstone extends Opaque implements RedstoneSignalEmitter{
-
 }

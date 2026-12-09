@@ -26,7 +26,6 @@ namespace pocketmine\item\enchantment;
 use pocketmine\entity\Entity;
 
 class FireAspectEnchantment extends MeleeWeaponEnchantment{
-
 	public function isApplicableTo(Entity $victim) : bool{
 		return true;
 	}

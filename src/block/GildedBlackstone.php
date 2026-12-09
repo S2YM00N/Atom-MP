@@ -29,7 +29,6 @@ use pocketmine\item\VanillaItems;
 use function mt_rand;
 
 final class GildedBlackstone extends Opaque{
-
 	public function getDropsForCompatibleTool(Item $item) : array{
 		if(FortuneDropHelper::bonusChanceDivisor($item, 10, 3)){
 			return [VanillaItems::GOLD_NUGGET()->setCount(mt_rand(2, 5))];

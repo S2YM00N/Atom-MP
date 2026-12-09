@@ -25,19 +25,6 @@ namespace pocketmine\item;
 
 use pocketmine\utils\LegacyEnumShimTrait;
 
-/**
- * TODO: These tags need to be removed once we get rid of LegacyEnumShimTrait (PM6)
- *  These are retained for backwards compatibility only.
- *
- * @method static ToolTier DIAMOND()
- * @method static ToolTier GOLD()
- * @method static ToolTier IRON()
- * @method static ToolTier NETHERITE()
- * @method static ToolTier STONE()
- * @method static ToolTier WOOD()
- *
- * @phpstan-type TMetadata array{0: int, 1: int, 2: int, 3: int, 4: int}
- */
 enum ToolTier{
 	use LegacyEnumShimTrait;
 
@@ -49,17 +36,10 @@ enum ToolTier{
 	case DIAMOND;
 	case NETHERITE;
 
-	/**
-	 * This function exists only to permit the use of named arguments and to make the code easier to read in PhpStorm.
-	 * @phpstan-return TMetadata
-	 */
 	private static function meta(int $harvestLevel, int $maxDurability, int $baseAttackPoints, int $baseEfficiency, int $enchantability) : array{
 		return [$harvestLevel, $maxDurability, $baseAttackPoints, $baseEfficiency, $enchantability];
 	}
 
-	/**
-	 * @phpstan-return TMetadata
-	 */
 	private function getMetadata() : array{
 		return match($this){
 			self::WOOD => self::meta(1, 60, 5, 2, 15),
@@ -88,12 +68,6 @@ enum ToolTier{
 		return $this->getMetadata()[3];
 	}
 
-	/**
-	 * Returns the value that defines how enchantable the item is.
-	 *
-	 * The higher an item's enchantability is, the more likely it will be to gain high-level enchantments
-	 * or multiple enchantments upon being enchanted in an enchanting table.
-	 */
 	public function getEnchantability() : int{
 		return $this->getMetadata()[4];
 	}

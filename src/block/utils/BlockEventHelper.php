@@ -31,13 +31,7 @@ use pocketmine\event\block\BlockMeltEvent;
 use pocketmine\event\block\BlockSpreadEvent;
 use pocketmine\player\Player;
 
-/**
- * Helper class to call block changing events and apply the results to the world.
- * TODO: try to further reduce the amount of code duplication here - while this is much better than before, it's still
- * very repetitive.
- */
 final class BlockEventHelper{
-
 	public static function grow(Block $oldState, Block $newState, ?Player $causingPlayer) : bool{
 		if(BlockGrowEvent::hasHandlers()){
 			$ev = new BlockGrowEvent($oldState, $newState, $causingPlayer);

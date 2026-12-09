@@ -30,30 +30,24 @@ use function count;
 use function usort;
 
 final class ApiVersion{
-
 	private function __construct(){
-		 
 	}
 
-	/**
-	 * @param string[] $wantVersionsStr
-	 */
 	public static function isCompatible(string $myVersionStr, array $wantVersionsStr) : bool{
 		$myVersion = new VersionString($myVersionStr);
 		foreach($wantVersionsStr as $versionStr){
 			$version = new VersionString($versionStr);
-			 
-			 
+
 			if($version->getBaseVersion() !== $myVersion->getBaseVersion()){
 				if($version->getMajor() !== $myVersion->getMajor()){
 					continue;
 				}
 
-				if($version->getMinor() > $myVersion->getMinor()){  
+				if($version->getMinor() > $myVersion->getMinor()){
 					continue;
 				}
 
-				if($version->getMinor() === $myVersion->getMinor() && $version->getPatch() > $myVersion->getPatch()){  
+				if($version->getMinor() === $myVersion->getMinor() && $version->getPatch() > $myVersion->getPatch()){
 					continue;
 				}
 			}
@@ -64,17 +58,12 @@ final class ApiVersion{
 		return false;
 	}
 
-	/**
-	 * @param string[] $versions
-	 *
-	 * @return string[]
-	 */
 	public static function checkAmbiguousVersions(array $versions) : array{
 		$indexedVersions = [];
 
 		foreach($versions as $str){
 			$v = new VersionString($str);
-			if($v->getSuffix() !== ""){  
+			if($v->getSuffix() !== ""){
 				continue;
 			}
 			if(!isset($indexedVersions[$v->getMajor()])){

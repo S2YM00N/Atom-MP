@@ -23,11 +23,5 @@ declare(strict_types=1);
 
 namespace pocketmine\block\utils;
 
-/**
- * Implemented by blocks that can emit a redstone signal.
- *
- * TODO: add methods (e.g. which sides wire connects to) in a major version; it's a BC break now because
- * AnalogRedstoneSignalEmitter extends this
- */
 interface RedstoneSignalEmitter{
 }

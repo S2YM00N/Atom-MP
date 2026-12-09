@@ -35,7 +35,6 @@ use function count;
 use function strtolower;
 
 class EffectCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"effect",
@@ -83,7 +82,7 @@ class EffectCommand extends VanillaCommand{
 				if(($d = $this->getBoundedInt($sender, $args[2], 0, (int) (Limits::INT32_MAX / 20))) === null){
 					return false;
 				}
-				$duration = $d * 20;  
+				$duration = $d * 20;
 			}
 		}else{
 			$duration = null;

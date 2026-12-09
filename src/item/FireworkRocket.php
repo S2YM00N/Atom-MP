@@ -36,34 +36,18 @@ use function array_map;
 use function mt_rand;
 
 class FireworkRocket extends Item{
-
-	public const TAG_FIREWORK_DATA = "Fireworks";  
-	protected const TAG_FLIGHT_TIME_MULTIPLIER = "Flight";  
-	public const TAG_EXPLOSIONS = "Explosions";  
+	public const TAG_FIREWORK_DATA = "Fireworks";
+	protected const TAG_FLIGHT_TIME_MULTIPLIER = "Flight";
+	public const TAG_EXPLOSIONS = "Explosions";
 
 	protected int $flightTimeMultiplier = 1;
 
-	/** @var FireworkRocketExplosion[] */
 	protected array $explosions = [];
 
-	/**
-	 * Returns the value that will be used to calculate a randomized flight duration
-	 * for the firework (equals the amount of gunpowder used in crafting the rocket).
-	 *
-	 * The higher this value, the longer the flight duration.
-	 */
 	public function getFlightTimeMultiplier() : int{
 		return $this->flightTimeMultiplier;
 	}
 
-	/**
-	 * Sets the value that will be used to calculate a randomized flight duration
-	 * for the firework.
-	 *
-	 * The higher this value, the longer the flight duration.
-	 *
-	 * @return $this
-	 */
 	public function setFlightTimeMultiplier(int $multiplier) : self{
 		if($multiplier < 1 || $multiplier > 127){
 			throw new \InvalidArgumentException("Flight time multiplier must be in range 1-127");
@@ -73,18 +57,10 @@ class FireworkRocket extends Item{
 		return $this;
 	}
 
-	/**
-	 * @return FireworkRocketExplosion[]
-	 */
 	public function getExplosions() : array{
 		return $this->explosions;
 	}
 
-	/**
-	 * @param FireworkRocketExplosion[] $explosions
-	 *
-	 * @return $this
-	 */
 	public function setExplosions(array $explosions) : self{
 		Utils::validateArrayValueType($explosions, function(FireworkRocketExplosion $_) : void{});
 		$this->explosions = $explosions;
@@ -93,7 +69,6 @@ class FireworkRocket extends Item{
 	}
 
 	public function onInteractBlock(Player $player, Block $blockReplace, Block $blockClicked, int $face, Vector3 $clickVector, array &$returnedItems) : ItemUseResult{
-		 
 		$position = $blockClicked->getPosition()->addVector($clickVector)->addVector(Vector3::zero()->getSide($face)->multiply(0.15));
 
 		$randomDuration = (($this->flightTimeMultiplier + 1) * 10) + mt_rand(0, 12);

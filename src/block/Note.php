@@ -59,7 +59,6 @@ class Note extends Opaque{
 		return $this->pitch;
 	}
 
-	/** @return $this */
 	public function setPitch(int $pitch) : self{
 		if($pitch < self::MIN_PITCH || $pitch > self::MAX_PITCH){
 			throw new \InvalidArgumentException("Pitch must be in range " . self::MIN_PITCH . " - " . self::MAX_PITCH);
@@ -67,6 +66,4 @@ class Note extends Opaque{
 		$this->pitch = $pitch;
 		return $this;
 	}
-
-	 
 }

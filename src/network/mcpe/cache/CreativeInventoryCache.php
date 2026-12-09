@@ -40,10 +40,6 @@ use const PHP_INT_MIN;
 final class CreativeInventoryCache{
 	use SingletonTrait;
 
-	/**
-	 * @var CreativeInventoryCacheEntry[]
-	 * @phpstan-var array<int, CreativeInventoryCacheEntry>
-	 */
 	private array $caches = [];
 
 	private function getCacheEntry(CreativeInventory $inventory) : CreativeInventoryCacheEntry{
@@ -60,9 +56,6 @@ final class CreativeInventoryCache{
 		return $this->caches[$id];
 	}
 
-	/**
-	 * Rebuild the cache for the given inventory.
-	 */
 	private function buildCacheEntry(CreativeInventory $inventory) : CreativeInventoryCacheEntry{
 		$categories = [];
 		$groups = [];
@@ -80,10 +73,9 @@ final class CreativeInventoryCache{
 				$groupId = PHP_INT_MIN;
 			}else{
 				$groupId = spl_object_id($group);
-				unset($groupIndexes[$category->name][PHP_INT_MIN]);  
+				unset($groupIndexes[$category->name][PHP_INT_MIN]);
 			}
 
-			 
 			if(!isset($groupIndexes[$category->name][$groupId])){
 				$groupIndexes[$category->name][$groupId] = $nextIndex++;
 				$categories[] = $category;
@@ -92,7 +84,6 @@ final class CreativeInventoryCache{
 			$itemGroupIndexes[$k] = $groupIndexes[$category->name][$groupId];
 		}
 
-		 
 		$items = [];
 		foreach($inventory->getAllEntries() as $k => $entry){
 			$items[] = new CreativeItemEntry(
@@ -135,9 +126,7 @@ final class CreativeInventoryCache{
 				$groupEntries[] = new CreativeGroupEntry($categoryId, "", ItemStack::null());
 			}else{
 				$groupIcon = $group->getIcon();
-				 
-				 
-				 
+
 				$groupIcon->getNamedTag()->setInt("___GroupBugWorkaround___", $index);
 				$groupName = $group->getName();
 				$groupEntries[] = new CreativeGroupEntry(

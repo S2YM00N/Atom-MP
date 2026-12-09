@@ -26,13 +26,7 @@ namespace pocketmine\world\generator\executor;
 use pocketmine\world\format\Chunk;
 
 interface GeneratorExecutor{
-	/**
-	 * @param Chunk[]|null[] $adjacentChunks
-	 * @phpstan-param array<int, Chunk|null> $adjacentChunks
-	 * @phpstan-param \Closure(Chunk $centerChunk, array<int, Chunk> $adjacentChunks) : void $onCompletion
-	 */
 	public function populate(int $chunkX, int $chunkZ, ?Chunk $centerChunk, array $adjacentChunks, \Closure $onCompletion) : void;
 
 	public function shutdown() : void;
-
 }

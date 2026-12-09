@@ -25,21 +25,13 @@ namespace pocketmine\block\tile;
 
 use pocketmine\nbt\tag\CompoundTag;
 
-/**
- * This exists to force the client to update the spore blossom every tick, which is necessary for it to generate
- * particles.
- */
 final class SporeBlossom extends Spawnable{
-
 	protected function addAdditionalSpawnData(CompoundTag $nbt) : void{
-		 
 	}
 
 	public function readSaveData(CompoundTag $nbt) : void{
-		 
 	}
 
 	protected function writeSaveData(CompoundTag $nbt) : void{
-		 
 	}
 }

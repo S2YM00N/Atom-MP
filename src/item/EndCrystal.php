@@ -34,7 +34,6 @@ use pocketmine\player\Player;
 use function count;
 
 class EndCrystal extends Item{
-
 	public function onInteractBlock(Player $player, Block $blockReplace, Block $blockClicked, int $face, Vector3 $clickVector, array &$returnedItems) : ItemUseResult{
 		if($blockClicked->getTypeId() === BlockTypeIds::OBSIDIAN || $blockClicked->getTypeId() === BlockTypeIds::BEDROCK){
 			$pos = $blockClicked->getPosition();

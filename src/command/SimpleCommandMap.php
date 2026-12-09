@@ -82,11 +82,6 @@ use function strtolower;
 use function trim;
 
 class SimpleCommandMap implements CommandMap{
-
-	/**
-	 * @var Command[]
-	 * @phpstan-var array<string, Command>
-	 */
 	protected array $knownCommands = [];
 
 	public function __construct(private Server $server){
@@ -243,10 +238,6 @@ class SimpleCommandMap implements CommandMap{
 		return $this->knownCommands[$name] ?? null;
 	}
 
-	/**
-	 * @return Command[]
-	 * @phpstan-return array<string, Command>
-	 */
 	public function getCommands() : array{
 		return $this->knownCommands;
 	}
@@ -288,14 +279,12 @@ class SimpleCommandMap implements CommandMap{
 				continue;
 			}
 
-			 
 			$lowerAlias = strtolower($alias);
 			if(count($targets) > 0){
 				$this->knownCommands[$lowerAlias] = new FormattedCommandAlias($lowerAlias, $targets);
 			}else{
 				unset($this->knownCommands[$lowerAlias]);
 			}
-
 		}
 	}
 }

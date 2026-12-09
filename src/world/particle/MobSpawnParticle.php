@@ -32,7 +32,6 @@ class MobSpawnParticle implements Particle{
 		protected int $width = 0,
 		protected int $height = 0
 	){
-		 
 	}
 
 	public function encode(Vector3 $pos) : array{

@@ -77,7 +77,6 @@ final class Bell extends Transparent implements HorizontalFacing{
 
 	public function getAttachmentType() : BellAttachmentType{ return $this->attachmentType; }
 
-	/** @return $this */
 	public function setAttachmentType(BellAttachmentType $attachmentType) : self{
 		$this->attachmentType = $attachmentType;
 		return $this;

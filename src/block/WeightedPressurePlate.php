@@ -35,9 +35,6 @@ class WeightedPressurePlate extends PressurePlate implements AnalogRedstoneSigna
 
 	private readonly float $signalStrengthFactor;
 
-	/**
-	 * @param float $signalStrengthFactor Number of entities on the plate is divided by this value to get signal strength
-	 */
 	public function __construct(BlockIdentifier $idInfo, string $name, BlockTypeInfo $typeInfo, int $deactivationDelayTicks, float $signalStrengthFactor = 1.0){
 		parent::__construct($idInfo, $name, $typeInfo, $deactivationDelayTicks);
 		$this->signalStrengthFactor = $signalStrengthFactor;

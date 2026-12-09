@@ -28,8 +28,7 @@ use pocketmine\entity\Living;
 use function array_filter;
 
 class StonePressurePlate extends SimplePressurePlate{
-
 	protected function filterIrrelevantEntities(array $entities) : array{
-		return array_filter($entities, fn(Entity $e) => $e instanceof Living);  
+		return array_filter($entities, fn(Entity $e) => $e instanceof Living);
 	}
 }

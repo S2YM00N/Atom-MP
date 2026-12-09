@@ -29,15 +29,9 @@ use pocketmine\item\Item;
 use pocketmine\player\Player;
 use pocketmine\utils\Utils;
 
-/**
- * Called when a player eats something
- */
 class PlayerItemConsumeEvent extends PlayerEvent implements Cancellable{
 	use CancellableTrait;
 
-	/**
-	 * @param Item[] $residue
-	 */
 	public function __construct(
 		Player $player,
 		private Item $item,
@@ -50,21 +44,10 @@ class PlayerItemConsumeEvent extends PlayerEvent implements Cancellable{
 		return clone $this->item;
 	}
 
-	/**
-	 * Returns the leftover items returned to the player after consuming the item.
-	 * For example, glass bottles for potions, bowls for beetroot soup, etc.
-	 *
-	 * @return Item[]
-	 */
 	public function getResidue() : array{
 		return Utils::cloneObjectArray($this->residue);
 	}
 
-	/**
-	 * Sets the items returned to the player after consuming the item.
-	 *
-	 * @param Item[] $items
-	 */
 	public function setResidue(array $items) : void{
 		Utils::validateArrayValueType($items, function(Item $_) : void{});
 

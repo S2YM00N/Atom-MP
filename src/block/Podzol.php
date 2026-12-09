@@ -26,7 +26,6 @@ namespace pocketmine\block;
 use pocketmine\item\Item;
 
 class Podzol extends Opaque{
-
 	public function isAffectedBySilkTouch() : bool{
 		return true;
 	}

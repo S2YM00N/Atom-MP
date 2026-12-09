@@ -30,12 +30,6 @@ use pocketmine\player\Player;
 use pocketmine\utils\Utils;
 use pocketmine\world\Explosion;
 
-/**
- * Called when a block wants to explode, before the explosion impact is calculated.
- * This allows changing the explosion force, fire chance and whether it will destroy blocks.
- *
- * @see BlockExplodeEvent
- */
 class BlockPreExplodeEvent extends BlockEvent implements Cancellable{
 	use CancellableTrait;
 
@@ -78,18 +72,10 @@ class BlockPreExplodeEvent extends BlockEvent implements Cancellable{
 		$this->blockBreaking = $affectsBlocks;
 	}
 
-	/**
-	 * Returns whether the explosion will create a fire.
-	 */
 	public function isIncendiary() : bool{
 		return $this->fireChance > 0;
 	}
 
-	/**
-	 * Sets whether the explosion will create a fire by filling fireChance with default values.
-	 *
-	 * If $incendiary is true, the fire chance will be filled only if explosion isn't currently creating a fire (if fire chance is 0).
-	 */
 	public function setIncendiary(bool $incendiary) : void{
 		if(!$incendiary){
 			$this->fireChance = 0;
@@ -98,19 +84,10 @@ class BlockPreExplodeEvent extends BlockEvent implements Cancellable{
 		}
 	}
 
-	/**
-	 * Returns a chance between 0 and 1 of creating a fire.
-	 */
 	public function getFireChance() : float{
 		return $this->fireChance;
 	}
 
-	/**
-	 * Sets a chance between 0 and 1 of creating a fire.
-	 * For example, if the chance is 1/3, then that amount of affected blocks will be ignited.
-	 *
-	 * @param float $fireChance 0 ... 1
-	 */
 	public function setFireChance(float $fireChance) : void{
 		Utils::checkFloatNotInfOrNaN("fireChance", $fireChance);
 		if($fireChance < 0.0 || $fireChance > 1.0){
@@ -119,10 +96,6 @@ class BlockPreExplodeEvent extends BlockEvent implements Cancellable{
 		$this->fireChance = $fireChance;
 	}
 
-	/**
-	 * Returns the player who triggered the block explosion.
-	 * Returns null if the block was exploded by other means.
-	 */
 	public function getPlayer() : ?Player{
 		return $this->player;
 	}

@@ -32,14 +32,9 @@ use pocketmine\scheduler\ClosureTask;
 use function array_shift;
 
 class Main extends PluginBase implements Listener{
-
-	/** @var Test[] */
 	protected $waitingTests = [];
-	/** @var Test|null */
 	protected $currentTest = null;
-	/** @var Test[] */
 	protected $completedTests = [];
-	/** @var int */
 	protected $currentTestNumber = 0;
 
 	public function onEnable() : void{
@@ -58,7 +53,6 @@ class Main extends PluginBase implements Listener{
 		}), 10);
 
 		$this->waitingTests = [
-			//Add test objects here
 			new ClosureTest(
 				$this->getLogger(),
 				"Minimal script plugin load test",
@@ -77,10 +71,6 @@ class Main extends PluginBase implements Listener{
 	}
 
 	public function onServerCommand(CommandEvent $event) : void{
-		//The CI will send this command as a failsafe to prevent the build from hanging if the tester plugin failed to
-		//run. However, if the plugin loaded successfully we don't want to allow this to stop the server as there may
-		//be asynchronous tests running. Instead we cancel this and stop the server of our own accord once all tests
-		//have completed.
 		if($event->getCommand() === "stop"){
 			$event->cancel();
 		}

@@ -55,14 +55,7 @@ use function mt_rand;
 use function substr;
 use const PHP_INT_MAX;
 
-/**
- * @deprecated RakNet has been deprecated as of 1.26.50
- */
 class RakLibInterface implements ServerEventListener, AdvancedNetworkInterface{
-	/**
-	 * Sometimes this gets changed when the MCPE-layer protocol gets broken to the point where old and new can't
-	 * communicate. It's important that we check this to avoid catastrophes.
-	 */
 	private const MCPE_RAKNET_PROTOCOL_VERSION = 11;
 
 	private const MCPE_RAKNET_PACKET_ID = "\xfe";
@@ -74,7 +67,6 @@ class RakLibInterface implements ServerEventListener, AdvancedNetworkInterface{
 	private InternetAddress $bindAddress;
 	private RakLibServer $rakLib;
 
-	/** @var NetworkSession[] */
 	private array $sessions = [];
 
 	private RakLibToUserThreadMessageReceiver $eventReceiver;
@@ -113,9 +105,7 @@ class RakLibInterface implements ServerEventListener, AdvancedNetworkInterface{
 		});
 		$this->sleeperNotifierId = $sleeperEntry->getNotifierId();
 
-		/** @phpstan-var ThreadSafeArray<int, string> $mainToThreadBuffer */
 		$mainToThreadBuffer = new ThreadSafeArray();
-		/** @phpstan-var ThreadSafeArray<int, string> $threadToMainBuffer */
 		$threadToMainBuffer = new ThreadSafeArray();
 
 		$this->rakLib = new RakLibServer(
@@ -154,9 +144,6 @@ class RakLibInterface implements ServerEventListener, AdvancedNetworkInterface{
 		$this->network = $network;
 	}
 
-	/**
-	 * @internal
-	 */
 	public function getBindAddress() : InternetAddress{
 		return $this->bindAddress;
 	}
@@ -204,7 +191,7 @@ class RakLibInterface implements ServerEventListener, AdvancedNetworkInterface{
 			new RakLibPacketSender($sessionId, $this),
 			$this->packetBroadcaster,
 			$this->entityEventBroadcaster,
-			ZlibCompressor::getInstance(),  
+			ZlibCompressor::getInstance(),
 			$this->typeConverter,
 			$address,
 			$port
@@ -218,7 +205,7 @@ class RakLibInterface implements ServerEventListener, AdvancedNetworkInterface{
 				$this->sessions[$sessionId]->getLogger()->debug("Non-FE packet received: " . base64_encode($packet));
 				return;
 			}
-			 
+
 			$session = $this->sessions[$sessionId];
 			$address = $session->getIp();
 			$buf = substr($packet, 1);
@@ -232,7 +219,7 @@ class RakLibInterface implements ServerEventListener, AdvancedNetworkInterface{
 					reason: "Bad packet: " . $e->getMessage(),
 					disconnectScreenMessage: KnownTranslationFactory::pocketmine_disconnect_error_badPacket()
 				);
-				 
+
 				$logger->debug(implode("\n", Utils::printableExceptionInfo($e)));
 
 				$this->interface->blockAddress($address, 5);
@@ -241,7 +228,7 @@ class RakLibInterface implements ServerEventListener, AdvancedNetworkInterface{
 				if($atom !== null && $atom->onHandlerCrash($session, $e, fn(string $ip, int $t) => $this->interface->blockAddress($ip, $t))){
 					return;
 				}
-				 
+
 				$this->server->getLogger()->emergency("Crash occurred while handling a packet from session: $name");
 				throw $e;
 			}

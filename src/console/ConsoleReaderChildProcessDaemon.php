@@ -40,28 +40,12 @@ use function stream_select;
 use function trim;
 use const PHP_BINARY;
 
-/**
- * This pile of shit exists because PHP on Windows is broken, and can't handle stream_select() on stdin or pipes
- * properly - stdin native triggers stream_select() when a key is pressed, causing it to get stuck in fgets()
- * waiting for a line that might never come (and Windows doesn't support character-based reading either), and
- * pipes just constantly trigger stream_select() instead of only when data is returned, rendering it useless.
- *
- * This results in whichever process reads stdin getting stuck on shutdown, which previously forced us to kill
- * the entire server process to make it go away.
- *
- * To get around this problem, we delegate the responsibility of reading stdin to a subprocess, which we can
- * then brutally murder when the server shuts down, without killing the entire server process.
- * Thankfully, stream_select() actually works properly on sockets, so we can use them for inter-process
- * communication.
- */
 final class ConsoleReaderChildProcessDaemon{
 	public const TOKEN_DELIMITER = ":";
 	public const TOKEN_HASH_ALGO = "xxh3";
 
 	private \PrefixedLogger $logger;
-	/** @var resource */
 	private $subprocess;
-	/** @var resource */
 	private $socket;
 	private int $commandTokenSeed;
 
@@ -74,8 +58,6 @@ final class ConsoleReaderChildProcessDaemon{
 	}
 
 	private function prepareSubprocess() : void{
-		 
-		 
 		$sub = Utils::assumeNotFalse(proc_open(
 			[
 				PHP_BINARY,
@@ -96,9 +78,6 @@ final class ConsoleReaderChildProcessDaemon{
 	}
 
 	private function shutdownSubprocess() : void{
-		 
-		 
-		 
 		proc_terminate($this->subprocess);
 		proc_close($this->subprocess);
 	}
@@ -118,14 +97,11 @@ final class ConsoleReaderChildProcessDaemon{
 			$line = rtrim($line, "\n");
 
 			if($line === ""){
-				 
 				return null;
 			}
 
 			$command = ConsoleReaderChildProcessUtils::parseMessage($line, $this->commandTokenSeed);
 			if($command === null){
-				 
-				 
 				$this->logger->warning("Unexpected output from child process: $line");
 				return null;
 			}

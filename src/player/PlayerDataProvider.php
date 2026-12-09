@@ -25,28 +25,10 @@ namespace pocketmine\player;
 
 use pocketmine\nbt\tag\CompoundTag;
 
-/**
- * Handles storage of player data. Implementations must treat player names in a case-insensitive manner.
- */
 interface PlayerDataProvider{
-
-	/**
-	 * Returns whether there are any data associated with the given player name.
-	 */
 	public function hasData(string $name) : bool;
 
-	/**
-	 * Returns the data associated with the given player name, or null if there is no data.
-	 * TODO: we need an async version of this
-	 *
-	 * @throws PlayerDataLoadException
-	 */
 	public function loadData(string $name) : ?CompoundTag;
 
-	/**
-	 * Saves data for the give player name.
-	 *
-	 * @throws PlayerDataSaveException
-	 */
 	public function saveData(string $name, CompoundTag $data) : void;
 }

@@ -28,7 +28,6 @@ use pocketmine\utils\SingletonTrait;
 
 final class MobHeadTypeIdMap{
 	use SingletonTrait;
-	/** @phpstan-use IntSaveIdMapTrait<MobHeadType> */
 	use IntSaveIdMapTrait;
 
 	private function __construct(){

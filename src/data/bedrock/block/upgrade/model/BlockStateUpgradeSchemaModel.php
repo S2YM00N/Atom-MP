@@ -26,70 +26,64 @@ namespace pocketmine\data\bedrock\block\upgrade\model;
 use function count;
 use function is_array;
 
-/**
- * Model for loading upgrade schema data from JSON.
- */
 final class BlockStateUpgradeSchemaModel implements \JsonSerializable{
-	/** @required */
+	/**
+	 * @required
+	 */
 	public int $maxVersionMajor;
-	/** @required */
+	/**
+	 * @required
+	 */
 	public int $maxVersionMinor;
-	/** @required */
+	/**
+	 * @required
+	 */
 	public int $maxVersionPatch;
-	/** @required */
+	/**
+	 * @required
+	 */
 	public int $maxVersionRevision;
 
 	/**
 	 * @var string[]
-	 * @phpstan-var array<string, string>
 	 */
 	public array $renamedIds;
 
 	/**
 	 * @var BlockStateUpgradeSchemaModelTag[][]
-	 * @phpstan-var array<string, array<string, BlockStateUpgradeSchemaModelTag>>
 	 */
 	public array $addedProperties;
 
 	/**
 	 * @var string[][]
-	 * @phpstan-var array<string, list<string>>
 	 */
 	public array $removedProperties;
 
 	/**
 	 * @var string[][]
-	 * @phpstan-var array<string, array<string, string>>
 	 */
 	public array $renamedProperties;
 
 	/**
 	 * @var string[][]
-	 * @phpstan-var array<string, array<string, string>>
 	 */
 	public array $remappedPropertyValues;
 
 	/**
 	 * @var BlockStateUpgradeSchemaModelValueRemap[][]
-	 * @phpstan-var array<string, list<BlockStateUpgradeSchemaModelValueRemap>>
 	 */
 	public array $remappedPropertyValuesIndex;
 
 	/**
 	 * @var BlockStateUpgradeSchemaModelFlattenInfo[]
-	 * @phpstan-var array<string, BlockStateUpgradeSchemaModelFlattenInfo>
 	 */
 	public array $flattenedProperties;
 
 	/**
 	 * @var BlockStateUpgradeSchemaModelBlockRemap[][]
-	 * @phpstan-var array<string, list<BlockStateUpgradeSchemaModelBlockRemap>>
 	 */
 	public array $remappedStates;
 
-	/**
-	 * @return mixed[]
-	 */
 	public function jsonSerialize() : array{
 		$result = (array) $this;
 

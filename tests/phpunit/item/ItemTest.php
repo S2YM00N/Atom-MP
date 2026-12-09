@@ -29,17 +29,12 @@ use pocketmine\item\enchantment\EnchantmentInstance;
 use pocketmine\item\enchantment\VanillaEnchantments;
 
 class ItemTest extends TestCase{
-
-	/** @var Item */
 	private $item;
 
 	public function setUp() : void{
 		$this->item = VanillaItems::DIAMOND_SWORD();
 	}
 
-	/**
-	 * Test for issue #1145 (items aren't considered equal after NBT serializing and deserializing
-	 */
 	public function testItemEquals() : void{
 		$item = VanillaBlocks::STONE()->asItem()->setCustomName("HI");
 		$item2 = Item::nbtDeserialize($item->nbtSerialize());
@@ -47,19 +42,12 @@ class ItemTest extends TestCase{
 		self::assertTrue($item->equals($item2));
 	}
 
-	/**
-	 * Test that same items without NBT are considered equal
-	 */
 	public function testItemEqualsNoNbt() : void{
 		$item1 = VanillaItems::DIAMOND_SWORD();
 		$item2 = clone $item1;
 		self::assertTrue($item1->equals($item2));
 	}
 
-	/**
-	 * Tests whether items retain their display properties
-	 * after being deserialized
-	 */
 	public function testItemPersistsDisplayProperties() : void{
 		$lore = ["Line A", "Line B"];
 		$name = "HI";
@@ -137,9 +125,6 @@ class ItemTest extends TestCase{
 		self::assertFalse($this->item->hasEnchantment(VanillaEnchantments::FIRE_ASPECT()));
 	}
 
-	/**
-	 * Tests that when all enchantments are removed from an item, the "ench" tag is removed as well
-	 */
 	public function testRemoveAllEnchantmentsNBT() : void{
 		$this->item->addEnchantment(new EnchantmentInstance(VanillaEnchantments::SHARPNESS(), 1));
 		$this->item->removeEnchantment(VanillaEnchantments::SHARPNESS());

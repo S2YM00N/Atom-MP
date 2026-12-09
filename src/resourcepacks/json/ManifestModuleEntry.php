@@ -24,18 +24,20 @@ declare(strict_types=1);
 namespace pocketmine\resourcepacks\json;
 
 final class ManifestModuleEntry{
-
 	public string $description;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public string $type;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public string $uuid;
 
 	/**
 	 * @var int[]
-	 * @phpstan-var array{int, int, int}
 	 * @required
 	 */
 	public array $version;

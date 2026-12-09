@@ -28,7 +28,6 @@ use pocketmine\utils\SingletonTrait;
 
 final class MedicineTypeIdMap{
 	use SingletonTrait;
-	/** @phpstan-use IntSaveIdMapTrait<MedicineType> */
 	use IntSaveIdMapTrait;
 
 	private function __construct(){

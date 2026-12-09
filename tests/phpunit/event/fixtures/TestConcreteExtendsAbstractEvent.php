@@ -24,5 +24,4 @@ declare(strict_types=1);
 namespace pocketmine\event\fixtures;
 
 class TestConcreteExtendsAbstractEvent extends TestAbstractEvent{
-
 }

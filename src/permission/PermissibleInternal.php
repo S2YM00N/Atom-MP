@@ -31,37 +31,15 @@ use pocketmine\utils\Utils;
 use function count;
 use function spl_object_id;
 
-/**
- * @internal
- * This class SHOULD NOT be instantiated directly. Its constructor may create references to the object, which will never
- * be cleaned up unless destroyCycles() is called.
- * PermissibleBase automates this cleanup, and should be used instead of this class.
- *
- * @see PermissibleBase
- */
 class PermissibleInternal implements Permissible{
-	/**
-	 * @var bool[]
-	 * @phpstan-var array<string, bool>
-	 */
 	private array $rootPermissions;
 
-	/** @var PermissionAttachment[] */
 	private array $attachments = [];
 
-	/** @var PermissionAttachmentInfo[] */
 	private array $permissions = [];
 
-	/**
-	 * @var ObjectSet|\Closure[]
-	 * @phpstan-var ObjectSet<\Closure(array<string, bool> $changedPermissionsOldValues) : void>
-	 */
 	private ObjectSet $permissionRecalculationCallbacks;
 
-	/**
-	 * @param bool[] $basePermissions
-	 * @phpstan-param array<string, bool> $basePermissions
-	 */
 	public function __construct(array $basePermissions){
 		$this->permissionRecalculationCallbacks = new ObjectSet();
 
@@ -98,9 +76,6 @@ class PermissibleInternal implements Permissible{
 		return false;
 	}
 
-	/**
-	 * //TODO: tick scheduled attachments
-	 */
 	public function addAttachment(Plugin $plugin, ?string $name = null, ?bool $value = null) : PermissionAttachment{
 		if(!$plugin->isEnabled()){
 			throw new PluginException("Plugin " . $plugin->getDescription()->getName() . " is disabled");
@@ -125,9 +100,7 @@ class PermissibleInternal implements Permissible{
 			$attachment->unsubscribePermissible($this);
 
 			$this->recalculatePermissions();
-
 		}
-
 	}
 
 	public function recalculatePermissions() : array{
@@ -163,7 +136,7 @@ class PermissibleInternal implements Permissible{
 				}
 				unset($oldPermissions[$name]);
 			}
-			 
+
 			foreach($oldPermissions as $permissionAttachmentInfo){
 				$diff[$permissionAttachmentInfo->getPermission()] = $permissionAttachmentInfo->getValue();
 			}
@@ -181,10 +154,6 @@ class PermissibleInternal implements Permissible{
 		return $diff;
 	}
 
-	/**
-	 * @param bool[] $children
-	 * @phpstan-param array<string, bool> $children
-	 */
 	private function calculateChildPermissions(array $children, bool $invert, ?PermissionAttachment $attachment, ?PermissionAttachmentInfo $parent) : void{
 		$permManager = PermissionManager::getInstance();
 		foreach(Utils::stringifyKeys($children) as $name => $v){
@@ -199,22 +168,15 @@ class PermissibleInternal implements Permissible{
 		}
 	}
 
-	/**
-	 * @return \Closure[]|ObjectSet
-	 * @phpstan-return ObjectSet<\Closure(array<string, bool> $changedPermissionsOldValues) : void>
-	 */
 	public function getPermissionRecalculationCallbacks() : ObjectSet{ return $this->permissionRecalculationCallbacks; }
 
-	/**
-	 * @return PermissionAttachmentInfo[]
-	 */
 	public function getEffectivePermissions() : array{
 		return $this->permissions;
 	}
 
 	public function destroyCycles() : void{
 		PermissionManager::getInstance()->unsubscribeFromAllPermissions($this);
-		$this->permissions = [];  
+		$this->permissions = [];
 		foreach($this->attachments as $attachment){
 			$attachment->unsubscribePermissible($this);
 		}

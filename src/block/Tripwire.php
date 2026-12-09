@@ -29,7 +29,7 @@ use pocketmine\item\VanillaItems;
 
 class Tripwire extends Flowable{
 	protected bool $triggered = false;
-	protected bool $suspended = false;  
+	protected bool $suspended = false;
 	protected bool $connected = false;
 	protected bool $disarmed = false;
 
@@ -42,7 +42,6 @@ class Tripwire extends Flowable{
 
 	public function isTriggered() : bool{ return $this->triggered; }
 
-	/** @return $this */
 	public function setTriggered(bool $triggered) : self{
 		$this->triggered = $triggered;
 		return $this;
@@ -50,7 +49,6 @@ class Tripwire extends Flowable{
 
 	public function isSuspended() : bool{ return $this->suspended; }
 
-	/** @return $this */
 	public function setSuspended(bool $suspended) : self{
 		$this->suspended = $suspended;
 		return $this;
@@ -58,7 +56,6 @@ class Tripwire extends Flowable{
 
 	public function isConnected() : bool{ return $this->connected; }
 
-	/** @return $this */
 	public function setConnected(bool $connected) : self{
 		$this->connected = $connected;
 		return $this;
@@ -66,7 +63,6 @@ class Tripwire extends Flowable{
 
 	public function isDisarmed() : bool{ return $this->disarmed; }
 
-	/** @return $this */
 	public function setDisarmed(bool $disarmed) : self{
 		$this->disarmed = $disarmed;
 		return $this;

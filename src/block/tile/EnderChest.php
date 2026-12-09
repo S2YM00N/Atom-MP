@@ -26,7 +26,6 @@ namespace pocketmine\block\tile;
 use pocketmine\nbt\tag\CompoundTag;
 
 class EnderChest extends Spawnable{
-
 	protected int $viewerCount = 0;
 
 	public function getViewerCount() : int{
@@ -41,14 +40,11 @@ class EnderChest extends Spawnable{
 	}
 
 	public function readSaveData(CompoundTag $nbt) : void{
-
 	}
 
 	protected function writeSaveData(CompoundTag $nbt) : void{
-
 	}
 
 	protected function addAdditionalSpawnData(CompoundTag $nbt) : void{
-
 	}
 }

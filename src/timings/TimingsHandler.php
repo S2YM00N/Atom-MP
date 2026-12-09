@@ -45,52 +45,26 @@ use function mkdir;
 use function spl_object_id;
 use const PHP_EOL;
 
-/**
- * @phpstan-type CollectPromise Promise<list<string>>
- */
 class TimingsHandler{
-	private const FORMAT_VERSION = 3;  
+	private const FORMAT_VERSION = 3;
 
 	private static bool $enabled = false;
 	private static int $timingStart = 0;
 
-	/** @phpstan-var ObjectSet<\Closure(bool $enable) : void> */
 	private static ?ObjectSet $toggleCallbacks = null;
-	/** @phpstan-var ObjectSet<\Closure() : void> */
 	private static ?ObjectSet $reloadCallbacks = null;
-	/** @phpstan-var ObjectSet<\Closure() : list<CollectPromise>> */
 	private static ?ObjectSet $collectCallbacks = null;
 
-	/**
-	 * @phpstan-template T of object
-	 * @phpstan-param ?ObjectSet<T> $where
-	 * @phpstan-param-out ObjectSet<T> $where
-	 * @phpstan-return ObjectSet<T>
-	 */
 	private static function lazyGetSet(?ObjectSet &$where) : ObjectSet{
-		 
 		return $where ??= new ObjectSet();
 	}
 
-	/**
-	 * @phpstan-return ObjectSet<\Closure(bool $enable) : void>
-	 */
 	public static function getToggleCallbacks() : ObjectSet{ return self::lazyGetSet(self::$toggleCallbacks); }
 
-	/**
-	 * @phpstan-return ObjectSet<\Closure() : void>
-	 */
 	public static function getReloadCallbacks() : ObjectSet{ return self::lazyGetSet(self::$reloadCallbacks); }
 
-	/**
-	 * @phpstan-return ObjectSet<\Closure() : list<CollectPromise>>
-	 */
 	public static function getCollectCallbacks() : ObjectSet{ return self::lazyGetSet(self::$collectCallbacks); }
 
-	/**
-	 * @return string[]
-	 * @phpstan-return list<string>
-	 */
 	public static function printCurrentThreadRecords() : array{
 		$threadId = NativeThread::getCurrentThread()?->getThreadId();
 		$groups = [];
@@ -99,7 +73,6 @@ class TimingsHandler{
 			$time = $timings->getTotalTime();
 			$count = $timings->getCount();
 			if($count === 0){
-				 
 				continue;
 			}
 
@@ -131,10 +104,6 @@ class TimingsHandler{
 		return $result;
 	}
 
-	/**
-	 * @return string[]
-	 * @phpstan-return list<string>
-	 */
 	private static function printFooter() : array{
 		$result = [];
 
@@ -149,12 +118,6 @@ class TimingsHandler{
 		return $result;
 	}
 
-	/**
-	 * @deprecated This only collects timings from the main thread. Collecting timings from all threads is an async
-	 * operation, so it can't be done synchronously.
-	 *
-	 * @return string[]
-	 */
 	public static function printTimings() : array{
 		$records = self::printCurrentThreadRecords();
 		$footer = self::printFooter();
@@ -162,17 +125,6 @@ class TimingsHandler{
 		return [...$records, ...$footer];
 	}
 
-	/**
-	 * Collects timings asynchronously, allowing timings from multiple threads to be aggregated into a single report.
-	 *
-	 * NOTE: You need to add a callback to collectCallbacks if you want to include timings from other threads. They
-	 * won't be automatically collected if you don't, since the main thread has no way to access them.
-	 *
-	 * This is an asynchronous operation, and the result is returned as a promise.
-	 * The caller must add a callback to the returned promise to get the complete timings report.
-	 *
-	 * @phpstan-return Promise<list<string>>
-	 */
 	public static function requestPrintTimings() : Promise{
 		$thisThreadRecords = self::printCurrentThreadRecords();
 
@@ -184,7 +136,6 @@ class TimingsHandler{
 			}
 		}
 
-		/** @phpstan-var PromiseResolver<list<string>> $resolver */
 		$resolver = new PromiseResolver();
 		Promise::all($otherThreadRecordPromises)->onCompletion(
 			function(array $promisedRecords) use ($resolver, $thisThreadRecords) : void{
@@ -244,10 +195,6 @@ class TimingsHandler{
 	private ?TimingsRecord $rootRecord = null;
 	private int $timingDepth = 0;
 
-	/**
-	 * @var TimingsRecord[]
-	 * @phpstan-var array<int, TimingsRecord>
-	 */
 	private array $recordsByParent = [];
 
 	public function __construct(
@@ -297,9 +244,6 @@ class TimingsHandler{
 
 	private function internalStopTiming(int $now) : void{
 		if($this->timingDepth === 0){
-			 
-			 
-			 
 			return;
 		}
 		if(--$this->timingDepth !== 0){
@@ -318,13 +262,6 @@ class TimingsHandler{
 		}
 	}
 
-	/**
-	 * @return mixed the result of the given closure
-	 *
-	 * @phpstan-template TClosureReturn
-	 * @phpstan-param \Closure() : TClosureReturn $closure
-	 * @phpstan-return TClosureReturn
-	 */
 	public function time(\Closure $closure){
 		$this->startTiming();
 		try{
@@ -334,28 +271,15 @@ class TimingsHandler{
 		}
 	}
 
-	/**
-	 * @internal
-	 */
 	public function reset() : void{
 		$this->rootRecord = null;
 		$this->recordsByParent = [];
 		$this->timingDepth = 0;
 	}
 
-	/**
-	 * Creates a timings report file locally in the provided file path.
-	 * Collects timings data and returns a promise that resolves with the created file.
-	 *
-	 * @param string      $directory directory path to the timings folder.
-	 * @param string|null $fileName  Optional custom file name, If null, uses default timings file naming
-	 *
-	 * @phpstan-return Promise<string>
-	 */
 	public static function createReportFile(string $directory, ?string $fileName = null) : Promise{
 		$timingsPromise = self::requestPrintTimings();
 
-		/** @var PromiseResolver<string> $resolver */
 		$resolver = new PromiseResolver();
 
 		$timingsPromise->onCompletion(
@@ -372,7 +296,6 @@ class TimingsHandler{
 				try{
 					$handle = ErrorToExceptionHandler::trapAndRemoveFalse(fn() => fopen($timingsFile, "x+b"));
 				}catch(\ErrorException){
-					 
 					$resolver->reject();
 					return;
 				}

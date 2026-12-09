@@ -43,9 +43,6 @@ use const SORT_NUMERIC;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
-/**
- * @return resource
- */
 function safe_fopen(string $file, string $flags){
 	$dir = dirname($file);
 	if(!@mkdir($dir, recursive: true) && !is_dir($dir)){
@@ -62,10 +59,6 @@ function make_const_name(string $name) : string{
 	return strtoupper(str_replace(['.', 'minecraft:'], ['_', ''], $name));
 }
 
-/**
- * @param int[] $map
- * @phpstan-param array<string, int> $map
- */
 function generate(array $map, string $outputFile) : void{
 	$headerPath = __DIR__ . "/templates/header.php";
 	$header = Filesystem::fileGetContents($headerPath);

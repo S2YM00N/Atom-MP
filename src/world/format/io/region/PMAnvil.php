@@ -28,10 +28,6 @@ use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\world\format\PalettedBlockArray;
 use pocketmine\world\format\SubChunk;
 
-/**
- * This format is exactly the same as the PC Anvil format, with the only difference being that the stored data order
- * is XZY instead of YZX for more performance loading and saving worlds.
- */
 class PMAnvil extends RegionWorldProvider{
 	use LegacyAnvilChunkTrait;
 
@@ -48,7 +44,7 @@ class PMAnvil extends RegionWorldProvider{
 	}
 
 	protected static function getPcWorldFormatVersion() : int{
-		return -1;  
+		return -1;
 	}
 
 	public function getWorldMinY() : int{

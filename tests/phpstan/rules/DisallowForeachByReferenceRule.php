@@ -29,17 +29,12 @@ use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
-/**
- * @phpstan-implements Rule<Foreach_>
- */
 final class DisallowForeachByReferenceRule implements Rule{
-
 	public function getNodeType() : string{
 		return Foreach_::class;
 	}
 
 	public function processNode(Node $node, Scope $scope) : array{
-		/** @var Foreach_ $node */
 		if($node->byRef){
 			return [
 				RuleErrorBuilder::message("Foreach by-reference is not allowed, because it has surprising behaviour.")

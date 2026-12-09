@@ -26,13 +26,7 @@ namespace pocketmine\player;
 use pocketmine\world\World;
 use const M_SQRT2;
 
- 
 final class ChunkSelector{
-
-	/**
-	 * @return \Generator|int[]
-	 * @phpstan-return \Generator<int, int, void, void>
-	 */
 	public function selectChunks(int $radius, int $centerX, int $centerZ) : \Generator{
 		for($subRadius = 0; $subRadius < $radius; $subRadius++){
 			$subRadiusSquared = $subRadius ** 2;
@@ -47,29 +41,26 @@ final class ChunkSelector{
 					if($distanceSquared < $subRadiusSquared){
 						continue;
 					}elseif($distanceSquared >= $nextSubRadiusSquared){
-						break;  
+						break;
 					}
 
 					$lastZ = $z;
-					 
 
-					 
 					yield $subRadius => World::chunkHash($centerX + $x, $centerZ + $z);
-					 
+
 					yield $subRadius => World::chunkHash($centerX - $x - 1, $centerZ + $z);
-					 
+
 					yield $subRadius => World::chunkHash($centerX + $x, $centerZ - $z - 1);
-					 
+
 					yield $subRadius => World::chunkHash($centerX - $x - 1, $centerZ - $z - 1);
 
 					if($x !== $z){
-						 
 						yield $subRadius => World::chunkHash($centerX + $z, $centerZ + $x);
-						 
+
 						yield $subRadius => World::chunkHash($centerX - $z - 1, $centerZ + $x);
-						 
+
 						yield $subRadius => World::chunkHash($centerX + $z, $centerZ - $x - 1);
-						 
+
 						yield $subRadius => World::chunkHash($centerX - $z - 1, $centerZ - $x - 1);
 					}
 				}

@@ -40,8 +40,6 @@ use pocketmine\network\mcpe\protocol\types\entity\PropertySyncData;
 use pocketmine\network\mcpe\protocol\types\entity\StringMetadataProperty;
 
 class FloatingTextParticle implements Particle{
-	 
-
 	protected ?int $entityId = null;
 	protected bool $invisible = false;
 
@@ -91,7 +89,7 @@ class FloatingTextParticle implements Particle{
 			);
 			$actorMetadata = [
 				EntityMetadataProperties::FLAGS => new LongMetadataProperty($actorFlags),
-				EntityMetadataProperties::SCALE => new FloatMetadataProperty(0.01),  
+				EntityMetadataProperties::SCALE => new FloatMetadataProperty(0.01),
 				EntityMetadataProperties::BOUNDING_BOX_WIDTH => new FloatMetadataProperty(0.0),
 				EntityMetadataProperties::BOUNDING_BOX_HEIGHT => new FloatMetadataProperty(0.0),
 				EntityMetadataProperties::NAMETAG => new StringMetadataProperty($name),
@@ -99,10 +97,10 @@ class FloatingTextParticle implements Particle{
 				EntityMetadataProperties::ALWAYS_SHOW_NAMETAG => new ByteMetadataProperty(1),
 			];
 			$p[] = AddActorPacket::create(
-				$this->entityId,  
+				$this->entityId,
 				$this->entityId,
 				EntityIds::FALLING_BLOCK,
-				$pos,  
+				$pos,
 				null,
 				0,
 				0,

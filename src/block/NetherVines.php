@@ -39,16 +39,12 @@ use pocketmine\world\BlockTransaction;
 use function min;
 use function mt_rand;
 
-/**
- * This class is used for Weeping & Twisting vines, because they have same behaviour
- */
 class NetherVines extends Flowable implements Ageable{
 	use AgeableTrait;
 	use StaticSupportTrait;
 
 	public const MAX_AGE = 25;
 
-	/** Direction the vine grows towards. */
 	private int $growthFace;
 
 	public function __construct(BlockIdentifier $idInfo, string $name, BlockTypeInfo $typeInfo, int $growthFace){
@@ -69,9 +65,6 @@ class NetherVines extends Flowable implements Ageable{
 		return $supportBlock->getSupportType($this->growthFace)->hasCenterSupport() || $supportBlock->hasSameTypeId($this);
 	}
 
-	/**
-	 * Returns the block at the end of the vine structure furthest from the supporting block.
-	 */
 	private function seekToTip() : NetherVines{
 		$top = $this;
 		while(($next = $top->getSide($this->growthFace)) instanceof NetherVines && $next->hasSameTypeId($this)){

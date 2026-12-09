@@ -38,25 +38,12 @@ use function count;
 use function implode;
 use function is_string;
 
-/**
- * Registers serializers and deserializers for block data in a unified style, to avoid code duplication.
- * Not all blocks can be registered this way, but we can avoid a lot of repetition for the ones that can.
- */
 final class BlockSerializerDeserializerRegistrar{
-
 	public function __construct(
 		public readonly BlockStateToObjectDeserializer $deserializer,
 		public readonly BlockObjectToStateSerializer $serializer
 	){}
 
-	/**
-	 * @param string[]|StringProperty[] $components
-	 *
-	 * @phpstan-param list<string|StringProperty<*>> $components
-	 *
-	 * @return string[][]
-	 * @phpstan-return list<list<string>>
-	 */
 	private static function compileFlattenedIdPartMatrix(array $components) : array{
 		$result = [];
 		foreach($components as $component){
@@ -81,14 +68,6 @@ final class BlockSerializerDeserializerRegistrar{
 		return $result;
 	}
 
-	/**
-	 * @param string[]|StringProperty[] $idComponents
-	 *
-	 * @phpstan-template TBlock of Block
-	 *
-	 * @phpstan-param TBlock            $block
-	 * @phpstan-param list<string|StringProperty<contravariant TBlock>> $idComponents
-	 */
 	private static function serializeFlattenedId(Block $block, array $idComponents) : string{
 		$id = "";
 		foreach($idComponents as $infix){
@@ -97,18 +76,6 @@ final class BlockSerializerDeserializerRegistrar{
 		return $id;
 	}
 
-	/**
-	 * @param string[]|StringProperty[] $idComponents
-	 * @param string[]                  $idPropertyValues
-	 *
-	 * @phpstan-template TBlock of Block
-	 *
-	 * @phpstan-param TBlock            $baseBlock
-	 * @phpstan-param list<string|StringProperty<contravariant TBlock>> $idComponents
-	 * @phpstan-param list<string>      $idPropertyValues
-	 *
-	 * @phpstan-return TBlock
-	 */
 	private static function deserializeFlattenedId(Block $baseBlock, array $idComponents, array $idPropertyValues) : Block{
 		$preparedBlock = clone $baseBlock;
 		foreach($idComponents as $k => $component){
@@ -126,10 +93,6 @@ final class BlockSerializerDeserializerRegistrar{
 		$this->serializer->mapSimple($block, $id);
 	}
 
-	/**
-	 * @phpstan-template TBlock of Block
-	 * @phpstan-param FlattenedIdModel<TBlock, true> $model
-	 */
 	public function mapFlattenedId(FlattenedIdModel $model) : void{
 		$block = $model->getBlock();
 
@@ -138,10 +101,6 @@ final class BlockSerializerDeserializerRegistrar{
 			throw new \InvalidArgumentException("No ID components provided");
 		}
 		$properties = $model->getProperties();
-
-		 
-		 
-		 
 
 		if(count($properties) > 0){
 			$this->serializer->map($block, function(Block $block) use ($idComponents, $properties) : Writer{
@@ -156,7 +115,6 @@ final class BlockSerializerDeserializerRegistrar{
 			});
 		}else{
 			$this->serializer->map($block, function(Block $block) use ($idComponents) : BlockStateData{
-				 
 				$id = self::serializeFlattenedId($block, $idComponents);
 				return BlockStateData::current($id, []);
 			});
@@ -164,8 +122,6 @@ final class BlockSerializerDeserializerRegistrar{
 
 		$idPermutations = self::compileFlattenedIdPartMatrix($idComponents);
 		foreach($idPermutations as $idParts){
-			 
-			 
 			$preparedBlock = self::deserializeFlattenedId($block, $idComponents, $idParts);
 			$id = implode("", $idParts);
 
@@ -179,16 +135,11 @@ final class BlockSerializerDeserializerRegistrar{
 					return $block;
 				});
 			}else{
-				 
 				$this->deserializer->map($id, fn() => clone $preparedBlock);
 			}
 		}
 	}
 
-	/**
-	 * @phpstan-template TBlock of Block&Colored
-	 * @phpstan-param TBlock $block
-	 */
 	public function mapColored(Block $block, string $idPrefix, string $idSuffix) : void{
 		$this->mapFlattenedId(FlattenedIdModel::create($block)
 			->idComponents([
@@ -199,18 +150,10 @@ final class BlockSerializerDeserializerRegistrar{
 		);
 	}
 
-	/**
-	 * @phpstan-template TBlock of Block&HorizontalConnectable
-	 * @phpstan-param TBlock $block
-	 */
 	public function mapHorizontalConnections(Block $block, string $id) : void{
 		$this->mapModel(Model::create($block, $id)->properties(CommonProperties::getInstance()->horizontalConnectionProperties));
 	}
 
-	/**
-	 * @phpstan-template TBlock of Block&Colored&HorizontalConnectable
-	 * @phpstan-param TBlock $block
-	 */
 	public function mapColoredHorizontalConnections(Block $block, string $idPrefix, string $idSuffix) : void{
 		$this->mapFlattenedId(FlattenedIdModel::create($block)
 			->idComponents([
@@ -234,10 +177,6 @@ final class BlockSerializerDeserializerRegistrar{
 		$this->mapModel(Model::create($block, $id)->properties(CommonProperties::getInstance()->stairProperties));
 	}
 
-	/**
-	 * @phpstan-template TBlock of Block
-	 * @phpstan-param Model<TBlock> $model
-	 */
 	public function mapModel(Model $model) : void{
 		$id = $model->getId();
 		$block = $model->getBlock();

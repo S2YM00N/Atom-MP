@@ -1,7 +1,5 @@
 <?php
 
-/* LGPL-3.0-or-later. Based on PocketMine-MP (PocketMine Team) and Axolotl-PM. */
-
 declare(strict_types=1);
 
 namespace pocketmine\server_phar_stub;
@@ -30,10 +28,6 @@ use const LOCK_EX;
 use const LOCK_NB;
 use const LOCK_UN;
 
-/**
- * Finds the appropriate tmp directory to store the decompressed phar cache, accounting for potential file name
- * collisions.
- */
 function preparePharCacheDirectory() : string{
 	clearstatcache();
 
@@ -49,14 +43,9 @@ function preparePharCacheDirectory() : string{
 	return $tmpPath;
 }
 
-/**
- * Deletes caches left behind by previous server instances.
- * This ensures that the tmp directory doesn't get flooded by servers crashing in restart loops.
- */
 function cleanupPharCache(string $tmpPath) : void{
 	clearstatcache();
 
-	/** @var string[] $matches */
 	foreach(new \RegexIterator(
 		new \FilesystemIterator(
 			$tmpPath,
@@ -70,12 +59,10 @@ function cleanupPharCache(string $tmpPath) : void{
 
 		$file = @fopen($lockFilePath, "rb");
 		if($file === false){
-			//another process probably deleted the lock file already
 			continue;
 		}
 
 		if(flock($file, LOCK_EX | LOCK_NB)){
-			//this tmpfile is no longer in use
 			flock($file, LOCK_UN);
 			fclose($file);
 
@@ -97,8 +84,6 @@ function convertPharToTar(string $tmpName, string $pharPath) : string{
 	copy($pharPath, $tmpPharPath);
 
 	$phar = new \Phar($tmpPharPath);
-	//phar requires phar.readonly=0, and zip doesn't support disabling compression - tar is the only viable option
-	//we don't need phar anyway since we don't need to directly execute the file, only require files from inside it
 	$phar->convertToData(\Phar::TAR, \Phar::NONE);
 	unset($phar);
 	\Phar::unlinkArchive($tmpPharPath);
@@ -106,30 +91,19 @@ function convertPharToTar(string $tmpName, string $pharPath) : string{
 	return $tmpName . ".tar";
 }
 
-/**
- * Locks a phar tmp cache to prevent it from being deleted by other server instances.
- * This code looks similar to Filesystem::createLockFile(), but we can't use that because it's inside the compressed
- * phar.
- */
 function lockPharCache(string $lockFilePath) : void{
-	//this static variable will keep the file(s) locked until the process ends
 	static $lockFiles = [];
 
 	$lockFile = fopen($lockFilePath, "wb");
 	if($lockFile === false){
 		throw new \RuntimeException("Failed to open temporary file");
 	}
-	flock($lockFile, LOCK_EX); //this tells other server instances not to delete this cache file
-	fwrite($lockFile, (string) getmypid()); //maybe useful for debugging
+	flock($lockFile, LOCK_EX);
+	fwrite($lockFile, (string) getmypid());
 	fflush($lockFile);
 	$lockFiles[$lockFilePath] = $lockFile;
 }
 
-/**
- * Prepares a decompressed .tar of PocketMine-MP.phar in the system temp directory for loading code from.
- *
- * @return string path to the temporary decompressed phar (actually a .tar)
- */
 function preparePharCache(string $tmpPath, string $pharPath) : string{
 	clearstatcache();
 

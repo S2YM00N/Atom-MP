@@ -23,38 +23,50 @@ declare(strict_types=1);
 
 namespace pocketmine\world\biome\model;
 
-/**
- * Model for loading biome definition entries data from JSON.
- */
 final class BiomeDefinitionEntryData{
-	/** @required */
+	/**
+	 * @required
+	 */
 	public int $id;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public float $temperature;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public float $downfall;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public float $foliageSnow;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public float $depth;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public float $scale;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public ColorData $mapWaterColour;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public bool $rain;
 
 	/**
 	 * @required
 	 * @var string[]
-	 * @phpstan-var list<string>
 	 */
 	public array $tags;
 }

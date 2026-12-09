@@ -35,10 +35,7 @@ use function sys_get_temp_dir;
 use function unlink;
 
 class RegionLoaderTest extends TestCase{
-
-	/** @var string */
 	private $regionPath;
-	/** @var RegionLoader */
 	private $region;
 
 	public function setUp() : void{
@@ -70,10 +67,6 @@ class RegionLoaderTest extends TestCase{
 		self::assertSame($data, $r->readChunk(0, 0));
 	}
 
-	/**
-	 * @return \Generator|int[][]
-	 * @phpstan-return \Generator<int, array{int,int}, void, void>
-	 */
 	public static function outOfBoundsCoordsProvider() : \Generator{
 		yield [-1, -1];
 		yield [32, 32];
@@ -81,12 +74,6 @@ class RegionLoaderTest extends TestCase{
 		yield [32, -1];
 	}
 
-	/**
-	 * @dataProvider outOfBoundsCoordsProvider
-	 *
-	 * @throws ChunkException
-	 * @throws \InvalidArgumentException
-	 */
 	public function testWriteChunkOutOfBounds(int $x, int $z) : void{
 		$this->expectException(\InvalidArgumentException::class);
 		$this->region->writeChunk($x, $z, str_repeat("\x00", 1000));
@@ -106,25 +93,16 @@ class RegionLoaderTest extends TestCase{
 		}
 	}
 
-	/**
-	 * @dataProvider outOfBoundsCoordsProvider
-	 *
-	 * @throws \InvalidArgumentException
-	 * @throws \pocketmine\world\format\io\exception\CorruptedChunkException
-	 */
 	public function testReadChunkOutOfBounds(int $x, int $z) : void{
 		$this->expectException(\InvalidArgumentException::class);
 		$this->region->readChunk($x, $z);
 	}
 
-	/**
-	 * Test that cached filesize() values don't break validation of region headers
-	 */
 	public function testRegionHeaderCachedFilesizeRegression() : void{
 		$this->region->close();
-		$region = RegionLoader::loadExisting($this->regionPath); //now we have a region, so the header will be verified, triggering two filesize() calls
+		$region = RegionLoader::loadExisting($this->regionPath);
 		$data = str_repeat("hello", 2000);
-		$region->writeChunk(0, 0, $data); //add some data to the end of the file, to make the cached filesize invalid
+		$region->writeChunk(0, 0, $data);
 		$region->close();
 		$region = RegionLoader::loadExisting($this->regionPath);
 		self::assertSame($data, $region->readChunk(0, 0));

@@ -77,25 +77,10 @@ use function is_int;
 use function max;
 use function spl_object_id;
 
-/**
- * @phpstan-type ContainerOpenClosure \Closure(int $id, Inventory $inventory) : (list<ClientboundPacket>|null)
- */
 class InventoryManager{
-	/**
-	 * @var InventoryManagerEntry[] spl_object_id(Inventory) => InventoryManagerEntry
-	 * @phpstan-var array<int, InventoryManagerEntry>
-	 */
 	private array $inventories = [];
 
-	/**
-	 * @var Inventory[] network window ID => Inventory
-	 * @phpstan-var array<int, Inventory>
-	 */
 	private array $networkIdToInventoryMap = [];
-	/**
-	 * @var ComplexInventoryMapEntry[] net slot ID => ComplexWindowMapEntry
-	 * @phpstan-var array<int, ComplexInventoryMapEntry>
-	 */
 	private array $complexSlotToInventoryMap = [];
 
 	private int $lastInventoryNetworkId = ContainerIds::FIRST;
@@ -103,11 +88,9 @@ class InventoryManager{
 
 	private int $clientSelectedHotbarSlot = -1;
 
-	/** @phpstan-var ObjectSet<ContainerOpenClosure> */
 	private ObjectSet $containerOpenCallbacks;
 
 	private ?int $pendingCloseWindowId = null;
-	/** @phpstan-var \Closure() : void */
 	private ?\Closure $pendingOpenWindowCallback = null;
 
 	private int $nextItemStackId = 1;
@@ -115,10 +98,8 @@ class InventoryManager{
 
 	private bool $fullSyncRequested = false;
 
-	/** @var int[] network recipe ID => enchanting table option index */
 	private array $enchantingTableOptions = [];
-	 
-	 
+
 	private int $nextEnchantingTableOptionId = 100000;
 
 	public function __construct(
@@ -160,10 +141,6 @@ class InventoryManager{
 		return $id;
 	}
 
-	/**
-	 * @param int[]|int $slotMap
-	 * @phpstan-param array<int, int>|int $slotMap
-	 */
 	private function addComplex(array|int $slotMap, Inventory $inventory) : void{
 		if(isset($this->inventories[spl_object_id($inventory)])){
 			throw new \InvalidArgumentException("Inventory " . get_class($inventory) . " is already tracked");
@@ -178,10 +155,6 @@ class InventoryManager{
 		}
 	}
 
-	/**
-	 * @param int[]|int $slotMap
-	 * @phpstan-param array<int, int>|int $slotMap
-	 */
 	private function addComplexDynamic(array|int $slotMap, Inventory $inventory) : int{
 		$this->addComplex($slotMap, $inventory);
 		$id = $this->getNewWindowId();
@@ -210,9 +183,6 @@ class InventoryManager{
 		return $this->lastInventoryNetworkId;
 	}
 
-	/**
-	 * @phpstan-return array{Inventory, int}|null
-	 */
 	public function locateWindowAndSlot(int $windowId, int $netSlotId) : ?array{
 		if($windowId === ContainerIds::UI){
 			$entry = $this->complexSlotToInventoryMap[$netSlotId] ?? null;
@@ -243,7 +213,6 @@ class InventoryManager{
 	public function addTransactionPredictedSlotChanges(InventoryTransaction $tx) : void{
 		foreach($tx->getActions() as $action){
 			if($action instanceof SlotChangeAction){
-				 
 				$this->addPredictedSlotChange(
 					$action->getInventory(),
 					$action->getSlot(),
@@ -253,10 +222,6 @@ class InventoryManager{
 		}
 	}
 
-	/**
-	 * @param NetworkInventoryAction[] $networkInventoryActions
-	 * @throws PacketHandlingException
-	 */
 	public function addRawPredictedSlotChanges(array $networkInventoryActions) : void{
 		foreach($networkInventoryActions as $action){
 			if($action->sourceType !== NetworkInventoryAction::SOURCE_CONTAINER){
@@ -266,8 +231,6 @@ class InventoryManager{
 				throw new PacketHandlingException("Window ID should always be set for SOURCE_CONTAINER");
 			}
 
-			 
-			 
 			if(match($action->windowId){
 				ContainerIds::INVENTORY, ContainerIds::OFFHAND, ContainerIds::ARMOR => false,
 				default => true
@@ -288,20 +251,6 @@ class InventoryManager{
 		$this->currentItemStackRequestId = $id;
 	}
 
-	/**
-	 * When the server initiates a window close, it does so by sending a ContainerClose to the client, which causes the
-	 * client to behave as if it initiated the close itself. It responds by sending a ContainerClose back to the server,
-	 * which the server is then expected to respond to.
-	 *
-	 * Sending the client a new window before sending this final response creates buggy behaviour on the client, which
-	 * is problematic when switching windows. Therefore, we defer sending any new windows until after the client
-	 * responds to our window close instruction, so that we can complete the window handshake correctly.
-	 *
-	 * This is a pile of complicated garbage that only exists because Mojang overengineered the process of opening and
-	 * closing inventory windows.
-	 *
-	 * @phpstan-param \Closure() : void $func
-	 */
 	private function openWindowDeferred(\Closure $func) : void{
 		if($this->pendingCloseWindowId !== null){
 			$this->session->getLogger()->debug("Deferring opening of new window, waiting for close ack of window $this->pendingCloseWindowId");
@@ -311,12 +260,7 @@ class InventoryManager{
 		}
 	}
 
-	/**
-	 * @return int[]|null
-	 * @phpstan-return array<int, int>|null
-	 */
 	private function createComplexSlotMapping(Inventory $inventory) : ?array{
-		 
 		return match(true){
 			$inventory instanceof AnvilInventory => UIInventorySlotOffset::ANVIL,
 			$inventory instanceof EnchantInventory => UIInventorySlotOffset::ENCHANTING_TABLE,
@@ -345,7 +289,6 @@ class InventoryManager{
 					$windowType = null;
 					foreach($pks as $pk){
 						if($pk instanceof ContainerOpenPacket){
-							 
 							$windowType = $pk->windowType;
 						}
 						$this->session->sendDataPacket($pk);
@@ -359,16 +302,9 @@ class InventoryManager{
 		});
 	}
 
-	/** @phpstan-return ObjectSet<ContainerOpenClosure> */
 	public function getContainerOpenCallbacks() : ObjectSet{ return $this->containerOpenCallbacks; }
 
-	/**
-	 * @return ClientboundPacket[]|null
-	 * @phpstan-return list<ClientboundPacket>|null
-	 */
 	protected static function createContainerOpen(int $id, Inventory $inv) : ?array{
-		 
-		 
 		if($inv instanceof BlockInventory){
 			$blockPosition = BlockPosition::fromVector3($inv->getHolder());
 			$windowType = match(true){
@@ -423,12 +359,7 @@ class InventoryManager{
 	}
 
 	public function onClientRemoveWindow(int $id) : void{
-		if(Binary::signByte($id) === ContainerIds::NONE){  
-			 
-			 
-			 
-			 
-			 
+		if(Binary::signByte($id) === ContainerIds::NONE){
 			$this->session->getLogger()->debug("Client rejected opening of a window, assuming it was $this->lastInventoryNetworkId");
 			$id = $this->lastInventoryNetworkId;
 		}
@@ -441,8 +372,6 @@ class InventoryManager{
 			$this->session->getLogger()->debug("Attempted to close inventory with network ID $id, but current is $this->lastInventoryNetworkId");
 		}
 
-		 
-		 
 		$this->session->sendDataPacket(ContainerClosePacket::create($id, $this->currentWindowType, false));
 
 		if($this->pendingCloseWindowId === $id){
@@ -455,13 +384,6 @@ class InventoryManager{
 		}
 	}
 
-	/**
-	 * Compares itemstack extra data for equality. This is used to verify legacy InventoryTransaction slot predictions.
-	 *
-	 * TODO: It would be preferable if we didn't have to deserialize this, to improve performance and reduce attack
-	 * surface. However, the raw data may not match due to differences in ordering. Investigate whether the
-	 * client-provided NBT is consistently sorted.
-	 */
 	private function itemStackExtraDataEqual(ItemStack $left, ItemStack $right) : bool{
 		if($left->getRawExtraData() === $right->getRawExtraData()){
 			return true;
@@ -476,7 +398,7 @@ class InventoryManager{
 		return
 			$leftExtraData->getCanPlaceOn() === $rightExtraData->getCanPlaceOn() &&
 			$leftExtraData->getCanDestroy() === $rightExtraData->getCanDestroy() && (
-				$leftNbt === $rightNbt ||  
+				$leftNbt === $rightNbt ||
 				($leftNbt !== null && $rightNbt !== null && $leftNbt->equals($rightNbt))
 			);
 	}
@@ -493,18 +415,14 @@ class InventoryManager{
 	public function onSlotChange(Inventory $inventory, int $slot) : void{
 		$inventoryEntry = $this->inventories[spl_object_id($inventory)] ?? null;
 		if($inventoryEntry === null){
-			 
-			 
 			return;
 		}
 		$currentItem = $this->session->getTypeConverter()->coreItemStackToNet($inventory->getItem($slot));
 		$clientSideItem = $inventoryEntry->predictions[$slot] ?? null;
 		if($clientSideItem === null || !$this->itemStacksEqual($currentItem, $clientSideItem)){
-			 
 			$this->trackItemStack($inventoryEntry, $slot, $currentItem, null);
 			$inventoryEntry->pendingSyncs[$slot] = $currentItem;
 		}else{
-			 
 			$this->trackItemStack($inventoryEntry, $slot, $currentItem, $this->currentItemStackRequestId);
 		}
 
@@ -512,7 +430,6 @@ class InventoryManager{
 	}
 
 	private function sendInventorySlotPackets(int $windowId, int $netSlot, ItemStackWrapper $itemStackWrapper) : void{
-		 
 		if($itemStackWrapper->getStackId() !== 0){
 			$this->session->sendDataPacket(InventorySlotPacket::create(
 				$windowId,
@@ -522,7 +439,7 @@ class InventoryManager{
 				new ItemStackWrapper(0, ItemStack::null())
 			));
 		}
-		 
+
 		$this->session->sendDataPacket(InventorySlotPacket::create(
 			$windowId,
 			$netSlot,
@@ -532,18 +449,14 @@ class InventoryManager{
 		));
 	}
 
-	/**
-	 * @param ItemStackWrapper[] $itemStackWrappers
-	 */
 	private function sendInventoryContentPackets(int $windowId, array $itemStackWrappers) : void{
-		 
 		$this->session->sendDataPacket(InventoryContentPacket::create(
 			$windowId,
 			array_fill_keys(array_keys($itemStackWrappers), new ItemStackWrapper(0, ItemStack::null())),
 			new FullContainerName(0, null),
 			new ItemStackWrapper(0, ItemStack::null())
 		));
-		 
+
 		$this->session->sendDataPacket(InventoryContentPacket::create($windowId, $itemStackWrappers, new FullContainerName(0, null), new ItemStackWrapper(0, ItemStack::null())));
 	}
 
@@ -566,11 +479,6 @@ class InventoryManager{
 
 		$itemStackWrapper = new ItemStackWrapper($itemStackInfo->getStackId(), $itemStack);
 		if($windowId === ContainerIds::OFFHAND){
-			 
-			 
-			 
-			 
-			 
 			$this->sendInventoryContentPackets($windowId, [$itemStackWrapper]);
 		}else{
 			$this->sendInventorySlotPackets($windowId, $netSlot, $itemStackWrapper);
@@ -581,8 +489,6 @@ class InventoryManager{
 	public function syncContents(Inventory $inventory) : void{
 		$entry = $this->inventories[spl_object_id($inventory)] ?? null;
 		if($entry === null){
-			 
-			 
 			return;
 		}
 		if($entry->complexSlotMap !== null){
@@ -630,10 +536,9 @@ class InventoryManager{
 			$inventory = $entry->inventory;
 			foreach($entry->predictions as $slot => $expectedItem){
 				if(!$inventory->slotExists($slot) || $entry->itemStackInfos[$slot] === null){
-					continue;  
+					continue;
 				}
 
-				 
 				$this->session->getLogger()->debug("Detected prediction mismatch in inventory " . get_class($inventory) . "#" . spl_object_id($inventory) . " slot $slot");
 				$entry->pendingSyncs[$slot] = $typeConverter->coreItemStackToNet($inventory->getItem($slot));
 			}
@@ -701,10 +606,6 @@ class InventoryManager{
 		$this->session->sendDataPacket(CreativeInventoryCache::getInstance()->buildPacket($this->player->getCreativeInventory(), $this->session));
 	}
 
-	/**
-	 * @param EnchantingOption[] $options
-	 * @phpstan-param list<EnchantingOption> $options
-	 */
 	public function syncEnchantingTableOptions(array $options) : void{
 		$protocolOptions = [];
 
@@ -716,8 +617,7 @@ class InventoryManager{
 				fn(EnchantmentInstance $e) => new Enchant(EnchantmentIdMap::getInstance()->toId($e->getType()), $e->getLevel()),
 				$option->getEnchantments()
 			);
-			 
-			 
+
 			$protocolOptions[] = new ProtocolEnchantOption(
 				$option->getRequiredXpLevel(),
 				0, $protocolEnchantments,
@@ -745,7 +645,6 @@ class InventoryManager{
 	}
 
 	private function trackItemStack(InventoryManagerEntry $entry, int $slotId, ItemStack $itemStack, ?int $itemStackRequestId) : ItemStackInfo{
-		 
 		$info = new ItemStackInfo($itemStackRequestId, $itemStack->getId() === 0 ? 0 : $this->newItemStackId());
 		return $entry->itemStackInfos[$slotId] = $info;
 	}

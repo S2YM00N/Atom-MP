@@ -35,7 +35,6 @@ use function sort;
 use const SORT_STRING;
 
 class ListCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"list",

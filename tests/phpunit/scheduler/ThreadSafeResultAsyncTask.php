@@ -29,9 +29,6 @@ use pocketmine\promise\PromiseResolver;
 class ThreadSafeResultAsyncTask extends AsyncTask{
 	private const TLS_KEY_PROMISE = "promise";
 
-	/**
-	 * @phpstan-param PromiseResolver<ThreadSafeArray<array-key, mixed>> $promise
-	 */
 	public function __construct(
 		PromiseResolver $promise
 	){
@@ -39,17 +36,13 @@ class ThreadSafeResultAsyncTask extends AsyncTask{
 	}
 
 	public function onRun() : void{
-		//this only works in pthreads 5.1+ and pmmpthread
-		//in prior versions the ThreadSafe would be destroyed before onCompletion is called
 		$result = new ThreadSafeArray();
 		$result[] = "foo";
 		$this->setResult($result);
 	}
 
 	public function onCompletion() : void{
-		/** @var PromiseResolver<ThreadSafeArray<array-key, mixed>> $promise */
 		$promise = $this->fetchLocal(self::TLS_KEY_PROMISE);
-		/** @var ThreadSafeArray<array-key, mixed> $result */
 		$result = $this->getResult();
 		$promise->resolve($result);
 	}

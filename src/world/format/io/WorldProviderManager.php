@@ -32,10 +32,6 @@ use function strtolower;
 use function trim;
 
 final class WorldProviderManager{
-	/**
-	 * @var WorldProviderManagerEntry[]
-	 * @phpstan-var array<string, WorldProviderManagerEntry>
-	 */
 	protected array $providers = [];
 
 	private WritableWorldProviderManagerEntry $default;
@@ -50,9 +46,6 @@ final class WorldProviderManager{
 		$this->addProvider(new ReadOnlyWorldProviderManagerEntry(PMAnvil::isValid(...), fn(string $path, \Logger $logger) => new PMAnvil($path, $logger)), "pmanvil");
 	}
 
-	/**
-	 * Returns the default format used to generate new worlds.
-	 */
 	public function getDefault() : WritableWorldProviderManagerEntry{
 		return $this->default;
 	}
@@ -70,12 +63,6 @@ final class WorldProviderManager{
 		$this->providers[$name] = $providerEntry;
 	}
 
-	/**
-	 * Returns a WorldProvider class for this path, or null
-	 *
-	 * @return WorldProviderManagerEntry[]
-	 * @phpstan-return array<string, WorldProviderManagerEntry>
-	 */
 	public function getMatchingProviders(string $path) : array{
 		$result = [];
 		foreach(Utils::stringifyKeys($this->providers) as $alias => $providerEntry){
@@ -86,17 +73,10 @@ final class WorldProviderManager{
 		return $result;
 	}
 
-	/**
-	 * @return WorldProviderManagerEntry[]
-	 * @phpstan-return array<string, WorldProviderManagerEntry>
-	 */
 	public function getAvailableProviders() : array{
 		return $this->providers;
 	}
 
-	/**
-	 * Returns a WorldProvider by name, or null if not found
-	 */
 	public function getProviderByName(string $name) : ?WorldProviderManagerEntry{
 		return $this->providers[trim(strtolower($name))] ?? null;
 	}

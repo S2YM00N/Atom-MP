@@ -36,10 +36,6 @@ use pocketmine\nbt\tag\ShortTag;
 use pocketmine\network\mcpe\convert\TypeConverter;
 use pocketmine\world\format\io\GlobalBlockStateHandlers;
 
-/**
- * @deprecated
- * @see \pocketmine\block\FlowerPot
- */
 class FlowerPot extends Spawnable{
 	private const TAG_ITEM = "item";
 	private const TAG_ITEM_DATA = "mData";

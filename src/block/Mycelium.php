@@ -30,7 +30,6 @@ use pocketmine\math\Facing;
 use function mt_rand;
 
 class Mycelium extends Opaque{
-
 	public function getDropsForCompatibleTool(Item $item) : array{
 		return [
 			VanillaBlocks::DIRT()->asItem()
@@ -46,7 +45,6 @@ class Mycelium extends Opaque{
 	}
 
 	public function onRandomTick() : void{
-		 
 		$x = mt_rand($this->position->x - 1, $this->position->x + 1);
 		$y = mt_rand($this->position->y - 2, $this->position->y + 2);
 		$z = mt_rand($this->position->z - 1, $this->position->z + 1);

@@ -29,46 +29,18 @@ use pocketmine\nbt\tag\Tag;
 use function count;
 
 final class BlockStateUpgradeSchema{
-	/**
-	 * @var string[]
-	 * @phpstan-var array<string, string>
-	 */
 	public array $renamedIds = [];
 
-	/**
-	 * @var Tag[][]
-	 * @phpstan-var array<string, array<string, Tag>>
-	 */
 	public array $addedProperties = [];
 
-	/**
-	 * @var string[][]
-	 * @phpstan-var array<string, list<string>>
-	 */
 	public array $removedProperties = [];
 
-	/**
-	 * @var string[][]
-	 * @phpstan-var array<string, array<string, string>>
-	 */
 	public array $renamedProperties = [];
 
-	/**
-	 * @var ValueRemap[][][]
-	 * @phpstan-var array<string, array<string, list<ValueRemap>>>
-	 */
 	public array $remappedPropertyValues = [];
 
-	/**
-	 * @var FlattenInfo[]
-	 * @phpstan-var array<string, FlattenInfo>
-	 */
 	public array $flattenedProperties = [];
 
-	/**
-	 * @var BlockStateUpgradeSchemaBlockRemap[][]
-	 * @phpstan-var array<string, list<BlockStateUpgradeSchemaBlockRemap>>
-	 */
 	public array $remappedStates = [];
 
 	public readonly int $versionId;
@@ -83,10 +55,6 @@ final class BlockStateUpgradeSchema{
 		$this->versionId = ($this->maxVersionMajor << 24) | ($this->maxVersionMinor << 16) | ($this->maxVersionPatch << 8) | $this->maxVersionRevision;
 	}
 
-	/**
-	 * @deprecated This is defined by Mojang, and therefore cannot be relied on. Use getSchemaId() instead for
-	 * internal version management.
-	 */
 	public function getVersionId() : int{
 		return $this->versionId;
 	}

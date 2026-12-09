@@ -46,13 +46,8 @@ class ZippedResourcePack implements ResourcePack{
 	protected Manifest $manifest;
 	protected ?string $sha256 = null;
 
-	/** @var resource */
 	protected $fileResource;
 
-	/**
-	 * @param string $zipPath Path to the resource pack zip
-	 * @throws ResourcePackException
-	 */
 	public function __construct(string $zipPath){
 		$this->path = $zipPath;
 
@@ -97,7 +92,6 @@ class ZippedResourcePack implements ResourcePack{
 
 		$archive->close();
 
-		 
 		try{
 			$manifest = (new CommentedJsonDecoder())->decode($manifestData);
 		}catch(\RuntimeException $e){
@@ -112,7 +106,6 @@ class ZippedResourcePack implements ResourcePack{
 		$mapper->bStrictObjectTypeChecking = true;
 
 		try{
-			/** @var Manifest $manifest */
 			$manifest = $mapper->map($manifest, new Manifest());
 		}catch(\JsonMapper_Exception $e){
 			throw new ResourcePackException("Invalid manifest.json contents: " . $e->getMessage(), 0, $e);

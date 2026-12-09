@@ -54,7 +54,6 @@ class Door extends Transparent implements HorizontalFacing{
 
 		$this->collisionBoxes = null;
 
-		 
 		$other = $this->getSide($this->top ? Facing::DOWN : Facing::UP);
 		if($other instanceof Door && $other->hasSameTypeId($this)){
 			if($this->top){
@@ -70,7 +69,6 @@ class Door extends Transparent implements HorizontalFacing{
 
 	public function isTop() : bool{ return $this->top; }
 
-	/** @return $this */
 	public function setTop(bool $top) : self{
 		$this->top = $top;
 		return $this;
@@ -78,7 +76,6 @@ class Door extends Transparent implements HorizontalFacing{
 
 	public function isHingeRight() : bool{ return $this->hingeRight; }
 
-	/** @return $this */
 	public function setHingeRight(bool $hingeRight) : self{
 		$this->hingeRight = $hingeRight;
 		return $this;
@@ -86,7 +83,6 @@ class Door extends Transparent implements HorizontalFacing{
 
 	public function isOpen() : bool{ return $this->open; }
 
-	/** @return $this */
 	public function setOpen(bool $open) : self{
 		$this->open = $open;
 		return $this;
@@ -97,7 +93,6 @@ class Door extends Transparent implements HorizontalFacing{
 	}
 
 	protected function recalculateCollisionBoxes() : array{
-		 
 		return [AxisAlignedBB::one()->trim($this->open ? Facing::rotateY($this->facing, !$this->hingeRight) : $this->facing, 327 / 400)];
 	}
 
@@ -106,8 +101,8 @@ class Door extends Transparent implements HorizontalFacing{
 	}
 
 	public function onNearbyBlockChange() : void{
-		if(!$this->canBeSupportedAt($this) && !$this->getSide(Facing::DOWN) instanceof Door){  
-			$this->position->getWorld()->useBreakOn($this->position);  
+		if(!$this->canBeSupportedAt($this) && !$this->getSide(Facing::DOWN) instanceof Door){
+			$this->position->getWorld()->useBreakOn($this->position);
 		}
 	}
 
@@ -125,7 +120,7 @@ class Door extends Transparent implements HorizontalFacing{
 			$next = $this->getSide(Facing::rotateY($this->facing, false));
 			$next2 = $this->getSide(Facing::rotateY($this->facing, true));
 
-			if($next->hasSameTypeId($this) || (!$next2->isTransparent() && $next->isTransparent())){  
+			if($next->hasSameTypeId($this) || (!$next2->isTransparent() && $next->isTransparent())){
 				$this->hingeRight = true;
 			}
 

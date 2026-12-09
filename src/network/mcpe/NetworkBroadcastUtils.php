@@ -30,22 +30,15 @@ use function count;
 use function spl_object_id;
 
 final class NetworkBroadcastUtils{
-
 	private function __construct(){
-		 
 	}
 
-	/**
-	 * @param Player[]            $recipients
-	 * @param ClientboundPacket[] $packets
-	 */
 	public static function broadcastPackets(array $recipients, array $packets) : bool{
 		if(count($packets) === 0){
 			throw new \InvalidArgumentException("Cannot broadcast empty list of packets");
 		}
 
 		return Timings::$broadcastPackets->time(function() use ($recipients, $packets) : bool{
-			/** @var NetworkSession[] $sessions */
 			$sessions = [];
 			foreach($recipients as $player){
 				if($player->isConnected()){
@@ -56,9 +49,7 @@ final class NetworkBroadcastUtils{
 				return false;
 			}
 
-			/** @var PacketBroadcaster[] $uniqueBroadcasters */
 			$uniqueBroadcasters = [];
-			/** @var NetworkSession[][] $broadcasterTargets */
 			$broadcasterTargets = [];
 			foreach($sessions as $recipient){
 				$broadcaster = $recipient->getBroadcaster();
@@ -73,10 +64,6 @@ final class NetworkBroadcastUtils{
 		});
 	}
 
-	/**
-	 * @param Player[] $recipients
-	 * @phpstan-param \Closure(EntityEventBroadcaster, array<int, NetworkSession>) : void $callback
-	 */
 	public static function broadcastEntityEvent(array $recipients, \Closure $callback) : void{
 		$uniqueBroadcasters = [];
 		$broadcasterTargets = [];

@@ -26,11 +26,6 @@ namespace pocketmine\entity\effect;
 use pocketmine\utils\SingletonTrait;
 use pocketmine\utils\StringToTParser;
 
-/**
- * Handles parsing effect types from strings. This is used to interpret names in the /effect command.
- *
- * @phpstan-extends StringToTParser<Effect>
- */
 final class StringToEffectParser extends StringToTParser{
 	use SingletonTrait;
 

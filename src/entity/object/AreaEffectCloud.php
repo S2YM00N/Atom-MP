@@ -45,30 +45,29 @@ use function max;
 use function round;
 
 class AreaEffectCloud extends Entity{
+	public const DEFAULT_DURATION = 600;
+	public const DEFAULT_DURATION_CHANGE_ON_USE = 0;
 
-	public const DEFAULT_DURATION = 600;  
-	public const DEFAULT_DURATION_CHANGE_ON_USE = 0;  
+	public const UPDATE_DELAY = 10;
+	public const REAPPLICATION_DELAY = 40;
 
-	public const UPDATE_DELAY = 10;  
-	public const REAPPLICATION_DELAY = 40;  
+	public const DEFAULT_RADIUS = 3.0;
+	public const DEFAULT_RADIUS_CHANGE_ON_PICKUP = -0.5;
+	public const DEFAULT_RADIUS_CHANGE_ON_USE = -0.5;
+	public const DEFAULT_RADIUS_CHANGE_PER_TICK = -(self::DEFAULT_RADIUS / self::DEFAULT_DURATION);
 
-	public const DEFAULT_RADIUS = 3.0;  
-	public const DEFAULT_RADIUS_CHANGE_ON_PICKUP = -0.5;  
-	public const DEFAULT_RADIUS_CHANGE_ON_USE = -0.5;  
-	public const DEFAULT_RADIUS_CHANGE_PER_TICK = -(self::DEFAULT_RADIUS / self::DEFAULT_DURATION);  
-
-	protected const TAG_POTION_ID = "PotionId";  
-	protected const TAG_SPAWN_TICK = "SpawnTick";  
-	protected const TAG_DURATION = "Duration";  
-	protected const TAG_PICKUP_COUNT = "PickupCount";  
-	protected const TAG_DURATION_ON_USE = "DurationOnUse";  
-	protected const TAG_REAPPLICATION_DELAY = "ReapplicationDelay";  
-	protected const TAG_INITIAL_RADIUS = "InitialRadius";  
-	protected const TAG_RADIUS = "Radius";  
-	protected const TAG_RADIUS_CHANGE_ON_PICKUP = "RadiusChangeOnPickup";  
-	protected const TAG_RADIUS_ON_USE = "RadiusOnUse";  
-	protected const TAG_RADIUS_PER_TICK = "RadiusPerTick";  
-	protected const TAG_EFFECTS = "mobEffects";  
+	protected const TAG_POTION_ID = "PotionId";
+	protected const TAG_SPAWN_TICK = "SpawnTick";
+	protected const TAG_DURATION = "Duration";
+	protected const TAG_PICKUP_COUNT = "PickupCount";
+	protected const TAG_DURATION_ON_USE = "DurationOnUse";
+	protected const TAG_REAPPLICATION_DELAY = "ReapplicationDelay";
+	protected const TAG_INITIAL_RADIUS = "InitialRadius";
+	protected const TAG_RADIUS = "Radius";
+	protected const TAG_RADIUS_CHANGE_ON_PICKUP = "RadiusChangeOnPickup";
+	protected const TAG_RADIUS_ON_USE = "RadiusOnUse";
+	protected const TAG_RADIUS_PER_TICK = "RadiusPerTick";
+	protected const TAG_EFFECTS = "mobEffects";
 
 	public static function getNetworkTypeId() : string{ return EntityIds::AREA_EFFECT_CLOUD; }
 
@@ -76,7 +75,6 @@ class AreaEffectCloud extends Entity{
 
 	protected EffectCollection $effectCollection;
 
-	/** @var array<int, int> entity ID => expiration */
 	protected array $victims = [];
 
 	protected int $maxAge = self::DEFAULT_DURATION;
@@ -149,7 +147,7 @@ class AreaEffectCloud extends Entity{
 		$nbt = parent::saveNBT();
 
 		$nbt->setLong(self::TAG_SPAWN_TICK, $this->getWorld()->getTime() - $this->age);
-		$nbt->setShort(self::TAG_POTION_ID, PotionTypeIds::WATER);  
+		$nbt->setShort(self::TAG_POTION_ID, PotionTypeIds::WATER);
 		$nbt->setInt(self::TAG_DURATION, $this->maxAge);
 		$nbt->setInt(self::TAG_DURATION_ON_USE, $this->maxAgeChangeOnUse);
 		$nbt->setInt(self::TAG_PICKUP_COUNT, $this->pickupCount);
@@ -184,9 +182,6 @@ class AreaEffectCloud extends Entity{
 		return false;
 	}
 
-	/**
-	 * Returns the current age of the cloud (in ticks).
-	 */
 	public function getAge() : int{
 		return $this->age;
 	}
@@ -195,120 +190,64 @@ class AreaEffectCloud extends Entity{
 		return $this->effectCollection;
 	}
 
-	/**
-	 * Returns the initial radius (in blocks).
-	 */
 	public function getInitialRadius() : float{
 		return $this->initialRadius;
 	}
 
-	/**
-	 * Returns the current radius (in blocks).
-	 */
 	public function getRadius() : float{
 		return $this->radius;
 	}
 
-	/**
-	 * Sets the current radius (in blocks).
-	 */
 	public function setRadius(float $radius) : void{
 		$this->radius = $radius;
 		$this->setSize($this->getInitialSizeInfo());
 		$this->networkPropertiesDirty = true;
 	}
 
-	/**
-	 * Returns the amount that the radius of this cloud will add by when it is
-	 * picked up (in blocks). Usually negative resulting in a radius reduction.
-	 *
-	 * Applied when getting dragon breath bottle.
-	 */
 	public function getRadiusChangeOnPickup() : float{
 		return $this->radiusChangeOnPickup;
 	}
 
-	/**
-	 * Sets the amount that the radius of this cloud will add by when it is
-	 * picked up (in blocks). Usually negative resulting in a radius reduction.
-	 *
-	 * Applied when getting dragon breath bottle.
-	 */
 	public function setRadiusChangeOnPickup(float $radiusChangeOnPickup) : void{
 		$this->radiusChangeOnPickup = $radiusChangeOnPickup;
 	}
 
-	/**
-	 * Returns the amount that the radius of this cloud will add by when it
-	 * applies an effect to an entity (in blocks). Usually negative resulting in a radius reduction.
-	 */
 	public function getRadiusChangeOnUse() : float{
 		return $this->radiusChangeOnUse;
 	}
 
-	/**
-	 * Sets the amount that the radius of this cloud will add by when it
-	 * applies an effect to an entity (in blocks).
-	 */
 	public function setRadiusChangeOnUse(float $radiusChangeOnUse) : void{
 		$this->radiusChangeOnUse = $radiusChangeOnUse;
 	}
 
-	/**
-	 * Returns the amount that the radius of this cloud will add by when an update
-	 * is performed (in blocks). Usually negative resulting in a radius reduction.
-	 */
 	public function getRadiusChangePerTick() : float{
 		return $this->radiusChangePerTick;
 	}
 
-	/**
-	 * Sets the amount that the radius of this cloud will add by when an update is performed (in blocks).
-	 */
 	public function setRadiusChangePerTick(float $radiusChangePerTick) : void{
 		$this->radiusChangePerTick = $radiusChangePerTick;
 	}
 
-	/**
-	 * Returns the age at which the cloud will despawn.
-	 */
 	public function getMaxAge() : int{
 		return $this->maxAge;
 	}
 
-	/**
-	 * Sets the age at which the cloud will despawn.
-	 */
 	public function setMaxAge(int $maxAge) : void{
 		$this->maxAge = $maxAge;
 	}
 
-	/**
-	 * Returns the amount that the max age of this cloud will change by when it
-	 * applies an effect to an entity (in ticks).
-	 */
 	public function getMaxAgeChangeOnUse() : int{
 		return $this->maxAgeChangeOnUse;
 	}
 
-	/**
-	 * Sets the amount that the max age of this cloud will change by when it
-	 * applies an effect to an entity (in ticks).
-	 */
 	public function setMaxAgeChangeOnUse(int $maxAgeChangeOnUse) : void{
 		$this->maxAgeChangeOnUse = $maxAgeChangeOnUse;
 	}
 
-	/**
-	 * Returns the time that an entity will be immune from subsequent exposure (in ticks).
-	 */
 	public function getReapplicationDelay() : int{
 		return $this->reapplicationDelay;
 	}
 
-	/**
-	 * Sets the time that an entity will be immune from subsequent exposure (in ticks).
-	 */
 	public function setReapplicationDelay(int $delay) : void{
 		$this->reapplicationDelay = $delay;
 	}
@@ -374,7 +313,7 @@ class AreaEffectCloud extends Entity{
 
 			foreach($ev->getAffectedEntities() as $entity){
 				foreach($this->effectCollection->all() as $effect){
-					$effect = clone $effect;  
+					$effect = clone $effect;
 					if($effect->getType() instanceof InstantEffect){
 						$effect->getType()->applyEffect($entity, $effect, 0.5, $this);
 					}else{
@@ -403,13 +342,11 @@ class AreaEffectCloud extends Entity{
 	protected function syncNetworkData(EntityMetadataCollection $properties) : void{
 		parent::syncNetworkData($properties);
 
-		 
 		$properties->setFloat(EntityMetadataProperties::AREA_EFFECT_CLOUD_RADIUS, $this->radius);
 		$properties->setInt(EntityMetadataProperties::POTION_COLOR, Binary::signInt((
 			count($this->effectCollection->all()) === 0 ? PotionSplashParticle::DEFAULT_COLOR() : $this->effectCollection->getBubbleColor()
 		)->toARGB()));
 
-		 
 		$properties->setByte(EntityMetadataProperties::POTION_AMBIENT, 0);
 		$properties->setInt(EntityMetadataProperties::AREA_EFFECT_CLOUD_DURATION, -1);
 		$properties->setFloat(EntityMetadataProperties::AREA_EFFECT_CLOUD_RADIUS_CHANGE_ON_PICKUP, 0);
@@ -420,7 +357,6 @@ class AreaEffectCloud extends Entity{
 	}
 
 	protected function destroyCycles() : void{
-		 
 		$this->effectCollection = new EffectCollection();
 		parent::destroyCycles();
 	}

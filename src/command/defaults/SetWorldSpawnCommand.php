@@ -35,7 +35,6 @@ use pocketmine\world\World;
 use function count;
 
 class SetWorldSpawnCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"setworldspawn",

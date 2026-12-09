@@ -24,9 +24,7 @@ declare(strict_types=1);
 namespace pocketmine\data\bedrock;
 
 final class BiomeIds{
-
 	private function __construct(){
-		//NOOP
 	}
 
 	public const OCEAN = 0;

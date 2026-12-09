@@ -30,23 +30,8 @@ use function floor;
 
 class ProtectionEnchantment extends Enchantment{
 	protected float $typeModifier;
-	/**
-	 * @var true[]|null
-	 * @phpstan-var array<int, true>
-	 */
 	protected ?array $applicableDamageTypes = null;
 
-	/**
-	 * ProtectionEnchantment constructor.
-	 *
-	 * @phpstan-param null|(\Closure(int $level) : int) $minEnchantingPower
-	 * @phpstan-param list<int>|null $applicableDamageTypes
-	 *
-	 * @param int        $primaryItemFlags      @deprecated
-	 * @param int        $secondaryItemFlags    @deprecated
-	 * @param int[]|null $applicableDamageTypes EntityDamageEvent::CAUSE_* constants which this enchantment type applies to, or null if it applies to all types of damage.
-	 * @param int        $enchantingPowerRange  Value used to calculate the maximum enchanting power (minEnchantingPower + enchantingPowerRange)
-	 */
 	public function __construct(Translatable|string $name, int $rarity, int $primaryItemFlags, int $secondaryItemFlags, int $maxLevel, float $typeModifier, ?array $applicableDamageTypes, ?\Closure $minEnchantingPower = null, int $enchantingPowerRange = 50){
 		parent::__construct($name, $rarity, $primaryItemFlags, $secondaryItemFlags, $maxLevel, $minEnchantingPower, $enchantingPowerRange);
 
@@ -56,23 +41,14 @@ class ProtectionEnchantment extends Enchantment{
 		}
 	}
 
-	/**
-	 * Returns the multiplier by which this enchantment type's EPF increases with each enchantment level.
-	 */
 	public function getTypeModifier() : float{
 		return $this->typeModifier;
 	}
 
-	/**
-	 * Returns the base EPF this enchantment type offers for the given enchantment level.
-	 */
 	public function getProtectionFactor(int $level) : int{
 		return (int) floor((6 + $level ** 2) * $this->typeModifier / 3);
 	}
 
-	/**
-	 * Returns whether this enchantment type offers protection from the specified damage source's cause.
-	 */
 	public function isApplicable(EntityDamageEvent $event) : bool{
 		return $this->applicableDamageTypes === null || isset($this->applicableDamageTypes[$event->getCause()]);
 	}

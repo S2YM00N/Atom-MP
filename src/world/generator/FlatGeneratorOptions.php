@@ -33,43 +33,19 @@ use function preg_match;
 use function preg_match_all;
 use const PHP_INT_MAX;
 
-/**
- * @internal
- */
 final class FlatGeneratorOptions{
-
-	/**
-	 * @param int[]   $structure
-	 * @param mixed[] $extraOptions
-	 * @phpstan-param array<int, int> $structure
-	 * @phpstan-param array<string, array<string, string>|true> $extraOptions
-	 */
 	public function __construct(
 		private array $structure,
 		private int $biomeId,
 		private array $extraOptions = []
 	){}
 
-	/**
-	 * @return int[]
-	 * @phpstan-return array<int, int>
-	 */
 	public function getStructure() : array{ return $this->structure; }
 
 	public function getBiomeId() : int{ return $this->biomeId; }
 
-	/**
-	 * @return mixed[]
-	 * @phpstan-return array<string, array<string, string>|true>
-	 */
 	public function getExtraOptions() : array{ return $this->extraOptions; }
 
-	/**
-	 * @return int[]
-	 * @phpstan-return array<int, int>
-	 *
-	 * @throws InvalidGeneratorOptionsException
-	 */
 	public static function parseLayers(string $layers) : array{
 		$result = [];
 		$split = array_map('\trim', explode(',', $layers, limit: World::Y_MAX - World::Y_MIN));
@@ -94,9 +70,6 @@ final class FlatGeneratorOptions{
 		return $result;
 	}
 
-	/**
-	 * @throws InvalidGeneratorOptionsException
-	 */
 	public static function parsePreset(string $presetString) : self{
 		$preset = explode(";", $presetString, limit: 4);
 		$blocks = $preset[1] ?? "";
@@ -105,7 +78,7 @@ final class FlatGeneratorOptions{
 		$structure = self::parseLayers($blocks);
 
 		$options = [];
-		 
+
 		preg_match_all('#(([0-9a-z_]{1,})\(?([0-9a-z_ =:]{0,})\)?),?#', $optionsString, $matches);
 		foreach($matches[2] as $i => $option){
 			$params = true;
@@ -113,7 +86,6 @@ final class FlatGeneratorOptions{
 				$params = [];
 				$p = explode(" ", $matches[3][$i], limit: PHP_INT_MAX);
 				foreach($p as $k){
-					 
 					$k = explode("=", $k, limit: 3);
 					if(isset($k[1])){
 						$params[$k[0]] = $k[1];
@@ -124,5 +96,4 @@ final class FlatGeneratorOptions{
 		}
 		return new self($structure, $biomeId, $options);
 	}
-
 }

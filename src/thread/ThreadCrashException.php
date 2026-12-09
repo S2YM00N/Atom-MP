@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace pocketmine\thread;
 
 final class ThreadCrashException extends ThreadException{
-
 	private ThreadCrashInfo $crashInfo;
 
 	public function __construct(string $message, ThreadCrashInfo $crashInfo){

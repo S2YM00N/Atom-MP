@@ -26,7 +26,6 @@ namespace pocketmine\item;
 use PHPUnit\Framework\TestCase;
 
 class StringToItemParserTest extends TestCase{
-
 	public function testOverrideRemovesOldAlias() : void{
 		$parser = new StringToItemParser();
 

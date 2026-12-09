@@ -45,10 +45,6 @@ class ChiseledBookshelf extends Opaque implements HorizontalFacing{
 	use HorizontalFacingTrait;
 	use FacesOppositePlacingPlayerTrait;
 
-	/**
-	 * @var ChiseledBookshelfSlot[]
-	 * @phpstan-var array<int, ChiseledBookshelfSlot>
-	 */
 	private array $slots = [];
 
 	private ?ChiseledBookshelfSlot $lastInteractedSlot = null;
@@ -77,24 +73,10 @@ class ChiseledBookshelf extends Opaque implements HorizontalFacing{
 		}
 	}
 
-	/**
-	 * Returns whether the given slot is displayed as occupied.
-	 * This doesn't guarantee that there is or isn't a book in the bookshelf's inventory.
-	 */
 	public function hasSlot(ChiseledBookshelfSlot $slot) : bool{
 		return isset($this->slots[spl_object_id($slot)]);
 	}
 
-	/**
-	 * Sets whether the given slot is displayed as occupied.
-	 *
-	 * This doesn't modify the bookshelf's inventory, so you can use this to make invisible
-	 * books or display books that aren't actually in the bookshelf.
-	 *
-	 * To modify the contents of the bookshelf inventory, access the tile inventory.
-	 *
-	 * @return $this
-	 */
 	public function setSlot(ChiseledBookshelfSlot $slot, bool $occupied) : self{
 		if($occupied){
 			$this->slots[spl_object_id($slot)] = $slot;
@@ -104,22 +86,10 @@ class ChiseledBookshelf extends Opaque implements HorizontalFacing{
 		return $this;
 	}
 
-	/**
-	 * Returns which slots of the bookshelf are displayed as occupied.
-	 * As above, these values do not necessarily reflect the contents of the bookshelf inventory,
-	 * although they usually will unless modified by plugins.
-	 *
-	 * @return ChiseledBookshelfSlot[]
-	 * @phpstan-return array<int, ChiseledBookshelfSlot>
-	 */
 	public function getSlots() : array{
 		return $this->slots;
 	}
 
-	/**
-	 * @param ChiseledBookshelfSlot[] $slots
-	 * @return $this
-	 */
 	public function setSlots(array $slots) : self{
 		$this->slots = [];
 		foreach($slots as $slot){
@@ -128,18 +98,10 @@ class ChiseledBookshelf extends Opaque implements HorizontalFacing{
 		return $this;
 	}
 
-	/**
-	 * Returns the last slot interacted by a player or null if no slot has been interacted with yet.
-	 */
 	public function getLastInteractedSlot() : ?ChiseledBookshelfSlot{
 		return $this->lastInteractedSlot;
 	}
 
-	/**
-	 * Sets the last slot interacted by a player.
-	 *
-	 * @return $this
-	 */
 	public function setLastInteractedSlot(?ChiseledBookshelfSlot $lastInteractedSlot) : self{
 		$this->lastInteractedSlot = $lastInteractedSlot;
 		return $this;
@@ -169,7 +131,6 @@ class ChiseledBookshelf extends Opaque implements HorizontalFacing{
 			$this->lastInteractedSlot = $slot;
 			$this->position->getWorld()->addSound($this->position, new ChiseledBookshelfPickupSound($this, $storedItem instanceof EnchantedBook));
 		}elseif($item instanceof WritableBookBase || $item instanceof Book || $item instanceof EnchantedBook){
-			 
 			$inventory->setItem($slot->value, $item->pop());
 			$this->setSlot($slot, true);
 			$this->lastInteractedSlot = $slot;

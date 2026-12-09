@@ -28,6 +28,4 @@ use pocketmine\block\utils\RailPoweredByRedstoneTrait;
 
 class ActivatorRail extends StraightOnlyRail implements PoweredByRedstone{
 	use RailPoweredByRedstoneTrait;
-
-	 
 }

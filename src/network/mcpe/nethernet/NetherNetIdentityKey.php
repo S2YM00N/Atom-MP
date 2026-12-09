@@ -28,12 +28,7 @@ use pocketmine\network\TransportIdentityKey;
 use function hash;
 use function hash_equals;
 
-/**
- * SHA-256 digest of the DER-encoded public key presented by the client's NetherNet identity. The key is null when the
- * client connects without presenting an identity.
- */
 final class NetherNetIdentityKey implements TransportIdentityKey{
-
 	public function __construct(
 		private ?string $key
 	){}

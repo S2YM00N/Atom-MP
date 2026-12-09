@@ -32,27 +32,14 @@ use function is_int;
 use function is_string;
 
 class PluginGraylist{
-
-	/**
-	 * @var true[]
-	 * @phpstan-var array<string, true>
-	 */
 	private array $plugins;
 	private bool $isWhitelist = false;
 
-	/**
-	 * @param string[] $plugins
-	 * @phpstan-param list<string> $plugins
-	 */
 	public function __construct(array $plugins = [], bool $whitelist = false){
 		$this->plugins = array_fill_keys($plugins, true);
 		$this->isWhitelist = $whitelist;
 	}
 
-	/**
-	 * @return string[]
-	 * @phpstan-return list<string>
-	 */
 	public function getPlugins() : array{
 		return array_keys($this->plugins);
 	}
@@ -61,16 +48,10 @@ class PluginGraylist{
 		return $this->isWhitelist;
 	}
 
-	/**
-	 * Returns whether the given name is permitted by this graylist.
-	 */
 	public function isAllowed(string $name) : bool{
 		return $this->isWhitelist() === isset($this->plugins[$name]);
 	}
 
-	/**
-	 * @param mixed[] $array
-	 */
 	public static function fromArray(array $array) : PluginGraylist{
 		if(!isset($array["mode"]) || ($array["mode"] !== "whitelist" && $array["mode"] !== "blacklist")){
 			throw new \InvalidArgumentException("\"mode\" must be set");
@@ -94,10 +75,6 @@ class PluginGraylist{
 		return new PluginGraylist($plugins, $isWhitelist);
 	}
 
-	/**
-	 * @return mixed[]
-	 * @phpstan-return array<string, mixed>
-	 */
 	public function toArray() : array{
 		return [
 			"mode" => $this->isWhitelist ? 'whitelist' : 'blacklist',

@@ -34,7 +34,6 @@ use function count;
 use function implode;
 
 class SayCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"say",

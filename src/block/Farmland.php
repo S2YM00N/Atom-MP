@@ -43,24 +43,10 @@ class Farmland extends Transparent{
 	private const WATER_SEARCH_VERTICAL_LENGTH = 2;
 
 	private const WATER_POSITION_INDEX_UNKNOWN = -1;
-	/** Total possible options for water X/Z indexes */
 	private const WATER_POSITION_INDICES_TOTAL = (self::WATER_SEARCH_HORIZONTAL_LENGTH ** 2) * 2;
 
-	protected int $wetness = 0;  
+	protected int $wetness = 0;
 
-	/**
-	 * Cached value indicating the relative coordinates of the most recently found water block.
-	 *
-	 * If this is set to a non-unknown value, the farmland block will check the relative coordinates indicated by
-	 * this value for water, before searching the entire 9x2x9 grid around the farmland. This significantly benefits
-	 * hydrating or fully hydrated farmland, avoiding the need for costly searches on every random tick.
-	 *
-	 * If the coordinates indicated don't contain water, the full 9x2x9 volume will be searched as before. A new index
-	 * will be recorded if water is found, otherwise it will be set to unknown and future searches will search the full
-	 * 9x2x9 volume again.
-	 *
-	 * This property is not exposed to the API or saved on disk. It is only used by PocketMine-MP at runtime as a cache.
-	 */
 	private int $waterPositionIndex = self::WATER_POSITION_INDEX_UNKNOWN;
 
 	protected function describeBlockOnlyState(RuntimeDataDescriber $w) : void{
@@ -70,7 +56,6 @@ class Farmland extends Transparent{
 
 	public function getWetness() : int{ return $this->wetness; }
 
-	/** @return $this */
 	public function setWetness(int $wetness) : self{
 		if($wetness < 0 || $wetness > self::MAX_WETNESS){
 			throw new \InvalidArgumentException("Wetness must be in range 0 ... " . self::MAX_WETNESS);
@@ -79,14 +64,8 @@ class Farmland extends Transparent{
 		return $this;
 	}
 
-	/**
-	 * @internal
-	 */
 	public function getWaterPositionIndex() : int{ return $this->waterPositionIndex; }
 
-	/**
-	 * @internal
-	 */
 	public function setWaterPositionIndex(int $waterPositionIndex) : self{
 		if($waterPositionIndex < -1 || $waterPositionIndex >= self::WATER_POSITION_INDICES_TOTAL){
 			throw new \InvalidArgumentException("Water XZ index must be in range -1 ... " . (self::WATER_POSITION_INDICES_TOTAL - 1));
@@ -119,7 +98,6 @@ class Farmland extends Transparent{
 	public function onRandomTick() : void{
 		$world = $this->position->getWorld();
 
-		 
 		$oldWaterPositionIndex = $this->waterPositionIndex;
 		$changed = false;
 
@@ -147,7 +125,6 @@ class Farmland extends Transparent{
 		}
 
 		if(!$changed && $oldWaterPositionIndex !== $this->waterPositionIndex){
-			 
 			$world->setBlock($this->position, $this, false);
 		}
 	}
@@ -183,8 +160,6 @@ class Farmland extends Transparent{
 			}
 		}
 
-		 
-		 
 		for($y = 0; $y < self::WATER_SEARCH_VERTICAL_LENGTH; $y++){
 			for($x = 0; $x < self::WATER_SEARCH_HORIZONTAL_LENGTH; $x++){
 				for($z = 0; $z < self::WATER_SEARCH_HORIZONTAL_LENGTH; $z++){

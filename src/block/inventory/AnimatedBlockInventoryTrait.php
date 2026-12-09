@@ -34,10 +34,6 @@ trait AnimatedBlockInventoryTrait{
 		return count($this->getViewers());
 	}
 
-	/**
-	 * @return Player[]
-	 * @phpstan-return array<int, Player>
-	 */
 	abstract public function getViewers() : array;
 
 	abstract protected function getOpenSound() : Sound;
@@ -48,7 +44,6 @@ trait AnimatedBlockInventoryTrait{
 		parent::onOpen($who);
 
 		if($this->holder->isValid() && $this->getViewerCount() === 1){
-			 
 			$this->animateBlock(true);
 			$this->holder->getWorld()->addSound($this->holder->add(0.5, 0.5, 0.5), $this->getOpenSound());
 		}
@@ -58,7 +53,6 @@ trait AnimatedBlockInventoryTrait{
 
 	public function onClose(Player $who) : void{
 		if($this->holder->isValid() && $this->getViewerCount() === 1){
-			 
 			$this->animateBlock(false);
 			$this->holder->getWorld()->addSound($this->holder->add(0.5, 0.5, 0.5), $this->getCloseSound());
 		}

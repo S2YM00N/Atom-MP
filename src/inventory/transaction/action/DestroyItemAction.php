@@ -28,12 +28,7 @@ use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 use pocketmine\player\Player;
 
-/**
- * This action type shows up when a creative player puts an item into the creative inventory menu to destroy it.
- * The output is the item destroyed. You can think of this action type like setting an item into /dev/null
- */
 class DestroyItemAction extends InventoryAction{
-
 	public function __construct(Item $targetItem){
 		parent::__construct(VanillaItems::AIR(), $targetItem);
 	}
@@ -45,6 +40,5 @@ class DestroyItemAction extends InventoryAction{
 	}
 
 	public function execute(Player $source) : void{
-		 
 	}
 }

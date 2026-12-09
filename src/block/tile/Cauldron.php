@@ -40,7 +40,6 @@ use pocketmine\utils\AssumptionFailedError;
 use pocketmine\utils\Binary;
 
 final class Cauldron extends Spawnable{
-
 	private const POTION_CONTAINER_TYPE_NONE = -1;
 	private const POTION_CONTAINER_TYPE_NORMAL = 0;
 	private const POTION_CONTAINER_TYPE_SPLASH = 1;
@@ -48,9 +47,9 @@ final class Cauldron extends Spawnable{
 
 	private const POTION_ID_NONE = -1;
 
-	private const TAG_POTION_ID = "PotionId";  
-	private const TAG_POTION_CONTAINER_TYPE = "PotionType";  
-	private const TAG_CUSTOM_COLOR = "CustomColor";  
+	private const TAG_POTION_ID = "PotionId";
+	private const TAG_POTION_CONTAINER_TYPE = "PotionType";
+	private const TAG_CUSTOM_COLOR = "CustomColor";
 
 	private ?Item $potionItem = null;
 	private ?Color $customWaterColor = null;

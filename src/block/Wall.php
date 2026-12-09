@@ -30,15 +30,7 @@ use pocketmine\math\Axis;
 use pocketmine\math\AxisAlignedBB;
 use pocketmine\math\Facing;
 
-/**
- * @phpstan-type WallConnectionSet array<Facing::NORTH|Facing::EAST|Facing::SOUTH|Facing::WEST, WallConnectionType>
- */
 class Wall extends Transparent{
-
-	/**
-	 * @var WallConnectionType[]
-	 * @phpstan-var WallConnectionSet
-	 */
 	protected array $connections = [];
 	protected bool $post = false;
 
@@ -47,27 +39,17 @@ class Wall extends Transparent{
 		$w->bool($this->post);
 	}
 
-	/**
-	 * @return WallConnectionType[]
-	 * @phpstan-return WallConnectionSet
-	 */
 	public function getConnections() : array{ return $this->connections; }
 
 	public function getConnection(int $face) : ?WallConnectionType{
 		return $this->connections[$face] ?? null;
 	}
 
-	/**
-	 * @param WallConnectionType[] $connections
-	 * @phpstan-param WallConnectionSet $connections
-	 * @return $this
-	 */
 	public function setConnections(array $connections) : self{
 		$this->connections = $connections;
 		return $this;
 	}
 
-	/** @return $this */
 	public function setConnection(int $face, ?WallConnectionType $type) : self{
 		if($face !== Facing::NORTH && $face !== Facing::SOUTH && $face !== Facing::WEST && $face !== Facing::EAST){
 			throw new \InvalidArgumentException("Facing can only be north, east, south or west");
@@ -82,7 +64,6 @@ class Wall extends Transparent{
 
 	public function isPost() : bool{ return $this->post; }
 
-	/** @return $this */
 	public function setPost(bool $post) : self{
 		$this->post = $post;
 		return $this;
@@ -96,8 +77,6 @@ class Wall extends Transparent{
 
 	protected function recalculateConnections() : bool{
 		$changed = 0;
-
-		 
 
 		foreach(Facing::HORIZONTAL as $facing){
 			$block = $this->getSide($facing);
@@ -122,8 +101,6 @@ class Wall extends Transparent{
 	}
 
 	protected function recalculateCollisionBoxes() : array{
-		 
-
 		$north = isset($this->connections[Facing::NORTH]);
 		$south = isset($this->connections[Facing::SOUTH]);
 		$west = isset($this->connections[Facing::WEST]);
@@ -131,13 +108,12 @@ class Wall extends Transparent{
 
 		$inset = 0.25;
 		if(
-			!$this->post &&  
+			!$this->post &&
 			(
 				($north && $south && !$west && !$east) ||
 				(!$north && !$south && $west && $east)
 			)
 		){
-			 
 			$inset = 0.3125;
 		}
 

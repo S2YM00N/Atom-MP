@@ -38,9 +38,7 @@ use function str_pad;
 use const STR_PAD_LEFT;
 
 final class EncryptionUtils{
-
 	private function __construct(){
-		 
 	}
 
 	private static function validateKey(\OpenSSLAsymmetricKey $key) : void{

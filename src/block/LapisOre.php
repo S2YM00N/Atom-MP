@@ -29,7 +29,6 @@ use pocketmine\item\VanillaItems;
 use function mt_rand;
 
 class LapisOre extends Opaque{
-
 	public function getDropsForCompatibleTool(Item $item) : array{
 		return [
 			VanillaItems::LAPIS_LAZULI()->setCount(FortuneDropHelper::weighted($item, min: 4, maxBase: 9))

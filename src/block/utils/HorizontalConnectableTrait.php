@@ -26,12 +26,8 @@ namespace pocketmine\block\utils;
 use pocketmine\data\runtime\RuntimeDataDescriber;
 
 trait HorizontalConnectableTrait{
-	/** @var int[] facing => facing */
 	protected array $connections = [];
 
-	/**
-	 * @see Block::describeBlockOnlyState()
-	 */
 	protected function describeBlockOnlyState(RuntimeDataDescriber $w) : void{
 		$w->horizontalFacingFlags($this->connections);
 	}
@@ -48,17 +44,11 @@ trait HorizontalConnectableTrait{
 		}
 	}
 
-	/**
-	 * @see Block::onNearbyBlockChange()
-	 */
 	public function onNearbyBlockChange() : void{
 		if($this->recalculateConnections()){
 			$this->position->getWorld()->setBlock($this->position, $this);
 		}
 	}
 
-	/**
-	 * Implement this to (re)compute connections from the block's neighbours. Must return whether anything changed.
-	 */
 	abstract protected function recalculateConnections() : bool;
 }

@@ -36,10 +36,6 @@ abstract class DefaultPermissions{
 	public const ROOT_OPERATOR = Names::GROUP_OPERATOR;
 	public const ROOT_USER = Names::GROUP_USER;
 
-	/**
-	 * @param Permission[] $grantedBy
-	 * @param Permission[] $deniedBy
-	 */
 	public static function registerPermission(Permission $candidate, array $grantedBy = [], array $deniedBy = []) : Permission{
 		foreach($grantedBy as $permission){
 			$permission->addChild($candidate->getName(), true);
@@ -52,9 +48,6 @@ abstract class DefaultPermissions{
 		return PermissionManager::getInstance()->getPermission($candidate->getName());
 	}
 
-	/**
-	 * @param Permission[] $grantedBy
-	 */
 	private static function registerNoArgsDesc(string $permission, array $grantedBy) : Permission{
 		$translationKey = preg_replace("/^pocketmine\./", "pocketmine.permission.", $permission) ?? throw new AssumptionFailedError(preg_last_error_msg());
 		$parameters = KnownTranslationParameterInfo::TABLE[$translationKey] ?? null;

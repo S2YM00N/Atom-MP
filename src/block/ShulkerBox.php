@@ -37,7 +37,6 @@ class ShulkerBox extends Opaque implements AnyFacing{
 	use AnyFacingTrait;
 
 	protected function describeBlockOnlyState(RuntimeDataDescriber $w) : void{
-		 
 	}
 
 	public function writeStateToWorld() : void{
@@ -96,7 +95,6 @@ class ShulkerBox extends Opaque implements AnyFacing{
 
 	public function onInteract(Item $item, int $face, Vector3 $clickVector, ?Player $player = null, array &$returnedItems = []) : bool{
 		if($player instanceof Player){
-
 			$shulker = $this->position->getWorld()->getTile($this->position);
 			if($shulker instanceof TileShulkerBox){
 				if(

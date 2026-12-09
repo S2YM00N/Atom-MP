@@ -32,15 +32,12 @@ use pocketmine\plugin\PluginManager;
 use pocketmine\Server;
 
 final class EventTest extends TestCase{
-
 	private Plugin $mockPlugin;
 	private PluginManager $pluginManager;
 
 	protected function setUp() : void{
 		HandlerListManager::global()->unregisterAll();
 
-		//TODO: this is a really bad hack and could break any time if PluginManager decides to access its Server field
-		//we really need to make it possible to register events without a Plugin or Server context
 		$mockServer = $this->createMock(Server::class);
 		$this->mockPlugin = self::createStub(Plugin::class);
 		$this->mockPlugin->method('isEnabled')->willReturn(true);

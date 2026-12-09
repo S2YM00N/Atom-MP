@@ -26,7 +26,6 @@ namespace pocketmine\thread;
 use pmmp\thread\ThreadSafe;
 
 final class ThreadCrashInfoFrame extends ThreadSafe{
-
 	public function __construct(
 		private string $printableFrame,
 		private ?string $file,

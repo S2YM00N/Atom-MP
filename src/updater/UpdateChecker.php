@@ -62,9 +62,6 @@ class UpdateChecker{
 		$this->logger->debug("Update check failed: $error");
 	}
 
-	/**
-	 * @phpstan-param array{tag: string, date: int, details_url: string, download_url: string, sha256: ?string} $release
-	 */
 	public function checkUpdateCallback(array $release) : void{
 		$this->checking = false;
 		if(preg_match('/^v?(\d+\.\d+\.\d+)$/i', $release["tag"], $m) !== 1){

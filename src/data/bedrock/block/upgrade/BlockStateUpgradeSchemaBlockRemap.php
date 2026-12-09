@@ -29,15 +29,6 @@ use function array_diff;
 use function count;
 
 final class BlockStateUpgradeSchemaBlockRemap{
-	/**
-	 * @param Tag[]    $oldState
-	 * @param Tag[]    $newState
-	 * @param string[] $copiedState
-	 *
-	 * @phpstan-param array<string, Tag> $oldState
-	 * @phpstan-param array<string, Tag> $newState
-	 * @phpstan-param list<string>       $copiedState
-	 */
 	public function __construct(
 		public array $oldState,
 		public string|BlockStateUpgradeSchemaFlattenInfo $newName,
@@ -66,13 +57,11 @@ final class BlockStateUpgradeSchemaBlockRemap{
 		}
 		foreach(Utils::stringifyKeys($this->oldState) as $propertyName => $propertyValue){
 			if(!isset($that->oldState[$propertyName]) || !$that->oldState[$propertyName]->equals($propertyValue)){
-				 
 				return false;
 			}
 		}
 		foreach(Utils::stringifyKeys($this->newState) as $propertyName => $propertyValue){
 			if(!isset($that->newState[$propertyName]) || !$that->newState[$propertyName]->equals($propertyValue)){
-				 
 				return false;
 			}
 		}

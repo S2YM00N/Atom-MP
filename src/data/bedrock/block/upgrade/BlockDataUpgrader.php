@@ -28,38 +28,26 @@ use pocketmine\data\bedrock\block\BlockStateDeserializeException;
 use pocketmine\nbt\tag\CompoundTag;
 
 final class BlockDataUpgrader{
-
 	public function __construct(
 		private BlockIdMetaUpgrader $blockIdMetaUpgrader,
 		private BlockStateUpgrader $blockStateUpgrader
 	){}
 
-	/**
-	 * @throws BlockStateDeserializeException
-	 */
 	public function upgradeIntIdMeta(int $id, int $meta) : BlockStateData{
 		return $this->blockIdMetaUpgrader->fromIntIdMeta($id, $meta);
 	}
 
-	/**
-	 * @throws BlockStateDeserializeException
-	 */
 	public function upgradeStringIdMeta(string $id, int $meta) : BlockStateData{
 		return $this->blockIdMetaUpgrader->fromStringIdMeta($id, $meta);
 	}
 
-	/**
-	 * @throws BlockStateDeserializeException
-	 */
 	public function upgradeBlockStateNbt(CompoundTag $tag) : BlockStateData{
 		if($tag->getTag("name") !== null && $tag->getTag("val") !== null){
-			 
 			$id = $tag->getString("name");
 			$data = $tag->getShort("val");
 
 			$blockStateData = $this->upgradeStringIdMeta($id, $data);
 		}else{
-			 
 			$blockStateData = BlockStateData::fromNbt($tag);
 		}
 

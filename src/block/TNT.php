@@ -42,7 +42,7 @@ use function sin;
 use const M_PI;
 
 class TNT extends Opaque{
-	protected bool $unstable = false;  
+	protected bool $unstable = false;
 	protected bool $worksUnderwater = false;
 
 	public function describeBlockItemState(RuntimeDataDescriber $w) : void{
@@ -55,7 +55,6 @@ class TNT extends Opaque{
 
 	public function isUnstable() : bool{ return $this->unstable; }
 
-	/** @return $this */
 	public function setUnstable(bool $unstable) : self{
 		$this->unstable = $unstable;
 		return $this;
@@ -63,7 +62,6 @@ class TNT extends Opaque{
 
 	public function worksUnderwater() : bool{ return $this->worksUnderwater; }
 
-	/** @return $this */
 	public function setWorksUnderwater(bool $worksUnderwater) : self{
 		$this->worksUnderwater = $worksUnderwater;
 		return $this;

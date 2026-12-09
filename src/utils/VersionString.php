@@ -26,9 +26,6 @@ namespace pocketmine\utils;
 use function count;
 use function preg_match;
 
-/**
- * Manages PocketMine-MP version strings, and compares them
- */
 class VersionString{
 	private int $major;
 	private int $minor;
@@ -114,10 +111,10 @@ class VersionString{
 			return $result;
 		}
 		if($target->isDev() !== $this->isDev()){
-			return $this->isDev() ? 1 : -1;  
+			return $this->isDev() ? 1 : -1;
 		}
 		if(($target->getSuffix() === "") !== ($this->suffix === "")){
-			return $this->suffix !== "" ? 1 : -1;  
+			return $this->suffix !== "" ? 1 : -1;
 		}
 		return $target->getBuild() <=> $this->getBuild();
 	}

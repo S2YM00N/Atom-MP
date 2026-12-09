@@ -40,7 +40,6 @@ final class Light extends Flowable{
 
 	public function getLightLevel() : int{ return $this->level; }
 
-	/** @return $this */
 	public function setLightLevel(int $level) : self{
 		if($level < self::MIN_LIGHT_LEVEL || $level > self::MAX_LIGHT_LEVEL){
 			throw new \InvalidArgumentException("Light level must be in the range " . self::MIN_LIGHT_LEVEL . " ... " . self::MAX_LIGHT_LEVEL);
@@ -52,7 +51,6 @@ final class Light extends Flowable{
 	public function canBeReplaced() : bool{ return true; }
 
 	public function canBePlacedAt(Block $blockReplace, Vector3 $clickVector, int $face, bool $isClickedBlock) : bool{
-		 
 		return $blockReplace->canBeReplaced() && $blockReplace->getTypeId() !== $this->getTypeId();
 	}
 

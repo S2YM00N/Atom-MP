@@ -38,11 +38,7 @@ use function zlib_decode;
 use function zlib_encode;
 use const ZLIB_ENCODING_GZIP;
 
-/**
- * Stores player data in a single .dat file per player. Each file is gzipped big-endian NBT.
- */
 final class DatFilePlayerDataProvider implements PlayerDataProvider{
-
 	public function __construct(
 		private string $path
 	){}
@@ -82,7 +78,7 @@ final class DatFilePlayerDataProvider implements PlayerDataProvider{
 
 		try{
 			return (new BigEndianNbtSerializer())->read($decompressed)->mustGetCompoundTag();
-		}catch(NbtDataException $e){  
+		}catch(NbtDataException $e){
 			$this->handleCorruptedPlayerData($name);
 			throw new PlayerDataLoadException("Failed to decode NBT data for \"$name\": " . $e->getMessage(), 0, $e);
 		}

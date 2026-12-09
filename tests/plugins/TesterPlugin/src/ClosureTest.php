@@ -24,10 +24,6 @@ declare(strict_types=1);
 namespace pmmp\TesterPlugin;
 
 final class ClosureTest extends Test{
-
-	/**
-	 * @phpstan-param \Closure() : void $closure
-	 */
 	public function __construct(
 		\Logger $logger,
 		string $name,

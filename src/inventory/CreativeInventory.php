@@ -39,13 +39,8 @@ final class CreativeInventory{
 	use SingletonTrait;
 	use DestructorCallbackTrait;
 
-	/**
-	 * @var CreativeInventoryEntry[]
-	 * @phpstan-var array<int, CreativeInventoryEntry>
-	 */
 	private array $creative = [];
 
-	/** @phpstan-var ObjectSet<\Closure() : void> */
 	private ObjectSet $contentChangedCallbacks;
 
 	private function __construct(){
@@ -79,27 +74,15 @@ final class CreativeInventory{
 		}
 	}
 
-	/**
-	 * Removes all previously added items from the creative menu.
-	 * Note: Players who are already online when this is called will not see this change.
-	 */
 	public function clear() : void{
 		$this->creative = [];
 		$this->onContentChange();
 	}
 
-	/**
-	 * @return Item[]
-	 * @phpstan-return array<int, Item>
-	 */
 	public function getAll() : array{
 		return array_map(fn(CreativeInventoryEntry $entry) => $entry->getItem(), $this->creative);
 	}
 
-	/**
-	 * @return CreativeInventoryEntry[]
-	 * @phpstan-return array<int, CreativeInventoryEntry>
-	 */
 	public function getAllEntries() : array{
 		return $this->creative;
 	}
@@ -122,19 +105,11 @@ final class CreativeInventory{
 		return -1;
 	}
 
-	/**
-	 * Adds an item to the creative menu.
-	 * Note: Players who are already online when this is called will not see this change.
-	 */
 	public function add(Item $item, CreativeCategory $category = CreativeCategory::ITEMS, ?CreativeGroup $group = null) : void{
 		$this->creative[] = new CreativeInventoryEntry($item, $category, $group);
 		$this->onContentChange();
 	}
 
-	/**
-	 * Removes an item from the creative menu.
-	 * Note: Players who are already online when this is called will not see this change.
-	 */
 	public function remove(Item $item) : void{
 		$index = $this->getItemIndex($item);
 		if($index !== -1){
@@ -147,7 +122,6 @@ final class CreativeInventory{
 		return $this->getItemIndex($item) !== -1;
 	}
 
-	/** @phpstan-return ObjectSet<\Closure() : void> */
 	public function getContentChangedCallbacks() : ObjectSet{
 		return $this->contentChangedCallbacks;
 	}

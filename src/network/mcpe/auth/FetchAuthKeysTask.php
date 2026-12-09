@@ -46,16 +46,11 @@ class FetchAuthKeysTask extends AsyncTask{
 	private const AUTHORIZATION_SERVICE_OPENID_CONFIGURATION_PATH = "/.well-known/openid-configuration";
 	private const AUTHORIZATION_SERVICE_KEYS_PATH = "/.well-known/keys";
 
-	/** @phpstan-var ?NonThreadSafeValue<array<string, AuthServiceKey>> */
 	private ?NonThreadSafeValue $keys = null;
 	private string $issuer;
 
-	/** @phpstan-var ?NonThreadSafeValue<non-empty-array<string>> */
 	private ?NonThreadSafeValue $errors = null;
 
-	/**
-	 * @phpstan-param \Closure(?array<string, AuthServiceKey> $keys, string $issuer, ?string[] $errors) : void $onCompletion
-	 */
 	public function __construct(
 		\Closure $onCompletion
 	){
@@ -63,7 +58,6 @@ class FetchAuthKeysTask extends AsyncTask{
 	}
 
 	public function onRun() : void{
-		/** @var string[] $errors */
 		$errors = [];
 
 		try{
@@ -94,9 +88,6 @@ class FetchAuthKeysTask extends AsyncTask{
 		$this->errors = $errors === [] ? null : new NonThreadSafeValue($errors);
 	}
 
-	/**
-	 * @throws \RuntimeException
-	 */
 	private static function fetchURL(string $url, int $expectedCode) : InternetRequestResult{
 		try{
 			$result = Internet::simpleCurl($url);
@@ -121,13 +112,12 @@ class FetchAuthKeysTask extends AsyncTask{
 		}
 
 		$mapper = new \JsonMapper();
-		$mapper->bExceptionOnUndefinedProperty = false;  
+		$mapper->bExceptionOnUndefinedProperty = false;
 		$mapper->bExceptionOnMissingData = true;
 		$mapper->bStrictObjectTypeChecking = true;
 		$mapper->bEnforceMapType = false;
 		$mapper->bRemoveUndefinedAttributes = true;
 		try{
-			/** @var MinecraftServicesDiscovery $discovery */
 			$discovery = $mapper->map($json, new MinecraftServicesDiscovery());
 		}catch(\JsonMapper_Exception $e){
 			throw new \RuntimeException("Invalid schema file: " . $e->getMessage(), 0, $e);
@@ -149,13 +139,12 @@ class FetchAuthKeysTask extends AsyncTask{
 		}
 
 		$mapper = new \JsonMapper();
-		$mapper->bExceptionOnUndefinedProperty = false;  
+		$mapper->bExceptionOnUndefinedProperty = false;
 		$mapper->bExceptionOnMissingData = true;
 		$mapper->bStrictObjectTypeChecking = true;
 		$mapper->bEnforceMapType = false;
 		$mapper->bRemoveUndefinedAttributes = true;
 		try{
-			/** @var AuthServiceOpenIdConfiguration $configuration */
 			$configuration = $mapper->map($json, new AuthServiceOpenIdConfiguration());
 		}catch(\JsonMapper_Exception $e){
 			throw new \RuntimeException("Invalid schema file: " . $e->getMessage(), 0, $e);
@@ -164,9 +153,6 @@ class FetchAuthKeysTask extends AsyncTask{
 		return $configuration;
 	}
 
-	/**
-	 * @return array<string, AuthServiceKey> keys indexed by key ID
-	 */
 	private function getKeys(string $jwksUri) : array{
 		$result = self::fetchURL($jwksUri, 200);
 
@@ -194,7 +180,6 @@ class FetchAuthKeysTask extends AsyncTask{
 			}
 
 			try{
-				/** @var AuthServiceKey $key */
 				$key = $mapper->map($keyJson, new AuthServiceKey());
 				$keys[$key->kid] = $key;
 			}catch(\JsonMapper_Exception $e){
@@ -206,10 +191,6 @@ class FetchAuthKeysTask extends AsyncTask{
 	}
 
 	public function onCompletion() : void{
-		/**
-		 * @var \Closure $callback
-		 * @phpstan-var \Closure(?AuthServiceKey[] $keys, string $issuer, ?string[] $errors) : void $callback
-		 */
 		$callback = $this->fetchLocal(self::KEYS_ON_COMPLETION);
 		$callback($this->keys?->deserialize(), $this->issuer, $this->errors?->deserialize());
 	}

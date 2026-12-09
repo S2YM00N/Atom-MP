@@ -26,14 +26,7 @@ namespace pocketmine\inventory;
 use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 
-/**
- * This class provides a complete implementation of a regular inventory.
- */
 class SimpleInventory extends BaseInventory{
-	/**
-	 * @var \SplFixedArray|(Item|null)[]
-	 * @phpstan-var \SplFixedArray<Item|null>
-	 */
 	protected \SplFixedArray $slots;
 
 	public function __construct(int $size){
@@ -41,9 +34,6 @@ class SimpleInventory extends BaseInventory{
 		parent::__construct();
 	}
 
-	/**
-	 * Returns the size of the inventory.
-	 */
 	public function getSize() : int{
 		return $this->slots->getSize();
 	}
@@ -56,10 +46,6 @@ class SimpleInventory extends BaseInventory{
 		$this->slots[$index] = $item->isNull() ? null : $item;
 	}
 
-	/**
-	 * @return Item[]
-	 * @phpstan-return array<int, Item>
-	 */
 	public function getContents(bool $includeEmpty = false) : array{
 		$contents = [];
 

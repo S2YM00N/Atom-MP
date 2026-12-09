@@ -35,12 +35,8 @@ class TallGrass extends Flowable{
 	use TallGrassTrait;
 	use StaticSupportTrait;
 
-	/** @phpstan-var \Closure() : DoublePlant|null */
 	private ?\Closure $doublePlantVariant;
 
-	/**
-	 * @phpstan-param \Closure() : DoublePlant|null $doublePlantVariant
-	 */
 	public function __construct(BlockIdentifier $idInfo, string $name, BlockTypeInfo $typeInfo, ?\Closure $doublePlantVariant = null){
 		parent::__construct($idInfo, $name, $typeInfo);
 		$this->doublePlantVariant = $doublePlantVariant;

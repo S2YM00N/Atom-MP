@@ -34,24 +34,10 @@ use function max;
 use function min;
 use function spl_object_id;
 
-/**
- * This class provides everything needed to implement an inventory, minus the underlying storage system.
- *
- * @phpstan-import-type SlotValidators from SlotValidatedInventory
- */
 abstract class BaseInventory implements Inventory, SlotValidatedInventory{
 	protected int $maxStackSize = Inventory::MAX_STACK;
-	/**
-	 * @var Player[]
-	 * @phpstan-var array<int, Player>
-	 */
 	protected array $viewers = [];
-	/**
-	 * @var InventoryListener[]|ObjectSet
-	 * @phpstan-var ObjectSet<InventoryListener>
-	 */
 	protected ObjectSet $listeners;
-	/** @phpstan-var SlotValidators */
 	protected ObjectSet $validators;
 
 	public function __construct(){
@@ -82,16 +68,8 @@ abstract class BaseInventory implements Inventory, SlotValidatedInventory{
 		$this->onSlotChange($index, $oldItem);
 	}
 
-	/**
-	 * @param Item[] $items
-	 * @phpstan-param array<int, Item> $items
-	 */
 	abstract protected function internalSetContents(array $items) : void;
 
-	/**
-	 * @param Item[] $items
-	 * @phpstan-param array<int, Item> $items
-	 */
 	public function setContents(array $items) : void{
 		Utils::validateArrayValueType($items, function(Item $item) : void{});
 		if(count($items) > $this->getSize()){
@@ -107,7 +85,7 @@ abstract class BaseInventory implements Inventory, SlotValidatedInventory{
 
 		$this->internalSetContents($items);
 
-		$this->listeners->add(...$listeners);  
+		$this->listeners->add(...$listeners);
 		foreach($viewers as $id => $viewer){
 			$this->viewers[$id] = $viewer;
 		}
@@ -115,10 +93,6 @@ abstract class BaseInventory implements Inventory, SlotValidatedInventory{
 		$this->onContentChange($oldContents);
 	}
 
-	/**
-	 * Helper for utility functions which search the inventory.
-	 * TODO: make this abstract instead of providing a slow default implementation (BC break)
-	 */
 	protected function getMatchingItemCount(int $slot, Item $test, bool $checkTags) : int{
 		$item = $this->getItem($slot);
 		return $item->equals($test, true, $checkTags) ? $item->getCount() : 0;
@@ -176,10 +150,6 @@ abstract class BaseInventory implements Inventory, SlotValidatedInventory{
 		return -1;
 	}
 
-	/**
-	 * TODO: make this abstract and force implementations to implement it properly (BC break)
-	 * This default implementation works, but is slow.
-	 */
 	public function isSlotEmpty(int $index) : bool{
 		return $this->getItem($index)->isNull();
 	}
@@ -211,8 +181,6 @@ abstract class BaseInventory implements Inventory, SlotValidatedInventory{
 	}
 
 	public function addItem(Item ...$slots) : array{
-		/** @var Item[] $itemSlots */
-		/** @var Item[] $slots */
 		$itemSlots = [];
 		foreach($slots as $slot){
 			if(!$slot->isNull()){
@@ -220,7 +188,6 @@ abstract class BaseInventory implements Inventory, SlotValidatedInventory{
 			}
 		}
 
-		/** @var Item[] $returnSlots */
 		$returnSlots = [];
 
 		foreach($itemSlots as $item){
@@ -339,19 +306,13 @@ abstract class BaseInventory implements Inventory, SlotValidatedInventory{
 		$this->setItem($slot2, $i1);
 	}
 
-	/**
-	 * @return Player[]
-	 */
 	public function getViewers() : array{
 		return $this->viewers;
 	}
 
-	/**
-	 * Removes the inventory window from all players currently viewing it.
-	 */
 	public function removeAllViewers() : void{
 		foreach($this->viewers as $hash => $viewer){
-			if($viewer->getCurrentWindow() === $this){  
+			if($viewer->getCurrentWindow() === $this){
 				$viewer->removeCurrentWindow();
 			}
 			unset($this->viewers[$hash]);
@@ -379,10 +340,6 @@ abstract class BaseInventory implements Inventory, SlotValidatedInventory{
 		}
 	}
 
-	/**
-	 * @param Item[] $itemsBefore
-	 * @phpstan-param array<int, Item> $itemsBefore
-	 */
 	protected function onContentChange(array $itemsBefore) : void{
 		foreach($this->listeners as $listener){
 			$listener->onContentChange($this, $itemsBefore);

@@ -28,6 +28,4 @@ use pocketmine\block\utils\CopperTrait;
 
 class CopperGrate extends Transparent implements CopperMaterial{
 	use CopperTrait;
-
-	 
 }

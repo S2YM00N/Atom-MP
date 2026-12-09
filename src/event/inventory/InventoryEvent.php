@@ -21,9 +21,6 @@
 
 declare(strict_types=1);
 
-/**
- * Inventory related events
- */
 namespace pocketmine\event\inventory;
 
 use pocketmine\event\Event;
@@ -39,9 +36,6 @@ abstract class InventoryEvent extends Event{
 		return $this->inventory;
 	}
 
-	/**
-	 * @return Player[]
-	 */
 	public function getViewers() : array{
 		return $this->inventory->getViewers();
 	}

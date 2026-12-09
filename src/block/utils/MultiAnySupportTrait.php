@@ -32,18 +32,9 @@ use pocketmine\world\BlockTransaction;
 use function array_key_first;
 use function count;
 
-/**
- * Used by blocks that have multiple support requirements in the area of one solid block, such as covering three sides of a corner.
- * Prevents placement if support isn't available and automatically destroys a block side if it's support is removed.
- */
 trait MultiAnySupportTrait{
 	use MultiAnyFacingTrait;
 
-	/**
-	 * Returns a list of faces that block should already have when placed.
-	 *
-	 * @return int[]
-	 */
 	abstract protected function getInitialPlaceFaces(Block $blockReplace) : array;
 
 	public function place(BlockTransaction $tx, Item $item, Block $blockReplace, Block $blockClicked, int $face, Vector3 $clickVector, ?Player $player = null) : bool{
@@ -81,9 +72,6 @@ trait MultiAnySupportTrait{
 		}
 	}
 
-	/**
-	 * @return array<int, int> $faces
-	 */
 	private function getAvailableFaces() : array{
 		$faces = [];
 		foreach(Facing::ALL as $face){

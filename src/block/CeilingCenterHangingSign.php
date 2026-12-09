@@ -40,7 +40,6 @@ final class CeilingCenterHangingSign extends BaseSign implements SignLikeRotatio
 		return Facing::UP;
 	}
 
-	 
 	public function place(BlockTransaction $tx, Item $item, Block $blockReplace, Block $blockClicked, int $face, Vector3 $clickVector, ?Player $player = null) : bool{
 		if($face !== Facing::DOWN){
 			return false;

@@ -36,7 +36,6 @@ use function implode;
 use function trim;
 
 class KickCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"kick",

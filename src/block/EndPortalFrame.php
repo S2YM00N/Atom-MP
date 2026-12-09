@@ -41,7 +41,6 @@ class EndPortalFrame extends Opaque implements HorizontalFacing{
 
 	public function hasEye() : bool{ return $this->eye; }
 
-	/** @return $this */
 	public function setEye(bool $eye) : self{
 		$this->eye = $eye;
 		return $this;

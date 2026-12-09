@@ -51,7 +51,6 @@ class Cake extends BaseCake{
 
 	public function getBites() : int{ return $this->bites; }
 
-	/** @return $this */
 	public function setBites(int $bites) : self{
 		if($bites < 0 || $bites > self::MAX_BITES){
 			throw new \InvalidArgumentException("Bites must be in range 0 ... " . self::MAX_BITES);

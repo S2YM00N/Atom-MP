@@ -51,23 +51,11 @@ use function strpos;
 use function strtolower;
 use function substr;
 
-/**
- * Handler used for the resource packs sequence phase of the session. This handler takes care of downloading resource
- * packs to the client.
- */
 class ResourcePacksPacketHandler extends PacketHandler{
-	private const PACK_CHUNK_SIZE = 256 * 1024;  
+	private const PACK_CHUNK_SIZE = 256 * 1024;
 
-	/**
-	 * Larger values allow downloading more chunks at the same time, increasing download speed, but the client may choke
-	 * and cause the download speed to drop (due to ACKs taking too long to arrive).
-	 */
 	private const MAX_CONCURRENT_CHUNK_REQUESTS = 1;
 
-	/**
-	 * All data/resource_packs/chemistry* packs need to be listed here to get chemistry blocks to render
-	 * correctly, unfortunately there doesn't seem to be a better way to do this
-	 */
 	private const CHEMISTRY_RESOURCE_PACKS = [
 		["b41c2785-c512-4a49-af56-3a87afd47c57", "1.21.30"],
 		["a4df0cb3-17be-4163-88d7-fcf7002b935d", "1.21.20"],
@@ -78,31 +66,17 @@ class ResourcePacksPacketHandler extends PacketHandler{
 		["0fba4063-dba1-4281-9b89-ff9390653530", "1.0.0"],
 	];
 
-	/**
-	 * @var ResourcePack[]
-	 * @phpstan-var array<string, ResourcePack>
-	 */
 	private array $resourcePacksById = [];
 
 	private bool $requestedMetadata = false;
 	private bool $requestedStack = false;
 
-	/** @var bool[][] uuid => [chunk index => hasSent] */
 	private array $downloadedChunks = [];
 
-	/** @phpstan-var \SplQueue<array{ResourcePack, int}> */
 	private \SplQueue $requestQueue;
 
 	private int $activeRequests = 0;
 
-	/**
-	 * @param ResourcePack[] $resourcePackStack
-	 * @param string[]       $encryptionKeys    pack UUID => key, leave unset for any packs that are not encrypted
-	 *
-	 * @phpstan-param list<ResourcePack>    $resourcePackStack
-	 * @phpstan-param array<string, string> $encryptionKeys
-	 * @phpstan-param \Closure() : void     $completionCallback
-	 */
 	public function __construct(
 		private NetworkSession $session,
 		private array $resourcePackStack,
@@ -122,8 +96,6 @@ class ResourcePacksPacketHandler extends PacketHandler{
 
 	public function setUp() : void{
 		$resourcePackEntries = array_map(function(ResourcePack $pack) : ResourcePackInfoEntry{
-			 
-
 			return new ResourcePackInfoEntry(
 				Uuid::fromString($pack->getPackId()),
 				$pack->getPackVersion(),
@@ -134,7 +106,7 @@ class ResourcePacksPacketHandler extends PacketHandler{
 				false
 			);
 		}, $this->resourcePackStack);
-		 
+
 		$this->session->sendDataPacket(ResourcePacksInfoPacket::create(
 			resourcePackEntries: $resourcePackEntries,
 			mustAccept: $this->mustAccept,
@@ -157,7 +129,7 @@ class ResourcePacksPacketHandler extends PacketHandler{
 	public function handleResourcePackClientResponse(ResourcePackClientResponsePacket $packet) : bool{
 		switch($packet->status){
 			case ResourcePackClientResponseStatus::REFUSED:
-				 
+
 				$this->session->disconnect("Refused resource packs", "You must accept resource packs to join this server.", true);
 				break;
 			case ResourcePackClientResponseStatus::SEND_PACKS:
@@ -167,7 +139,6 @@ class ResourcePacksPacketHandler extends PacketHandler{
 				$this->requestedMetadata = true;
 
 				if($this->requestedStack){
-					 
 					throw new PacketHandlingException("Cannot request resource pack metadata after resource pack stack");
 				}
 
@@ -177,7 +148,6 @@ class ResourcePacksPacketHandler extends PacketHandler{
 
 				$seen = [];
 				foreach($packet->packIds as $uuid){
-					 
 					$splitPos = strpos($uuid, "_");
 					if($splitPos !== false){
 						$uuid = substr($uuid, 0, $splitPos);
@@ -185,7 +155,6 @@ class ResourcePacksPacketHandler extends PacketHandler{
 					$pack = $this->getPackById($uuid);
 
 					if(!($pack instanceof ResourcePack)){
-						 
 						$this->disconnectWithError("Unknown pack $uuid requested, available packs: " . implode(", ", array_keys($this->resourcePacksById)));
 						return false;
 					}
@@ -200,7 +169,7 @@ class ResourcePacksPacketHandler extends PacketHandler{
 						$pack->getPackSize(),
 						$pack->getSha256(),
 						false,
-						ResourcePackType::RESOURCES  
+						ResourcePackType::RESOURCES
 					));
 					$seen[$pack->getPackId()] = true;
 				}
@@ -213,17 +182,13 @@ class ResourcePacksPacketHandler extends PacketHandler{
 				$this->requestedStack = true;
 
 				$stack = array_map(static function(ResourcePack $pack) : ResourcePackStackEntry{
-					return new ResourcePackStackEntry($pack->getPackId(), $pack->getPackVersion(), "");  
+					return new ResourcePackStackEntry($pack->getPackId(), $pack->getPackVersion(), "");
 				}, $this->resourcePackStack);
 
-				 
 				foreach(self::CHEMISTRY_RESOURCE_PACKS as [$uuid, $version]){
 					$stack[] = new ResourcePackStackEntry($uuid, $version, "");
 				}
 
-				 
-				 
-				 
 				$this->session->sendDataPacket(ResourcePackStackPacket::create($stack, false, ProtocolInfo::MINECRAFT_VERSION_NETWORK, new Experiments([], false), EditorPackType::NONE));
 				$this->session->getLogger()->debug("Applying resource pack stack");
 				break;
@@ -248,7 +213,7 @@ class ResourcePacksPacketHandler extends PacketHandler{
 			return false;
 		}
 
-		$packId = $pack->getPackId();  
+		$packId = $pack->getPackId();
 
 		if(isset($this->downloadedChunks[$packId][$packet->chunkIndex])){
 			$this->disconnectWithError("Duplicate request for chunk $packet->chunkIndex of pack $packet->packId");
@@ -277,10 +242,6 @@ class ResourcePacksPacketHandler extends PacketHandler{
 		if($this->activeRequests >= self::MAX_CONCURRENT_CHUNK_REQUESTS || $this->requestQueue->isEmpty()){
 			return;
 		}
-		/**
-		 * @var ResourcePack $pack
-		 * @var int          $chunkIndex
-		 */
 		[$pack, $chunkIndex] = $this->requestQueue->dequeue();
 
 		$packId = $pack->getPackId();
@@ -295,7 +256,6 @@ class ResourcePacksPacketHandler extends PacketHandler{
 					$this->processChunkRequestQueue();
 				},
 				function() : void{
-					 
 					$this->disconnectWithError("Plugin interrupted sending of resource packs");
 				}
 			);

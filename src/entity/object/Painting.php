@@ -42,12 +42,12 @@ use pocketmine\world\World;
 use function ceil;
 
 class Painting extends Entity{
-	public const TAG_TILE_X = "TileX";  
-	public const TAG_TILE_Y = "TileY";  
-	public const TAG_TILE_Z = "TileZ";  
-	public const TAG_FACING_JE = "Facing";  
-	public const TAG_DIRECTION_BE = "Direction";  
-	public const TAG_MOTIVE = "Motive";  
+	public const TAG_TILE_X = "TileX";
+	public const TAG_TILE_Y = "TileY";
+	public const TAG_TILE_Z = "TileZ";
+	public const TAG_FACING_JE = "Facing";
+	public const TAG_DIRECTION_BE = "Direction";
+	public const TAG_MOTIVE = "Motive";
 
 	public static function getNetworkTypeId() : string{ return EntityIds::PAINTING; }
 
@@ -76,7 +76,6 @@ class Painting extends Entity{
 	}
 
 	protected function getInitialSizeInfo() : EntitySizeInfo{
-		 
 		return new EntitySizeInfo(0.5, 0.5);
 	}
 
@@ -97,7 +96,7 @@ class Painting extends Entity{
 		$nbt->setInt(self::TAG_TILE_Z, (int) $this->blockIn->z);
 
 		$nbt->setByte(self::TAG_FACING_JE, self::FACING_TO_DATA[$this->facing]);
-		$nbt->setByte(self::TAG_DIRECTION_BE, self::FACING_TO_DATA[$this->facing]);  
+		$nbt->setByte(self::TAG_DIRECTION_BE, self::FACING_TO_DATA[$this->facing]);
 
 		$nbt->setString(self::TAG_MOTIVE, $this->motive->getName());
 
@@ -117,7 +116,6 @@ class Painting extends Entity{
 		}
 
 		if($drops){
-			 
 			$this->getWorld()->dropItem($this->location, VanillaItems::PAINTING());
 		}
 		$this->getWorld()->addParticle($this->location->add(0.5, 0.5, 0.5), new BlockBreakParticle(VanillaBlocks::OAK_PLANKS()));
@@ -137,7 +135,6 @@ class Painting extends Entity{
 	}
 
 	public function onRandomUpdate() : void{
-		 
 	}
 
 	public function hasMovementUpdate() : bool{
@@ -145,7 +142,6 @@ class Painting extends Entity{
 	}
 
 	protected function updateMovement(bool $teleport = false) : void{
-
 	}
 
 	public function canBeCollidedWith() : bool{
@@ -154,7 +150,7 @@ class Painting extends Entity{
 
 	protected function sendSpawnPacket(Player $player) : void{
 		$player->getNetworkSession()->sendDataPacket(AddPaintingPacket::create(
-			$this->getId(),  
+			$this->getId(),
 			$this->getId(),
 			new Vector3(
 				($this->boundingBox->minX + $this->boundingBox->maxX) / 2,
@@ -170,9 +166,6 @@ class Painting extends Entity{
 		return VanillaItems::PAINTING();
 	}
 
-	/**
-	 * Returns the painting motive (which image is displayed on the painting)
-	 */
 	public function getMotive() : PaintingMotive{
 		return $this->motive;
 	}
@@ -181,9 +174,6 @@ class Painting extends Entity{
 		return $this->facing;
 	}
 
-	/**
-	 * Returns the bounding-box a painting with the specified motive would have at the given position and direction.
-	 */
 	private static function getPaintingBB(int $facing, PaintingMotive $motive) : AxisAlignedBB{
 		$width = $motive->getWidth();
 		$height = $motive->getHeight();
@@ -199,9 +189,6 @@ class Painting extends Entity{
 			->extend(Facing::UP, -$verticalStart + $height - 1);
 	}
 
-	/**
-	 * Returns whether a painting with the specified motive can be placed at the given position.
-	 */
 	public static function canFit(World $world, Vector3 $blockIn, int $facing, bool $checkOverlap, PaintingMotive $motive) : bool{
 		$width = $motive->getWidth();
 		$height = $motive->getHeight();

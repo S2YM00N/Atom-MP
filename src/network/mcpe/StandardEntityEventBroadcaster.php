@@ -50,15 +50,11 @@ use function ksort;
 use const SORT_NUMERIC;
 
 final class StandardEntityEventBroadcaster implements EntityEventBroadcaster{
-
 	public function __construct(
 		private PacketBroadcaster $broadcaster,
 		private TypeConverter $typeConverter
 	){}
 
-	/**
-	 * @param NetworkSession[] $recipients
-	 */
 	private function sendDataPacket(array $recipients, ClientboundPacket $packet) : void{
 		$this->broadcaster->broadcastPackets($recipients, [$packet]);
 	}
@@ -74,14 +70,11 @@ final class StandardEntityEventBroadcaster implements EntityEventBroadcaster{
 	}
 
 	public function syncActorData(array $recipients, Entity $entity, array $properties) : void{
-		 
-		 
 		ksort($properties, SORT_NUMERIC);
 		$this->sendDataPacket($recipients, SetActorDataPacket::create($entity->getId(), $properties, new PropertySyncData([], []), 0));
 	}
 
 	public function onEntityEffectAdded(array $recipients, Living $entity, EffectInstance $effect, bool $replacesOldEffect) : void{
-		 
 		$this->sendDataPacket($recipients, MobEffectPacket::add(
 			$entity->getId(),
 			$replacesOldEffect,
@@ -103,7 +96,6 @@ final class StandardEntityEventBroadcaster implements EntityEventBroadcaster{
 	}
 
 	public function onMobMainHandItemChange(array $recipients, Human $mob) : void{
-		 
 		$inv = $mob->getInventory();
 		$this->sendDataPacket($recipients, MobEquipmentPacket::create(
 			$mob->getId(),
@@ -146,7 +138,7 @@ final class StandardEntityEventBroadcaster implements EntityEventBroadcaster{
 		$this->sendDataPacket($recipients, EmotePacket::create(
 			$from->getId(),
 			$emoteId,
-			0,  
+			0,
 			"",
 			"",
 			EmotePacket::FLAG_SERVER | EmotePacket::FLAG_MUTE_ANNOUNCEMENT

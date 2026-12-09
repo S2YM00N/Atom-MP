@@ -50,12 +50,6 @@ if(!is_array($defaultConfig)){
 
 $constants = [];
 
-/**
- * @param mixed[]  $properties
- * @param string[] $constants
- * @phpstan-param array<string, string> $constants
- * @phpstan-param-out array<string, string> $constants
- */
 function collectProperties(string $prefix, array $properties, array &$constants) : void{
 	foreach(Utils::promoteKeys($properties) as $propertyName => $property){
 		$fullPropertyName = ($prefix !== "" ? $prefix . "." : "") . $propertyName;
@@ -72,9 +66,6 @@ function collectProperties(string $prefix, array $properties, array &$constants)
 collectProperties("", $defaultConfig, $constants);
 ksort($constants, SORT_STRING);
 
-/**
- * @return resource
- */
 function safe_fopen(string $file, string $flags){
 	$dir = dirname($file);
 	if(!@mkdir($dir, recursive: true) && !is_dir($dir)){

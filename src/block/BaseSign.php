@@ -52,18 +52,14 @@ use function strlen;
 abstract class BaseSign extends Transparent implements WoodMaterial{
 	use WoodTypeTrait;
 
-	protected SignText $text;  
+	protected SignText $text;
 	protected SignText $backText;
 	private bool $waxed = false;
 
 	protected ?int $editorEntityRuntimeId = null;
 
-	/** @var \Closure() : Item */
 	private \Closure $asItemCallback;
 
-	/**
-	 * @param \Closure() : Item $asItemCallback
-	 */
 	public function __construct(BlockIdentifier $idInfo, string $name, BlockTypeInfo $typeInfo, WoodType $woodType, \Closure $asItemCallback){
 		$this->woodType = $woodType;
 		parent::__construct($idInfo, $name, $typeInfo);
@@ -130,8 +126,7 @@ abstract class BaseSign extends Transparent implements WoodMaterial{
 		$player = $this->editorEntityRuntimeId !== null ?
 			$this->position->getWorld()->getEntity($this->editorEntityRuntimeId) :
 			null;
-		 
-		 
+
 		if($player instanceof Player && $player->isConnected()){
 			$player->openSignEditor($this->position);
 		}
@@ -218,38 +213,22 @@ abstract class BaseSign extends Transparent implements WoodMaterial{
 		$f1 = rad2deg(atan2($playerCenterDiffZ, $playerCenterDiffX)) - 90.0;
 
 		$rotationDiff = $signFacingDegrees - $f1;
-		$rotation = fmod($rotationDiff + 180.0, 360.0) - 180.0;  
+		$rotation = fmod($rotationDiff + 180.0, 360.0) - 180.0;
 		return abs($rotation) <= 90.0;
 	}
 
-	/**
-	 * Returns the center of the sign's hitbox. Used to decide which face of the sign to open when a player interacts.
-	 */
 	protected function getHitboxCenter() : Vector3{
 		return $this->position->add(0.5, 0.5, 0.5);
 	}
 
-	/**
-	 * TODO: make this abstract (BC break)
-	 */
 	protected function getFacingDegrees() : float{
 		return 0;
 	}
 
-	/**
-	 * Returns an object containing information about the sign text.
-	 * @deprecated
-	 * @see self::getFaceText()
-	 */
 	public function getText() : SignText{
 		return $this->text;
 	}
 
-	/**
-	 * @deprecated
-	 * @see self::setFaceText()
-	 * @return $this
-	 */
 	public function setText(SignText $text) : self{
 		$this->text = $text;
 		return $this;
@@ -259,50 +238,29 @@ abstract class BaseSign extends Transparent implements WoodMaterial{
 		return $frontFace ? $this->text : $this->backText;
 	}
 
-	/** @return $this */
 	public function setFaceText(bool $frontFace, SignText $text) : self{
 		$frontFace ? $this->text = $text : $this->backText = $text;
 		return $this;
 	}
 
-	/**
-	 * Returns whether the sign has been waxed using a honeycomb. If true, the sign cannot be edited by a player.
-	 */
 	public function isWaxed() : bool{ return $this->waxed; }
 
-	/** @return $this */
 	public function setWaxed(bool $waxed) : self{
 		$this->waxed = $waxed;
 		return $this;
 	}
 
-	/**
-	 * Sets the runtime entity ID of the player editing this sign. Only this player will be able to edit the sign.
-	 * This is used to prevent multiple players from editing the same sign at the same time, and to prevent players
-	 * from editing signs they didn't place.
-	 */
 	public function getEditorEntityRuntimeId() : ?int{ return $this->editorEntityRuntimeId; }
 
-	/** @return $this */
 	public function setEditorEntityRuntimeId(?int $editorEntityRuntimeId) : self{
 		$this->editorEntityRuntimeId = $editorEntityRuntimeId;
 		return $this;
 	}
 
-	/**
-	 * @deprecated
-	 * @see self::updateFaceText()
-	 */
 	public function updateText(Player $author, SignText $text) : bool{
 		return $this->updateFaceText($author, true, $text);
 	}
 
-	/**
-	 * Called by the player controller (network session) to update the sign text, firing events as appropriate.
-	 *
-	 * @return bool if the sign update was successful.
-	 * @throws \UnexpectedValueException if the text payload is too large
-	 */
 	public function updateFaceText(Player $author, bool $frontFace, SignText $text) : bool{
 		$size = 0;
 		foreach($text->getLines() as $line){

@@ -23,23 +23,25 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\cache\model;
 
-/**
- * Model for loading a voxel shape's cell grid from JSON.
- */
 final class VoxelShapeCellsData{
-	/** @required */
+	/**
+	 * @required
+	 */
 	public int $xSize;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public int $ySize;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public int $zSize;
 
 	/**
 	 * @required
 	 * @var int[]
-	 * @phpstan-var list<int>
 	 */
 	public array $storage;
 }

@@ -21,9 +21,6 @@
 
 declare(strict_types=1);
 
-/**
- * Network-related classes
- */
 namespace pocketmine\network;
 
 use pocketmine\event\server\NetworkInterfaceRegisterEvent;
@@ -42,33 +39,18 @@ use function trim;
 use const PHP_INT_MAX;
 
 class Network{
-	/** @var NetworkInterface[] */
 	private array $interfaces = [];
 
-	/** @var AdvancedNetworkInterface[] */
 	private array $advancedInterfaces = [];
 
-	/**
-	 * @var Transport[]
-	 * @phpstan-var array<string, Transport>
-	 */
 	private array $transports = [];
 
-	/**
-	 * @var Transport[]
-	 * @phpstan-var array<string, Transport>
-	 */
 	private array $activeTransports = [];
 
 	private bool $transportsStarted = false;
 
-	/** @var RawPacketHandler[] */
 	private array $rawPacketHandlers = [];
 
-	/**
-	 * @var int[]
-	 * @phpstan-var array<string, int>
-	 */
 	private array $bannedIps = [];
 
 	private BidirectionalBandwidthStatsTracker $bandwidthTracker;
@@ -84,9 +66,6 @@ class Network{
 
 	public function getBandwidthTracker() : BidirectionalBandwidthStatsTracker{ return $this->bandwidthTracker; }
 
-	/**
-	 * @return NetworkInterface[]
-	 */
 	public function getInterfaces() : array{
 		return $this->interfaces;
 	}
@@ -111,19 +90,10 @@ class Network{
 		$this->sessionManager->tick();
 	}
 
-	/**
-	 * @deprecated Register a {@link Transport} with {@link Network::registerTransport()} instead, so that users can
-	 * enable it from pocketmine.yml.
-	 *
-	 * @throws NetworkInterfaceStartException
-	 */
 	public function registerInterface(NetworkInterface $interface) : bool{
 		return $this->addInterface($interface);
 	}
 
-	/**
-	 * @throws NetworkInterfaceStartException
-	 */
 	private function addInterface(NetworkInterface $interface) : bool{
 		$ev = new NetworkInterfaceRegisterEvent($interface);
 		$ev->call();
@@ -146,11 +116,6 @@ class Network{
 		return false;
 	}
 
-	/**
-	 * Registers a transport under the given name.
-	 *
-	 * @throws \InvalidArgumentException if a transport is already registered under the same name
-	 */
 	public function registerTransport(string $name, Transport $transport) : void{
 		$name = strtolower(trim($name));
 		if(isset($this->transports[$name])){
@@ -159,30 +124,14 @@ class Network{
 		$this->transports[$name] = $transport;
 	}
 
-	/**
-	 * Returns the transport registered under the given name, or null if there is none.
-	 */
 	public function getTransport(string $name) : ?Transport{
 		return $this->transports[strtolower(trim($name))] ?? null;
 	}
 
-	/**
-	 * Returns all registered transports, active or not, indexed by name.
-	 *
-	 * @return Transport[]
-	 * @phpstan-return array<string, Transport>
-	 */
 	public function getTransports() : array{
 		return $this->transports;
 	}
 
-	/**
-	 * Marks a registered transport to be started on network startup. This must be called before active transports are
-	 * started.
-	 *
-	 * @throws \InvalidArgumentException if no transport is registered under the given name
-	 * @throws \LogicException if the active transports have already been started
-	 */
 	public function activateTransport(string $name) : void{
 		$name = strtolower(trim($name));
 		if(!isset($this->transports[$name])){
@@ -194,22 +143,10 @@ class Network{
 		$this->activeTransports[$name] = $this->transports[$name];
 	}
 
-	/**
-	 * @return Transport[]
-	 * @phpstan-return array<string, Transport>
-	 */
 	public function getActiveTransports() : array{
 		return $this->activeTransports;
 	}
 
-	/**
-	 * Starts all active transports and registers their interfaces.
-	 *
-	 * @throws NetworkInterfaceStartException if a transport fails to start
-	 * @throws \LogicException if active transports have already been started
-	 *
-	 * @internal
-	 */
 	public function startActiveTransports(
 		PacketBroadcaster $packetBroadcaster,
 		EntityEventBroadcaster $entityEventBroadcaster,
@@ -231,9 +168,6 @@ class Network{
 		}
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	public function unregisterInterface(NetworkInterface $interface) : void{
 		if(!isset($this->interfaces[$hash = spl_object_id($interface)])){
 			throw new \InvalidArgumentException("Interface " . get_class($interface) . " is not registered on this network");
@@ -243,9 +177,6 @@ class Network{
 		$interface->shutdown();
 	}
 
-	/**
-	 * Sets the server name shown on each interface Query
-	 */
 	public function setName(string $name) : void{
 		$this->name = $name;
 		foreach($this->interfaces as $interface){
@@ -269,9 +200,6 @@ class Network{
 		}
 	}
 
-	/**
-	 * Blocks an IP address from the main interface. Setting timeout to -1 will block it forever
-	 */
 	public function blockAddress(string $address, int $timeout = 300) : void{
 		$this->bannedIps[$address] = $timeout > 0 ? time() + $timeout : PHP_INT_MAX;
 		foreach($this->advancedInterfaces as $interface){
@@ -286,9 +214,6 @@ class Network{
 		}
 	}
 
-	/**
-	 * Registers a raw packet handler on the network.
-	 */
 	public function registerRawPacketHandler(RawPacketHandler $handler) : void{
 		$this->rawPacketHandlers[spl_object_id($handler)] = $handler;
 
@@ -298,9 +223,6 @@ class Network{
 		}
 	}
 
-	/**
-	 * Unregisters a previously-registered raw packet handler.
-	 */
 	public function unregisterRawPacketHandler(RawPacketHandler $handler) : void{
 		unset($this->rawPacketHandlers[spl_object_id($handler)]);
 	}

@@ -123,23 +123,14 @@ class MemoryManager{
 		return $this->globalMemoryLimit;
 	}
 
-	/**
-	 * @deprecated
-	 */
 	public function canUseChunkCache() : bool{
 		return !$this->lowMemory;
 	}
 
-	/**
-	 * Returns the allowed chunk radius based on the current memory usage.
-	 */
 	public function getViewDistance(int $distance) : int{
 		return ($this->lowMemory && $this->lowMemChunkRadiusOverride > 0) ? min($this->lowMemChunkRadiusOverride, $distance) : $distance;
 	}
 
-	/**
-	 * Triggers garbage collection and cache cleanup to try and free memory.
-	 */
 	public function trigger(int $memory, int $limit, bool $global = false, int $triggerCount = 0) : void{
 		$this->logger->debug(sprintf("%sLow memory triggered, limit %gMB, using %gMB",
 			$global ? "Global " : "", round(($limit / 1024) / 1024, 2), round(($memory / 1024) / 1024, 2)));
@@ -160,9 +151,6 @@ class MemoryManager{
 		$this->logger->debug(sprintf("Freed %gMB, $cycles cycles", round(($ev->getMemoryFreed() / 1024) / 1024, 2)));
 	}
 
-	/**
-	 * Called every tick to update the memory manager state.
-	 */
 	public function check() : void{
 		Timings::$memoryManager->startTiming();
 
@@ -221,9 +209,6 @@ class MemoryManager{
 		return $cycles;
 	}
 
-	/**
-	 * Dumps the server memory into the specified output folder.
-	 */
 	public function dumpServerMemory(string $outputFolder, int $maxNesting, int $maxStringSize) : void{
 		$logger = new \PrefixedLogger($this->server->getLogger(), "Memory Dump");
 		$logger->notice("After the memory dump is done, the server might crash");
@@ -237,11 +222,6 @@ class MemoryManager{
 		}
 	}
 
-	/**
-	 * Static memory dumper accessible from any thread.
-	 * @deprecated
-	 * @see MemoryDump
-	 */
 	public static function dumpMemory(mixed $startingObject, string $outputFolder, int $maxNesting, int $maxStringSize, \Logger $logger) : void{
 		MemoryDump::dumpMemory($startingObject, $outputFolder, $maxNesting, $maxStringSize, $logger);
 	}

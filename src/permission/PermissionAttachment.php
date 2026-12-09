@@ -29,21 +29,10 @@ use pocketmine\utils\Utils;
 use function spl_object_id;
 
 class PermissionAttachment{
-	/**
-	 * @var bool[]
-	 * @phpstan-var array<string, bool>
-	 */
 	private array $permissions = [];
 
-	/**
-	 * @var PermissibleInternal[]
-	 * @phpstan-var array<int, PermissibleInternal>
-	 */
 	private array $subscribers = [];
 
-	/**
-	 * @throws PluginException
-	 */
 	public function __construct(
 		private Plugin $plugin
 	){
@@ -56,16 +45,8 @@ class PermissionAttachment{
 		return $this->plugin;
 	}
 
-	/**
-	 * @return PermissibleInternal[]
-	 * @phpstan-return array<int, PermissibleInternal>
-	 */
 	public function getSubscribers() : array{ return $this->subscribers; }
 
-	/**
-	 * @return bool[]
-	 * @phpstan-return array<string, bool>
-	 */
 	public function getPermissions() : array{
 		return $this->permissions;
 	}
@@ -81,10 +62,6 @@ class PermissionAttachment{
 		$this->recalculatePermissibles();
 	}
 
-	/**
-	 * @param bool[] $permissions
-	 * @phpstan-param array<string, bool> $permissions
-	 */
 	public function setPermissions(array $permissions) : void{
 		foreach(Utils::stringifyKeys($permissions) as $key => $value){
 			$this->permissions[$key] = $value;
@@ -92,9 +69,6 @@ class PermissionAttachment{
 		$this->recalculatePermissibles();
 	}
 
-	/**
-	 * @param string[] $permissions
-	 */
 	public function unsetPermissions(array $permissions) : void{
 		foreach($permissions as $node){
 			unset($this->permissions[$node]);
@@ -108,7 +82,7 @@ class PermissionAttachment{
 			if($this->permissions[$name] === $value){
 				return;
 			}
-			 
+
 			unset($this->permissions[$name]);
 		}
 		$this->permissions[$name] = $value;
@@ -123,16 +97,10 @@ class PermissionAttachment{
 		}
 	}
 
-	/**
-	 * @internal
-	 */
 	public function subscribePermissible(PermissibleInternal $permissible) : void{
 		$this->subscribers[spl_object_id($permissible)] = $permissible;
 	}
 
-	/**
-	 * @internal
-	 */
 	public function unsubscribePermissible(PermissibleInternal $permissible) : void{
 		unset($this->subscribers[spl_object_id($permissible)]);
 	}

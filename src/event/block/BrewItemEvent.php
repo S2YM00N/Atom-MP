@@ -46,9 +46,6 @@ class BrewItemEvent extends BlockEvent implements Cancellable{
 		return $this->brewingStand;
 	}
 
-	/**
-	 * Returns which slot of the brewing stand's inventory the potion is in.
-	 */
 	public function getSlot() : int{
 		return $this->slot;
 	}

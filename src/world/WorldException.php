@@ -26,5 +26,4 @@ namespace pocketmine\world;
 use pocketmine\utils\ServerException;
 
 class WorldException extends ServerException{
-
 }

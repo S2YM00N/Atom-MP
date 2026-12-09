@@ -26,21 +26,9 @@ namespace pocketmine\data\bedrock\item\upgrade;
 use function ksort;
 use const SORT_NUMERIC;
 
-/**
- * Upgrades old item string IDs and metas to newer ones according to the given schemas.
- */
 final class ItemIdMetaUpgrader{
-
-	/**
-	 * @var ItemIdMetaUpgradeSchema[]
-	 * @phpstan-var array<int, ItemIdMetaUpgradeSchema>
-	 */
 	private array $idMetaUpgradeSchemas = [];
 
-	/**
-	 * @param ItemIdMetaUpgradeSchema[] $idMetaUpgradeSchemas
-	 * @phpstan-param array<int, ItemIdMetaUpgradeSchema> $idMetaUpgradeSchemas
-	 */
 	public function __construct(
 		array $idMetaUpgradeSchemas,
 	){
@@ -57,15 +45,8 @@ final class ItemIdMetaUpgrader{
 		ksort($this->idMetaUpgradeSchemas, SORT_NUMERIC);
 	}
 
-	/**
-	 * @return ItemIdMetaUpgradeSchema[]
-	 * @phpstan-return array<int, ItemIdMetaUpgradeSchema>
-	 */
 	public function getSchemas() : array{ return $this->idMetaUpgradeSchemas; }
 
-	/**
-	 * @phpstan-return array{string, int}
-	 */
 	public function upgrade(string $id, int $meta) : array{
 		$newId = $id;
 		$newMeta = $meta;

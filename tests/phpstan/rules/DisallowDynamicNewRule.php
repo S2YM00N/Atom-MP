@@ -30,17 +30,12 @@ use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
-/**
- * @phpstan-implements Rule<New_>
- */
 final class DisallowDynamicNewRule implements Rule{
-
 	public function getNodeType() : string{
 		return New_::class;
 	}
 
 	public function processNode(Node $node, Scope $scope) : array{
-		/** @var New_ $node */
 		if($node->class instanceof Expr){
 			return [
 				RuleErrorBuilder::message("Dynamic new is not allowed.")

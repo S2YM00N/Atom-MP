@@ -29,10 +29,6 @@ use pocketmine\event\CancellableTrait;
 use function array_sum;
 use function max;
 
-/**
- * Called when an entity takes damage.
- * @phpstan-extends EntityEvent<Entity>
- */
 class EntityDamageEvent extends EntityEvent implements Cancellable{
 	use CancellableTrait;
 
@@ -69,13 +65,9 @@ class EntityDamageEvent extends EntityEvent implements Cancellable{
 	private float $baseDamage;
 	private float $originalBase;
 
-	/** @var float[] */
 	private array $originals;
 	private int $attackCooldown = 10;
 
-	/**
-	 * @param float[] $modifiers
-	 */
 	public function __construct(
 		Entity $entity,
 		private int $cause,
@@ -91,32 +83,18 @@ class EntityDamageEvent extends EntityEvent implements Cancellable{
 		return $this->cause;
 	}
 
-	/**
-	 * Returns the base amount of damage applied, before modifiers.
-	 */
 	public function getBaseDamage() : float{
 		return $this->baseDamage;
 	}
 
-	/**
-	 * Sets the base amount of damage applied, optionally recalculating modifiers.
-	 *
-	 * TODO: add ability to recalculate modifiers when this is set
-	 */
 	public function setBaseDamage(float $damage) : void{
 		$this->baseDamage = $damage;
 	}
 
-	/**
-	 * Returns the original base amount of damage applied, before alterations by plugins.
-	 */
 	public function getOriginalBaseDamage() : float{
 		return $this->originalBase;
 	}
 
-	/**
-	 * @return float[]
-	 */
 	public function getOriginalModifiers() : array{
 		return $this->originals;
 	}
@@ -125,9 +103,6 @@ class EntityDamageEvent extends EntityEvent implements Cancellable{
 		return $this->originals[$type] ?? 0.0;
 	}
 
-	/**
-	 * @return float[]
-	 */
 	public function getModifiers() : array{
 		return $this->modifiers;
 	}
@@ -148,9 +123,6 @@ class EntityDamageEvent extends EntityEvent implements Cancellable{
 		return max(0, $this->baseDamage + array_sum($this->modifiers));
 	}
 
-	/**
-	 * Returns whether an entity can use armour points to reduce this type of damage.
-	 */
 	public function canBeReducedByArmor() : bool{
 		switch($this->cause){
 			case self::CAUSE_FIRE_TICK:
@@ -162,24 +134,15 @@ class EntityDamageEvent extends EntityEvent implements Cancellable{
 			case self::CAUSE_MAGIC:
 			case self::CAUSE_SUICIDE:
 				return false;
-
 		}
 
 		return true;
 	}
 
-	/**
-	 * Returns the cooldown in ticks before the target entity can be attacked again.
-	 */
 	public function getAttackCooldown() : int{
 		return $this->attackCooldown;
 	}
 
-	/**
-	 * Sets the cooldown in ticks before the target entity can be attacked again.
-	 *
-	 * NOTE: This value is not used in non-Living entities
-	 */
 	public function setAttackCooldown(int $attackCooldown) : void{
 		$this->attackCooldown = $attackCooldown;
 	}

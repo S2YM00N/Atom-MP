@@ -23,12 +23,7 @@ declare(strict_types=1);
 
 namespace pocketmine\world\format\io;
 
-/**
- * @phpstan-type FromPath \Closure(string $path, \Logger $logger) : WorldProvider
- */
 class ReadOnlyWorldProviderManagerEntry extends WorldProviderManagerEntry{
-
-	/** @phpstan-param FromPath $fromPath */
 	public function __construct(
 		\Closure $isValid,
 		private \Closure $fromPath

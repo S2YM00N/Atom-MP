@@ -25,11 +25,7 @@ namespace pocketmine\event\world;
 
 use pocketmine\world\World;
 
-/**
- * Called when a world's difficulty is changed.
- */
 final class WorldDifficultyChangeEvent extends WorldEvent{
-
 	public function __construct(
 		World $world,
 		private int $oldDifficulty,

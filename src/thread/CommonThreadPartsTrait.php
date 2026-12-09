@@ -35,10 +35,6 @@ use function register_shutdown_function;
 use function set_exception_handler;
 
 trait CommonThreadPartsTrait{
-	/**
-	 * @var ThreadSafeArray|ThreadSafeClassLoader[]|null
-	 * @phpstan-var ThreadSafeArray<int, ThreadSafeClassLoader>|null
-	 */
 	private ?ThreadSafeArray $classLoaders = null;
 	protected ?string $composerAutoloaderPath = null;
 
@@ -46,16 +42,10 @@ trait CommonThreadPartsTrait{
 
 	private ?ThreadCrashInfo $crashInfo = null;
 
-	/**
-	 * @return ThreadSafeClassLoader[]
-	 */
 	public function getClassLoaders() : ?array{
 		return $this->classLoaders !== null ? (array) $this->classLoaders : null;
 	}
 
-	/**
-	 * @param ThreadSafeClassLoader[] $autoloaders
-	 */
 	public function setClassLoaders(?array $autoloaders = null) : void{
 		$this->composerAutoloaderPath = \pocketmine\COMPOSER_AUTOLOADER_PATH;
 
@@ -76,11 +66,6 @@ trait CommonThreadPartsTrait{
 		}
 	}
 
-	/**
-	 * Registers the class loaders for this thread.
-	 *
-	 * @internal
-	 */
 	public function registerClassLoaders() : void{
 		if($this->composerAutoloaderPath !== null){
 			require $this->composerAutoloaderPath;
@@ -88,20 +73,12 @@ trait CommonThreadPartsTrait{
 		$autoloaders = $this->classLoaders;
 		if($autoloaders !== null){
 			foreach($autoloaders as $autoloader){
-				/** @var ThreadSafeClassLoader $autoloader */
 				$autoloader->register(false);
 			}
 		}
 	}
 
 	public function getCrashInfo() : ?ThreadCrashInfo{
-		 
-		 
-		 
-		 
-		 
-		 
-		 
 		if($this->isTerminated() && !$this->isJoined()){
 			$this->join();
 		}
@@ -120,10 +97,9 @@ trait CommonThreadPartsTrait{
 	final public function run() : void{
 		error_reporting(-1);
 		$this->registerClassLoaders();
-		 
+
 		ErrorToExceptionHandler::set();
 
-		 
 		set_exception_handler($this->onUncaughtException(...));
 		register_shutdown_function($this->onShutdown(...));
 
@@ -131,9 +107,6 @@ trait CommonThreadPartsTrait{
 		$this->isKilled = true;
 	}
 
-	/**
-	 * Stops the thread using the best way possible. Try to stop it yourself before calling this.
-	 */
 	public function quit() : void{
 		$this->isKilled = true;
 
@@ -145,9 +118,6 @@ trait CommonThreadPartsTrait{
 		ThreadManager::getInstance()->remove($this);
 	}
 
-	/**
-	 * Called by set_exception_handler() when an uncaught exception is thrown.
-	 */
 	protected function onUncaughtException(\Throwable $e) : void{
 		$this->synchronized(function() use ($e) : void{
 			$this->crashInfo = ThreadCrashInfo::fromThrowable($e, $this->getThreadName());
@@ -155,25 +125,19 @@ trait CommonThreadPartsTrait{
 		});
 	}
 
-	/**
-	 * Called by register_shutdown_function() when the thread shuts down. This may be because of a benign shutdown, or
-	 * because of a fatal error. Use isKilled to determine which.
-	 */
 	protected function onShutdown() : void{
 		$this->synchronized(function() : void{
 			if($this->isTerminated() && $this->crashInfo === null){
 				$last = error_get_last();
 				if($last !== null && ($last["type"] & CrashDump::FATAL_ERROR_MASK) !== 0){
-					 
 					$crashInfo = ThreadCrashInfo::fromLastErrorInfo($last, $this->getThreadName());
 				}else{
-					 
 					$crashInfo = ThreadCrashInfo::fromThrowable(new \RuntimeException("Thread crashed without an error - perhaps exit() was called?"), $this->getThreadName());
 				}
 				$this->crashInfo = $crashInfo;
 
 				$lines = [];
-				 
+
 				$lines[] = "Fatal error: " . $crashInfo->makePrettyMessage();
 				$lines[] = "--- Stack trace ---";
 				foreach($crashInfo->getTrace() as $frame){
@@ -185,9 +149,6 @@ trait CommonThreadPartsTrait{
 		});
 	}
 
-	/**
-	 * Runs code on the thread.
-	 */
 	abstract protected function onRun() : void;
 
 	public function getThreadName() : string{

@@ -28,15 +28,7 @@ use pocketmine\item\enchantment\EnchantmentInstance;
 use function count;
 use function spl_object_id;
 
-/**
- * This trait encapsulates all enchantment handling needed for itemstacks.
- * The primary purpose of this trait is providing scope isolation for the methods it contains.
- */
 trait ItemEnchantmentHandlingTrait{
-	/**
-	 * @var EnchantmentInstance[]
-	 * @phpstan-var array<int, EnchantmentInstance>
-	 */
 	protected array $enchantments = [];
 
 	public function hasEnchantments() : bool{
@@ -52,9 +44,6 @@ trait ItemEnchantmentHandlingTrait{
 		return $this->enchantments[spl_object_id($enchantment)] ?? null;
 	}
 
-	/**
-	 * @return $this
-	 */
 	public function removeEnchantment(Enchantment $enchantment, int $level = -1) : self{
 		$instance = $this->getEnchantment($enchantment);
 		if($instance !== null && ($level === -1 || $instance->getLevel() === $level)){
@@ -64,34 +53,20 @@ trait ItemEnchantmentHandlingTrait{
 		return $this;
 	}
 
-	/**
-	 * @return $this
-	 */
 	public function removeEnchantments() : self{
 		$this->enchantments = [];
 		return $this;
 	}
 
-	/**
-	 * @return $this
-	 */
 	public function addEnchantment(EnchantmentInstance $enchantment) : self{
 		$this->enchantments[spl_object_id($enchantment->getType())] = $enchantment;
 		return $this;
 	}
 
-	/**
-	 * @return EnchantmentInstance[]
-	 * @phpstan-return array<int, EnchantmentInstance>
-	 */
 	public function getEnchantments() : array{
 		return $this->enchantments;
 	}
 
-	/**
-	 * Returns the level of the enchantment on this item with the specified ID, or 0 if the item does not have the
-	 * enchantment.
-	 */
 	public function getEnchantmentLevel(Enchantment $enchantment) : int{
 		return ($instance = $this->getEnchantment($enchantment)) !== null ? $instance->getLevel() : 0;
 	}

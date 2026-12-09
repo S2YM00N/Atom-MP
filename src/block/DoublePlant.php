@@ -39,7 +39,6 @@ class DoublePlant extends Flowable{
 
 	public function isTop() : bool{ return $this->top; }
 
-	/** @return $this */
 	public function setTop(bool $top) : self{
 		$this->top = $top;
 		return $this;
@@ -57,9 +56,6 @@ class DoublePlant extends Flowable{
 		return false;
 	}
 
-	/**
-	 * Returns whether this double-plant has a corresponding other half.
-	 */
 	public function isValidHalfPlant() : bool{
 		$other = $this->getSide($this->top ? Facing::DOWN : Facing::UP);
 

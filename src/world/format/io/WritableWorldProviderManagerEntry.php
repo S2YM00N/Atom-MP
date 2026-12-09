@@ -25,16 +25,7 @@ namespace pocketmine\world\format\io;
 
 use pocketmine\world\WorldCreationOptions;
 
-/**
- * @phpstan-type FromPath \Closure(string $path, \Logger $logger) : WritableWorldProvider
- * @phpstan-type Generate \Closure(string $path, string $name, WorldCreationOptions $options) : void
- */
 final class WritableWorldProviderManagerEntry extends WorldProviderManagerEntry{
-
-	/**
-	 * @phpstan-param FromPath $fromPath
-	 * @phpstan-param Generate $generate
-	 */
 	public function __construct(
 		\Closure $isValid,
 		private \Closure $fromPath,
@@ -47,9 +38,6 @@ final class WritableWorldProviderManagerEntry extends WorldProviderManagerEntry{
 		return ($this->fromPath)($path, $logger);
 	}
 
-	/**
-	 * Generates world manifest files and any other things needed to initialize a new world on disk
-	 */
 	public function generate(string $path, string $name, WorldCreationOptions $options) : void{
 		($this->generate)($path, $name, $options);
 	}

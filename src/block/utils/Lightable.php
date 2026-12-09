@@ -24,11 +24,7 @@ declare(strict_types=1);
 namespace pocketmine\block\utils;
 
 interface Lightable{
-
 	public function isLit() : bool;
 
-	/**
-	 * @return $this
-	 */
 	public function setLit(bool $lit = true) : self;
 }

@@ -28,10 +28,8 @@ use pocketmine\thread\NonThreadSafeValue;
 use function chr;
 
 class CompressBatchTask extends AsyncTask{
-
 	private const TLS_KEY_PROMISE = "promise";
 
-	/** @phpstan-var NonThreadSafeValue<Compressor> */
 	private NonThreadSafeValue $compressor;
 
 	public function __construct(
@@ -49,7 +47,6 @@ class CompressBatchTask extends AsyncTask{
 	}
 
 	public function onCompletion() : void{
-		/** @var CompressBatchPromise $promise */
 		$promise = $this->fetchLocal(self::TLS_KEY_PROMISE);
 		$promise->resolve($this->getResult());
 	}

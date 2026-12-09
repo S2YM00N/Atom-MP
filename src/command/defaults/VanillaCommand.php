@@ -37,7 +37,6 @@ abstract class VanillaCommand extends Command{
 	public const MIN_COORD = -30000000;
 
 	protected function fetchPermittedPlayerTarget(CommandSender $sender, ?string $target, string $selfPermission, string $otherPermission) : ?Player{
-		 
 		if($target !== null && $target !== "@s"){
 			$player = $sender->getServer()->getPlayerByPrefix($target);
 			if($player === null){

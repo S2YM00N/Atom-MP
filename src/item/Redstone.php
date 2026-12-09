@@ -27,7 +27,6 @@ use pocketmine\block\Block;
 use pocketmine\block\VanillaBlocks;
 
 class Redstone extends Item{
-
 	public function getBlock(?int $clickedFace = null) : Block{
 		return VanillaBlocks::REDSTONE_WIRE();
 	}

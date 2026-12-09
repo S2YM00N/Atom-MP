@@ -33,19 +33,9 @@ use pocketmine\nethernet\utils\InternetAddress;
 use function array_values;
 use function count;
 
-/**
- * @internal
- */
 final class NetherNetBuiltinSignalingFactory extends NetherNetSignalingFactory{
-
-	/** @phpstan-var ThreadSafeArray<int, string>|null */
 	private ?ThreadSafeArray $reverseProxyNetworks;
 
-	/**
-	 * @phpstan-param list<string>|null $reverseProxyNetworks
-	 *
-	 * @throws \InvalidArgumentException if the header or a network is invalid
-	 */
 	public function __construct(
 		private string $httpBindAddress,
 		private int $httpPort,
@@ -65,11 +55,6 @@ final class NetherNetBuiltinSignalingFactory extends NetherNetSignalingFactory{
 		$this->reverseProxyNetworks = $reverseProxyNetworks === null ? null : ThreadSafeArray::fromArray($reverseProxyNetworks);
 	}
 
-	/**
-	 * @phpstan-param list<string> $networks
-	 *
-	 * @throws \InvalidArgumentException
-	 */
 	private static function createReverseProxy(string $header, array $networks) : ReverseProxy{
 		if(count($networks) === 0){
 			throw new \InvalidArgumentException("At least one trusted reverse proxy address or CIDR block is required");

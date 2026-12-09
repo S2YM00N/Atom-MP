@@ -29,7 +29,6 @@ use pocketmine\item\VanillaItems;
 use function min;
 
 class Melon extends Opaque{
-
 	public function getDropsForCompatibleTool(Item $item) : array{
 		return [
 			VanillaItems::MELON()->setCount(min(9, FortuneDropHelper::discrete($item, 3, 7)))

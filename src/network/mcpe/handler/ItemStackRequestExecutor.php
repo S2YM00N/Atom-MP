@@ -66,12 +66,10 @@ use function spl_object_id;
 class ItemStackRequestExecutor{
 	private TransactionBuilder $builder;
 
-	/** @var ItemStackRequestSlotInfo[] */
 	private array $requestSlotInfos = [];
 
 	private ?InventoryTransaction $specialTransaction = null;
 
-	/** @var Item[] */
 	private array $craftingResults = [];
 
 	private ?Item $nextCreatedItem = null;
@@ -93,9 +91,6 @@ class ItemStackRequestExecutor{
 		return (new \ReflectionClass($inventory))->getShortName() . "#" . spl_object_id($inventory) . ", slot: $slot";
 	}
 
-	/**
-	 * @throws ItemStackRequestProcessException
-	 */
 	private function matchItemStack(Inventory $inventory, int $slotId, int $clientItemStackId) : void{
 		$info = $this->inventoryManager->getItemStackInfo($inventory, $slotId);
 		if($info === null){
@@ -111,11 +106,6 @@ class ItemStackRequestExecutor{
 		}
 	}
 
-	/**
-	 * @phpstan-return array{TransactionBuilderInventory, int}
-	 *
-	 * @throws ItemStackRequestProcessException
-	 */
 	protected function getBuilderInventoryAndSlot(ItemStackRequestSlotInfo $info) : array{
 		[$windowId, $slotId] = ItemStackContainerIdTranslator::translate($info->getContainerName()->getContainerId(), $this->inventoryManager->getCurrentWindowId(), $info->getSlotId());
 		$windowAndSlot = $this->inventoryManager->locateWindowAndSlot($windowId, $slotId);
@@ -127,35 +117,25 @@ class ItemStackRequestExecutor{
 			throw new ItemStackRequestProcessException("No such inventory slot :" . $this->prettyInventoryAndSlot($inventory, $slot));
 		}
 
-		if($info->getStackId() !== $this->request->getRequestId()){  
+		if($info->getStackId() !== $this->request->getRequestId()){
 			$this->matchItemStack($inventory, $slot, $info->getStackId());
 		}
 
 		return [$this->builder->getInventory($inventory), $slot];
 	}
 
-	/**
-	 * @throws ItemStackRequestProcessException
-	 */
 	protected function transferItems(ItemStackRequestSlotInfo $source, ItemStackRequestSlotInfo $destination, int $count) : void{
 		$removed = $this->removeItemFromSlot($source, $count);
 		$this->addItemToSlot($destination, $removed, $count);
 	}
 
-	/**
-	 * Deducts items from an inventory slot, returning a stack containing the removed items.
-	 * @throws ItemStackRequestProcessException
-	 */
 	protected function removeItemFromSlot(ItemStackRequestSlotInfo $slotInfo, int $count) : Item{
 		if($slotInfo->getContainerName()->getContainerId() === ContainerUIIds::CREATED_OUTPUT && $slotInfo->getSlotId() === UIInventorySlotOffset::CREATED_ITEM_OUTPUT){
-			 
-			 
 			return $this->takeCreatedItem($count);
 		}
 		$this->requestSlotInfos[] = $slotInfo;
 		[$inventory, $slot] = $this->getBuilderInventoryAndSlot($slotInfo);
 		if($count < 1){
-			 
 			throw new ItemStackRequestProcessException($this->prettyInventoryAndSlot($inventory, $slot) . ": Cannot take less than 1 items from a stack");
 		}
 
@@ -170,15 +150,10 @@ class ItemStackRequestExecutor{
 		return $removed;
 	}
 
-	/**
-	 * Adds items to the target slot, if they are stackable.
-	 * @throws ItemStackRequestProcessException
-	 */
 	protected function addItemToSlot(ItemStackRequestSlotInfo $slotInfo, Item $item, int $count) : void{
 		$this->requestSlotInfos[] = $slotInfo;
 		[$inventory, $slot] = $this->getBuilderInventoryAndSlot($slotInfo);
 		if($count < 1){
-			 
 			throw new ItemStackRequestProcessException($this->prettyInventoryAndSlot($inventory, $slot) . ": Cannot take less than 1 items from a stack");
 		}
 
@@ -187,7 +162,6 @@ class ItemStackRequestExecutor{
 			throw new ItemStackRequestProcessException($this->prettyInventoryAndSlot($inventory, $slot) . ": Can only add items to an empty slot, or a slot containing the same item");
 		}
 
-		 
 		$newItem = clone $item;
 		$newItem->setCount($existingItem->getCount() + $count);
 		$inventory->setItem($slot, $newItem);
@@ -200,16 +174,11 @@ class ItemStackRequestExecutor{
 		$this->builder->addAction(new DropItemAction((clone $item)->setCount($count)));
 	}
 
-	/**
-	 * @throws ItemStackRequestProcessException
-	 */
 	protected function setNextCreatedItem(?Item $item, bool $creative = false) : void{
 		if($item !== null && $item->isNull()){
 			$item = null;
 		}
 		if($this->nextCreatedItem !== null){
-			 
-			 
 			if($this->createdItemFromCreativeInventory && $this->createdItemsTakenCount > 0){
 				$this->nextCreatedItem->setCount($this->createdItemsTakenCount);
 				$this->builder->addAction(new CreateItemAction($this->nextCreatedItem));
@@ -222,9 +191,6 @@ class ItemStackRequestExecutor{
 		$this->createdItemsTakenCount = 0;
 	}
 
-	/**
-	 * @throws ItemStackRequestProcessException
-	 */
 	protected function beginCrafting(int $recipeId, int $repetitions) : void{
 		if($this->specialTransaction !== null){
 			throw new ItemStackRequestProcessException("Another special transaction is already in progress");
@@ -233,9 +199,6 @@ class ItemStackRequestExecutor{
 			throw new ItemStackRequestProcessException("Cannot craft a recipe less than 1 time");
 		}
 		if($repetitions > 256){
-			 
-			 
-			 
 			throw new ItemStackRequestProcessException("Cannot craft a recipe more than 256 times");
 		}
 		$craftingManager = $this->player->getServer()->getCraftingManager();
@@ -247,27 +210,18 @@ class ItemStackRequestExecutor{
 
 		$this->specialTransaction = new CraftingTransaction($this->player, $craftingManager, [], $recipe, $repetitions);
 
-		 
-		 
-		 
-		 
 		$craftingResults = $recipe->getResultsFor($this->player->getCraftingGrid());
 		foreach($craftingResults as $k => $craftingResult){
 			$craftingResult->setCount($craftingResult->getCount() * $repetitions);
 			$this->craftingResults[$k] = $craftingResult;
 		}
 		if(count($this->craftingResults) === 1){
-			 
 			$this->setNextCreatedItem($this->craftingResults[array_key_first($this->craftingResults)]);
 		}
 	}
 
-	/**
-	 * @throws ItemStackRequestProcessException
-	 */
 	protected function takeCreatedItem(int $count) : Item{
 		if($count < 1){
-			 
 			throw new ItemStackRequestProcessException("Cannot take less than 1 created item");
 		}
 		$createdItem = $this->nextCreatedItem;
@@ -291,9 +245,6 @@ class ItemStackRequestExecutor{
 		return $takenItem;
 	}
 
-	/**
-	 * @throws ItemStackRequestProcessException
-	 */
 	private function assertDoingCrafting() : void{
 		if(!$this->specialTransaction instanceof CraftingTransaction && !$this->specialTransaction instanceof EnchantingTransaction){
 			if($this->specialTransaction === null){
@@ -304,9 +255,6 @@ class ItemStackRequestExecutor{
 		}
 	}
 
-	/**
-	 * @throws ItemStackRequestProcessException
-	 */
 	protected function processItemStackRequestAction(ItemStackRequestAction $action) : void{
 		if(
 			$action instanceof TakeStackRequestAction ||
@@ -325,14 +273,11 @@ class ItemStackRequestExecutor{
 			$inventory1->setItem($slot1, $item2);
 			$inventory2->setItem($slot2, $item1);
 		}elseif($action instanceof DropStackRequestAction){
-			 
 			$dropped = $this->removeItemFromSlot($action->getSource(), $action->getCount());
 			$this->builder->addAction(new DropItemAction($dropped));
-
 		}elseif($action instanceof DestroyStackRequestAction){
 			$destroyed = $this->removeItemFromSlot($action->getSource(), $action->getCount());
 			$this->builder->addAction(new DestroyItemAction($destroyed));
-
 		}elseif($action instanceof CreativeCreateStackRequestAction){
 			$item = $this->player->getCreativeInventory()->getItem($action->getCreativeItemId());
 			if($item === null){
@@ -355,8 +300,7 @@ class ItemStackRequestExecutor{
 			$this->beginCrafting($action->getRecipeId(), $action->getRepetitions());
 		}elseif($action instanceof CraftingConsumeInputStackRequestAction){
 			$this->assertDoingCrafting();
-			$this->removeItemFromSlot($action->getSource(), $action->getCount());  
-
+			$this->removeItemFromSlot($action->getSource(), $action->getCount());
 		}elseif($action instanceof CraftingCreateSpecificResultStackRequestAction){
 			$this->assertDoingCrafting();
 
@@ -366,7 +310,6 @@ class ItemStackRequestExecutor{
 			}
 			$this->setNextCreatedItem($nextResultItem);
 		}elseif($action instanceof DeprecatedCraftingResultsStackRequestAction){
-			 
 		}elseif($action instanceof MineBlockStackRequestAction){
 			$slot = $action->getHotbarSlot();
 			$this->requestSlotInfos[] = new ItemStackRequestSlotInfo(new FullContainerName(ContainerUIIds::HOTBAR), $slot, $action->getStackId());
@@ -382,9 +325,6 @@ class ItemStackRequestExecutor{
 		}
 	}
 
-	/**
-	 * @throws ItemStackRequestProcessException
-	 */
 	public function generateInventoryTransaction() : ?InventoryTransaction{
 		foreach(Utils::promoteKeys($this->request->getActions()) as $k => $action){
 			try{

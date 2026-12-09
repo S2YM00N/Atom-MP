@@ -27,7 +27,6 @@ use pocketmine\entity\effect\EffectInstance;
 use pocketmine\entity\effect\VanillaEffects;
 
 class GoldenApple extends Food{
-
 	public function requiresHunger() : bool{
 		return false;
 	}

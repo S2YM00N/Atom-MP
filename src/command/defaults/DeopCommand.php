@@ -34,7 +34,6 @@ use function array_shift;
 use function count;
 
 class DeopCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"deop",

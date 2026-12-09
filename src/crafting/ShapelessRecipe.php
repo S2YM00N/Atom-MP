@@ -28,25 +28,10 @@ use pocketmine\utils\Utils;
 use function count;
 
 class ShapelessRecipe implements CraftingRecipe{
-	/**
-	 * @var RecipeIngredient[]
-	 * @phpstan-var list<RecipeIngredient>
-	 */
 	private array $ingredients = [];
-	/**
-	 * @var Item[]
-	 * @phpstan-var list<Item>
-	 */
 	private array $results;
 	private ShapelessRecipeType $type;
 
-	/**
-	 * @param RecipeIngredient[] $ingredients No more than 9 total. This applies to sum of item stack counts, not count of array.
-	 * @param Item[]             $results     List of result items created by this recipe.
-	 *
-	 * @phpstan-param list<RecipeIngredient> $ingredients
-	 * @phpstan-param list<Item>             $results
-	 */
 	public function __construct(array $ingredients, array $results, ShapelessRecipeType $type){
 		$this->type = $type;
 
@@ -59,10 +44,6 @@ class ShapelessRecipe implements CraftingRecipe{
 		$this->results = Utils::cloneObjectArray($results);
 	}
 
-	/**
-	 * @return Item[]
-	 * @phpstan-return list<Item>
-	 */
 	public function getResults() : array{
 		return Utils::cloneObjectArray($this->results);
 	}
@@ -84,7 +65,6 @@ class ShapelessRecipe implements CraftingRecipe{
 	}
 
 	public function matchesCraftingGrid(CraftingGrid $grid) : bool{
-		 
 		$input = $grid->getContents();
 
 		foreach($this->ingredients as $ingredient){
@@ -95,9 +75,9 @@ class ShapelessRecipe implements CraftingRecipe{
 				}
 			}
 
-			return false;  
+			return false;
 		}
 
-		return count($input) === 0;  
+		return count($input) === 0;
 	}
 }

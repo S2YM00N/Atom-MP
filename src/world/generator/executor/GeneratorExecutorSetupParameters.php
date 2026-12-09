@@ -27,10 +27,6 @@ use pmmp\thread\ThreadSafe;
 use pocketmine\world\generator\Generator;
 
 final class GeneratorExecutorSetupParameters extends ThreadSafe{
-
-	/**
-	 * @phpstan-param class-string<covariant \pocketmine\world\generator\Generator> $generatorClass
-	 */
 	public function __construct(
 		public readonly int $worldMinY,
 		public readonly int $worldMaxY,
@@ -40,10 +36,6 @@ final class GeneratorExecutorSetupParameters extends ThreadSafe{
 	){}
 
 	public function createGenerator() : Generator{
-		/**
-		 * @var Generator $generator
-		 * @see Generator::__construct()
-		 */
 		$generator = new $this->generatorClass($this->generatorSeed, $this->generatorSettings);
 		return $generator;
 	}

@@ -36,7 +36,6 @@ use function strtolower;
 use const SORT_STRING;
 
 class BanListCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"banlist",

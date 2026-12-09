@@ -27,20 +27,9 @@ use pocketmine\data\bedrock\block\convert\BlockStateReader;
 use pocketmine\data\bedrock\block\convert\BlockStateWriter;
 use pocketmine\utils\AssumptionFailedError;
 
-/**
- * @phpstan-template TBlock of object
- * @phpstan-template TOption of int|\UnitEnum
- * @phpstan-implements Property<TBlock>
- */
 class ValueSetFromIntProperty implements Property{
-
 	private int $maxValue = 0;
 
-	/**
-	 * @phpstan-param StateMap<TOption, int> $map
-	 * @phpstan-param \Closure(TBlock) : array<TOption> $getter
-	 * @phpstan-param \Closure(TBlock, array<TOption>) : mixed $setter
-	 */
 	public function __construct(
 		private string $name,
 		private StateMap $map,

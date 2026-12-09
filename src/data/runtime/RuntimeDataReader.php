@@ -59,9 +59,6 @@ final class RuntimeDataReader implements RuntimeDataDescriber{
 		$value = $this->readInt($bits);
 	}
 
-	/**
-	 * @deprecated Use {@link self::boundedIntAuto()} instead.
-	 */
 	public function boundedInt(int $bits, int $min, int $max, int &$value) : void{
 		$offset = $this->offset;
 		$this->boundedIntAuto($min, $max, $value);
@@ -102,9 +99,6 @@ final class RuntimeDataReader implements RuntimeDataDescriber{
 		};
 	}
 
-	/**
-	 * @param int[] $faces
-	 */
 	public function facingFlags(array &$faces) : void{
 		$result = [];
 		foreach(Facing::ALL as $facing){
@@ -116,9 +110,6 @@ final class RuntimeDataReader implements RuntimeDataDescriber{
 		$faces = $result;
 	}
 
-	/**
-	 * @param int[] $faces
-	 */
 	public function horizontalFacingFlags(array &$faces) : void{
 		$result = [];
 		foreach(Facing::HORIZONTAL as $facing){
@@ -169,10 +160,6 @@ final class RuntimeDataReader implements RuntimeDataDescriber{
 		};
 	}
 
-	/**
-	 * @param WallConnectionType[] $connections
-	 * @phpstan-param array<Facing::NORTH|Facing::EAST|Facing::SOUTH|Facing::WEST, WallConnectionType> $connections
-	 */
 	public function wallConnections(array &$connections) : void{
 		$result = [];
 		$offset = 0;
@@ -192,12 +179,6 @@ final class RuntimeDataReader implements RuntimeDataDescriber{
 		$connections = $result;
 	}
 
-	/**
-	 * @param BrewingStandSlot[] $slots
-	 * @phpstan-param array<int, BrewingStandSlot> $slots
-	 *
-	 * @deprecated Use {@link enumSet()} instead.
-	 */
 	public function brewingStandSlots(array &$slots) : void{
 		$this->enumSet($slots, BrewingStandSlot::cases());
 	}

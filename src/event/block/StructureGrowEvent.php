@@ -29,10 +29,6 @@ use pocketmine\event\CancellableTrait;
 use pocketmine\player\Player;
 use pocketmine\world\BlockTransaction;
 
-/**
- * Called when structures such as Saplings or Bamboo grow.
- * These types of plants tend to change multiple blocks at once upon growing.
- */
 class StructureGrowEvent extends BlockEvent implements Cancellable{
 	use CancellableTrait;
 
@@ -48,10 +44,6 @@ class StructureGrowEvent extends BlockEvent implements Cancellable{
 		return $this->transaction;
 	}
 
-	/**
-	 * It returns the player which grows the structure.
-	 * It returns null when the structure grows by itself.
-	 */
 	public function getPlayer() : ?Player{
 		return $this->player;
 	}

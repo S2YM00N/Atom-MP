@@ -46,7 +46,6 @@ final class FloorCoralFan extends BaseCoral{
 
 	public function getAxis() : int{ return $this->axis; }
 
-	/** @return $this */
 	public function setAxis(int $axis) : self{
 		if($axis !== Axis::X && $axis !== Axis::Z){
 			throw new \InvalidArgumentException("Axis must be X or Z only");
@@ -62,8 +61,6 @@ final class FloorCoralFan extends BaseCoral{
 			$angle = rad2deg(atan2($directionVector->getZ(), $directionVector->getX()));
 
 			if($angle <= 45 || 315 <= $angle || (135 <= $angle && $angle <= 225)){
-				 
-				 
 				$this->axis = Axis::Z;
 			}
 		}

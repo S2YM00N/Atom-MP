@@ -32,13 +32,11 @@ use pocketmine\math\Vector3;
 use pocketmine\player\Player;
 
 class Bucket extends Item{
-
 	public function getMaxStackSize() : int{
 		return 16;
 	}
 
 	public function onInteractBlock(Player $player, Block $blockReplace, Block $blockClicked, int $face, Vector3 $clickVector, array &$returnedItems) : ItemUseResult{
-		 
 		if($blockClicked instanceof Liquid && $blockClicked->isSource()){
 			$stack = clone $this;
 			$stack->pop();

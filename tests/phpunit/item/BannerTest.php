@@ -31,7 +31,6 @@ use pocketmine\block\VanillaBlocks;
 use function assert;
 
 final class BannerTest extends TestCase{
-
 	public function testBannerPatternSaveRestore() : void{
 		$item = VanillaBlocks::BANNER()->asItem();
 		assert($item instanceof Banner);

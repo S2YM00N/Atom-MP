@@ -27,13 +27,6 @@ use pocketmine\item\Item;
 use pocketmine\utils\Utils;
 
 class CallbackInventoryListener implements InventoryListener{
-
-	 
-
-	/**
-	 * @phpstan-param (\Closure(Inventory, int, Item) : void)|null $onSlotChange
-	 * @phpstan-param (\Closure(Inventory, Item[]) : void)|null $onContentChange
-	 */
 	public function __construct(
 		private ?\Closure $onSlotChange,
 		private ?\Closure $onContentChange
@@ -46,9 +39,6 @@ class CallbackInventoryListener implements InventoryListener{
 		}
 	}
 
-	/**
-	 * @phpstan-param \Closure(Inventory) : void $onChange
-	 */
 	public static function onAnyChange(\Closure $onChange) : self{
 		return new self(
 			static function(Inventory $inventory, int $unused, Item $unusedB) use ($onChange) : void{
@@ -66,9 +56,6 @@ class CallbackInventoryListener implements InventoryListener{
 		}
 	}
 
-	/**
-	 * @param Item[] $oldContents
-	 */
 	public function onContentChange(Inventory $inventory, array $oldContents) : void{
 		if($this->onContentChange !== null){
 			($this->onContentChange)($inventory, $oldContents);

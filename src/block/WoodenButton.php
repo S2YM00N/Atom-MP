@@ -34,7 +34,7 @@ class WoodenButton extends Button implements WoodMaterial{
 	}
 
 	public function hasEntityCollision() : bool{
-		return false;  
+		return false;
 	}
 
 	public function getFuelTime() : int{

@@ -31,11 +31,6 @@ use pocketmine\network\mcpe\protocol\types\LevelEvent;
 class PotionSplashParticle implements Particle{
 	public function __construct(private Color $color){}
 
-	/**
-	 * Returns the default water-bottle splash colour.
-	 *
-	 * TODO: replace this with a standard surrogate object constant (first we need to implement them!)
-	 */
 	public static function DEFAULT_COLOR() : Color{
 		return new Color(0x38, 0x5d, 0xc6);
 	}

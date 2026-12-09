@@ -26,20 +26,6 @@ namespace pocketmine\network\mcpe\nethernet;
 use pmmp\thread\ThreadSafe;
 use pocketmine\nethernet\server\ServerConfiguration;
 
-/**
- * Lets a plugin change how the NetherNet server is configured, for example to verify client tokens with its own
- * {@link \pocketmine\nethernet\identity\TokenVerifier} or to adjust connection limits.
- *
- * @see NetherNetTransport::setConfigurator()
- */
 abstract class NetherNetServerConfigurator extends ThreadSafe{
-
-	/**
-	 * Runs on the NetherNet thread before the server is created.
-	 *
-	 * @param ServerConfiguration $defaults What PocketMine-MP would run the server with.
-	 *
-	 * @throws \InvalidArgumentException
-	 */
 	abstract public function configure(ServerConfiguration $defaults) : ServerConfiguration;
 }

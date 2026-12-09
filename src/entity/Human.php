@@ -78,25 +78,24 @@ use function array_values;
 use function min;
 
 class Human extends Living implements ProjectileSource, InventoryHolder{
-
-	private const TAG_INVENTORY = "Inventory";  
-	private const TAG_OFF_HAND_ITEM = "OffHandItem";  
-	private const TAG_ENDER_CHEST_INVENTORY = "EnderChestInventory";  
-	private const TAG_SELECTED_INVENTORY_SLOT = "SelectedInventorySlot";  
-	private const TAG_FOOD_LEVEL = "foodLevel";  
-	private const TAG_FOOD_EXHAUSTION_LEVEL = "foodExhaustionLevel";  
-	private const TAG_FOOD_SATURATION_LEVEL = "foodSaturationLevel";  
-	private const TAG_FOOD_TICK_TIMER = "foodTickTimer";  
-	private const TAG_XP_LEVEL = "XpLevel";  
-	private const TAG_XP_PROGRESS = "XpP";  
-	private const TAG_LIFETIME_XP_TOTAL = "XpTotal";  
-	private const TAG_XP_SEED = "XpSeed";  
-	private const TAG_SKIN = "Skin";  
-	private const TAG_SKIN_NAME = "Name";  
-	private const TAG_SKIN_DATA = "Data";  
-	private const TAG_SKIN_CAPE_DATA = "CapeData";  
-	private const TAG_SKIN_GEOMETRY_NAME = "GeometryName";  
-	private const TAG_SKIN_GEOMETRY_DATA = "GeometryData";  
+	private const TAG_INVENTORY = "Inventory";
+	private const TAG_OFF_HAND_ITEM = "OffHandItem";
+	private const TAG_ENDER_CHEST_INVENTORY = "EnderChestInventory";
+	private const TAG_SELECTED_INVENTORY_SLOT = "SelectedInventorySlot";
+	private const TAG_FOOD_LEVEL = "foodLevel";
+	private const TAG_FOOD_EXHAUSTION_LEVEL = "foodExhaustionLevel";
+	private const TAG_FOOD_SATURATION_LEVEL = "foodSaturationLevel";
+	private const TAG_FOOD_TICK_TIMER = "foodTickTimer";
+	private const TAG_XP_LEVEL = "XpLevel";
+	private const TAG_XP_PROGRESS = "XpP";
+	private const TAG_LIFETIME_XP_TOTAL = "XpTotal";
+	private const TAG_XP_SEED = "XpSeed";
+	private const TAG_SKIN = "Skin";
+	private const TAG_SKIN_NAME = "Name";
+	private const TAG_SKIN_DATA = "Data";
+	private const TAG_SKIN_CAPE_DATA = "CapeData";
+	private const TAG_SKIN_GEOMETRY_NAME = "GeometryName";
+	private const TAG_SKIN_GEOMETRY_DATA = "GeometryData";
 
 	public static function getNetworkTypeId() : string{ return EntityIds::PLAYER; }
 
@@ -120,18 +119,14 @@ class Human extends Living implements ProjectileSource, InventoryHolder{
 
 	protected function getInitialSizeInfo() : EntitySizeInfo{ return new EntitySizeInfo(1.8, 0.6, 1.62); }
 
-	/**
-	 * @throws InvalidSkinException
-	 * @throws SavedDataLoadingException
-	 */
 	public static function parseSkinNBT(CompoundTag $nbt) : Skin{
 		$skinTag = $nbt->getCompoundTag(self::TAG_SKIN);
 		if($skinTag === null){
 			throw new SavedDataLoadingException("Missing skin data");
 		}
-		return new Skin(  
+		return new Skin(
 			$skinTag->getString(self::TAG_SKIN_NAME),
-			($skinDataTag = $skinTag->getTag(self::TAG_SKIN_DATA)) instanceof StringTag ? $skinDataTag->getValue() : $skinTag->getByteArray(self::TAG_SKIN_DATA),  
+			($skinDataTag = $skinTag->getTag(self::TAG_SKIN_DATA)) instanceof StringTag ? $skinDataTag->getValue() : $skinTag->getByteArray(self::TAG_SKIN_DATA),
 			$skinTag->getByteArray(self::TAG_SKIN_CAPE_DATA, ""),
 			$skinTag->getString(self::TAG_SKIN_GEOMETRY_NAME, ""),
 			$skinTag->getByteArray(self::TAG_SKIN_GEOMETRY_DATA, "")
@@ -142,27 +137,14 @@ class Human extends Living implements ProjectileSource, InventoryHolder{
 		return $this->uuid;
 	}
 
-	/**
-	 * Returns a Skin object containing information about this human's skin.
-	 */
 	public function getSkin() : Skin{
 		return $this->skin;
 	}
 
-	/**
-	 * Sets the human's skin. This will not send any update to viewers, you need to do that manually using
-	 * {@link sendSkin}.
-	 */
 	public function setSkin(Skin $skin) : void{
 		$this->skin = $skin;
 	}
 
-	/**
-	 * Sends the human's skin to the specified list of players. If null is given for targets, the skin will be sent to
-	 * all viewers.
-	 *
-	 * @param Player[]|null $targets
-	 */
 	public function sendSkin(?array $targets = null) : void{
 		NetworkBroadcastUtils::broadcastPackets($targets ?? $this->hasSpawned, [
 			PlayerSkinPacket::create($this->getUniqueId(), "", "", TypeConverter::getInstance()->getSkinAdapter()->toSkinData($this->skin))
@@ -189,10 +171,6 @@ class Human extends Living implements ProjectileSource, InventoryHolder{
 		return $this->hungerManager;
 	}
 
-	/**
-	 * Returns whether the Human can eat food. This may return a different result than {@link HungerManager::isHungry()},
-	 * as HungerManager only handles the hunger bar.
-	 */
 	public function canEat() : bool{
 		return $this->hungerManager->isHungry() || $this->getWorld()->getDifficulty() === World::DIFFICULTY_PEACEFUL;
 	}
@@ -231,8 +209,6 @@ class Human extends Living implements ProjectileSource, InventoryHolder{
 	}
 
 	public function getXpDropAmount() : int{
-		 
-		 
 		return min(100, 7 * $this->xpManager->getXpLevel());
 	}
 
@@ -250,18 +226,10 @@ class Human extends Living implements ProjectileSource, InventoryHolder{
 		return 0.31;
 	}
 
-	/**
-	 * For Human entities which are not players, sets their properties such as nametag, skin and UUID from NBT.
-	 */
 	protected function initHumanData(CompoundTag $nbt) : void{
-		 
 		$this->uuid = Uuid::uuid3(Uuid::NIL, ((string) $this->getId()) . $this->skin->getSkinData() . $this->getNameTag());
 	}
 
-	/**
-	 * @param Item[] $items
-	 * @phpstan-param array<int, Item> $items
-	 */
 	private static function populateInventoryFromListTag(Inventory $inventory, array $items) : void{
 		$listeners = $inventory->getListeners()->toArray();
 		$inventory->getListeners()->clear();
@@ -305,9 +273,8 @@ class Human extends Living implements ProjectileSource, InventoryHolder{
 
 			foreach($inventoryTag as $i => $item){
 				$slot = $item->getByte(SavedItemStackData::TAG_SLOT);
-				if($slot >= 0 && $slot < 9){  
-					 
-				}elseif($slot >= 100 && $slot < 104){  
+				if($slot >= 0 && $slot < 9){
+				}elseif($slot >= 100 && $slot < 104){
 					$armorSlot = $slot - 100;
 					$armorInventoryItems[$armorSlot] = Item::safeNbtDeserialize($item, "Human armor slot $armorSlot");
 				}elseif($slot >= 9 && $slot < $this->inventory->getSize() + 9){
@@ -381,7 +348,6 @@ class Human extends Living implements ProjectileSource, InventoryHolder{
 		$type = $source->getCause();
 		if($type !== EntityDamageEvent::CAUSE_SUICIDE && $type !== EntityDamageEvent::CAUSE_VOID
 			&& ($this->inventory->getItemInHand() instanceof Totem || $this->offHandInventory->getItem(0) instanceof Totem)){
-
 			$compensation = $this->getHealth() - $source->getFinalDamage() - 1;
 			if($compensation <= -1){
 				$source->setModifier($compensation, EntityDamageEvent::MODIFIER_TOTEM);
@@ -392,7 +358,7 @@ class Human extends Living implements ProjectileSource, InventoryHolder{
 	protected function applyPostDamageEffects(EntityDamageEvent $source) : void{
 		parent::applyPostDamageEffects($source);
 		$totemModifier = $source->getModifier(EntityDamageEvent::MODIFIER_TOTEM);
-		if($totemModifier < 0){  
+		if($totemModifier < 0){
 			$this->effectManager->clear();
 
 			$this->effectManager->add(new EffectInstance(VanillaEffects::REGENERATION(), 40 * 20, 1));
@@ -404,7 +370,7 @@ class Human extends Living implements ProjectileSource, InventoryHolder{
 
 			$hand = $this->inventory->getItemInHand();
 			if($hand instanceof Totem){
-				$hand->pop();  
+				$hand->pop();
 				$this->inventory->setItemInHand($hand);
 			}elseif(($offHand = $this->offHandInventory->getItem(0)) instanceof Totem){
 				$offHand->pop();
@@ -437,7 +403,6 @@ class Human extends Living implements ProjectileSource, InventoryHolder{
 		$inventoryTag = new ListTag([], NBT::TAG_Compound);
 		$nbt->setTag(self::TAG_INVENTORY, $inventoryTag);
 
-		 
 		$slotCount = $this->inventory->getSize() + $this->inventory->getHotbarSize();
 		for($slot = $this->inventory->getHotbarSize(); $slot < $slotCount; ++$slot){
 			$item = $this->inventory->getItem($slot - 9);
@@ -446,7 +411,6 @@ class Human extends Living implements ProjectileSource, InventoryHolder{
 			}
 		}
 
-		 
 		for($slot = 100; $slot < 104; ++$slot){
 			$item = $this->armorInventory->getItem($slot - 100);
 			if(!$item->isNull()){
@@ -461,7 +425,6 @@ class Human extends Living implements ProjectileSource, InventoryHolder{
 			$nbt->setTag(self::TAG_OFF_HAND_ITEM, $offHandItem->nbtSerialize());
 		}
 
-		/** @var CompoundTag[] $items */
 		$items = [];
 
 		$slotCount = $this->enderInventory->getSize();
@@ -507,7 +470,7 @@ class Human extends Living implements ProjectileSource, InventoryHolder{
 			$this->getMotion(),
 			$this->location->pitch,
 			$this->location->yaw,
-			$this->location->yaw,  
+			$this->location->yaw,
 			ItemStackWrapper::legacy($typeConverter->coreItemStackToNet($this->getInventory()->getItemInHand())),
 			GameMode::SURVIVAL,
 			$this->getAllNetworkData(),
@@ -521,13 +484,12 @@ class Human extends Living implements ProjectileSource, InventoryHolder{
 					0.0
 				)
 			]),
-			[],  
-			null,  
-			"",  
-			DeviceOS::UNKNOWN  
+			[],
+			null,
+			"",
+			DeviceOS::UNKNOWN
 		));
 
-		 
 		$this->sendData([$player], [EntityMetadataProperties::NAMETAG => new StringMetadataProperty($this->getNameTag())]);
 
 		$entityEventBroadcaster = $networkSession->getEntityEventBroadcaster();
@@ -540,7 +502,7 @@ class Human extends Living implements ProjectileSource, InventoryHolder{
 	}
 
 	public function getOffsetPosition(Vector3 $vector3) : Vector3{
-		return $vector3->add(0, 1.621, 0);  
+		return $vector3->add(0, 1.621, 0);
 	}
 
 	protected function onDispose() : void{

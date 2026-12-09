@@ -31,12 +31,6 @@ class SubChunk{
 	public const COORD_MASK = ~(~0 << self::COORD_BIT_SIZE);
 	public const EDGE_LENGTH = 1 << self::COORD_BIT_SIZE;
 
-	/**
-	 * SubChunk constructor.
-	 *
-	 * @param PalettedBlockArray[] $blockLayers
-	 * @phpstan-param list<PalettedBlockArray> $blockLayers
-	 */
 	public function __construct(
 		private int $emptyBlockId,
 		private array $blockLayers,
@@ -45,28 +39,15 @@ class SubChunk{
 		private ?LightArray $blockLight = null
 	){}
 
-	/**
-	 * Returns whether this subchunk contains any non-air blocks.
-	 * This function will do a slow check, usually by garbage collecting first.
-	 * This is typically useful for disk saving.
-	 */
 	public function isEmptyAuthoritative() : bool{
 		$this->collectGarbage();
 		return $this->isEmptyFast();
 	}
 
-	/**
-	 * Returns a non-authoritative bool to indicate whether the chunk contains any blocks.
-	 * This may report non-empty erroneously if the chunk has been modified and not garbage-collected.
-	 */
 	public function isEmptyFast() : bool{
 		return count($this->blockLayers) === 0;
 	}
 
-	/**
-	 * Returns the block used as the default. This is assumed to refer to air.
-	 * If all the blocks in a subchunk layer are equal to this block, the layer is assumed to be empty.
-	 */
 	public function getEmptyBlockId() : int{ return $this->emptyBlockId; }
 
 	public function getBlockStateId(int $x, int $y, int $z) : int{
@@ -83,10 +64,6 @@ class SubChunk{
 		$this->blockLayers[0]->set($x, $y, $z, $block);
 	}
 
-	/**
-	 * @return PalettedBlockArray[]
-	 * @phpstan-return list<PalettedBlockArray>
-	 */
 	public function getBlockLayers() : array{
 		return $this->blockLayers;
 	}
@@ -101,7 +78,7 @@ class SubChunk{
 			}
 		}
 
-		return null;  
+		return null;
 	}
 
 	public function getBiomeArray() : PalettedBlockArray{ return $this->biomes; }
@@ -122,9 +99,6 @@ class SubChunk{
 		$this->blockLight = $data;
 	}
 
-	/**
-	 * @return mixed[]
-	 */
 	public function __debugInfo() : array{
 		return [];
 	}

@@ -26,7 +26,6 @@ namespace pocketmine\entity\object;
 class PaintingMotive{
 	private static bool $initialized = false;
 
-	/** @var PaintingMotive[] */
 	protected static array $motives = [];
 
 	public static function init() : void{
@@ -101,9 +100,6 @@ class PaintingMotive{
 		return self::$motives[$name] ?? null;
 	}
 
-	/**
-	 * @return PaintingMotive[]
-	 */
 	public static function getAll() : array{
 		if(!self::$initialized){
 			self::init();

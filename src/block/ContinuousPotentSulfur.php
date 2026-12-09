@@ -28,7 +28,6 @@ use pocketmine\world\sound\GeyserContinuousEruptionStartSound;
 use pocketmine\world\sound\Sound;
 
 final class ContinuousPotentSulfur extends EruptivePotentSulfur{
-
 	public function isErupting() : bool{
 		return $this->findGeyserOutlet() !== null;
 	}

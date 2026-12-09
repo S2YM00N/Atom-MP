@@ -23,14 +23,15 @@ declare(strict_types=1);
 
 namespace pocketmine\resourcepacks\json;
 
-/**
- * Model for JsonMapper to represent resource pack manifest.json contents.
- */
 final class Manifest{
-	/** @required */
+	/**
+	 * @required
+	 */
 	public int $format_version;
 
-	/** @required */
+	/**
+	 * @required
+	 */
 	public ManifestHeader $header;
 
 	/**
@@ -41,9 +42,13 @@ final class Manifest{
 
 	public ?ManifestMetadata $metadata = null;
 
-	/** @var string[] */
+	/**
+	 * @var string[]
+	 */
 	public ?array $capabilities = null;
 
-	/** @var ManifestDependencyEntry[] */
+	/**
+	 * @var ManifestDependencyEntry[]
+	 */
 	public ?array $dependencies = null;
 }

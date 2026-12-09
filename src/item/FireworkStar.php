@@ -30,9 +30,8 @@ use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\utils\Binary;
 
 class FireworkStar extends Item{
-
-	protected const TAG_EXPLOSION = "FireworksItem";  
-	protected const TAG_CUSTOM_COLOR = "customColor";  
+	protected const TAG_EXPLOSION = "FireworksItem";
+	protected const TAG_CUSTOM_COLOR = "customColor";
 
 	protected FireworkRocketExplosion $explosion;
 
@@ -54,34 +53,19 @@ class FireworkStar extends Item{
 		return $this->explosion;
 	}
 
-	/** @return $this */
 	public function setExplosion(FireworkRocketExplosion $explosion) : self{
 		$this->explosion = $explosion;
 		return $this;
 	}
 
-	/**
-	 * Returns the displayed color of the item.
-	 * The mixture of explosion colors, or the custom color if it is set.
-	 */
 	public function getColor() : Color{
 		return $this->customColor ?? $this->explosion->getColorMix();
 	}
 
-	/**
-	 * Returns the displayed custom color of the item that overrides
-	 * the mixture of explosion colors, or null is it is not set.
-	 */
 	public function getCustomColor() : ?Color{
 		return $this->customColor;
 	}
 
-	/**
-	 * Sets the displayed custom color of the item that overrides
-	 * the mixture of explosion colors, or removes if $color is null.
-	 *
-	 * @return $this
-	 */
 	public function setCustomColor(?Color $color) : self{
 		$this->customColor = $color;
 		return $this;
@@ -98,7 +82,7 @@ class FireworkStar extends Item{
 
 		$customColor = Color::fromARGB(Binary::unsignInt($tag->getInt(self::TAG_CUSTOM_COLOR)));
 		$color = $this->explosion->getColorMix();
-		if(!$customColor->equals($color)){  
+		if(!$customColor->equals($color)){
 			$this->customColor = $customColor;
 		}
 	}

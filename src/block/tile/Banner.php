@@ -31,12 +31,7 @@ use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\IntTag;
 use pocketmine\nbt\tag\ListTag;
 
-/**
- * @deprecated
- * @see \pocketmine\block\BaseBanner
- */
 class Banner extends Spawnable{
-
 	public const TAG_BASE = "Base";
 	public const TAG_PATTERNS = "Patterns";
 	public const TAG_PATTERN_COLOR = "Color";
@@ -48,10 +43,6 @@ class Banner extends Spawnable{
 
 	private DyeColor $baseColor = DyeColor::BLACK;
 
-	/**
-	 * @var BannerPatternLayer[]
-	 * @phpstan-var list<BannerPatternLayer>
-	 */
 	private array $patterns = [];
 
 	private int $type = self::TYPE_NORMAL;
@@ -64,7 +55,7 @@ class Banner extends Spawnable{
 		){
 			$this->baseColor = $baseColor;
 		}else{
-			$this->baseColor = DyeColor::BLACK;  
+			$this->baseColor = DyeColor::BLACK;
 		}
 
 		$patternTypeIdMap = BannerPatternTypeIdMap::getInstance();
@@ -72,10 +63,10 @@ class Banner extends Spawnable{
 		$patterns = $nbt->getListTag(self::TAG_PATTERNS, CompoundTag::class);
 		if($patterns !== null){
 			foreach($patterns as $pattern){
-				$patternColor = $colorIdMap->fromInvertedId($pattern->getInt(self::TAG_PATTERN_COLOR)) ?? DyeColor::BLACK;  
+				$patternColor = $colorIdMap->fromInvertedId($pattern->getInt(self::TAG_PATTERN_COLOR)) ?? DyeColor::BLACK;
 				$patternType = $patternTypeIdMap->fromId($pattern->getString(self::TAG_PATTERN_NAME));
 				if($patternType === null){
-					continue;  
+					continue;
 				}
 				$this->patterns[] = new BannerPatternLayer($patternType, $patternColor);
 			}
@@ -114,33 +105,18 @@ class Banner extends Spawnable{
 		$nbt->setInt(self::TAG_TYPE, $this->type);
 	}
 
-	/**
-	 * Returns the color of the banner base.
-	 */
 	public function getBaseColor() : DyeColor{
 		return $this->baseColor;
 	}
 
-	/**
-	 * Sets the color of the banner base.
-	 */
 	public function setBaseColor(DyeColor $color) : void{
 		$this->baseColor = $color;
 	}
 
-	/**
-	 * @return BannerPatternLayer[]
-	 * @phpstan-return list<BannerPatternLayer>
-	 */
 	public function getPatterns() : array{
 		return $this->patterns;
 	}
 
-	/**
-	 * @param BannerPatternLayer[] $patterns
-	 *
-	 * @phpstan-param list<BannerPatternLayer> $patterns
-	 */
 	public function setPatterns(array $patterns) : void{
 		$this->patterns = $patterns;
 	}

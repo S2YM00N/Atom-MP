@@ -38,7 +38,6 @@ use function strtolower;
 use const SORT_STRING;
 
 class WhitelistCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"whitelist",

@@ -48,7 +48,6 @@ class Barrel extends Opaque implements AnyFacing{
 		return $this->open;
 	}
 
-	/** @return $this */
 	public function setOpen(bool $open) : Barrel{
 		$this->open = $open;
 		return $this;

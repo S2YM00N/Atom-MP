@@ -27,9 +27,6 @@ use pocketmine\block\tile\BrewingStand;
 use pocketmine\event\Cancellable;
 use pocketmine\event\CancellableTrait;
 
-/**
- * Called when a brewing stand consumes a new fuel item.
- */
 class BrewingFuelUseEvent extends BlockEvent implements Cancellable{
 	use CancellableTrait;
 
@@ -45,16 +42,10 @@ class BrewingFuelUseEvent extends BlockEvent implements Cancellable{
 		return $this->brewingStand;
 	}
 
-	/**
-	 * Returns how many times the fuel can be used for potion brewing before it runs out.
-	 */
 	public function getFuelTime() : int{
 		return $this->fuelTime;
 	}
 
-	/**
-	 * Sets how many times the fuel can be used for potion brewing before it runs out.
-	 */
 	public function setFuelTime(int $fuelTime) : void{
 		if($fuelTime <= 0){
 			throw new \InvalidArgumentException("Fuel time must be positive");

@@ -27,9 +27,8 @@ use pocketmine\entity\Entity;
 use pocketmine\entity\Living;
 
 final class Slime extends Transparent{
-
 	public function getFrictionFactor() : float{
-		return 0.8;  
+		return 0.8;
 	}
 
 	public function onEntityLand(Entity $entity) : ?float{
@@ -39,6 +38,4 @@ final class Slime extends Transparent{
 		$entity->resetFallDistance();
 		return -$entity->getMotion()->y;
 	}
-
-	 
 }

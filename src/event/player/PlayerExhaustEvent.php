@@ -28,9 +28,6 @@ use pocketmine\event\Cancellable;
 use pocketmine\event\CancellableTrait;
 use pocketmine\event\entity\EntityEvent;
 
-/**
- * @phpstan-extends EntityEvent<Human>
- */
 class PlayerExhaustEvent extends EntityEvent implements Cancellable{
 	use CancellableTrait;
 
@@ -54,9 +51,6 @@ class PlayerExhaustEvent extends EntityEvent implements Cancellable{
 		$this->entity = $human;
 	}
 
-	/**
-	 * @return Human
-	 */
 	public function getPlayer(){
 		return $this->human;
 	}
@@ -69,9 +63,6 @@ class PlayerExhaustEvent extends EntityEvent implements Cancellable{
 		$this->amount = $amount;
 	}
 
-	/**
-	 * Returns an int cause of the exhaustion - one of the constants at the top of this class.
-	 */
 	public function getCause() : int{
 		return $this->cause;
 	}

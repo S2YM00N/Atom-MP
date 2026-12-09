@@ -57,11 +57,6 @@ const SUPPORTED_EXTENSIONS = [
 	"mcapm"
 ];
 
-/**
- * @param int[] $files
- * @phpstan-param array<string, int> $files
- * @phpstan-param-out array<string, int> $files
- */
 function find_regions_recursive(string $dir, array &$files) : void{
 	$dirFiles = scandir($dir, SCANDIR_SORT_NONE);
 	if($dirFiles === false){
@@ -78,7 +73,6 @@ function find_regions_recursive(string $dir, array &$files) : void{
 		){
 			$size = filesize($fullPath);
 			if($size === false){
-				//If we can't get the size of the file, we probably don't have perms to read it, so ignore it
 				continue;
 			}
 			$files[$fullPath] = $size;
@@ -88,9 +82,6 @@ function find_regions_recursive(string $dir, array &$files) : void{
 	}
 }
 
-/**
- * @param string[] $argv
- */
 function main(array $argv) : int{
 	if(!isset($argv[1])){
 		echo "Usage: " . PHP_BINARY . " " . __FILE__ . " <path to region folder or file>\n";
@@ -99,7 +90,6 @@ function main(array $argv) : int{
 
 	$logger = \GlobalLogger::get();
 
-	/** @phpstan-var array<string, int> $files */
 	$files = [];
 	if(is_file($argv[1])){
 		$files[$argv[1]] = filesize($argv[1]);

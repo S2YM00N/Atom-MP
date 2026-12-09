@@ -26,8 +26,6 @@ use pocketmine\block\RuntimeBlockStateRegistry;
 
 require dirname(__DIR__, 3) . '/vendor/autoload.php';
 
-/* This script needs to be re-run after any intentional blockfactory change (adding or removing a block state). */
-
 [$newTable, $newTiles] = BlockTest::computeConsistencyCheckTable(RuntimeBlockStateRegistry::getInstance());
 
 $oldTablePath = __DIR__ . '/block_factory_consistency_check.json';

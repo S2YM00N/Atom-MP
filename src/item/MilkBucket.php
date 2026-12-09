@@ -27,7 +27,6 @@ use pocketmine\entity\Living;
 use pocketmine\player\Player;
 
 class MilkBucket extends Item implements ConsumableItem{
-
 	public function getMaxStackSize() : int{
 		return 1;
 	}

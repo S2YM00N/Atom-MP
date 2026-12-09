@@ -29,7 +29,6 @@ use pocketmine\item\VanillaItems;
 use function min;
 
 class SeaLantern extends Transparent{
-
 	public function getLightLevel() : int{
 		return 15;
 	}

@@ -29,7 +29,6 @@ use function array_unique;
 use function max;
 
 class ItemTypeIdsTest extends TestCase{
-
 	public function testFirstUnused() : void{
 		$reflect = new \ReflectionClass(ItemTypeIds::class);
 
@@ -44,7 +43,6 @@ class ItemTypeIdsTest extends TestCase{
 	}
 
 	public function testNoDuplicates() : void{
-		/** @phpstan-var array<string, int> $idTable */
 		$idTable = (new \ReflectionClass(ItemTypeIds::class))->getConstants();
 
 		self::assertSameSize($idTable, array_unique($idTable), "Every ItemTypeID must be unique");

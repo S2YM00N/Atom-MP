@@ -35,14 +35,10 @@ use function base64_decode;
 use function time;
 
 final class AuthJwtHelper{
-
 	public const MOJANG_AUDIENCE = "api://auth-minecraft-services/multiplayer";
 
 	private const CLOCK_DRIFT_MAX = 60;
 
-	/**
-	 * @throws VerifyLoginException if the token is expired or not yet valid
-	 */
 	private static function checkExpiry(JwtBodyRfc7519 $claims) : void{
 		$time = time();
 		if(isset($claims->nbf) && $claims->nbf > $time + self::CLOCK_DRIFT_MAX){
@@ -54,9 +50,6 @@ final class AuthJwtHelper{
 		}
 	}
 
-	/**
-	 * @throws VerifyLoginException
-	 */
 	private static function validateAuthToken(string $jwt, string $signingKeyDer, ?string $issuer, string $audience, XboxAuthJwtBody|SelfSignedJwtBody $claims) : void{
 		try{
 			if(!JwtUtils::verify($jwt, $signingKeyDer, ec: $claims instanceof SelfSignedJwtBody)){
@@ -73,7 +66,7 @@ final class AuthJwtHelper{
 		}
 
 		$mapper = new \JsonMapper();
-		$mapper->bExceptionOnUndefinedProperty = false;  
+		$mapper->bExceptionOnUndefinedProperty = false;
 		$mapper->bExceptionOnMissingData = true;
 		$mapper->bStrictObjectTypeChecking = true;
 		$mapper->bEnforceMapType = false;
@@ -96,42 +89,30 @@ final class AuthJwtHelper{
 		self::checkExpiry($claims);
 	}
 
-	/**
-	 * @throws VerifyLoginException if errors are encountered
-	 */
 	public static function validateSelfSignedAuthToken(string $jwt, string $signingKeyDer, string $audience) : SelfSignedJwtBody{
 		$claims = new SelfSignedJwtBody();
 		self::validateAuthToken($jwt, $signingKeyDer, null, $audience, $claims);
 		return $claims;
 	}
 
-	/**
-	 * @throws VerifyLoginException if errors are encountered
-	 */
 	public static function validateOpenIdAuthToken(string $jwt, string $signingKeyDer, string $issuer, string $audience) : XboxAuthJwtBody{
 		$claims = new XboxAuthJwtBody();
 		self::validateAuthToken($jwt, $signingKeyDer, $issuer, $audience, $claims);
 		return $claims;
 	}
 
-	/**
-	 * @deprecated
-	 * @throws VerifyLoginException if errors are encountered
-	 */
 	public static function validateLegacyAuthToken(string $jwt, ?string $expectedKeyDer) : LegacyAuthJwtBody{
 		self::validateSelfSignedToken($jwt, $expectedKeyDer);
 
-		 
 		[, $claimsArray, ] = JwtUtils::parse($jwt);
 
 		$mapper = new \JsonMapper();
-		$mapper->bExceptionOnUndefinedProperty = false;  
+		$mapper->bExceptionOnUndefinedProperty = false;
 		$mapper->bExceptionOnMissingData = true;
 		$mapper->bStrictObjectTypeChecking = true;
 		$mapper->bEnforceMapType = false;
 		$mapper->bRemoveUndefinedAttributes = true;
 		try{
-			/** @var LegacyAuthJwtBody $claims */
 			$claims = $mapper->map($claimsArray, new LegacyAuthJwtBody());
 		}catch(\JsonMapper_Exception $e){
 			throw new VerifyLoginException("Invalid chain link body: " . $e->getMessage(), null, 0, $e);
@@ -142,9 +123,6 @@ final class AuthJwtHelper{
 		return $claims;
 	}
 
-	/**
-	 * Used for validating the info in clientDataJwt
-	 */
 	public static function validateSelfSignedToken(string $jwt, ?string $expectedKeyDer) : void{
 		try{
 			[$headersArray, ] = JwtUtils::parse($jwt);
@@ -159,7 +137,6 @@ final class AuthJwtHelper{
 		$mapper->bEnforceMapType = false;
 
 		try{
-			/** @var SelfSignedJwtHeader $headers */
 			$headers = $mapper->map($headersArray, new SelfSignedJwtHeader());
 		}catch(\JsonMapper_Exception $e){
 			throw new VerifyLoginException("Invalid JWT header: " . $e->getMessage(), null, 0, $e);
@@ -170,7 +147,6 @@ final class AuthJwtHelper{
 			throw new VerifyLoginException("Invalid JWT public key: base64 decoding error decoding x5u");
 		}
 		if($expectedKeyDer !== null && $headerDerKey !== $expectedKeyDer){
-			 
 			throw new VerifyLoginException("Invalid JWT signature", KnownTranslationFactory::pocketmine_disconnect_invalidSession_badSignature());
 		}
 

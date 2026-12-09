@@ -27,7 +27,6 @@ use pocketmine\block\Block;
 use pocketmine\block\VanillaBlocks;
 
 class GlowBerries extends Food{
-
 	public function getFoodRestore() : int{
 		return 2;
 	}

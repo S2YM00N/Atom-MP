@@ -25,14 +25,7 @@ namespace pocketmine\network\mcpe\nethernet;
 
 use pocketmine\nethernet\info\ServerInfoProvider;
 
-/**
- * Context provided to {@link NetherNetSignalingFactory} when constructing signaling transports on the NetherNet thread.
- */
 final class NetherNetSignalingContext{
-
-	/**
-	 * @internal
-	 */
 	public function __construct(
 		private ServerInfoProvider $serverInfoProvider,
 		private \Logger $logger

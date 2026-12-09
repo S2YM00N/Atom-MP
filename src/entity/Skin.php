@@ -73,7 +73,6 @@ final class Skin{
 				throw new InvalidSkinException("Invalid geometry data: " . $e->getMessage(), 0, $e);
 			}
 
-			 
 			$geometryData = json_encode($decodedGeometry, JSON_THROW_ON_ERROR);
 		}
 

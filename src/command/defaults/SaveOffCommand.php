@@ -29,7 +29,6 @@ use pocketmine\lang\KnownTranslationFactory;
 use pocketmine\permission\DefaultPermissionNames;
 
 class SaveOffCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"save-off",

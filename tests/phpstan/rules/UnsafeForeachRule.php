@@ -38,17 +38,12 @@ use PHPStan\Type\VerbosityLevel;
 use pocketmine\utils\Utils;
 use function sprintf;
 
-/**
- * @implements Rule<Foreach_>
- */
 final class UnsafeForeachRule implements Rule{
-
 	public function getNodeType() : string{
 		return Foreach_::class;
 	}
 
 	public function processNode(Node $node, Scope $scope) : array{
-		/** @var Foreach_ $node */
 		if($node->keyVar === null){
 			return [];
 		}
@@ -81,7 +76,6 @@ final class UnsafeForeachRule implements Rule{
 				return $traverse($type);
 			}
 			if($type->isNumericString()->no() || $type instanceof ClassStringType){
-				//class-string cannot be numeric, even if PHPStan thinks they can be
 				return $type;
 			}
 			$hasCastableKeyTypes = true;
@@ -113,5 +107,4 @@ TIP,
 		}
 		return $errors;
 	}
-
 }

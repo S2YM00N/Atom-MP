@@ -27,11 +27,7 @@ use pocketmine\item\Item;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\StringTag;
 
-/**
- * This trait implements most methods in the {@link Nameable} interface. It should only be used by Tiles.
- */
 trait NameableTrait{
-	/** @var string|null */
 	private $customName = null;
 
 	abstract public function getDefaultName() : string;
@@ -70,12 +66,9 @@ trait NameableTrait{
 		}
 	}
 
-	/**
-	 * @see Tile::copyDataFromItem()
-	 */
 	public function copyDataFromItem(Item $item) : void{
 		parent::copyDataFromItem($item);
-		if($item->hasCustomName()){  
+		if($item->hasCustomName()){
 			$this->setName($item->getCustomName());
 		}
 	}

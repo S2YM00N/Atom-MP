@@ -21,9 +21,6 @@
 
 declare(strict_types=1);
 
-/**
- * All the Item classes
- */
 namespace pocketmine\item;
 
 use pocketmine\block\Block;
@@ -62,8 +59,8 @@ class Item implements \JsonSerializable{
 	use ItemEnchantmentHandlingTrait;
 
 	public const TAG_ENCH = "ench";
-	private const TAG_ENCH_ID = "id";  
-	private const TAG_ENCH_LVL = "lvl";  
+	private const TAG_ENCH_ID = "id";
+	private const TAG_ENCH_LVL = "lvl";
 
 	public const TAG_DISPLAY = "display";
 	public const TAG_BLOCK_ENTITY_TAG = "BlockEntityTag";
@@ -73,44 +70,22 @@ class Item implements \JsonSerializable{
 
 	public const TAG_KEEP_ON_DEATH = "minecraft:keep_on_death";
 
-	private const TAG_CAN_PLACE_ON = "CanPlaceOn";  
-	private const TAG_CAN_DESTROY = "CanDestroy";  
+	private const TAG_CAN_PLACE_ON = "CanPlaceOn";
+	private const TAG_CAN_DESTROY = "CanDestroy";
 
 	private CompoundTag $nbt;
 
 	protected int $count = 1;
 
-	 
-
 	protected string $customName = "";
-	/** @var string[] */
 	protected array $lore = [];
-	/** TODO: this needs to die in a fire */
 	protected ?CompoundTag $blockEntityTag = null;
 
-	/**
-	 * @var string[]
-	 * @phpstan-var array<string, string>
-	 */
 	protected array $canPlaceOn = [];
-	/**
-	 * @var string[]
-	 * @phpstan-var array<string, string>
-	 */
 	protected array $canDestroy = [];
 
 	protected bool $keepOnDeath = false;
 
-	/**
-	 * Constructs a new Item type. This constructor should ONLY be used when constructing a new item TYPE to register
-	 * into the index.
-	 *
-	 * NOTE: This should NOT BE USED for creating items to set into an inventory. Use VanillaItems for that
-	 * purpose.
-	 * @see VanillaItems
-	 *
-	 * @param string[] $enchantmentTags
-	 */
 	public function __construct(
 		private ItemIdentifier $identifier,
 		protected string $name = "Unknown",
@@ -123,17 +98,11 @@ class Item implements \JsonSerializable{
 		return $this->blockEntityTag !== null;
 	}
 
-	/**
-	 * @return $this
-	 */
 	public function clearCustomBlockData(){
 		$this->blockEntityTag = null;
 		return $this;
 	}
 
-	/**
-	 * @return $this
-	 */
 	public function setCustomBlockData(CompoundTag $compound) : Item{
 		$this->blockEntityTag = clone $compound;
 
@@ -152,35 +121,21 @@ class Item implements \JsonSerializable{
 		return $this->customName;
 	}
 
-	/**
-	 * @return $this
-	 */
 	public function setCustomName(string $name) : Item{
 		Utils::checkUTF8($name);
 		$this->customName = $name;
 		return $this;
 	}
 
-	/**
-	 * @return $this
-	 */
 	public function clearCustomName() : Item{
 		$this->setCustomName("");
 		return $this;
 	}
 
-	/**
-	 * @return string[]
-	 */
 	public function getLore() : array{
 		return $this->lore;
 	}
 
-	/**
-	 * @param string[] $lines
-	 *
-	 * @return $this
-	 */
 	public function setLore(array $lines) : Item{
 		foreach($lines as $line){
 			if(!is_string($line)){
@@ -192,17 +147,10 @@ class Item implements \JsonSerializable{
 		return $this;
 	}
 
-	/**
-	 * @return string[]
-	 * @phpstan-return array<string, string>
-	 */
 	public function getCanPlaceOn() : array{
 		return $this->canPlaceOn;
 	}
 
-	/**
-	 * @param string[] $canPlaceOn
-	 */
 	public function setCanPlaceOn(array $canPlaceOn) : void{
 		$this->canPlaceOn = [];
 		foreach($canPlaceOn as $value){
@@ -210,17 +158,10 @@ class Item implements \JsonSerializable{
 		}
 	}
 
-	/**
-	 * @return string[]
-	 * @phpstan-return array<string, string>
-	 */
 	public function getCanDestroy() : array{
 		return $this->canDestroy;
 	}
 
-	/**
-	 * @param string[] $canDestroy
-	 */
 	public function setCanDestroy(array $canDestroy) : void{
 		$this->canDestroy = [];
 		foreach($canDestroy as $value){
@@ -228,9 +169,6 @@ class Item implements \JsonSerializable{
 		}
 	}
 
-	/**
-	 * Returns whether players will retain this item on death. If a non-player dies it will be excluded from the drops.
-	 */
 	public function keepOnDeath() : bool{
 		return $this->keepOnDeath;
 	}
@@ -239,28 +177,15 @@ class Item implements \JsonSerializable{
 		$this->keepOnDeath = $keepOnDeath;
 	}
 
-	/**
-	 * Returns whether this Item has a non-empty NBT.
-	 */
 	public function hasNamedTag() : bool{
 		return $this->getNamedTag()->count() > 0;
 	}
 
-	/**
-	 * Returns a tree of Tag objects representing the Item's NBT. If the item does not have any NBT, an empty CompoundTag
-	 * object is returned to allow the caller to manipulate and apply back to the item.
-	 */
 	public function getNamedTag() : CompoundTag{
 		$this->serializeCompoundTag($this->nbt);
 		return $this->nbt;
 	}
 
-	/**
-	 * Sets the Item's NBT from the supplied CompoundTag object.
-	 *
-	 * @return $this
-	 * @throws NbtException
-	 */
 	public function setNamedTag(CompoundTag $tag) : Item{
 		if($tag->getCount() === 0){
 			return $this->clearNamedTag();
@@ -272,20 +197,12 @@ class Item implements \JsonSerializable{
 		return $this;
 	}
 
-	/**
-	 * Removes the Item's NBT.
-	 * @return $this
-	 * @throws NbtException
-	 */
 	public function clearNamedTag() : Item{
 		$this->nbt = new CompoundTag();
 		$this->deserializeCompoundTag($this->nbt);
 		return $this;
 	}
 
-	/**
-	 * @throws NbtException
-	 */
 	protected function deserializeCompoundTag(CompoundTag $tag) : void{
 		$this->customName = "";
 		$this->lore = [];
@@ -409,21 +326,12 @@ class Item implements \JsonSerializable{
 		return $this->count;
 	}
 
-	/**
-	 * @return $this
-	 */
 	public function setCount(int $count) : Item{
 		$this->count = $count;
 
 		return $this;
 	}
 
-	/**
-	 * Pops an item from the stack and returns it, decreasing the stack count of this item stack by one.
-	 *
-	 * @return static A clone of this itemstack containing the amount of items that were removed from this stack.
-	 * @throws \InvalidArgumentException if trying to pop more items than are on the stack
-	 */
 	public function pop(int $count = 1) : Item{
 		if($count > $this->count){
 			throw new \InvalidArgumentException("Cannot pop $count items from a stack of $this->count");
@@ -441,39 +349,18 @@ class Item implements \JsonSerializable{
 		return $this->count <= 0;
 	}
 
-	/**
-	 * Returns the name of the item, or the custom name if it is set.
-	 */
 	final public function getName() : string{
 		return $this->hasCustomName() ? $this->getCustomName() : $this->getVanillaName();
 	}
 
-	/**
-	 * Returns the vanilla name of the item, disregarding custom names.
-	 */
 	public function getVanillaName() : string{
 		return $this->name;
 	}
 
-	/**
-	 * Returns tags that represent the type of item being enchanted and are used to determine
-	 * what enchantments can be applied to this item during in-game enchanting (enchanting table, anvil, fishing, etc.).
-	 * @see ItemEnchantmentTags
-	 * @see ItemEnchantmentTagRegistry
-	 * @see AvailableEnchantmentRegistry
-	 *
-	 * @return string[]
-	 */
 	public function getEnchantmentTags() : array{
 		return $this->enchantmentTags;
 	}
 
-	/**
-	 * Returns the value that defines how enchantable the item is.
-	 *
-	 * The higher an item's enchantability is, the more likely it will be to gain high-level enchantments
-	 * or multiple enchantments upon being enchanted in an enchanting table.
-	 */
 	public function getEnchantability() : int{
 		return 1;
 	}
@@ -496,9 +383,6 @@ class Item implements \JsonSerializable{
 		return $this->tryPlacementTransaction($this->getBlock($face), $blockReplace, $blockClicked, $face, $clickVector, $player);
 	}
 
-	/**
-	 * Returns the block corresponding to this Item.
-	 */
 	public function getBlock(?int $clickedFace = null) : Block{
 		return VanillaBlocks::AIR();
 	}
@@ -512,36 +396,22 @@ class Item implements \JsonSerializable{
 	}
 
 	private function computeStateData() : int{
-		$writer = new RuntimeDataWriter(16);  
+		$writer = new RuntimeDataWriter(16);
 		$this->describeState($writer);
 		return $writer->getValue();
 	}
 
-	/**
-	 * Describes state properties of the item, such as colour, skull type, etc.
-	 * This allows associating basic extra data with the item at runtime in a more efficient format than NBT.
-	 */
 	protected function describeState(RuntimeDataDescriber $w) : void{
-		 
 	}
 
-	/**
-	 * Returns the highest amount of this item which will fit into one inventory slot.
-	 */
 	public function getMaxStackSize() : int{
 		return 64;
 	}
 
-	/**
-	 * Returns the time in ticks which the item will fuel a furnace for.
-	 */
 	public function getFuelTime() : int{
 		return 0;
 	}
 
-	/**
-	 * Returns an item after burning fuel
-	 */
 	public function getFuelResidue() : Item{
 		$item = clone $this;
 		$item->pop();
@@ -549,42 +419,22 @@ class Item implements \JsonSerializable{
 		return $item;
 	}
 
-	/**
-	 * Returns whether this item can survive being dropped into lava, or fire.
-	 */
 	public function isFireProof() : bool{
 		return false;
 	}
 
-	/**
-	 * Returns how many points of damage this item will deal to an entity when used as a weapon.
-	 */
 	public function getAttackPoints() : int{
 		return 1;
 	}
 
-	/**
-	 * Returns how many armor points can be gained by wearing this item.
-	 */
 	public function getDefensePoints() : int{
 		return 0;
 	}
 
-	/**
-	 * Returns what type of block-breaking tool this is. Blocks requiring the same tool type as the item will break
-	 * faster (except for blocks requiring no tool, which break at the same speed regardless of the tool used)
-	 */
 	public function getBlockToolType() : int{
 		return BlockToolType::NONE;
 	}
 
-	/**
-	 * Returns the harvesting power that this tool has. This affects what blocks it can mine when the tool type matches
-	 * the mined block.
-	 * This should return 1 for non-tiered tools, and the tool tier for tiered tools.
-	 *
-	 * @see BlockBreakInfo::getToolHarvestLevel()
-	 */
 	public function getBlockToolHarvestLevel() : int{
 		return 0;
 	}
@@ -593,113 +443,51 @@ class Item implements \JsonSerializable{
 		return 1;
 	}
 
-	/**
-	 * Called when a player uses this item on a block.
-	 *
-	 * @param Item[] &$returnedItems Items to be added to the target's inventory (or dropped, if the inventory is full)
-	 */
 	public function onInteractBlock(Player $player, Block $blockReplace, Block $blockClicked, int $face, Vector3 $clickVector, array &$returnedItems) : ItemUseResult{
 		return ItemUseResult::NONE;
 	}
 
-	/**
-	 * Called when a player uses the item on air, for example throwing a projectile.
-	 * Returns whether the item was changed, for example count decrease or durability change.
-	 *
-	 * @param Item[] &$returnedItems Items to be added to the target's inventory (or dropped, if the inventory is full)
-	 */
 	public function onClickAir(Player $player, Vector3 $directionVector, array &$returnedItems) : ItemUseResult{
 		return ItemUseResult::NONE;
 	}
 
-	/**
-	 * Called when a player is using this item and releases it. Used to handle bow shoot actions.
-	 * Returns whether the item was changed, for example count decrease or durability change.
-	 *
-	 * @param Item[] &$returnedItems Items to be added to the target's inventory (or dropped, if the inventory is full)
-	 */
 	public function onReleaseUsing(Player $player, array &$returnedItems) : ItemUseResult{
 		return ItemUseResult::NONE;
 	}
 
-	/**
-	 * Called when this item is used to destroy a block. Usually used to update durability.
-	 *
-	 * @param Item[] &$returnedItems Items to be added to the target's inventory (or dropped, if the inventory is full)
-	 */
 	public function onDestroyBlock(Block $block, array &$returnedItems) : bool{
 		return false;
 	}
 
-	/**
-	 * Called when this item is used to attack an entity. Usually used to update durability.
-	 *
-	 * @param Item[] &$returnedItems Items to be added to the target's inventory (or dropped, if the inventory is full)
-	 */
 	public function onAttackEntity(Entity $victim, array &$returnedItems) : bool{
 		return false;
 	}
 
-	/**
-	 * Called when this item is being worn by an entity.
-	 * Returns whether it did something.
-	 */
 	public function onTickWorn(Living $entity) : bool{
 		return false;
 	}
 
-	/**
-	 * Called when a player uses the item to interact with entity, for example by using a name tag.
-	 *
-	 * @param Vector3 $clickVector The exact position of the click (absolute coordinates)
-	 * @return bool whether some action took place
-	 */
 	public function onInteractEntity(Player $player, Entity $entity, Vector3 $clickVector) : bool{
 		return false;
 	}
 
-	/**
-	 * Returns the number of ticks a player must wait before activating this item again.
-	 */
 	public function getCooldownTicks() : int{
 		return 0;
 	}
 
-	/**
-	 * Returns a tag that identifies a group of items that should have cooldown at the same time
-	 * regardless of their state or type.
-	 * When cooldown starts, any other items with the same cooldown tag can't be used until the cooldown expires.
-	 * Such behaviour can be seen in goat horns and shields.
-	 *
-	 * If tag is null, item state id will be used to store cooldown.
-	 *
-	 * @see ItemCooldownTags
-	 */
 	public function getCooldownTag() : ?string{
 		return null;
 	}
 
-	/**
-	 * Compares an Item to this Item and check if they match.
-	 *
-	 * @param bool $checkDamage   @deprecated
-	 * @param bool $checkCompound Whether to verify that the items' NBT match.
-	 */
 	final public function equals(Item $item, bool $checkDamage = true, bool $checkCompound = true) : bool{
 		return $this->getStateId() === $item->getStateId() &&
 			(!$checkCompound || $this->getNamedTag()->equals($item->getNamedTag()));
 	}
 
-	/**
-	 * Returns whether this item could stack with the given item (ignoring stack size and count).
-	 */
 	final public function canStackWith(Item $other) : bool{
 		return $this->equals($other, true, true);
 	}
 
-	/**
-	 * Returns whether the specified item stack has the same ID, damage, NBT and count as this item stack.
-	 */
 	final public function equalsExact(Item $other) : bool{
 		return $this->canStackWith($other) && $this->count === $other->count;
 	}
@@ -708,25 +496,13 @@ class Item implements \JsonSerializable{
 		return "Item " . $this->name . " (" . $this->getTypeId() . ":" . $this->computeStateData() . ")x" . $this->count . ($this->hasNamedTag() ? " tags:0x" . base64_encode((new LittleEndianNbtSerializer())->write(new TreeRoot($this->getNamedTag()))) : "");
 	}
 
-	/**
-	 * @phpstan-return never
-	 */
 	public function jsonSerialize() : array{
 		throw new \LogicException("json_encode()ing Item instances is no longer supported. Make your own method to convert the item to an array or stdClass.");
 	}
 
-	/**
-	 * Deserializes item JSON data produced by json_encode()ing Item instances in older versions of PocketMine-MP.
-	 * This method exists solely to allow upgrading old JSON data stored by plugins.
-	 *
-	 * @param mixed[] $data
-	 *
-	 * @throws SavedDataLoadingException
-	 */
 	final public static function legacyJsonDeserialize(array $data) : Item{
 		$nbt = "";
 
-		 
 		if(isset($data["nbt"])){
 			$nbt = $data["nbt"];
 		}elseif(isset($data["nbt_hex"])){
@@ -749,19 +525,10 @@ class Item implements \JsonSerializable{
 		}
 	}
 
-	/**
-	 * Serializes the item to an NBT CompoundTag
-	 *
-	 * @param int $slot optional, the inventory slot of the item
-	 */
 	public function nbtSerialize(int $slot = -1) : CompoundTag{
 		return GlobalItemDataHandlers::getSerializer()->serializeStack($this, $slot !== -1 ? $slot : null)->toNbt();
 	}
 
-	/**
-	 * Deserializes an Item from an NBT CompoundTag
-	 * @throws SavedDataLoadingException
-	 */
 	public static function nbtDeserialize(CompoundTag $tag) : Item{
 		$itemData = GlobalItemDataHandlers::getUpgrader()->upgradeItemStackNbt($tag);
 		if($itemData === null){
@@ -775,20 +542,13 @@ class Item implements \JsonSerializable{
 		}
 	}
 
-	/**
-	 * Same as nbtDeserialize(), but purposely suppresses data errors and returns AIR if deserialization fails.
-	 * An error will be logged to the global logger if this happens.
-	 *
-	 * @param string $errorLogContext Used in log messages if deserialization fails to aid debugging (e.g. inventory owner, slot number, etc.)
-	 */
 	public static function safeNbtDeserialize(CompoundTag $tag, string $errorLogContext, ?\Logger $logger = null) : Item{
 		try{
 			return self::nbtDeserialize($tag);
 		}catch(SavedDataLoadingException $e){
-			 
 			$logger ??= \GlobalLogger::get();
 			$logger->error("$errorLogContext: Error deserializing item (item will be replaced by AIR): " . $e->getMessage());
-			 
+
 			return VanillaItems::AIR();
 		}
 	}

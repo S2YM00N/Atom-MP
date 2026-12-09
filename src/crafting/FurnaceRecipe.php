@@ -26,7 +26,6 @@ namespace pocketmine\crafting;
 use pocketmine\item\Item;
 
 class FurnaceRecipe{
-
 	public function __construct(
 		private Item $result,
 		private RecipeIngredient $ingredient

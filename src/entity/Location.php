@@ -28,7 +28,6 @@ use pocketmine\world\Position;
 use pocketmine\world\World;
 
 class Location extends Position{
-
 	public float $yaw;
 	public float $pitch;
 
@@ -38,16 +37,10 @@ class Location extends Position{
 		parent::__construct($x, $y, $z, $world);
 	}
 
-	/**
-	 * @return Location
-	 */
 	public static function fromObject(Vector3 $pos, ?World $world, float $yaw = 0.0, float $pitch = 0.0){
 		return new Location($pos->x, $pos->y, $pos->z, $world ?? (($pos instanceof Position) ? $pos->world : null), $yaw, $pitch);
 	}
 
-	/**
-	 * Return a Location instance
-	 */
 	public function asLocation() : Location{
 		return new Location($this->x, $this->y, $this->z, $this->world, $this->yaw, $this->pitch);
 	}

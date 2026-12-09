@@ -44,20 +44,19 @@ use pocketmine\timings\Timings;
 use function max;
 
 class ItemEntity extends Entity{
-
-	private const TAG_HEALTH = "Health";  
-	private const TAG_AGE = "Age";  
-	private const TAG_PICKUP_DELAY = "PickupDelay";  
-	private const TAG_OWNER = "Owner";  
-	private const TAG_THROWER = "Thrower";  
-	public const TAG_ITEM = "Item";  
+	private const TAG_HEALTH = "Health";
+	private const TAG_AGE = "Age";
+	private const TAG_PICKUP_DELAY = "PickupDelay";
+	private const TAG_OWNER = "Owner";
+	private const TAG_THROWER = "Thrower";
+	public const TAG_ITEM = "Item";
 
 	public static function getNetworkTypeId() : string{ return EntityIds::ITEM; }
 
-	public const MERGE_CHECK_PERIOD = 2;  
-	public const DEFAULT_DESPAWN_DELAY = 6000;  
+	public const MERGE_CHECK_PERIOD = 2;
+	public const DEFAULT_DESPAWN_DELAY = 6000;
 	public const NEVER_DESPAWN = -1;
-	public const MAX_DESPAWN_DELAY = 32767 + self::DEFAULT_DESPAWN_DELAY;  
+	public const MAX_DESPAWN_DELAY = 32767 + self::DEFAULT_DESPAWN_DELAY;
 
 	protected string $owner = "";
 	protected string $thrower = "";
@@ -97,7 +96,7 @@ class ItemEntity extends Entity{
 	}
 
 	protected function onFirstUpdate(int $currentTick) : void{
-		(new ItemSpawnEvent($this))->call();  
+		(new ItemSpawnEvent($this))->call();
 		parent::onFirstUpdate($currentTick);
 	}
 
@@ -108,14 +107,13 @@ class ItemEntity extends Entity{
 
 		Timings::$itemEntityBaseTick->startTiming();
 		try{
-
 			$hasUpdate = parent::entityBaseTick($tickDiff);
 
 			if($this->isFlaggedForDespawn()){
 				return $hasUpdate;
 			}
 
-			if($this->pickupDelay !== self::NEVER_DESPAWN && $this->pickupDelay > 0){  
+			if($this->pickupDelay !== self::NEVER_DESPAWN && $this->pickupDelay > 0){
 				$hasUpdate = true;
 				$this->pickupDelay -= $tickDiff;
 				if($this->pickupDelay < 0){
@@ -124,7 +122,7 @@ class ItemEntity extends Entity{
 			}
 
 			if($this->hasMovementUpdate() && $this->isMergeCandidate() && $this->despawnDelay % self::MERGE_CHECK_PERIOD === 0){
-				$mergeable = [$this];  
+				$mergeable = [$this];
 				$mergeTarget = $this;
 				foreach($this->getWorld()->getNearbyEntities($this->boundingBox->expandedCopy(0.5, 0.5, 0.5), $this) as $entity){
 					if(!$entity instanceof ItemEntity || $entity->isFlaggedForDespawn()){
@@ -169,9 +167,6 @@ class ItemEntity extends Entity{
 		return $this->pickupDelay !== self::NEVER_DESPAWN && $this->item->getCount() < $this->item->getMaxStackSize();
 	}
 
-	/**
-	 * Returns whether this item entity can merge with the given one.
-	 */
 	public function isMergeable(ItemEntity $entity) : bool{
 		if(!$this->isMergeCandidate() || !$entity->isMergeCandidate()){
 			return false;
@@ -180,9 +175,6 @@ class ItemEntity extends Entity{
 		return $entity !== $this && $item->canStackWith($this->item) && $item->getCount() + $this->item->getCount() <= $item->getMaxStackSize();
 	}
 
-	/**
-	 * Attempts to merge this item entity into the given item entity. Returns true if it was successful.
-	 */
 	public function tryMergeInto(ItemEntity $consumer) : bool{
 		if(!$this->isMergeable($consumer)){
 			return false;
@@ -257,16 +249,10 @@ class ItemEntity extends Entity{
 		$this->pickupDelay = $delay;
 	}
 
-	/**
-	 * Returns the number of ticks left before this item will despawn. If -1, the item will never despawn.
-	 */
 	public function getDespawnDelay() : int{
 		return $this->despawnDelay;
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	public function setDespawnDelay(int $despawnDelay) : void{
 		if(($despawnDelay < 0 || $despawnDelay > self::MAX_DESPAWN_DELAY) && $despawnDelay !== self::NEVER_DESPAWN){
 			throw new \InvalidArgumentException("Despawn ticker must be in range 0 ... " . self::MAX_DESPAWN_DELAY . " or " . self::NEVER_DESPAWN . ", got $despawnDelay");
@@ -293,13 +279,13 @@ class ItemEntity extends Entity{
 	protected function sendSpawnPacket(Player $player) : void{
 		$networkSession = $player->getNetworkSession();
 		$networkSession->sendDataPacket(AddItemActorPacket::create(
-			$this->getId(),  
+			$this->getId(),
 			$this->getId(),
 			ItemStackWrapper::legacy($networkSession->getTypeConverter()->coreItemStackToNet($this->getItem())),
 			$this->location->asVector3(),
 			$this->getMotion(),
 			$this->getAllNetworkData(),
-			false  
+			false
 		));
 	}
 

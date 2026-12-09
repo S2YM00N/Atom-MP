@@ -47,8 +47,6 @@ final class BuddingAmethyst extends Opaque{
 				return;
 			}
 
-			 
-
 			$newStage = null;
 
 			if($adjacent->getTypeId() === BlockTypeIds::AIR){

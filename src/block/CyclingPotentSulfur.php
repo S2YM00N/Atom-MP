@@ -32,18 +32,16 @@ use function max;
 use function mt_rand;
 
 final class CyclingPotentSulfur extends EruptivePotentSulfur{
+	private const DORMANT_MIN_BASE_HEARTBEATS = 30;
+	private const DORMANT_MAX_BASE_HEARTBEATS = 60;
+	private const DORMANT_HEARTBEATS_PER_EXTRA_LENGTH = 20;
 
-	private const DORMANT_MIN_BASE_HEARTBEATS = 30;  
-	private const DORMANT_MAX_BASE_HEARTBEATS = 60;  
-	private const DORMANT_HEARTBEATS_PER_EXTRA_LENGTH = 20;  
-
-	private const ERUPTING_MIN_BASE_HEARTBEATS = 2;  
-	private const ERUPTING_MAX_BASE_HEARTBEATS = 4;  
-	private const ERUPTING_HEARTBEATS_PER_EXTRA_LENGTH = 2;  
+	private const ERUPTING_MIN_BASE_HEARTBEATS = 2;
+	private const ERUPTING_MAX_BASE_HEARTBEATS = 4;
+	private const ERUPTING_HEARTBEATS_PER_EXTRA_LENGTH = 2;
 
 	private bool $erupting = false;
 
-	/** Heartbeats left before this phase flips to the other one. */
 	private int $heartbeatsUntilPhaseShift = 0;
 
 	protected function describeBlockOnlyState(RuntimeDataDescriber $w) : void{
@@ -72,18 +70,11 @@ final class CyclingPotentSulfur extends EruptivePotentSulfur{
 
 	public function isErupting() : bool{ return $this->erupting; }
 
-	/** @return $this */
 	public function setErupting(bool $erupting) : self{
 		$this->erupting = $erupting;
 		return $this;
 	}
 
-	/**
-	 * Shifts to an eruption phase immediately and plays the appropriate sounds.
-	 *
-	 * Returns whether the eruption was triggered, false if it was already
-	 * erupting or has no valid water column to erupt through.
-	 */
 	public function erupt() : bool{
 		if($this->erupting){
 			return false;
@@ -113,8 +104,6 @@ final class CyclingPotentSulfur extends EruptivePotentSulfur{
 		parent::onGeyserHeartbeat($outlet);
 
 		if($this->heartbeatsUntilPhaseShift <= 0){
-			 
-			 
 			$this->heartbeatsUntilPhaseShift = $this->getCurrentPhaseHeartbeats($outlet);
 		}
 

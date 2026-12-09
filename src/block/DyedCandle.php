@@ -31,7 +31,7 @@ class DyedCandle extends Candle implements Colored{
 
 	protected function getCandleIfCompatibleType(Block $block) : ?Candle{
 		$result = parent::getCandleIfCompatibleType($block);
-		 
+
 		return $result instanceof DyedCandle && $result->color === $this->color ? $result : null;
 	}
 }

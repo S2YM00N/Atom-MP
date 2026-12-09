@@ -27,9 +27,6 @@ use pocketmine\block\Block;
 use pocketmine\event\Cancellable;
 use pocketmine\event\CancellableTrait;
 
-/**
- * Called when an erupting geyser block processes an eruption pulse.
- */
 class GeyserEruptionPulseEvent extends BlockEvent implements Cancellable{
 	use CancellableTrait;
 

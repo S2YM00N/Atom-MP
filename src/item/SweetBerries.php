@@ -27,7 +27,6 @@ use pocketmine\block\Block;
 use pocketmine\block\VanillaBlocks;
 
 class SweetBerries extends Food{
-
 	public function getFoodRestore() : int{
 		return 2;
 	}

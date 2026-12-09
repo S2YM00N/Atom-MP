@@ -27,7 +27,7 @@ use pocketmine\block\BlockIdentifier;
 use pocketmine\block\BlockTypeInfo;
 
 trait WoodTypeTrait{
-	private WoodType $woodType;  
+	private WoodType $woodType;
 
 	public function __construct(BlockIdentifier $idInfo, string $name, BlockTypeInfo $typeInfo, WoodType $woodType){
 		$this->woodType = $woodType;

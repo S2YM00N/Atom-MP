@@ -27,12 +27,6 @@ use pocketmine\block\Block;
 use pocketmine\block\BlockTypeIds;
 use pocketmine\data\runtime\RuntimeDataDescriber;
 
-/**
- * Class used for Items that directly represent blocks, such as stone, dirt, wood etc.
- *
- * This should NOT be used for items which are merely *associated* with blocks (e.g. seeds are not wheat crops; they
- * just place wheat crops when used on the ground).
- */
 final class ItemBlock extends Item{
 	public function __construct(
 		private Block $block
@@ -61,10 +55,6 @@ final class ItemBlock extends Item{
 	}
 
 	public function isNull() : bool{
-		 
-		 
-		 
-		 
 		return parent::isNull() || $this->block->getTypeId() === BlockTypeIds::AIR;
 	}
 }

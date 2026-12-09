@@ -27,18 +27,7 @@ use pocketmine\data\bedrock\block\convert\BlockStateReader;
 use pocketmine\data\bedrock\block\convert\BlockStateWriter;
 use function array_keys;
 
-/**
- * @phpstan-template TBlock of object
- * @phpstan-template TValue of int|\UnitEnum
- * @phpstan-implements Property<TBlock>
- */
 final class ValueFromIntProperty implements Property{
-
-	/**
-	 * @phpstan-param StateMap<TValue, int>            $map
-	 * @phpstan-param \Closure(TBlock) : TValue        $getter
-	 * @phpstan-param \Closure(TBlock, TValue) : mixed $setter
-	 */
 	public function __construct(
 		private string $name,
 		private StateMap $map,
@@ -48,10 +37,6 @@ final class ValueFromIntProperty implements Property{
 
 	public function getName() : string{ return $this->name; }
 
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 */
 	public function getPossibleValues() : array{
 		return array_keys($this->map->getRawToValueMap());
 	}

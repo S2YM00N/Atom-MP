@@ -28,7 +28,6 @@ use pocketmine\block\BlockToolType;
 use pocketmine\entity\Entity;
 
 class Shovel extends TieredTool{
-
 	public function getBlockToolType() : int{
 		return BlockToolType::SHOVEL;
 	}

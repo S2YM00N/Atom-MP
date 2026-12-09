@@ -39,25 +39,14 @@ class Position extends Vector3{
 		$this->world = $world;
 	}
 
-	/**
-	 * @return Position
-	 */
 	public static function fromObject(Vector3 $pos, ?World $world){
 		return new Position($pos->x, $pos->y, $pos->z, $world);
 	}
 
-	/**
-	 * Return a Position instance
-	 */
 	public function asPosition() : Position{
 		return new Position($this->x, $this->y, $this->z, $this->world);
 	}
 
-	/**
-	 * Returns the position's world if valid. Throws an error if the world is unexpectedly invalid.
-	 *
-	 * @throws AssumptionFailedError
-	 */
 	public function getWorld() : World{
 		if($this->world === null || !$this->world->isLoaded()){
 			throw new AssumptionFailedError("Position world is null or has been unloaded");
@@ -66,9 +55,6 @@ class Position extends Vector3{
 		return $this->world;
 	}
 
-	/**
-	 * Checks if this object has a valid reference to a loaded world
-	 */
 	public function isValid() : bool{
 		if($this->world !== null && !$this->world->isLoaded()){
 			$this->world = null;
@@ -79,11 +65,6 @@ class Position extends Vector3{
 		return $this->world !== null;
 	}
 
-	/**
-	 * Returns a side Vector
-	 *
-	 * @return Position
-	 */
 	public function getSide(int $side, int $step = 1){
 		assert($this->isValid());
 

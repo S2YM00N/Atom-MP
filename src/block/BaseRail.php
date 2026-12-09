@@ -36,7 +36,6 @@ use function count;
 use function in_array;
 
 abstract class BaseRail extends Flowable{
-
 	public function place(BlockTransaction $tx, Item $item, Block $blockReplace, Block $blockClicked, int $face, Vector3 $clickVector, ?Player $player = null) : bool{
 		if($blockReplace->getAdjacentSupportType(Facing::DOWN)->hasEdgeSupport()){
 			return parent::place($tx, $item, $blockReplace, $blockClicked, $face, $clickVector, $player);
@@ -49,11 +48,6 @@ abstract class BaseRail extends Flowable{
 		$this->tryReconnect();
 	}
 
-	/**
-	 * @param int[]   $connections
-	 * @param int[][] $lookup
-	 * @phpstan-param array<int, list<int>> $lookup
-	 */
 	protected static function searchState(array $connections, array $lookup) : ?int{
 		$shape = array_search($connections, $lookup, true);
 		if($shape === false){
@@ -62,40 +56,20 @@ abstract class BaseRail extends Flowable{
 		return $shape === false ? null : $shape;
 	}
 
-	/**
-	 * Sets the rail shape according to the given connections, if a shape matches.
-	 *
-	 * @param int[] $connections
-	 *
-	 * @throws \InvalidArgumentException if no shape matches the given connections
-	 */
 	abstract protected function setShapeFromConnections(array $connections) : void;
 
-	/**
-	 * Returns the connection directions of this rail (depending on the current block state)
-	 *
-	 * @return int[]
-	 */
 	abstract protected function getCurrentShapeConnections() : array;
 
-	/**
-	 * Returns all the directions this rail is already connected in.
-	 *
-	 * @return int[]
-	 */
 	private function getConnectedDirections() : array{
-		/** @var int[] $connections */
 		$connections = [];
 
-		/** @var int $connection */
 		foreach($this->getCurrentShapeConnections() as $connection){
 			$other = $this->getSide($connection & ~RailConnectionInfo::FLAG_ASCEND);
 			$otherConnection = Facing::opposite($connection & ~RailConnectionInfo::FLAG_ASCEND);
 
 			if(($connection & RailConnectionInfo::FLAG_ASCEND) !== 0){
 				$other = $other->getSide(Facing::UP);
-
-			}elseif(!($other instanceof BaseRail)){  
+			}elseif(!($other instanceof BaseRail)){
 				$other = $other->getSide(Facing::DOWN);
 				$otherConnection |= RailConnectionInfo::FLAG_ASCEND;
 			}
@@ -111,16 +85,10 @@ abstract class BaseRail extends Flowable{
 		return $connections;
 	}
 
-	/**
-	 * @param int[] $constraints
-	 *
-	 * @return true[]
-	 * @phpstan-return array<int, true>
-	 */
 	private function getPossibleConnectionDirections(array $constraints) : array{
 		switch(count($constraints)){
 			case 0:
-				 
+
 				$possible = [
 					Facing::NORTH => true,
 					Facing::SOUTH => true,
@@ -141,17 +109,12 @@ abstract class BaseRail extends Flowable{
 		}
 	}
 
-	/**
-	 * @return true[]
-	 * @phpstan-return array<int, true>
-	 */
 	protected function getPossibleConnectionDirectionsOneConstraint(int $constraint) : array{
 		$opposite = Facing::opposite($constraint & ~RailConnectionInfo::FLAG_ASCEND);
 
 		$possible = [$opposite => true];
 
 		if(($constraint & RailConnectionInfo::FLAG_ASCEND) === 0){
-			 
 			$possible[$opposite | RailConnectionInfo::FLAG_ASCEND] = true;
 		}
 
@@ -174,14 +137,12 @@ abstract class BaseRail extends Flowable{
 
 				if(($thisSide & RailConnectionInfo::FLAG_ASCEND) !== 0){
 					$other = $other->getSide(Facing::UP);
-
-				}elseif(!($other instanceof BaseRail)){  
+				}elseif(!($other instanceof BaseRail)){
 					$other = $other->getSide(Facing::DOWN);
 					$otherSide |= RailConnectionInfo::FLAG_ASCEND;
 				}
 
 				if(!($other instanceof BaseRail) || count($otherConnections = $other->getConnectedDirections()) >= 2){
-					 
 					continue;
 				}
 
@@ -196,7 +157,7 @@ abstract class BaseRail extends Flowable{
 					$thisConnections[] = $thisSide;
 					$continue = count($thisConnections) < 2;
 
-					break;  
+					break;
 				}
 			}
 		}while($continue);
@@ -207,9 +168,6 @@ abstract class BaseRail extends Flowable{
 		}
 	}
 
-	/**
-	 * @param int[] $connections
-	 */
 	private function setConnections(array $connections) : void{
 		if(count($connections) === 1){
 			$connections[] = Facing::opposite($connections[0] & ~RailConnectionInfo::FLAG_ASCEND);

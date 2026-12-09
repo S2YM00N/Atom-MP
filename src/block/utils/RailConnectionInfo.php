@@ -27,11 +27,9 @@ use pocketmine\data\bedrock\block\BlockLegacyMetadata;
 use pocketmine\math\Facing;
 
 final class RailConnectionInfo{
-
-	public const FLAG_ASCEND = 1 << 24;  
+	public const FLAG_ASCEND = 1 << 24;
 
 	public const CONNECTIONS = [
-		 
 		BlockLegacyMetadata::RAIL_STRAIGHT_NORTH_SOUTH => [
 			Facing::NORTH,
 			Facing::SOUTH
@@ -41,7 +39,6 @@ final class RailConnectionInfo{
 			Facing::WEST
 		],
 
-		 
 		BlockLegacyMetadata::RAIL_ASCENDING_EAST => [
 			Facing::WEST,
 			Facing::EAST | self::FLAG_ASCEND
@@ -60,7 +57,6 @@ final class RailConnectionInfo{
 		]
 	];
 
-	 
 	public const CURVE_CONNECTIONS = [
 		BlockLegacyMetadata::RAIL_CURVE_SOUTHEAST => [
 			Facing::SOUTH,

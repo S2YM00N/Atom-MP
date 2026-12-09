@@ -27,7 +27,6 @@ use pocketmine\entity\Living;
 use pocketmine\network\mcpe\protocol\AnimatePacket;
 
 final class CriticalHitAnimation implements Animation{
-
 	public function __construct(private Living $entity, private int $particleCount = 55){}
 
 	public function encode() : array{

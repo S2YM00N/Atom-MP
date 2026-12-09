@@ -37,16 +37,12 @@ use pocketmine\utils\Utils;
 use function mt_rand;
 
 class Armor extends Durable{
-
-	public const TAG_CUSTOM_COLOR = "customColor";  
+	public const TAG_CUSTOM_COLOR = "customColor";
 
 	private ArmorTypeInfo $armorInfo;
 
 	protected ?Color $customColor = null;
 
-	/**
-	 * @param string[] $enchantmentTags
-	 */
 	public function __construct(ItemIdentifier $identifier, string $name, ArmorTypeInfo $info, array $enchantmentTags = []){
 		parent::__construct($identifier, $name, $enchantmentTags);
 		$this->armorInfo = $info;
@@ -60,9 +56,6 @@ class Armor extends Durable{
 		return $this->armorInfo->getDefensePoints();
 	}
 
-	/**
-	 * @see ArmorInventory
-	 */
 	public function getArmorSlot() : int{
 		return $this->armorInfo->getArmorSlot();
 	}
@@ -83,33 +76,20 @@ class Armor extends Durable{
 		return $this->armorInfo->getMaterial()->getEnchantability();
 	}
 
-	/**
-	 * Returns the dyed colour of this armour piece. This generally only applies to leather armour.
-	 */
 	public function getCustomColor() : ?Color{
 		return $this->customColor;
 	}
 
-	/**
-	 * Sets the dyed colour of this armour piece. This generally only applies to leather armour.
-	 *
-	 * @return $this
-	 */
 	public function setCustomColor(Color $color) : self{
 		$this->customColor = $color;
 		return $this;
 	}
 
-	/** @return $this */
 	public function clearCustomColor() : self{
 		$this->customColor = null;
 		return $this;
 	}
 
-	/**
-	 * Returns the total enchantment protection factor this armour piece offers from all applicable protection
-	 * enchantments on the item.
-	 */
 	public function getEnchantmentProtectionFactor(EntityDamageEvent $event) : int{
 		$epf = 0;
 
@@ -129,7 +109,7 @@ class Armor extends Durable{
 
 			$chance = 1 / ($unbreakingLevel + 1);
 			for($i = 0; $i < $amount; ++$i){
-				if(mt_rand(1, 100) > 60 && Utils::getRandomFloat() > $chance){  
+				if(mt_rand(1, 100) > 60 && Utils::getRandomFloat() > $chance){
 					$negated++;
 				}
 			}
@@ -151,7 +131,6 @@ class Armor extends Durable{
 			$player->broadcastSound($sound);
 		}
 		if(!$thisCopy->isNull()){
-			 
 			$returnedItems[] = $thisCopy;
 		}
 		return ItemUseResult::SUCCESS;

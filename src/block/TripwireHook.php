@@ -48,7 +48,6 @@ class TripwireHook extends Flowable implements HorizontalFacing, RedstoneSignalE
 
 	public function isConnected() : bool{ return $this->connected; }
 
-	/** @return $this */
 	public function setConnected(bool $connected) : self{
 		$this->connected = $connected;
 		return $this;
@@ -56,7 +55,6 @@ class TripwireHook extends Flowable implements HorizontalFacing, RedstoneSignalE
 
 	public function isPowered() : bool{ return $this->powered; }
 
-	/** @return $this */
 	public function setPowered(bool $powered) : self{
 		$this->powered = $powered;
 		return $this;
@@ -64,12 +62,9 @@ class TripwireHook extends Flowable implements HorizontalFacing, RedstoneSignalE
 
 	public function place(BlockTransaction $tx, Item $item, Block $blockReplace, Block $blockClicked, int $face, Vector3 $clickVector, ?Player $player = null) : bool{
 		if(Facing::axis($face) !== Axis::Y){
-			 
 			$this->facing = $face;
 			return parent::place($tx, $item, $blockReplace, $blockClicked, $face, $clickVector, $player);
 		}
 		return false;
 	}
-
-	 
 }

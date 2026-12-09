@@ -36,7 +36,6 @@ use function strcasecmp;
 use function usort;
 
 class PluginsCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"plugins",

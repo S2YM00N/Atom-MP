@@ -37,8 +37,6 @@ class XpLevelUpSound implements Sound{
 	}
 
 	public function encode(Vector3 $pos) : array{
-		 
-		 
 		return [LevelSoundEventPacket::nonActorSound(LevelSoundEvent::LEVELUP, $pos, false, 0x10000000 * intdiv(min(30, $this->xpLevel), 5))];
 	}
 }

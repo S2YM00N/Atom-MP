@@ -35,17 +35,9 @@ use function array_unique;
 use function array_values;
 use function count;
 
-/**
- * Manages known item enchantment tags and the relations between them.
- * Used to determine which tags belong to which other tags, and to check if lists of tags intersect.
- */
 final class ItemEnchantmentTagRegistry{
 	use SingletonTrait;
 
-	/**
-	 * @phpstan-var array<string, list<string>>
-	 * @var string[][]
-	 */
 	private array $tagMap = [];
 
 	private function __construct(){
@@ -73,11 +65,6 @@ final class ItemEnchantmentTagRegistry{
 		]);
 	}
 
-	/**
-	 * Register tag and its nested tags.
-	 *
-	 * @param string[] $nestedTags
-	 */
 	public function register(string $tag, array $nestedTags = []) : void{
 		$this->assertNotInternalTag($tag);
 
@@ -110,29 +97,15 @@ final class ItemEnchantmentTagRegistry{
 		}
 	}
 
-	/**
-	 * Remove specified nested tags.
-	 *
-	 * @param string[] $nestedTags
-	 */
 	public function removeNested(string $tag, array $nestedTags) : void{
 		$this->assertNotInternalTag($tag);
 		$this->tagMap[$tag] = array_values(array_diff($this->tagMap[$tag], $nestedTags));
 	}
 
-	/**
-	 * Returns nested tags of a particular tag.
-	 *
-	 * @return string[]
-	 */
 	public function getNested(string $tag) : array{
 		return $this->tagMap[$tag] ?? [];
 	}
 
-	/**
-	 * @param string[] $firstTags
-	 * @param string[] $secondTags
-	 */
 	public function isTagArrayIntersection(array $firstTags, array $secondTags) : bool{
 		if(count($firstTags) === 0 || count($secondTags) === 0){
 			return false;
@@ -144,13 +117,6 @@ final class ItemEnchantmentTagRegistry{
 		return count(array_intersect($firstLeafTags, $secondLeafTags)) !== 0;
 	}
 
-	/**
-	 * Returns all tags that are recursively nested within each tag in the array and do not have any nested tags.
-	 *
-	 * @param string[] $tags
-	 *
-	 * @return string[]
-	 */
 	private function getLeafTagsForArray(array $tags) : array{
 		$leafTagArrays = [];
 		foreach($tags as $tag){
@@ -159,11 +125,6 @@ final class ItemEnchantmentTagRegistry{
 		return array_unique(array_merge(...$leafTagArrays));
 	}
 
-	/**
-	 * Returns all tags that are recursively nested within the given tag and do not have any nested tags.
-	 *
-	 * @return string[]
-	 */
 	private function getLeafTags(string $tag) : array{
 		$result = [];
 		$tagsToHandle = [$tag];

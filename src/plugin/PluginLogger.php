@@ -25,27 +25,13 @@ namespace pocketmine\plugin;
 
 use function spl_object_id;
 
-/**
- * @phpstan-import-type LoggerAttachment from \AttachableLogger
- */
 class PluginLogger extends \PrefixedLogger implements \AttachableLogger{
-
-	/**
-	 * @var \Closure[]
-	 * @phpstan-var LoggerAttachment[]
-	 */
 	private array $attachments = [];
 
-	/**
-	 * @phpstan-param LoggerAttachment $attachment
-	 */
 	public function addAttachment(\Closure $attachment){
 		$this->attachments[spl_object_id($attachment)] = $attachment;
 	}
 
-	/**
-	 * @phpstan-param LoggerAttachment $attachment
-	 */
 	public function removeAttachment(\Closure $attachment){
 		unset($this->attachments[spl_object_id($attachment)]);
 	}

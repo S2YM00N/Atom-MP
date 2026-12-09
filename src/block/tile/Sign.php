@@ -40,31 +40,19 @@ use function mb_scrub;
 use function rtrim;
 use function sprintf;
 
-/**
- * @deprecated
- * @see \pocketmine\block\BaseSign
- */
 class Sign extends Spawnable{
 	public const TAG_TEXT_BLOB = "Text";
-	public const TAG_TEXT_LINE = "Text%d";  
+	public const TAG_TEXT_LINE = "Text%d";
 	public const TAG_TEXT_COLOR = "SignTextColor";
 	public const TAG_GLOWING_TEXT = "IgnoreLighting";
-	public const TAG_PERSIST_FORMATTING = "PersistFormatting";  
-	/**
-	 * This tag is set to indicate that MCPE-117835 has been addressed in whatever version this sign was created.
-	 * @see https://bugs.mojang.com/browse/MCPE-117835
-	 */
+	public const TAG_PERSIST_FORMATTING = "PersistFormatting";
 	public const TAG_LEGACY_BUG_RESOLVE = "TextIgnoreLegacyBugResolved";
 
-	public const TAG_FRONT_TEXT = "FrontText";  
-	public const TAG_BACK_TEXT = "BackText";  
-	public const TAG_WAXED = "IsWaxed";  
-	public const TAG_LOCKED_FOR_EDITING_BY = "LockedForEditingBy";  
+	public const TAG_FRONT_TEXT = "FrontText";
+	public const TAG_BACK_TEXT = "BackText";
+	public const TAG_WAXED = "IsWaxed";
+	public const TAG_LOCKED_FOR_EDITING_BY = "LockedForEditingBy";
 
-	/**
-	 * @return string[]
-	 * @deprecated
-	 */
 	public static function fixTextBlob(string $blob) : array{
 		return array_slice(array_pad(explode("\n", $blob, limit: 5), 4, ""), 0, 4);
 	}
@@ -88,8 +76,6 @@ class Sign extends Spawnable{
 			$baseColor = Color::fromARGB(Binary::unsignInt($baseColorTag->getValue()));
 		}
 		if($lightingBugResolved && ($glowingTextTag = $nbt->getTag(self::TAG_GLOWING_TEXT)) instanceof ByteTag){
-			 
-			 
 			$glowingText = $glowingTextTag->getValue() !== 0;
 		}
 		return SignText::fromBlob(mb_scrub($nbt->getString(self::TAG_TEXT_BLOB), 'UTF-8'), $baseColor, $glowingText);
@@ -107,7 +93,7 @@ class Sign extends Spawnable{
 		$frontTextTag = $nbt->getTag(self::TAG_FRONT_TEXT);
 		if($frontTextTag instanceof CompoundTag){
 			$this->text = $this->readTextTag($frontTextTag, true);
-		}elseif($nbt->getTag(self::TAG_TEXT_BLOB) instanceof StringTag){  
+		}elseif($nbt->getTag(self::TAG_TEXT_BLOB) instanceof StringTag){
 			$lightingBugResolved = false;
 			if(($lightingBugResolvedTag = $nbt->getTag(self::TAG_LEGACY_BUG_RESOLVE)) instanceof ByteTag){
 				$lightingBugResolved = $lightingBugResolvedTag->getValue() !== 0;
@@ -151,16 +137,6 @@ class Sign extends Spawnable{
 
 	public function setWaxed(bool $waxed) : void{ $this->waxed = $waxed; }
 
-	/**
-	 * Returns the entity runtime ID of the player who placed this sign. Only the player whose entity ID matches this
-	 * one may edit the sign text.
-	 * This is needed because as of 1.16.220, there is still no reliable way to detect when the MCPE client closed the
-	 * sign edit GUI, so we have no way to know when the text is finalized. This limits editing of the text to only the
-	 * player who placed it, and only while that player is online.
-	 * We can say for sure that the sign is finalized if either of the following occurs:
-	 * - The player quits (after rejoin, the player's entity runtimeID will be different).
-	 * - The chunk is unloaded (on next load, the entity runtimeID will be null, because it's not saved).
-	 */
 	public function getEditorEntityRuntimeId() : ?int{ return $this->editorEntityRuntimeId; }
 
 	public function setEditorEntityRuntimeId(?int $editorEntityRuntimeId) : void{

@@ -34,7 +34,6 @@ use function abs;
 use function min;
 
 class NetherTree extends Tree{
-
 	public function __construct(
 		Block $stemBlock,
 		Block $hatBlock,

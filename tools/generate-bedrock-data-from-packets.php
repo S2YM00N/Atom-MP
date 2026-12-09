@@ -110,7 +110,6 @@ use const STDERR;
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 class ParserPacketHandler extends PacketHandler{
-
 	public ?ItemTypeDictionary $itemTypeDictionary = null;
 	private BlockTranslator $blockTranslator;
 	private BlockItemIdMap $blockItemIdMap;
@@ -134,9 +133,6 @@ class ParserPacketHandler extends PacketHandler{
 		return base64_encode((new LittleEndianNbtSerializer())->write(new TreeRoot($statePropertiesTag)));
 	}
 
-	/**
-	 * @param ItemStackData[] $items
-	 */
 	private function creativeGroupEntryToJson(CreativeGroupEntry $entry, array $items) : CreativeGroupData{
 		$data = new CreativeGroupData();
 
@@ -163,7 +159,7 @@ class ParserPacketHandler extends PacketHandler{
 
 		$meta = $itemStack->getMeta();
 		if($meta === 32767){
-			$meta = 0; //kick wildcard magic bullshit
+			$meta = 0;
 		}
 		if($this->blockItemIdMap->lookupBlockId($itemStringId) !== null){
 			if($meta !== 0){
@@ -301,8 +297,6 @@ class ParserPacketHandler extends PacketHandler{
 		$groupCategories = [];
 		foreach(Utils::promoteKeys($packet->getGroups()) as $groupId => $group){
 			$category = $typeMap[$group->getCategoryId()] ?? throw new PacketHandlingException("Unknown creative category ID " . $group->getCategoryId());
-			//FIXME: objectToOrderedArray might mess with the order of groupItems
-			//this isn't a problem right now because it's a list, but could cause problems in the future
 			$groupCategories[$category][] = self::objectToOrderedArray($this->creativeGroupEntryToJson($group, $groupItems[$groupId]));
 		}
 
@@ -327,7 +321,6 @@ class ParserPacketHandler extends PacketHandler{
 		if($descriptor instanceof StringIdMetaItemDescriptor){
 			$meta = $descriptor->getMeta();
 
-			//since 1.26.60 the ID may have the meta appended to it
 			$id = $descriptor->getId();
 			$data->name = $id;
 			if(preg_match('/^([^:]+:[^:]+):(\d+)$/', $id, $matches) === 1){
@@ -455,8 +448,6 @@ class ParserPacketHandler extends PacketHandler{
 		foreach($recipeTypes as $mappedType => $entries){
 			foreach($entries as $entry){
 				if($entry instanceof ShapedRecipe){
-					//all known recipes are currently symmetric and I don't feel like attaching a `symmetric` field to
-					//every shaped recipe for this - split it into a separate category instead
 					if(!$entry->isSymmetric()){
 						$recipes[$mappedType . "_asymmetric"][] = $this->shapedRecipeToJson($entry);
 					}else{
@@ -495,8 +486,6 @@ class ParserPacketHandler extends PacketHandler{
 			);
 		}
 
-		//this sorts the data into a canonical order to make diffs between versions reliable
-		//how the data is ordered doesn't matter as long as it's reproducible
 		foreach(Utils::promoteKeys($recipes) as $_type => $entries){
 			$_sortedRecipes = [];
 			$_seen = [];
@@ -593,9 +582,6 @@ class ParserPacketHandler extends PacketHandler{
 	}
 }
 
-/**
- * @param string[] $argv
- */
 function main(array $argv) : int{
 	if(count($argv) !== 3){
 		fwrite(STDERR, 'Usage: ' . PHP_BINARY . ' ' . __FILE__ . ' <input file> <path to BedrockData>');

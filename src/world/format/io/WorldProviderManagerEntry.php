@@ -26,25 +26,12 @@ namespace pocketmine\world\format\io;
 use pocketmine\world\format\io\exception\CorruptedWorldException;
 use pocketmine\world\format\io\exception\UnsupportedWorldFormatException;
 
-/**
- * @phpstan-type IsValid \Closure(string $path) : bool
- */
 abstract class WorldProviderManagerEntry{
-
-	/** @phpstan-param IsValid $isValid */
 	protected function __construct(
 		protected \Closure $isValid
 	){}
 
-	/**
-	 * Tells if the path is a valid world.
-	 * This must tell if the current format supports opening the files in the directory
-	 */
 	public function isValid(string $path) : bool{ return ($this->isValid)($path); }
 
-	/**
-	 * @throws CorruptedWorldException
-	 * @throws UnsupportedWorldFormatException
-	 */
 	abstract public function fromPath(string $path, \Logger $logger) : WorldProvider;
 }

@@ -27,9 +27,6 @@ use pocketmine\thread\ThreadSafeClassLoader;
 use function is_file;
 use function str_ends_with;
 
-/**
- * Handles different types of plugins
- */
 class PharPluginLoader implements PluginLoader{
 	public function __construct(
 		private ThreadSafeClassLoader $loader
@@ -39,9 +36,6 @@ class PharPluginLoader implements PluginLoader{
 		return is_file($path) && str_ends_with($path, ".phar");
 	}
 
-	/**
-	 * Loads the plugin contained in $file
-	 */
 	public function loadPlugin(string $file) : void{
 		$description = $this->getPluginDescription($file);
 		if($description !== null){
@@ -49,9 +43,6 @@ class PharPluginLoader implements PluginLoader{
 		}
 	}
 
-	/**
-	 * Gets the PluginDescription from the file
-	 */
 	public function getPluginDescription(string $file) : ?PluginDescription{
 		$phar = new \Phar($file);
 		if(isset($phar["plugin.yml"])){

@@ -26,7 +26,6 @@ namespace pocketmine\item;
 use pocketmine\item\enchantment\VanillaEnchantments;
 
 abstract class Tool extends Durable{
-
 	public function getMaxStackSize() : int{
 		return 1;
 	}

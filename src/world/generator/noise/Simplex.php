@@ -26,13 +26,6 @@ namespace pocketmine\world\generator\noise;
 use pocketmine\utils\Random;
 use const M_SQRT3;
 
-/**
- * Generates simplex-based noise.
- *
- * This is a modified version of the freely published version in the paper by
- * Stefan Gustavson at
- * http://staffwww.itn.liu.se/~stegu/simplexnoise/simplexnoise.pdf
- */
 class Simplex extends Noise{
 	protected const grad3 = [
 		[1, 1, 0], [-1, 1, 0], [1, -1, 0], [-1, -1, 0],
@@ -49,7 +42,6 @@ class Simplex extends Noise{
 	protected float $offsetX;
 	protected float $offsetZ;
 	protected float $offsetY;
-	/** @var int[] */
 	protected array $perm = [];
 
 	public function __construct(Random $random, int $octaves, float $persistence, float $expansion){
@@ -76,9 +68,6 @@ class Simplex extends Noise{
 			$this->perm[$i + 256] = $this->perm[$i];
 		}
 
-		 
-		 
-		 
 		$random->nextSignedInt();
 	}
 
@@ -87,20 +76,16 @@ class Simplex extends Noise{
 		$y += $this->offsetY;
 		$z += $this->offsetZ;
 
-		 
-		$s = ($x + $y + $z) * self::F3;  
+		$s = ($x + $y + $z) * self::F3;
 		$i = (int) ($x + $s);
 		$j = (int) ($y + $s);
 		$k = (int) ($z + $s);
 		$t = ($i + $j + $k) * self::G3;
-		 
-		$x0 = $x - ($i - $t);  
+
+		$x0 = $x - ($i - $t);
 		$y0 = $y - ($j - $t);
 		$z0 = $z - ($k - $t);
 
-		 
-
-		 
 		if($x0 >= $y0){
 			if($y0 >= $z0){
 				$i1 = 1;
@@ -109,7 +94,7 @@ class Simplex extends Noise{
 				$i2 = 1;
 				$j2 = 1;
 				$k2 = 0;
-			}  
+			}
 			elseif($x0 >= $z0){
 				$i1 = 1;
 				$j1 = 0;
@@ -117,7 +102,7 @@ class Simplex extends Noise{
 				$i2 = 1;
 				$j2 = 0;
 				$k2 = 1;
-			}  
+			}
 			else{
 				$i1 = 0;
 				$j1 = 0;
@@ -126,8 +111,7 @@ class Simplex extends Noise{
 				$j2 = 0;
 				$k2 = 1;
 			}
-			 
-		}else{  
+		}else{
 			if($y0 < $z0){
 				$i1 = 0;
 				$j1 = 0;
@@ -135,7 +119,7 @@ class Simplex extends Noise{
 				$i2 = 0;
 				$j2 = 1;
 				$k2 = 1;
-			}  
+			}
 			elseif($x0 < $z0){
 				$i1 = 0;
 				$j1 = 1;
@@ -143,7 +127,7 @@ class Simplex extends Noise{
 				$i2 = 0;
 				$j2 = 1;
 				$k2 = 1;
-			}  
+			}
 			else{
 				$i1 = 0;
 				$j1 = 1;
@@ -152,31 +136,24 @@ class Simplex extends Noise{
 				$j2 = 1;
 				$k2 = 0;
 			}
-			 
 		}
 
-		 
-		 
-		 
-		 
-		$x1 = $x0 - $i1 + self::G3;  
+		$x1 = $x0 - $i1 + self::G3;
 		$y1 = $y0 - $j1 + self::G3;
 		$z1 = $z0 - $k1 + self::G3;
-		$x2 = $x0 - $i2 + 2.0 * self::G3;  
+		$x2 = $x0 - $i2 + 2.0 * self::G3;
 		$y2 = $y0 - $j2 + 2.0 * self::G3;
 		$z2 = $z0 - $k2 + 2.0 * self::G3;
-		$x3 = $x0 - 1.0 + 3.0 * self::G3;  
+		$x3 = $x0 - 1.0 + 3.0 * self::G3;
 		$y3 = $y0 - 1.0 + 3.0 * self::G3;
 		$z3 = $z0 - 1.0 + 3.0 * self::G3;
 
-		 
 		$ii = $i & 255;
 		$jj = $j & 255;
 		$kk = $k & 255;
 
 		$n = 0;
 
-		 
 		$t0 = 0.6 - $x0 * $x0 - $y0 * $y0 - $z0 * $z0;
 		$perm = $this->perm;
 		if($t0 > 0){
@@ -202,63 +179,44 @@ class Simplex extends Noise{
 			$n += $t3 * $t3 * $t3 * $t3 * ($gi3[0] * $x3 + $gi3[1] * $y3 + $gi3[2] * $z3);
 		}
 
-		 
-		 
 		return 32.0 * $n;
 	}
 
-	/**
-	 * @param float $x
-	 * @param float $y
-	 *
-	 * @return float
-	 */
 	public function getNoise2D($x, $y){
 		$x += $this->offsetX;
 		$y += $this->offsetY;
 
-		 
-		$s = ($x + $y) * self::F2;  
+		$s = ($x + $y) * self::F2;
 		$i = (int) ($x + $s);
 		$j = (int) ($y + $s);
 		$t = ($i + $j) * self::G2;
-		 
-		$x0 = $x - ($i - $t);  
+
+		$x0 = $x - ($i - $t);
 		$y0 = $y - ($j - $t);
 
-		 
-
-		 
 		if($x0 > $y0){
 			$i1 = 1;
 			$j1 = 0;
-		}  
+		}
 		else{
 			$i1 = 0;
 			$j1 = 1;
 		}
-		 
 
-		 
-		 
-		 
-
-		$x1 = $x0 - $i1 + self::G2;  
+		$x1 = $x0 - $i1 + self::G2;
 		$y1 = $y0 - $j1 + self::G2;
-		$x2 = $x0 + self::G22;  
+		$x2 = $x0 + self::G22;
 		$y2 = $y0 + self::G22;
 
-		 
 		$ii = $i & 255;
 		$jj = $j & 255;
 
 		$n = 0;
 
-		 
 		$t0 = 0.5 - $x0 * $x0 - $y0 * $y0;
 		if($t0 > 0){
 			$gi0 = self::grad3[$this->perm[$ii + $this->perm[$jj]] % 12];
-			$n += $t0 * $t0 * $t0 * $t0 * ($gi0[0] * $x0 + $gi0[1] * $y0);  
+			$n += $t0 * $t0 * $t0 * $t0 * ($gi0[0] * $x0 + $gi0[1] * $y0);
 		}
 
 		$t1 = 0.5 - $x1 * $x1 - $y1 * $y1;
@@ -273,8 +231,6 @@ class Simplex extends Noise{
 			$n += $t2 * $t2 * $t2 * $t2 * ($gi2[0] * $x2 + $gi2[1] * $y2);
 		}
 
-		 
-		 
 		return 70.0 * $n;
 	}
 }

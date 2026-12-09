@@ -32,15 +32,6 @@ use function array_map;
 use function igbinary_serialize;
 use function igbinary_unserialize;
 
-/**
- * @internal
- *
- * TODO: this should be moved to the executor namespace, but plugins have unfortunately used it directly due to the
- * difficulty of regenerating chunks. This should be addressed in the future.
- * For the remainder of PM5, we can't relocate this class.
- *
- * @phpstan-type OnCompletion \Closure(Chunk $centerChunk, array<int, Chunk> $adjacentChunks) : void
- */
 class PopulationTask extends AsyncTask{
 	private const TLS_KEY_ON_COMPLETION = "onCompletion";
 
@@ -48,11 +39,6 @@ class PopulationTask extends AsyncTask{
 
 	private string $adjacentChunks;
 
-	/**
-	 * @param Chunk[]|null[] $adjacentChunks
-	 * @phpstan-param array<int, Chunk|null> $adjacentChunks
-	 * @phpstan-param OnCompletion $onCompletion
-	 */
 	public function __construct(
 		private int $worldId,
 		private int $chunkX,
@@ -79,10 +65,6 @@ class PopulationTask extends AsyncTask{
 
 		$chunk = $this->chunk !== null ? FastChunkSerializer::deserializeTerrain($this->chunk) : null;
 
-		/**
-		 * @var string[] $serialChunks
-		 * @phpstan-var array<int, string|null> $serialChunks
-		 */
 		$serialChunks = igbinary_unserialize($this->adjacentChunks);
 		$chunks = array_map(
 			function(?string $serialized) : ?Chunk{
@@ -90,7 +72,7 @@ class PopulationTask extends AsyncTask{
 					return null;
 				}
 				$chunk = FastChunkSerializer::deserializeTerrain($serialized);
-				$chunk->clearTerrainDirtyFlags();  
+				$chunk->clearTerrainDirtyFlags();
 				return $chunk;
 			},
 			$serialChunks
@@ -116,20 +98,12 @@ class PopulationTask extends AsyncTask{
 	}
 
 	public function onCompletion() : void{
-		/**
-		 * @var \Closure $onCompletion
-		 * @phpstan-var OnCompletion $onCompletion
-		 */
 		$onCompletion = $this->fetchLocal(self::TLS_KEY_ON_COMPLETION);
 
 		$chunk = $this->chunk !== null ?
 			FastChunkSerializer::deserializeTerrain($this->chunk) :
 			throw new AssumptionFailedError("Center chunk should never be null");
 
-		/**
-		 * @var string[]|null[] $serialAdjacentChunks
-		 * @phpstan-var array<int, string|null> $serialAdjacentChunks
-		 */
 		$serialAdjacentChunks = igbinary_unserialize($this->adjacentChunks);
 		$adjacentChunks = [];
 		foreach($serialAdjacentChunks as $relativeChunkHash => $c){

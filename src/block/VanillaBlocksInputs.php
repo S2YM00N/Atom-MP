@@ -76,15 +76,7 @@ use function mb_strtolower;
 use function mb_strtoupper;
 use function strtolower;
 
-/**
- * Input class for generating {@link VanillaBlocks}
- * All vanilla blocks are registered here for binding in the generated class.
- *
- * @internal
- * @phpstan-extends RegistrySource<Block>
- */
 final class VanillaBlocksInputs extends RegistrySource{
-
 	public function getTargetClassName() : string{
 		return "VanillaBlocks";
 	}
@@ -98,30 +90,16 @@ final class VanillaBlocksInputs extends RegistrySource{
 
 	public function cloneResults() : bool{ return true; }
 
-	/**
-	 * @phpstan-param class-string<covariant Tile> $tileClass
-	 */
 	private static function makeBID(string $name, ?string $tileClass = null) : BID{
-		 
-		 
-		 
 		$reflect = new \ReflectionClass(BlockTypeIds::class);
 		$typeId = $reflect->getConstant(mb_strtoupper($name));
 		if(!is_int($typeId)){
-			 
-			 
 			\GlobalLogger::get()->error(self::class . ": No constant type ID found for $name, generating a new one");
 			$typeId = BlockTypeIds::newId();
 		}
 		return new BID($typeId, $tileClass);
 	}
 
-	/**
-	 * @phpstan-template TBlock of Block
-	 * @phpstan-param \Closure(BID) : TBlock $createBlock
-	 * @phpstan-param class-string<covariant Tile> $tileClass
-	 * @phpstan-return TBlock
-	 */
 	private function register(string $name, \Closure $createBlock, ?string $tileClass = null) : Block{
 		$block = $createBlock(self::makeBID($name, $tileClass));
 		self::registerValue($name, $block);
@@ -551,7 +529,7 @@ final class VanillaBlocksInputs extends RegistrySource{
 			public function getBreakTime(Item $item) : float{
 				$time = parent::getBreakTime($item);
 				if($item->getBlockToolType() === ToolType::SHEARS){
-					$time *= 3;  
+					$time *= 3;
 				}
 
 				return $time;
@@ -675,9 +653,6 @@ final class VanillaBlocksInputs extends RegistrySource{
 		self::registerCauldronBlocks();
 	}
 
-	/**
-	 * @phpstan-return \Closure() : Item
-	 */
 	private static function getSignItemCallback(WoodType $woodType) : \Closure{
 		return match ($woodType) {
 			WoodType::OAK => VanillaItems::OAK_SIGN(...),
@@ -695,9 +670,6 @@ final class VanillaBlocksInputs extends RegistrySource{
 		};
 	}
 
-	/**
-	 * @phpstan-return \Closure() : Item
-	 */
 	private static function getHangingSignItemCallback(WoodType $woodType) : \Closure{
 		return match ($woodType) {
 			WoodType::OAK => VanillaItems::OAK_HANGING_SIGN(...),
@@ -730,9 +702,6 @@ final class VanillaBlocksInputs extends RegistrySource{
 
 			self::register($idName(mb_strtolower($woodType->getStandardLogSuffix() ?? "log", 'US-ASCII')), fn(BID $id) => new Wood($id, $name . " " . ($woodType->getStandardLogSuffix() ?? "Log"), $logBreakInfo, $woodType));
 			if($woodType !== WoodType::BAMBOO){
-				 
-				 
-				 
 				self::register($idName(mb_strtolower($woodType->getAllSidedLogSuffix() ?? "wood", 'US-ASCII')), fn(BID $id) => new Wood($id, $name . " " . ($woodType->getAllSidedLogSuffix() ?? "Wood"), $logBreakInfo, $woodType));
 			}
 
@@ -768,7 +737,6 @@ final class VanillaBlocksInputs extends RegistrySource{
 		self::register("brown_mushroom_block", fn(BID $id) => new BrownMushroomBlock($id, "Brown Mushroom Block", $mushroomBlockBreakInfo));
 		self::register("red_mushroom_block", fn(BID $id) => new RedMushroomBlock($id, "Red Mushroom Block", $mushroomBlockBreakInfo));
 
-		 
 		self::register("mushroom_stem", fn(BID $id) => new MushroomStem($id, "Mushroom Stem", $mushroomBlockBreakInfo));
 		self::register("all_sided_mushroom_stem", fn(BID $id) => new MushroomStem($id, "All Sided Mushroom Stem", $mushroomBlockBreakInfo));
 	}
@@ -927,7 +895,6 @@ final class VanillaBlocksInputs extends RegistrySource{
 	}
 
 	private function registerCraftingTables() : void{
-		 
 		$craftingBlockBreakInfo = new Info(BreakInfo::axe(2.5));
 		self::register("cartography_table", fn(BID $id) => new CartographyTable($id, "Cartography Table", $craftingBlockBreakInfo));
 		self::register("crafting_table", fn(BID $id) => new CraftingTable($id, "Crafting Table", $craftingBlockBreakInfo));
@@ -953,7 +920,6 @@ final class VanillaBlocksInputs extends RegistrySource{
 	}
 
 	private function registerBlocksR16() : void{
-		 
 		$slabBreakInfo = new Info(BreakInfo::pickaxe(2.0, ToolTier::WOOD, 30.0));
 
 		self::register("ancient_debris", fn(BID $id) => new class($id, "Ancient Debris", new Info(BreakInfo::pickaxe(30, ToolTier::DIAMOND, 6000.0))) extends Opaque{
@@ -1032,7 +998,6 @@ final class VanillaBlocksInputs extends RegistrySource{
 	}
 
 	private function registerBlocksR17() : void{
-		 
 		$amethystInfo = new Info(BreakInfo::pickaxe(1.5, ToolTier::WOOD));
 		self::register("amethyst", fn(BID $id) => new class($id, "Amethyst", $amethystInfo) extends Opaque{
 			use AmethystTrait;
@@ -1057,7 +1022,6 @@ final class VanillaBlocksInputs extends RegistrySource{
 			}
 		});
 
-		 
 		self::register("chiseled_deepslate", fn(BID $id) => new Opaque($id, "Chiseled Deepslate", new Info(BreakInfo::pickaxe(3.5, ToolTier::WOOD, 30.0))));
 
 		$deepslateBrickBreakInfo = new Info(BreakInfo::pickaxe(3.5, ToolTier::WOOD, 30.0));
@@ -1106,7 +1070,6 @@ final class VanillaBlocksInputs extends RegistrySource{
 		self::register("candle", fn(BID $id) => new Candle($id, "Candle", $candleBreakInfo));
 		self::register("dyed_candle", fn(BID $id) => new DyedCandle($id, "Dyed Candle", $candleBreakInfo));
 
-		 
 		$cakeBreakInfo = new Info(new BreakInfo(0.5));
 		self::register("cake_with_candle", fn(BID $id) => new CakeWithCandle($id, "Cake With Candle", $cakeBreakInfo));
 		self::register("cake_with_dyed_candle", fn(BID $id) => new CakeWithDyedCandle($id, "Cake With Dyed Candle", $cakeBreakInfo));

@@ -74,7 +74,6 @@ class ShulkerBox extends Spawnable implements Container, Nameable{
 	}
 
 	protected function onBlockDestroyedHook() : void{
-		 
 	}
 
 	public function getCleanedNBT() : ?CompoundTag{

@@ -30,7 +30,6 @@ use Symfony\Component\Filesystem\Path;
 use function date;
 
 class DumpMemoryCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"dumpmemory",

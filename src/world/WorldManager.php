@@ -59,10 +59,6 @@ use function trim;
 class WorldManager{
 	public const TICKS_PER_AUTOSAVE = 300 * Server::TARGET_TICKS_PER_SECOND;
 
-	/**
-	 * @var World[]
-	 * @phpstan-var array<int, World>
-	 */
 	private array $worlds = [];
 	private ?World $defaultWorld = null;
 
@@ -70,7 +66,6 @@ class WorldManager{
 	private int $autoSaveTicks = self::TICKS_PER_AUTOSAVE;
 	private int $autoSaveTicker = 0;
 	private const PLAYER_SAVE_SPREAD_TICKS = 100;
-	/** @var Player[] */
 	private array $playerSaveQueue = [];
 	private int $playerSavesPerTick = 1;
 
@@ -84,10 +79,6 @@ class WorldManager{
 		return $this->providerManager;
 	}
 
-	/**
-	 * @return World[]
-	 * @phpstan-return array<int, World>
-	 */
 	public function getWorlds() : array{
 		return $this->worlds;
 	}
@@ -96,11 +87,6 @@ class WorldManager{
 		return $this->defaultWorld;
 	}
 
-	/**
-	 * Sets the default world to a different world
-	 * This won't change the level-name property,
-	 * it only affects the server on runtime
-	 */
 	public function setDefaultWorld(?World $world) : void{
 		if($world === null || ($this->isWorldLoaded($world->getFolderName()) && $world !== $this->defaultWorld)){
 			$this->defaultWorld = $world;
@@ -115,9 +101,6 @@ class WorldManager{
 		return $this->worlds[$worldId] ?? null;
 	}
 
-	/**
-	 * NOTE: This matches worlds based on the FOLDER name, NOT the display name.
-	 */
 	public function getWorldByName(string $name) : ?World{
 		foreach($this->worlds as $world){
 			if($world->getFolderName() === $name){
@@ -128,9 +111,6 @@ class WorldManager{
 		return null;
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	public function unloadWorld(World $world, bool $forceUnload = false) : bool{
 		if($world === $this->getDefaultWorld() && !$forceUnload){
 			throw new \InvalidArgumentException("The default world cannot be unloaded while running, please switch worlds.");
@@ -171,13 +151,6 @@ class WorldManager{
 		return true;
 	}
 
-	/**
-	 * Loads a world from the data directory
-	 *
-	 * @param bool $autoUpgrade Converts worlds to the default format if the world's format is not writable / deprecated
-	 *
-	 * @throws WorldException
-	 */
 	public function loadWorld(string $name, bool $autoUpgrade = false) : bool{
 		if(trim($name) === ""){
 			throw new \InvalidArgumentException("Invalid empty world name");
@@ -263,11 +236,6 @@ class WorldManager{
 		return true;
 	}
 
-	/**
-	 * Generates a new world if it does not exist
-	 *
-	 * @throws \InvalidArgumentException
-	 */
 	public function generateWorld(string $name, WorldCreationOptions $options, bool $backgroundGeneration = true) : bool{
 		if(trim($name) === "" || $this->isWorldGenerated($name)){
 			return false;
@@ -308,7 +276,6 @@ class WorldManager{
 						}
 					},
 					static function() : void{
-						 
 					});
 			}
 		}
@@ -317,7 +284,7 @@ class WorldManager{
 	}
 
 	private function getWorldPath(string $name) : string{
-		return Path::join($this->dataPath, $name) . "/";  
+		return Path::join($this->dataPath, $name) . "/";
 	}
 
 	public function isWorldGenerated(string $name) : bool{
@@ -332,10 +299,6 @@ class WorldManager{
 		return true;
 	}
 
-	/**
-	 * Searches all worlds for the entity with the specified ID.
-	 * Useful for tracking entities across multiple worlds without needing strong references.
-	 */
 	public function findEntity(int $entityId) : ?Entity{
 		foreach($this->worlds as $world){
 			assert($world->isLoaded());
@@ -350,7 +313,6 @@ class WorldManager{
 	public function tick(int $currentTick) : void{
 		foreach($this->worlds as $k => $world){
 			if(!isset($this->worlds[$k])){
-				 
 				continue;
 			}
 
@@ -388,9 +350,6 @@ class WorldManager{
 		}
 	}
 
-	/**
-	 * Returns the period in ticks after which loaded worlds will be automatically saved to disk.
-	 */
 	public function getAutoSaveInterval() : int{
 		return $this->autoSaveTicks;
 	}

@@ -29,9 +29,6 @@ use pocketmine\event\Event;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\player\Player;
 
-/**
- * Called when a player's data is about to be saved to disk.
- */
 class PlayerDataSaveEvent extends Event implements Cancellable{
 	use CancellableTrait;
 
@@ -41,9 +38,6 @@ class PlayerDataSaveEvent extends Event implements Cancellable{
 		private ?Player $player
 	){}
 
-	/**
-	 * Returns the data to be written to disk as a CompoundTag
-	 */
 	public function getSaveData() : CompoundTag{
 		return $this->data;
 	}
@@ -52,17 +46,10 @@ class PlayerDataSaveEvent extends Event implements Cancellable{
 		$this->data = $data;
 	}
 
-	/**
-	 * Returns the username of the player whose data is being saved. This is not necessarily an online player.
-	 */
 	public function getPlayerName() : string{
 		return $this->playerName;
 	}
 
-	/**
-	 * Returns the player whose data is being saved, if online.
-	 * If null, this data is for an offline player (possibly just disconnected).
-	 */
 	public function getPlayer() : ?Player{
 		return $this->player;
 	}

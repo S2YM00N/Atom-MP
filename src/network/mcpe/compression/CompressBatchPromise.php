@@ -26,19 +26,12 @@ namespace pocketmine\network\mcpe\compression;
 use function array_push;
 
 class CompressBatchPromise{
-	/**
-	 * @var \Closure[]
-	 * @phpstan-var (\Closure(self) : void)[]
-	 */
 	private array $callbacks = [];
 
 	private ?string $result = null;
 
 	private bool $cancelled = false;
 
-	/**
-	 * @phpstan-param \Closure(self) : void ...$callbacks
-	 */
 	public function onResolve(\Closure ...$callbacks) : void{
 		$this->checkCancelled();
 		if($this->result !== null){
@@ -63,10 +56,6 @@ class CompressBatchPromise{
 		}
 	}
 
-	/**
-	 * @return \Closure[]
-	 * @phpstan-return (\Closure(self) : void)[]
-	 */
 	public function getResolveCallbacks() : array{
 		return $this->callbacks;
 	}

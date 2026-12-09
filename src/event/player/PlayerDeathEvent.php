@@ -46,10 +46,6 @@ class PlayerDeathEvent extends EntityDeathEvent{
 	private bool $keepInventory = false;
 	private bool $keepXp = false;
 
-	/**
-	 * @param Item[]                   $drops
-	 * @param string|Translatable|null $deathMessage Null will cause the default vanilla message to be used
-	 */
 	public function __construct(Player $entity, array $drops, int $xp, Translatable|string|null $deathMessage){
 		parent::__construct($entity, $drops, $xp);
 		$this->player = $entity;
@@ -57,9 +53,6 @@ class PlayerDeathEvent extends EntityDeathEvent{
 		$this->deathScreenMessage = $this->deathMessage;
 	}
 
-	/**
-	 * @return Player
-	 */
 	public function getEntity(){
 		return $this->player;
 	}
@@ -100,9 +93,6 @@ class PlayerDeathEvent extends EntityDeathEvent{
 		$this->keepXp = $keepXp;
 	}
 
-	/**
-	 * Returns the vanilla death message for the given death cause.
-	 */
 	public static function deriveMessage(string $name, ?EntityDamageEvent $deathCause) : Translatable{
 		switch($deathCause === null ? EntityDamageEvent::CAUSE_CUSTOM : $deathCause->getCause()){
 			case EntityDamageEvent::CAUSE_ENTITY_ATTACK:

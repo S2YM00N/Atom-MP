@@ -48,22 +48,10 @@ use const PHP_EOL;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-/**
- * @param string[] $strings
- *
- * @return string[]
- */
 function preg_quote_array(array $strings, string $delim) : array{
 	return array_map(function(string $str) use ($delim) : string{ return preg_quote($str, $delim); }, $strings);
 }
 
-/**
- * @param string[] $includedPaths
- * @param mixed[]  $metadata
- * @phpstan-param array<string, mixed> $metadata
- *
- * @return \Generator|string[]
- */
 function buildPhar(string $pharPath, string $basePath, array $includedPaths, array $metadata, string $stub, int $signatureAlgo = \Phar::SHA1, ?int $compression = null){
 	$basePath = rtrim(str_replace("/", DIRECTORY_SEPARATOR, $basePath), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
 	$includedPaths = array_map(function(string $path) : string{
@@ -75,7 +63,6 @@ function buildPhar(string $pharPath, string $basePath, array $includedPaths, arr
 		try{
 			\Phar::unlinkArchive($pharPath);
 		}catch(\PharException $e){
-			//unlinkArchive() doesn't like dodgy phars
 			unlink($pharPath);
 		}
 	}
@@ -89,29 +76,27 @@ function buildPhar(string $pharPath, string $basePath, array $includedPaths, arr
 	$phar->setSignatureAlgorithm($signatureAlgo);
 	$phar->startBuffering();
 
-	//If paths contain any of these, they will be excluded
 	$excludedSubstrings = preg_quote_array([
-		realpath($pharPath), //don't add the phar to itself
+		realpath($pharPath),
 	], '/');
 
 	$folderPatterns = preg_quote_array([
 		DIRECTORY_SEPARATOR . 'tests' . DIRECTORY_SEPARATOR,
-		DIRECTORY_SEPARATOR . '.' //"Hidden" files, git dirs etc
+		DIRECTORY_SEPARATOR . '.'
 	], '/');
 
-	//Only exclude these within the basedir, otherwise the project won't get built if it itself is in a directory that matches these patterns
 	$basePattern = preg_quote(rtrim($basePath, DIRECTORY_SEPARATOR), '/');
 	foreach($folderPatterns as $p){
 		$excludedSubstrings[] = $basePattern . '.*' . $p;
 	}
 
 	$regex = sprintf('/^(?!.*(%s))^%s(%s).*/i',
-		 implode('|', $excludedSubstrings), //String may not contain any of these substrings
-		 preg_quote($basePath, '/'), //String must start with this path...
-		 implode('|', preg_quote_array($includedPaths, '/')) //... and must be followed by one of these relative paths, if any were specified. If none, this will produce a null capturing group which will allow anything.
+		 implode('|', $excludedSubstrings),
+		 preg_quote($basePath, '/'),
+		 implode('|', preg_quote_array($includedPaths, '/'))
 	);
 
-	$directory = new \RecursiveDirectoryIterator($basePath, \FilesystemIterator::SKIP_DOTS | \FilesystemIterator::FOLLOW_SYMLINKS | \FilesystemIterator::CURRENT_AS_PATHNAME); //can't use fileinfo because of symlinks
+	$directory = new \RecursiveDirectoryIterator($basePath, \FilesystemIterator::SKIP_DOTS | \FilesystemIterator::FOLLOW_SYMLINKS | \FilesystemIterator::CURRENT_AS_PATHNAME);
 	$iterator = new \RecursiveIteratorIterator($directory);
 	$regexIterator = new \RegexIterator($iterator, $regex);
 

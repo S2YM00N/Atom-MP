@@ -30,7 +30,6 @@ use pocketmine\world\generator\populator\TallGrass;
 use pocketmine\world\generator\populator\Tree;
 
 class MountainsBiome extends GrassyBiome{
-
 	public function __construct(){
 		parent::__construct();
 

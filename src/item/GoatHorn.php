@@ -29,7 +29,6 @@ use pocketmine\player\Player;
 use pocketmine\world\sound\GoatHornSound;
 
 class GoatHorn extends Item implements Releasable{
-
 	private GoatHornType $goatHornType = GoatHornType::PONDER;
 
 	protected function describeState(RuntimeDataDescriber $w) : void{
@@ -38,9 +37,6 @@ class GoatHorn extends Item implements Releasable{
 
 	public function getHornType() : GoatHornType{ return $this->goatHornType; }
 
-	/**
-	 * @return $this
-	 */
 	public function setHornType(GoatHornType $type) : self{
 		$this->goatHornType = $type;
 		return $this;

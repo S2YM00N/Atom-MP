@@ -31,7 +31,6 @@ use function max;
 use function min;
 
 class HungerManager{
-
 	private Attribute $hungerAttr;
 	private Attribute $saturationAttr;
 	private Attribute $exhaustionAttr;
@@ -58,17 +57,10 @@ class HungerManager{
 		return $this->hungerAttr->getValue();
 	}
 
-	/**
-	 * WARNING: This method does not check if full and may throw an exception if out of bounds.
-	 * @see HungerManager::addFood()
-	 *
-	 * @throws \InvalidArgumentException
-	 */
 	public function setFood(float $new) : void{
 		$old = $this->hungerAttr->getValue();
 		$this->hungerAttr->setValue($new);
 
-		 
 		foreach([17, 6, 0] as $bound){
 			if(($old > $bound) !== ($new > $bound)){
 				$this->foodTickTimer = 0;
@@ -87,10 +79,6 @@ class HungerManager{
 		$this->setFood($amount);
 	}
 
-	/**
-	 * Returns whether the food level is below the maximum.
-	 * This doesn't decide if the entity can eat food. Use {@link Human::canEat()} for that.
-	 */
 	public function isHungry() : bool{
 		return $this->getFood() < $this->getMaxFood();
 	}
@@ -99,12 +87,6 @@ class HungerManager{
 		return $this->saturationAttr->getValue();
 	}
 
-	/**
-	 * WARNING: This method does not check if saturated and may throw an exception if out of bounds.
-	 * @see HungerManager::addSaturation()
-	 *
-	 * @throws \InvalidArgumentException
-	 */
 	public function setSaturation(float $saturation) : void{
 		$this->saturationAttr->setValue($saturation);
 	}
@@ -117,19 +99,10 @@ class HungerManager{
 		return $this->exhaustionAttr->getValue();
 	}
 
-	/**
-	 * WARNING: This method does not check if exhausted and does not consume saturation/food.
-	 * @see HungerManager::exhaust()
-	 */
 	public function setExhaustion(float $exhaustion) : void{
 		$this->exhaustionAttr->setValue($exhaustion);
 	}
 
-	/**
-	 * Increases exhaustion level.
-	 *
-	 * @return float the amount of exhaustion level increased
-	 */
 	public function exhaust(float $amount, int $cause = PlayerExhaustEvent::CAUSE_CUSTOM) : float{
 		if(!$this->enabled){
 			return 0;

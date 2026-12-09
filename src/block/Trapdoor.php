@@ -49,7 +49,6 @@ class Trapdoor extends Transparent implements HorizontalFacing{
 
 	public function isOpen() : bool{ return $this->open; }
 
-	/** @return $this */
 	public function setOpen(bool $open) : self{
 		$this->open = $open;
 		return $this;
@@ -57,14 +56,12 @@ class Trapdoor extends Transparent implements HorizontalFacing{
 
 	public function isTop() : bool{ return $this->top; }
 
-	/** @return $this */
 	public function setTop(bool $top) : self{
 		$this->top = $top;
 		return $this;
 	}
 
 	protected function recalculateCollisionBoxes() : array{
-		 
 		return [AxisAlignedBB::one()->trim($this->open ? $this->facing : ($this->top ? Facing::DOWN : Facing::UP), 1 - 0.1825)];
 	}
 

@@ -42,7 +42,6 @@ abstract class Stem extends Crops{
 
 	public function getFacing() : int{ return $this->facing; }
 
-	/** @return $this */
 	public function setFacing(int $facing) : self{
 		if($facing === Facing::DOWN){
 			throw new \InvalidArgumentException("DOWN is not a valid facing for this block");
@@ -91,8 +90,6 @@ abstract class Stem extends Crops{
 	}
 
 	public function getDropsForCompatibleTool(Item $item) : array{
-		 
-		 
 		return [
 			$this->asItem()->setCount(FortuneDropHelper::binomial(VanillaItems::AIR(), 0, chance: ($this->age + 1) / 15))
 		];

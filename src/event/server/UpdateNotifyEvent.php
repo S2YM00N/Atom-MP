@@ -25,10 +25,6 @@ namespace pocketmine\event\server;
 
 use pocketmine\updater\UpdateChecker;
 
-/**
- * Called when the update checker receives notification of an available PocketMine-MP update.
- * Plugins may use this event to perform actions when an update notification is received.
- */
 class UpdateNotifyEvent extends ServerEvent{
 	public function __construct(private UpdateChecker $updater){}
 

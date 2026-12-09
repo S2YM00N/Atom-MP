@@ -31,8 +31,6 @@ use pocketmine\world\particle\ItemBreakParticle;
 class Egg extends Throwable{
 	public static function getNetworkTypeId() : string{ return EntityIds::EGG; }
 
-	 
-
 	protected function onHit(ProjectileHitEvent $event) : void{
 		for($i = 0; $i < 6; ++$i){
 			$this->getWorld()->addParticle($this->location, new ItemBreakParticle(VanillaItems::EGG()));

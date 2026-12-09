@@ -31,7 +31,6 @@ use pocketmine\player\Player;
 use pocketmine\world\sound\ThrowSound;
 
 abstract class ProjectileItem extends Item{
-
 	abstract public function getThrowForce() : float;
 
 	abstract protected function createEntity(Location $location, Player $thrower) : Throwable;

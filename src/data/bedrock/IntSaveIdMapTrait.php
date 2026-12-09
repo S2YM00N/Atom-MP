@@ -26,54 +26,27 @@ namespace pocketmine\data\bedrock;
 use function array_key_exists;
 use function spl_object_id;
 
-/**
- * @phpstan-template TObject of object
- */
 trait IntSaveIdMapTrait{
-
-	/**
-	 * @var object[]
-	 * @phpstan-var array<int, TObject>
-	 */
 	private array $idToEnum = [];
 
-	/**
-	 * @var int[]
-	 * @phpstan-var array<int, int>
-	 */
 	private array $enumToId = [];
 
-	/**
-	 * @phpstan-param TObject $enum
-	 */
 	protected function getRuntimeId(object $enum) : int{
-		 
 		return spl_object_id($enum);
 	}
 
-	/**
-	 * @phpstan-param TObject $enum
-	 */
 	public function register(int $saveId, object $enum) : void{
 		$this->idToEnum[$saveId] = $enum;
 		$this->enumToId[$this->getRuntimeId($enum)] = $saveId;
 	}
 
-	/**
-	 * @phpstan-return TObject|null
-	 */
 	public function fromId(int $id) : ?object{
-		 
 		return $this->idToEnum[$id] ?? null;
 	}
 
-	/**
-	 * @phpstan-param TObject $enum
-	 */
 	public function toId(object $enum) : int{
 		$runtimeId = $this->getRuntimeId($enum);
 		if(!array_key_exists($runtimeId, $this->enumToId)){
-			 
 			throw new \InvalidArgumentException("Object does not have a mapped save ID");
 		}
 		return $this->enumToId[$runtimeId];

@@ -32,7 +32,6 @@ use pocketmine\utils\TextFormat;
 use function count;
 
 class TransferServerCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"transferserver",

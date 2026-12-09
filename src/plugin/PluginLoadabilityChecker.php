@@ -41,7 +41,6 @@ use function substr;
 use function version_compare;
 
 final class PluginLoadabilityChecker{
-
 	public function __construct(
 		private string $apiVersion
 	){}
@@ -84,11 +83,10 @@ final class PluginLoadabilityChecker{
 			}
 			$gotVersion = phpversion($extensionName);
 			if($gotVersion === false){
-				 
 				$gotVersion = "**UNKNOWN**";
 			}
 
-			foreach($versionConstrs as $k => $constr){  
+			foreach($versionConstrs as $k => $constr){
 				if($constr === "*"){
 					continue;
 				}
@@ -96,13 +94,12 @@ final class PluginLoadabilityChecker{
 					return KnownTranslationFactory::pocketmine_plugin_emptyExtensionVersionConstraint(extensionName: $extensionName, constraintIndex: "$k");
 				}
 				foreach(["<=", "le", "<>", "!=", "ne", "<", "lt", "==", "=", "eq", ">=", "ge", ">", "gt"] as $comparator){
-					 
 					if(str_starts_with($constr, $comparator)){
 						$version = substr($constr, strlen($comparator));
 						if(!version_compare($gotVersion, $version, $comparator)){
 							return KnownTranslationFactory::pocketmine_plugin_incompatibleExtensionVersion(extensionName: $extensionName, extensionVersion: $gotVersion, pluginRequirement: $constr);
 						}
-						continue 2;  
+						continue 2;
 					}
 				}
 				return KnownTranslationFactory::pocketmine_plugin_invalidExtensionVersionConstraint(extensionName: $extensionName, versionConstraint: $constr);

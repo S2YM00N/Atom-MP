@@ -24,19 +24,7 @@ declare(strict_types=1);
 namespace pocketmine\plugin;
 
 final class PluginLoadTriage{
-	/**
-	 * @var PluginLoadTriageEntry[]
-	 * @phpstan-var array<string, PluginLoadTriageEntry>
-	 */
 	public array $plugins = [];
-	/**
-	 * @var string[][]
-	 * @phpstan-var array<string, array<string>>
-	 */
 	public array $dependencies = [];
-	/**
-	 * @var string[][]
-	 * @phpstan-var array<string, array<string>>
-	 */
 	public array $softDependencies = [];
 }

@@ -116,9 +116,6 @@ use function str_starts_with;
 use function strlen;
 use const JSON_THROW_ON_ERROR;
 
-/**
- * This handler handles packets related to general gameplay.
- */
 #[SilentDiscard(ActorEventPacket::class, comment: "Not needed")]
 #[SilentDiscard(LevelSoundEventPacket::class, comment: "Sounds are always handled server side")]
 #[SilentDiscard(MobArmorEquipmentPacket::class, comment: "Not needed")]
@@ -129,12 +126,9 @@ use const JSON_THROW_ON_ERROR;
 #[SilentDiscard(SpawnExperienceOrbPacket::class, comment: "XP drops should be server-calculated")]
 #[SilentDiscard(ServerboundDiagnosticsPacket::class, comment: "Not needed, noisy debug")]
 class InGamePacketHandler extends PacketHandler{
-	private const MAX_FORM_RESPONSE_SIZE = 10 * 1024;  
-	private const MAX_FORM_RESPONSE_DEPTH = 2;  
+	private const MAX_FORM_RESPONSE_SIZE = 10 * 1024;
+	private const MAX_FORM_RESPONSE_DEPTH = 2;
 
-	 
-	 
-	 
 	private const PAGE_LENGTH_SOFT_LIMIT_CHARS = 512;
 
 	protected float $lastRightClickTime = 0.0;
@@ -171,7 +165,7 @@ class InGamePacketHandler extends PacketHandler{
 		if($enabled !== $disabled){
 			return $enabled;
 		}
-		 
+
 		return null;
 	}
 
@@ -205,13 +199,12 @@ class InGamePacketHandler extends PacketHandler{
 		if($this->forceMoveSync && $hasMoved){
 			$curPos = $this->player->getLocation();
 
-			if($newPos->distanceSquared($curPos) > 1){   
+			if($newPos->distanceSquared($curPos) > 1){
 				$this->session->getLogger()->debug("Got outdated pre-teleport movement, received " . $newPos . ", expected " . $curPos);
-				 
+
 				return true;
 			}
 
-			 
 			$this->forceMoveSync = false;
 		}
 
@@ -246,7 +239,7 @@ class InGamePacketHandler extends PacketHandler{
 
 		if(!$this->forceMoveSync && $hasMoved){
 			$this->lastPlayerAuthInputPosition = $rawPos;
-			 
+
 			$this->player->handleMovement($newPos);
 		}
 
@@ -272,8 +265,6 @@ class InGamePacketHandler extends PacketHandler{
 		$itemStackRequest = $packet->getItemStackRequest();
 		$itemStackResponseBuilder = $itemStackRequest !== null ? $this->handleSingleItemStackRequest($itemStackRequest) : null;
 
-		 
-		 
 		$blockActions = $packet->getBlockActions();
 		if($blockActions !== null){
 			if(count($blockActions) > 100){
@@ -329,16 +320,12 @@ class InGamePacketHandler extends PacketHandler{
 
 		$this->inventoryManager->syncMismatchedPredictedSlotChanges();
 
-		 
-		 
-		 
-		 
 		if($packet->requestChangedSlots !== null){
 			foreach($packet->requestChangedSlots as $containerInfo){
 				foreach($containerInfo->getChangedSlotIndexes() as $netSlot){
 					[$windowId, $slot] = ItemStackContainerIdTranslator::translate($containerInfo->getContainerId(), $this->inventoryManager->getCurrentWindowId(), $netSlot);
 					$inventoryAndSlot = $this->inventoryManager->locateWindowAndSlot($windowId, $slot);
-					if($inventoryAndSlot !== null){  
+					if($inventoryAndSlot !== null){
 						$this->inventoryManager->onSlotChange($inventoryAndSlot[0], $inventoryAndSlot[1]);
 					}
 				}
@@ -375,19 +362,12 @@ class InGamePacketHandler extends PacketHandler{
 	}
 
 	private function handleNormalTransaction(NormalTransactionData $data, int $itemStackRequestId) : bool{
-		 
-		 
-		 
-		 
-
 		$actionCount = count($data->getActions());
 		if($actionCount > 2){
 			if($actionCount > 5){
 				throw new PacketHandlingException("Too many actions ($actionCount) in normal inventory transaction");
 			}
 
-			 
-			 
 			$this->session->getLogger()->debug("Ignoring normal inventory transaction with $actionCount actions (drop-item should have exactly 2 actions)");
 			return false;
 		}
@@ -403,7 +383,6 @@ class InGamePacketHandler extends PacketHandler{
 					throw new PacketHandlingException("Expected positive count for dropped item");
 				}
 			}elseif($networkInventoryAction->sourceType === NetworkInventoryAction::SOURCE_CONTAINER && $networkInventoryAction->windowId === ContainerIds::INVENTORY){
-				 
 				$sourceSlot = $networkInventoryAction->inventorySlot;
 				$clientItemStack = $networkInventoryAction->oldItem->getItemStack();
 			}else{
@@ -419,7 +398,7 @@ class InGamePacketHandler extends PacketHandler{
 		$inventory = $this->player->getInventory();
 
 		if(!$inventory->slotExists($sourceSlot)){
-			return false;  
+			return false;
 		}
 
 		$sourceSlotItem = $inventory->getItem($sourceSlot);
@@ -427,22 +406,17 @@ class InGamePacketHandler extends PacketHandler{
 			return false;
 		}
 		$serverItemStack = $this->session->getTypeConverter()->coreItemStackToNet($sourceSlotItem);
-		 
-		 
+
 		if(
 			$serverItemStack->getId() !== $clientItemStack->getId() ||
 			$serverItemStack->getMeta() !== $clientItemStack->getMeta() ||
 			$serverItemStack->getCount() !== $clientItemStack->getCount() ||
 			$serverItemStack->getBlockRuntimeId() !== $clientItemStack->getBlockRuntimeId()
-			 
-			 
-			 
-			 
+
 		){
 			return false;
 		}
 
-		 
 		$droppedItem = $sourceSlotItem->pop($droppedCount);
 
 		$builder = new TransactionBuilder();
@@ -458,22 +432,21 @@ class InGamePacketHandler extends PacketHandler{
 
 		switch($data->getActionType()){
 			case UseItemTransactionData::ACTION_CLICK_BLOCK:
-				 
+
 				$clickPos = $data->getClickPosition();
 				$spamBug = ($this->lastRightClickData !== null &&
-					microtime(true) - $this->lastRightClickTime < 0.1 &&  
+					microtime(true) - $this->lastRightClickTime < 0.1 &&
 					$this->lastRightClickData->getFace() === $data->getFace() &&
 					$this->lastRightClickData->getPlayerPosition()->distanceSquared($data->getPlayerPosition()) < 0.00001 &&
 					$this->lastRightClickData->getBlockPosition()->equals($data->getBlockPosition()) &&
-					$this->lastRightClickData->getClickPosition()->distanceSquared($clickPos) < 0.00001  
+					$this->lastRightClickData->getClickPosition()->distanceSquared($clickPos) < 0.00001
 				);
-				 
+
 				$this->lastRightClickData = $data;
 				$this->lastRightClickTime = microtime(true);
 				if($spamBug){
 					throw new FilterNoisyPacketException();
 				}
-				 
 
 				self::validateFacing($data->getFace());
 
@@ -481,13 +454,6 @@ class InGamePacketHandler extends PacketHandler{
 				$vBlockPos = new Vector3($blockPos->getX(), $blockPos->getY(), $blockPos->getZ());
 				$this->player->interactBlock($vBlockPos, $data->getFace(), $clickPos);
 				if($data->getClientInteractPrediction() === PredictedResult::SUCCESS){
-					 
-					 
-					 
-					 
-					 
-					 
-					 
 					$syncAdjacentFace = null;
 					if($data->getItemInHand()->getItemStack()->getBlockRuntimeId() === ItemTranslator::NO_BLOCK_RUNTIME_ID){
 						$this->session->getLogger()->debug("Placing held item might place multiple blocks client-side; doing full adjacent sync");
@@ -502,9 +468,7 @@ class InGamePacketHandler extends PacketHandler{
 						$hungerAttr = $this->player->getAttributeMap()->get(Attribute::HUNGER) ?? throw new AssumptionFailedError();
 						$hungerAttr->markSynchronized(false);
 					}
-					 
-					 
-					 
+
 					$this->player->setUsingItem(false);
 					return true;
 				}
@@ -515,26 +479,19 @@ class InGamePacketHandler extends PacketHandler{
 		return false;
 	}
 
-	/**
-	 * @throws PacketHandlingException
-	 */
 	private static function validateFacing(int $facing) : void{
 		if(!in_array($facing, Facing::ALL, true)){
 			throw new PacketHandlingException("Invalid facing value $facing");
 		}
 	}
 
-	/**
-	 * Syncs blocks nearby to ensure that the client and server agree on the world's blocks after a block interaction.
-	 */
 	private function syncBlocksNearby(Vector3 $blockPos, ?int $face) : void{
 		if($blockPos->distanceSquared($this->player->getLocation()) < 10000){
 			$blocks = $blockPos->sidesArray();
 			if($face !== null){
 				$sidePos = $blockPos->getSide($face);
 
-				/** @var Vector3[] $blocks */
-				array_push($blocks, ...$sidePos->sidesArray());  
+				array_push($blocks, ...$sidePos->sidesArray());
 			}else{
 				$blocks[] = $blockPos;
 			}
@@ -546,8 +503,7 @@ class InGamePacketHandler extends PacketHandler{
 
 	private function handleUseItemOnEntityTransaction(UseItemOnEntityTransactionData $data) : bool{
 		$target = $this->player->getWorld()->getEntity($data->getActorRuntimeId());
-		 
-		 
+
 		if($target === null || $target->isFlaggedForDespawn()){
 			return false;
 		}
@@ -579,16 +535,6 @@ class InGamePacketHandler extends PacketHandler{
 
 	private function handleSingleItemStackRequest(ItemStackRequest $request) : ?ItemStackResponseBuilder{
 		if(count($request->getActions()) > 60){
-			 
-			 
-			 
-			 
-			 
-			 
-			 
-			 
-			 
-			 
 			throw new PacketHandlingException("Too many actions in ItemStackRequest");
 		}
 		$executor = new ItemStackRequestExecutor($this->player, $this->inventoryManager, $request);
@@ -597,7 +543,7 @@ class InGamePacketHandler extends PacketHandler{
 			if($transaction !== null){
 				$result = $this->executeInventoryTransaction($transaction, $request->getRequestId());
 			}else{
-				$result = true;  
+				$result = true;
 			}
 		}catch(ItemStackRequestProcessException $e){
 			$result = false;
@@ -612,7 +558,6 @@ class InGamePacketHandler extends PacketHandler{
 	public function handleItemStackRequest(ItemStackRequestPacket $packet) : bool{
 		$responses = [];
 		if(count($packet->getRequests()) > 80){
-			 
 			throw new PacketHandlingException("Too many requests in ItemStackRequestPacket");
 		}
 		foreach($packet->getRequests() as $request){
@@ -626,7 +571,7 @@ class InGamePacketHandler extends PacketHandler{
 
 	public function handleMobEquipment(MobEquipmentPacket $packet) : bool{
 		if($packet->windowId === ContainerIds::OFFHAND){
-			return true;  
+			return true;
 		}
 		if($packet->windowId === ContainerIds::INVENTORY){
 			$this->inventoryManager->onClientSelectHotbarSlot($packet->hotbarSlot);
@@ -640,11 +585,6 @@ class InGamePacketHandler extends PacketHandler{
 
 	public function handleInteract(InteractPacket $packet) : bool{
 		if($packet->action === InteractPacket::ACTION_MOUSEOVER){
-			 
-			 
-			 
-			 
-			 
 			return true;
 		}
 		$target = $this->player->getWorld()->getEntity($packet->targetActorRuntimeId);
@@ -655,7 +595,7 @@ class InGamePacketHandler extends PacketHandler{
 			$this->inventoryManager->onClientOpenMainInventory();
 			return true;
 		}
-		return false;  
+		return false;
 	}
 
 	public function handleBlockPickRequest(BlockPickRequestPacket $packet) : bool{
@@ -675,13 +615,9 @@ class InGamePacketHandler extends PacketHandler{
 
 		switch($action){
 			case PlayerAction::START_BREAK:
-			case PlayerAction::CONTINUE_DESTROY_BLOCK:  
+			case PlayerAction::CONTINUE_DESTROY_BLOCK:
 				self::validateFacing($face);
 				if($this->lastBlockAttacked !== null && $blockPosition->equals($this->lastBlockAttacked)){
-					 
-					 
-					 
-					 
 					$this->session->getLogger()->debug("Ignoring PlayerAction $action on $pos because we were already destroying this block");
 					break;
 				}
@@ -698,7 +634,7 @@ class InGamePacketHandler extends PacketHandler{
 				$this->lastBlockAttacked = null;
 				break;
 			case PlayerAction::START_SLEEPING:
-				 
+
 				break;
 			case PlayerAction::STOP_SLEEPING:
 				$this->player->stopSleep();
@@ -708,10 +644,10 @@ class InGamePacketHandler extends PacketHandler{
 				$this->player->continueBreakBlock($pos, $face);
 				$this->lastBlockAttacked = $blockPosition;
 				break;
-			case PlayerAction::INTERACT_BLOCK:  
+			case PlayerAction::INTERACT_BLOCK:
 				break;
 			case PlayerAction::CREATIVE_PLAYER_DESTROY_BLOCK:
-				 
+
 				break;
 			case PlayerAction::PREDICT_DESTROY_BLOCK:
 				self::validateFacing($face);
@@ -722,7 +658,7 @@ class InGamePacketHandler extends PacketHandler{
 				break;
 			case PlayerAction::START_ITEM_USE_ON:
 			case PlayerAction::STOP_ITEM_USE_ON:
-				 
+
 				break;
 			default:
 				$this->session->getLogger()->debug("Unhandled/unknown player action type " . $action);
@@ -735,8 +671,6 @@ class InGamePacketHandler extends PacketHandler{
 	}
 
 	public function handleAnimate(AnimatePacket $packet) : bool{
-		 
-		 
 		throw new FilterNoisyPacketException();
 	}
 
@@ -745,9 +679,6 @@ class InGamePacketHandler extends PacketHandler{
 		return true;
 	}
 
-	/**
-	 * @throws PacketHandlingException
-	 */
 	private function updateSignText(CompoundTag $nbt, string $tagName, bool $frontFace, BaseSign $block, Vector3 $pos) : bool{
 		$textTag = $nbt->getTag($tagName);
 		if(!$textTag instanceof CompoundTag){
@@ -790,11 +721,10 @@ class InGamePacketHandler extends PacketHandler{
 
 		$block = $this->player->getLocation()->getWorld()->getBlock($pos);
 		$nbt = $packet->nbt->getRoot();
-		if(!($nbt instanceof CompoundTag)) throw new AssumptionFailedError("PHPStan should ensure this is a CompoundTag");  
+		if(!($nbt instanceof CompoundTag)) throw new AssumptionFailedError("PHPStan should ensure this is a CompoundTag");
 
 		if($block instanceof BaseSign){
 			if(!$this->updateSignText($nbt, Sign::TAG_FRONT_TEXT, true, $block, $pos)){
-				 
 				$this->updateSignText($nbt, Sign::TAG_BACK_TEXT, false, $block, $pos);
 			}
 
@@ -807,7 +737,6 @@ class InGamePacketHandler extends PacketHandler{
 	public function handleSetPlayerGameType(SetPlayerGameTypePacket $packet) : bool{
 		$gameMode = $this->session->getTypeConverter()->protocolGameModeToCore($packet->gamemode);
 		if($gameMode !== $this->player->getGamemode()){
-			 
 			$this->session->syncGameMode($this->player->getGamemode(), true);
 		}
 		return true;
@@ -829,8 +758,6 @@ class InGamePacketHandler extends PacketHandler{
 
 	public function handlePlayerSkin(PlayerSkinPacket $packet) : bool{
 		if($packet->skin->getFullSkinId() === $this->lastRequestedFullSkinId){
-			 
-			 
 			$this->session->getLogger()->debug("Refused duplicate skin change request");
 			return true;
 		}
@@ -845,16 +772,13 @@ class InGamePacketHandler extends PacketHandler{
 		return $this->player->changeSkin($skin, $packet->newSkinName, $packet->oldSkinName);
 	}
 
-	/**
-	 * @throws PacketHandlingException
-	 */
 	private function checkBookText(string $string, string $fieldName, int $softLimit, int $hardLimit, bool &$cancel) : string{
 		if(strlen($string) > $hardLimit){
 			throw new PacketHandlingException(sprintf("Book %s must be at most %d bytes, but have %d bytes", $fieldName, $hardLimit, strlen($string)));
 		}
 
 		$result = TextFormat::clean($string, false);
-		 
+
 		if(strlen($result) > $softLimit * 4 || mb_strlen($result, 'UTF-8') > $softLimit){
 			$cancel = true;
 			$this->session->getLogger()->debug("Cancelled book edit due to $fieldName exceeded soft limit of $softLimit chars");
@@ -868,7 +792,7 @@ class InGamePacketHandler extends PacketHandler{
 		if(!$inventory->slotExists($packet->inventorySlot)){
 			return false;
 		}
-		 
+
 		$oldBook = $inventory->getItem($packet->inventorySlot);
 		if(!($oldBook instanceof WritableBook)){
 			return false;
@@ -888,8 +812,6 @@ class InGamePacketHandler extends PacketHandler{
 				break;
 			case BookEditPacket::TYPE_ADD_PAGE:
 				if(!$newBook->pageExists($packet->pageNumber)){
-					 
-					 
 					return false;
 				}
 				$text = self::checkBookText($packet->text, "page text", self::PAGE_LENGTH_SOFT_LIMIT_CHARS, WritableBookPage::PAGE_LENGTH_HARD_LIMIT_BYTES, $cancel);
@@ -908,7 +830,6 @@ class InGamePacketHandler extends PacketHandler{
 					throw new PacketHandlingException("Page numbers cannot be negative");
 				}
 				if(!$newBook->pageExists($packet->pageNumber) || !$newBook->pageExists($packet->secondaryPageNumber)){
-					 
 					$newBook->addPage(max($packet->pageNumber, $packet->secondaryPageNumber));
 				}
 				$newBook->swapPages($packet->pageNumber, $packet->secondaryPageNumber);
@@ -916,7 +837,7 @@ class InGamePacketHandler extends PacketHandler{
 				break;
 			case BookEditPacket::TYPE_SIGN_BOOK:
 				$title = self::checkBookText($packet->title, "title", 16, Limits::INT16_MAX, $cancel);
-				 
+
 				$author = self::checkBookText($packet->author, "author", 256, Limits::INT16_MAX, $cancel);
 
 				$newBook = VanillaItems::WRITTEN_BOOK()
@@ -929,7 +850,6 @@ class InGamePacketHandler extends PacketHandler{
 				return false;
 		}
 
-		 
 		$action = match($packet->type){
 			BookEditPacket::TYPE_REPLACE_PAGE => PlayerEditBookEvent::ACTION_REPLACE_PAGE,
 			BookEditPacket::TYPE_ADD_PAGE => PlayerEditBookEvent::ACTION_ADD_PAGE,
@@ -938,7 +858,6 @@ class InGamePacketHandler extends PacketHandler{
 			BookEditPacket::TYPE_SIGN_BOOK => PlayerEditBookEvent::ACTION_SIGN_BOOK,
 		};
 
-		 
 		$oldPageCount = count($oldBook->getPages());
 		$newPageCount = count($newBook->getPages());
 		if(($newPageCount > $oldPageCount && $newPageCount > 50)){
@@ -963,7 +882,6 @@ class InGamePacketHandler extends PacketHandler{
 
 	public function handleModalFormResponse(ModalFormResponsePacket $packet) : bool{
 		if($packet->cancelReason !== null){
-			 
 			return $this->player->onFormSubmit($packet->formId, null);
 		}elseif($packet->formData !== null){
 			if(strlen($packet->formData) > self::MAX_FORM_RESPONSE_SIZE){

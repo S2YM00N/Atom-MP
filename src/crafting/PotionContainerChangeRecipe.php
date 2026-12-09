@@ -28,7 +28,6 @@ use pocketmine\item\Item;
 use pocketmine\world\format\io\GlobalItemDataHandlers;
 
 class PotionContainerChangeRecipe implements BrewingRecipe{
-
 	public function __construct(
 		private string $inputItemId,
 		private RecipeIngredient $ingredient,
@@ -48,12 +47,6 @@ class PotionContainerChangeRecipe implements BrewingRecipe{
 	}
 
 	public function getResultFor(Item $input) : ?Item{
-		 
-		 
-		 
-		 
-		 
-
 		$data = GlobalItemDataHandlers::getSerializer()->serializeType($input);
 		return $data->getName() === $this->getInputItemId() ?
 			GlobalItemDataHandlers::getDeserializer()->deserializeType(new SavedItemData($this->getOutputItemId(), $data->getMeta(), $data->getBlock(), $data->getTag())) :

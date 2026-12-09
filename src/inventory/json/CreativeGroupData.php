@@ -26,13 +26,7 @@ namespace pocketmine\inventory\json;
 use pocketmine\crafting\json\ItemStackData;
 
 final class CreativeGroupData{
-	/** @required */
 	public string $group_name;
-	/** @required */
 	public ?ItemStackData $group_icon;
-	/**
-	 * @var \pocketmine\crafting\json\ItemStackData[]
-	 * @required
-	 */
 	public array $items;
 }

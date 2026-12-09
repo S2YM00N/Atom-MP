@@ -30,7 +30,6 @@ use pocketmine\network\mcpe\protocol\ActorEventPacket;
 use pocketmine\network\mcpe\protocol\types\ActorEvent;
 
 final class ConsumingItemAnimation implements Animation{
-
 	public function __construct(
 		private Living $entity,
 		private Item $item
@@ -39,7 +38,6 @@ final class ConsumingItemAnimation implements Animation{
 	public function encode() : array{
 		[$netId, $netData] = TypeConverter::getInstance()->getItemTranslator()->toNetworkId($this->item);
 		return [
-			 
 			ActorEventPacket::create($this->entity->getId(), ActorEvent::EATING_ITEM, ($netId << 16) | $netData, null)
 		];
 	}

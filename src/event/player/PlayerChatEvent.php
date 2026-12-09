@@ -30,15 +30,9 @@ use pocketmine\player\chat\ChatFormatter;
 use pocketmine\player\Player;
 use pocketmine\utils\Utils;
 
-/**
- * Called when a player chats something
- */
 class PlayerChatEvent extends PlayerEvent implements Cancellable{
 	use CancellableTrait;
 
-	/**
-	 * @param CommandSender[] $recipients
-	 */
 	public function __construct(
 		Player $player,
 		protected string $message,
@@ -56,9 +50,6 @@ class PlayerChatEvent extends PlayerEvent implements Cancellable{
 		$this->message = $message;
 	}
 
-	/**
-	 * Changes the player that is sending the message
-	 */
 	public function setPlayer(Player $player) : void{
 		$this->player = $player;
 	}
@@ -71,16 +62,10 @@ class PlayerChatEvent extends PlayerEvent implements Cancellable{
 		$this->formatter = $formatter;
 	}
 
-	/**
-	 * @return CommandSender[]
-	 */
 	public function getRecipients() : array{
 		return $this->recipients;
 	}
 
-	/**
-	 * @param CommandSender[] $recipients
-	 */
 	public function setRecipients(array $recipients) : void{
 		Utils::validateArrayValueType($recipients, function(CommandSender $_) : void{});
 		$this->recipients = $recipients;

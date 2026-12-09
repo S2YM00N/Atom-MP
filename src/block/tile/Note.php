@@ -26,9 +26,6 @@ namespace pocketmine\block\tile;
 use pocketmine\block\Note as BlockNote;
 use pocketmine\nbt\tag\CompoundTag;
 
-/**
- * @deprecated
- */
 class Note extends Tile{
 	private int $pitch = 0;
 

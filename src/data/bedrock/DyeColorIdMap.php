@@ -30,21 +30,12 @@ use function spl_object_id;
 
 final class DyeColorIdMap{
 	use SingletonTrait;
-	/** @phpstan-use IntSaveIdMapTrait<DyeColor> */
 	use IntSaveIdMapTrait {
 		register as registerInt;
 	}
 
-	/**
-	 * @var DyeColor[]
-	 * @phpstan-var array<string, DyeColor>
-	 */
 	private array $itemIdToEnum = [];
 
-	/**
-	 * @var string[]
-	 * @phpstan-var array<int, string>
-	 */
 	private array $enumToItemId = [];
 
 	private function __construct(){

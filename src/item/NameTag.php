@@ -28,7 +28,6 @@ use pocketmine\math\Vector3;
 use pocketmine\player\Player;
 
 class NameTag extends Item{
-
 	public function onInteractEntity(Player $player, Entity $entity, Vector3 $clickVector) : bool{
 		if($entity->canBeRenamed() && $this->hasCustomName()){
 			$entity->setNameTag($this->getCustomName());

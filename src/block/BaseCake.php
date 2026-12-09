@@ -64,9 +64,6 @@ abstract class BaseCake extends Transparent implements FoodSource{
 		return true;
 	}
 
-	/**
-	 * @return EffectInstance[]
-	 */
 	public function getAdditionalEffects() : array{
 		return [];
 	}

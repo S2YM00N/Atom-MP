@@ -50,24 +50,10 @@ use const SOCKET_ECONNRESET;
 use const SOCKET_EWOULDBLOCK;
 use const SOL_UDP;
 
-/**
- * This is a supplementary network interface to maintain Query functionality when the RakLibInterface is not registered.
- *
- * Normally, Query runs on the same port as RakLib does, so Query handles packets coming in on RakLib's socket instead
- * of using its own interface.
- *
- * However, it's necessary to have a separate interface for the cases where the RakLib interface is either not registered
- * or running on a different port than Query.
- */
 final class DedicatedQueryNetworkInterface implements AdvancedNetworkInterface{
 	private \Socket $socket;
 	private Network $network;
-	/**
-	 * @var int[] address => timeout time
-	 * @phpstan-var array<string, int>
-	 */
 	private array $blockedIps = [];
-	/** @var string[] */
 	private array $rawPacketPatterns = [];
 
 	public function __construct(
@@ -81,7 +67,7 @@ final class DedicatedQueryNetworkInterface implements AdvancedNetworkInterface{
 			throw new \RuntimeException("Failed to create socket");
 		}
 		if($ipV6){
-			socket_set_option($socket, IPPROTO_IPV6, IPV6_V6ONLY, 1);  
+			socket_set_option($socket, IPPROTO_IPV6, IPV6_V6ONLY, 1);
 		}
 		$this->socket = $socket;
 	}
@@ -89,7 +75,7 @@ final class DedicatedQueryNetworkInterface implements AdvancedNetworkInterface{
 	public function start() : void{
 		if(!@socket_bind($this->socket, $this->ip, $this->port)){
 			$error = socket_last_error($this->socket);
-			if($error === SOCKET_EADDRINUSE){  
+			if($error === SOCKET_EADDRINUSE){
 				throw new \RuntimeException("Failed to bind socket: Something else is already running on $this->ip $this->port", $error);
 			}
 			throw new \RuntimeException("Failed to bind to $this->ip $this->port: " . trim(socket_strerror($error)), $error);
@@ -99,7 +85,6 @@ final class DedicatedQueryNetworkInterface implements AdvancedNetworkInterface{
 	}
 
 	public function setName(string $name) : void{
-		 
 	}
 
 	public function tick() : void{
@@ -128,7 +113,7 @@ final class DedicatedQueryNetworkInterface implements AdvancedNetworkInterface{
 					if($errno === SOCKET_EWOULDBLOCK){
 						break;
 					}
-					if($errno !== SOCKET_ECONNRESET){  
+					if($errno !== SOCKET_ECONNRESET){
 						$this->logger->debug("Failed to recv (errno $errno): " . trim(socket_strerror($errno)));
 					}
 				}

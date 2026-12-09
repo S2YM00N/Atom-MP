@@ -30,7 +30,6 @@ use pocketmine\player\Player;
 use pocketmine\world\BlockTransaction;
 
 final class HangingSign extends Item{
-
 	public function __construct(
 		ItemIdentifier $identifier,
 		string $name,
@@ -45,7 +44,7 @@ final class HangingSign extends Item{
 		if($face !== Facing::DOWN){
 			return $this->tryPlacementTransaction(clone $this->wallVariant, $blockReplace, $blockClicked, $face, $clickVector, $player);
 		}
-		 
+
 		$ceilingEdgeTx = $player === null || !$player->isSneaking() ?
 			$this->tryPlacementTransaction(clone $this->edgePointCeilingVariant, $blockReplace, $blockClicked, $face, $clickVector, $player) :
 			null;
@@ -53,7 +52,6 @@ final class HangingSign extends Item{
 	}
 
 	public function getBlock(?int $clickedFace = null) : Block{
-		 
 		return $clickedFace === Facing::DOWN ? clone $this->centerPointCeilingVariant : clone $this->wallVariant;
 	}
 

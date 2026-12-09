@@ -28,9 +28,6 @@ use pocketmine\snooze\SleeperNotifier;
 use raklib\server\ipc\InterThreadChannelWriter;
 
 final class SnoozeAwarePthreadsChannelWriter implements InterThreadChannelWriter{
-	/**
-	 * @phpstan-param ThreadSafeArray<int, string> $buffer
-	 */
 	public function __construct(
 		private ThreadSafeArray $buffer,
 		private SleeperNotifier $notifier

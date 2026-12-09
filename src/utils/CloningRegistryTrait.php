@@ -23,13 +23,6 @@ declare(strict_types=1);
 
 namespace pocketmine\utils;
 
-/**
- * This trait offers the same functionality as RegistryTrait, but also clones any returned objects to prevent outside
- * modification.
- *
- * @deprecated Superseded by {@link RegistrySource}
- * @see CloningRegistrySource
- */
 trait CloningRegistryTrait{
 	use RegistryTrait;
 

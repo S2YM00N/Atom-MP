@@ -27,22 +27,7 @@ use DaveRandom\CallbackValidator\CallbackType;
 use DaveRandom\CallbackValidator\ReturnType;
 use pocketmine\utils\Utils;
 
-/**
- * Task implementation which allows closures to be called by a scheduler.
- *
- * Example usage:
- *
- * ```
- * TaskScheduler->scheduleTask(new ClosureTask(function() : void{
- *     echo "HI\n";
- * });
- * ```
- */
 class ClosureTask extends Task{
-	/**
-	 * @param \Closure $closure Must accept zero parameters
-	 * @phpstan-param \Closure() : void $closure
-	 */
 	public function __construct(
 		private \Closure $closure
 	){

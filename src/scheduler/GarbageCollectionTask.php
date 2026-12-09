@@ -28,7 +28,6 @@ use function gc_enable;
 use function gc_mem_caches;
 
 class GarbageCollectionTask extends AsyncTask{
-
 	public function onRun() : void{
 		gc_enable();
 		gc_collect_cycles();

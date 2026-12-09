@@ -21,10 +21,6 @@
 
 declare(strict_types=1);
 
-/**
- * PocketMine-MP is the Minecraft: PE multiplayer server software
- * Homepage: http://www.pocketmine.net/
- */
 namespace pocketmine;
 
 use pocketmine\command\Command;
@@ -179,9 +175,6 @@ use const DIRECTORY_SEPARATOR;
 use const PHP_EOL;
 use const PHP_INT_MAX;
 
-/**
- * The class that manages everything
- */
 class Server{
 	use NotCloneable;
 	use NotSerializable;
@@ -195,26 +188,12 @@ class Server{
 	public const DEFAULT_PORT_IPV6 = 19133;
 	public const DEFAULT_MAX_VIEW_DISTANCE = 16;
 
-	/**
-	 * Upper bound on the number of transports read from transport.name in pocketmine.yml.
-	 */
 	private const MAX_ACTIVE_TRANSPORTS = 8;
 
-	/**
-	 * Worlds, network, commands and most other things are polled this many times per second on average.
-	 * Between ticks, the server will sleep to ensure that the average tick rate is maintained.
-	 * It may wake up between ticks if a Snooze notification source is triggered (e.g. to process network packets).
-	 */
 	public const TARGET_TICKS_PER_SECOND = 20;
-	/**
-	 * The average time between ticks, in seconds.
-	 */
 	public const TARGET_SECONDS_PER_TICK = 1 / self::TARGET_TICKS_PER_SECOND;
 	public const TARGET_NANOSECONDS_PER_TICK = 1_000_000_000 / self::TARGET_TICKS_PER_SECOND;
 
-	/**
-	 * The TPS threshold below which the server will generate log warnings.
-	 */
 	private const TPS_OVERLOAD_WARNING_THRESHOLD = self::TARGET_TICKS_PER_SECOND * 0.6;
 
 	private const TICKS_PER_WORLD_CACHE_CLEAR = 5 * self::TARGET_TICKS_PER_SECOND;
@@ -249,12 +228,9 @@ class Server{
 
 	private AsyncPool $asyncPool;
 
-	/** Counts the ticks since the server start */
 	private int $tickCounter = 0;
 	private float $nextTick = 0;
-	/** @var float[] */
 	private array $tickAverage;
-	/** @var float[] */
 	private array $useAverage;
 	private float $currentTPS = self::TARGET_TICKS_PER_SECOND;
 	private float $currentUse = 0;
@@ -296,25 +272,16 @@ class Server{
 
 	private PlayerDataProvider $playerDataProvider;
 
-	/**
-	 * @var string[]
-	 * @phpstan-var array<string, string>
-	 */
 	private array $uniquePlayers = [];
 
 	private QueryInfo $queryInfo;
 
 	private ServerConfigGroup $configGroup;
 
-	/** @var Player[] */
 	private array $playerList = [];
 
 	private SignalHandler $signalHandler;
 
-	/**
-	 * @var CommandSender[][]
-	 * @phpstan-var array<string, array<int, CommandSender>>
-	 */
 	private array $broadcastSubscribers = [];
 
 	public function getName() : string{
@@ -357,17 +324,10 @@ class Server{
 		return $this->maxPlayers;
 	}
 
-	/**
-	 * Returns whether the server requires that players be authenticated to Xbox Live. If true, connecting players who
-	 * are not logged into Xbox Live will be disconnected.
-	 */
 	public function getOnlineMode() : bool{
 		return $this->onlineMode;
 	}
 
-	/**
-	 * Alias of {@link #getOnlineMode()}.
-	 */
 	public function requiresAuthentication() : bool{
 		return $this->getOnlineMode();
 	}
@@ -384,9 +344,6 @@ class Server{
 		return max(2, $this->configGroup->getConfigInt(ServerProperties::VIEW_DISTANCE, self::DEFAULT_MAX_VIEW_DISTANCE));
 	}
 
-	/**
-	 * Returns a view distance up to the currently-allowed limit.
-	 */
 	public function getAllowedViewDistance(int $distance) : int{
 		return max(2, min($distance, $this->performance?->getViewDistanceCap() ?? $distance, $this->memoryManager->getViewDistance($this->getViewDistance())));
 	}
@@ -413,9 +370,6 @@ class Server{
 		return $this->configGroup->getConfigBool(ServerProperties::FORCE_GAME_MODE, false);
 	}
 
-	/**
-	 * Returns Server global difficulty. Note that this may be overridden in individual worlds.
-	 */
 	public function getDifficulty() : int{
 		return $this->configGroup->getConfigInt(ServerProperties::DIFFICULTY, World::DIFFICULTY_NORMAL);
 	}
@@ -472,30 +426,18 @@ class Server{
 		return $this->tickCounter;
 	}
 
-	/**
-	 * Returns the last server TPS measure
-	 */
 	public function getTicksPerSecond() : float{
 		return round($this->currentTPS, 2);
 	}
 
-	/**
-	 * Returns the last server TPS average measure
-	 */
 	public function getTicksPerSecondAverage() : float{
 		return round(array_sum($this->tickAverage) / count($this->tickAverage), 2);
 	}
 
-	/**
-	 * Returns the TPS usage/load in %
-	 */
 	public function getTickUsage() : float{
 		return round($this->currentUse * 100, 2);
 	}
 
-	/**
-	 * Returns the TPS usage/load average in %
-	 */
 	public function getTickUsageAverage() : float{
 		return round((array_sum($this->useAverage) / count($this->useAverage)) * 100, 2);
 	}
@@ -508,9 +450,6 @@ class Server{
 		return $this->commandMap;
 	}
 
-	/**
-	 * @return Player[]
-	 */
 	public function getOnlinePlayers() : array{
 		return $this->playerList;
 	}
@@ -530,9 +469,6 @@ class Server{
 		return $result;
 	}
 
-	/**
-	 * Returns whether the server has stored any saved data for this player.
-	 */
 	public function hasOfflinePlayerData(string $name) : bool{
 		return $this->playerDataProvider->hasData($name);
 	}
@@ -569,9 +505,6 @@ class Server{
 		}
 	}
 
-	/**
-	 * @phpstan-return Promise<Player>
-	 */
 	public function createPlayer(NetworkSession $session, PlayerInfo $playerInfo, bool $authenticated, ?CompoundTag $offlinePlayerData) : Promise{
 		$ev = new PlayerCreationEvent($session);
 		$ev->call();
@@ -586,19 +519,17 @@ class Server{
 			}
 			$playerPos = null;
 		}
-		/** @phpstan-var PromiseResolver<Player> $playerPromiseResolver */
 		$playerPromiseResolver = new PromiseResolver();
 
 		$createPlayer = function(Location $location) use ($playerPromiseResolver, $class, $session, $playerInfo, $authenticated, $offlinePlayerData) : void{
-			/** @see Player::__construct() */
 			$player = new $class($this, $session, $playerInfo, $authenticated, $location, $offlinePlayerData);
 			if(!$player->hasPlayedBefore()){
-				$player->onGround = true;  
+				$player->onGround = true;
 			}
 			$playerPromiseResolver->resolve($player);
 		};
 
-		if($playerPos === null){  
+		if($playerPos === null){
 			$world->requestSafeSpawn()->onCompletion(
 				function(Position $spawn) use ($createPlayer, $playerPromiseResolver, $session, $world) : void{
 					if(!$session->isConnected()){
@@ -614,23 +545,13 @@ class Server{
 					$playerPromiseResolver->reject();
 				}
 			);
-		}else{  
+		}else{
 			$createPlayer($playerPos);
 		}
 
 		return $playerPromiseResolver->getPromise();
 	}
 
-	/**
-	 * @deprecated This method's results are unpredictable. The string "Steve" will return the player named "SteveJobs",
-	 * until another player named "SteveJ" joins the server, at which point it will return that player instead. Prefer
-	 * filtering the results of {@link Server::getOnlinePlayers()} yourself.
-	 *
-	 * Returns an online player whose name begins with or equals the given string (case insensitive).
-	 * The closest match will be returned, or null if there are no online matches.
-	 *
-	 * @see Server::getPlayerExact()
-	 */
 	public function getPlayerByPrefix(string $name) : ?Player{
 		$found = null;
 		$name = strtolower($name);
@@ -651,9 +572,6 @@ class Server{
 		return $found;
 	}
 
-	/**
-	 * Returns an online player with the given name (case insensitive), or null if not found.
-	 */
 	public function getPlayerExact(string $name) : ?Player{
 		$name = strtolower($name);
 		foreach($this->getOnlinePlayers() as $player){
@@ -665,16 +583,10 @@ class Server{
 		return null;
 	}
 
-	/**
-	 * Returns the player online with the specified raw UUID, or null if not found
-	 */
 	public function getPlayerByRawUUID(string $rawUUID) : ?Player{
 		return $this->playerList[$rawUUID] ?? null;
 	}
 
-	/**
-	 * Returns the player online with a UUID equivalent to the specified UuidInterface object, or null if not found
-	 */
 	public function getPlayerByUUID(UuidInterface $uuid) : ?Player{
 		return $this->getPlayerByRawUUID($uuid->getBytes());
 	}
@@ -683,10 +595,6 @@ class Server{
 		return $this->configGroup;
 	}
 
-	/**
-	 * @return Command|PluginOwned|null
-	 * @phpstan-return (Command&PluginOwned)|null
-	 */
 	public function getPluginCommand(string $name){
 		if(($command = $this->commandMap->getCommand($name)) instanceof PluginOwned){
 			return $command;
@@ -753,17 +661,11 @@ class Server{
 		return $this->operators;
 	}
 
-	/**
-	 * @return string[][]
-	 * @phpstan-return array<string, list<string>>
-	 */
 	public function getCommandAliases() : array{
 		$section = $this->configGroup->getProperty(Yml::ALIASES);
 		$result = [];
 		if(is_array($section)){
 			foreach(Utils::promoteKeys($section) as $key => $value){
-				 
-				 
 				$commands = [];
 				if(is_array($value)){
 					$commands = $value;
@@ -841,7 +743,7 @@ class Server{
 					ServerProperties::ENABLE_IPV6 => true,
 					ServerProperties::WHITELIST => false,
 					ServerProperties::MAX_PLAYERS => self::DEFAULT_MAX_PLAYERS,
-					ServerProperties::GAME_MODE => GameMode::SURVIVAL->name,  
+					ServerProperties::GAME_MODE => GameMode::SURVIVAL->name,
 					ServerProperties::FORCE_GAME_MODE => false,
 					ServerProperties::HARDCORE => false,
 					ServerProperties::PVP => true,
@@ -935,7 +837,6 @@ class Server{
 			TimingsHandler::getCollectCallbacks()->add(function() : array{
 				$promises = [];
 				foreach($this->asyncPool->getRunningWorkers() as $workerId){
-					/** @phpstan-var PromiseResolver<list<string>> $resolver */
 					$resolver = new PromiseResolver();
 					$this->asyncPool->submitTaskToWorker(new TimingsCollectionTask($resolver), $workerId);
 
@@ -1125,7 +1026,6 @@ class Server{
 			$this->subscribeToBroadcastChannel(self::BROADCAST_CHANNEL_ADMINISTRATIVE, $forwarder);
 			$this->subscribeToBroadcastChannel(self::BROADCAST_CHANNEL_USERS, $forwarder);
 
-			 
 			if($this->configGroup->getPropertyBool(Yml::CONSOLE_ENABLE_INPUT, true)){
 				$this->console = new ConsoleReaderChildProcessDaemon($this->logger);
 			}
@@ -1163,23 +1063,19 @@ class Server{
 
 		foreach(Utils::promoteKeys((array) $this->configGroup->getProperty(Yml::WORLDS, [])) as $name => $options){
 			if(!is_string($name)){
-				 
 				continue;
 			}
 			if($options === null){
 				$options = [];
 			}elseif(!is_array($options)){
-				 
 				continue;
 			}
 			if(!$this->worldManager->loadWorld($name, true)){
 				if($this->worldManager->isWorldGenerated($name)){
-					 
 					$anyWorldFailedToLoad = true;
 					continue;
 				}
 				$creationOptions = WorldCreationOptions::create();
-				 
 
 				$generatorName = $options["generator"] ?? "default";
 				$generatorOptions = isset($options["preset"]) && is_string($options["preset"]) ? $options["preset"] : "";
@@ -1261,9 +1157,6 @@ class Server{
 		return !$anyWorldFailedToLoad;
 	}
 
-	/**
-	 * Registers a dedicated Query listener on the given address unless already handled by RakLib.
-	 */
 	private function startupPrepareQueryInterface(string $ip, int $port, bool $ipV6) : void{
 		if(!RakLibTransport::isListeningOn($this->network, $ip, $port, $ipV6)){
 			$this->network->registerInterface(new DedicatedQueryNetworkInterface($ip, $port, $ipV6, new \PrefixedLogger($this->logger, "Dedicated Query Interface")));
@@ -1275,7 +1168,7 @@ class Server{
 	private function startupPrepareNetworkInterfaces() : bool{
 		foreach(array_slice(explode(
 			",",
-			$this->configGroup->getPropertyString(Yml::TRANSPORT_NAME, NetherNetTransport::NAME . "," . RakLibTransport::NAME),  
+			$this->configGroup->getPropertyString(Yml::TRANSPORT_NAME, NetherNetTransport::NAME . "," . RakLibTransport::NAME),
 			limit: self::MAX_ACTIVE_TRANSPORTS + 1
 		), 0, self::MAX_ACTIVE_TRANSPORTS) as $name){
 			$name = strtolower(trim($name));
@@ -1322,17 +1215,10 @@ class Server{
 		return true;
 	}
 
-	/**
-	 * Subscribes to a particular message broadcast channel.
-	 * The channel ID can be any arbitrary string.
-	 */
 	public function subscribeToBroadcastChannel(string $channelId, CommandSender $subscriber) : void{
 		$this->broadcastSubscribers[$channelId][spl_object_id($subscriber)] = $subscriber;
 	}
 
-	/**
-	 * Unsubscribes from a particular message broadcast channel.
-	 */
 	public function unsubscribeFromBroadcastChannel(string $channelId, CommandSender $subscriber) : void{
 		if(isset($this->broadcastSubscribers[$channelId][spl_object_id($subscriber)])){
 			if(count($this->broadcastSubscribers[$channelId]) === 1){
@@ -1343,28 +1229,16 @@ class Server{
 		}
 	}
 
-	/**
-	 * Unsubscribes from all broadcast channels.
-	 */
 	public function unsubscribeFromAllBroadcastChannels(CommandSender $subscriber) : void{
 		foreach(Utils::stringifyKeys($this->broadcastSubscribers) as $channelId => $recipients){
 			$this->unsubscribeFromBroadcastChannel($channelId, $subscriber);
 		}
 	}
 
-	/**
-	 * Returns a list of all the CommandSenders subscribed to the given broadcast channel.
-	 *
-	 * @return CommandSender[]
-	 * @phpstan-return array<int, CommandSender>
-	 */
 	public function getBroadcastChannelSubscribers(string $channelId) : array{
 		return $this->broadcastSubscribers[$channelId] ?? [];
 	}
 
-	/**
-	 * @param CommandSender[]|null $recipients
-	 */
 	public function broadcastMessage(Translatable|string $message, ?array $recipients = null) : int{
 		$recipients = $recipients ?? $this->getBroadcastChannelSubscribers(self::BROADCAST_CHANNEL_USERS);
 
@@ -1375,11 +1249,7 @@ class Server{
 		return count($recipients);
 	}
 
-	/**
-	 * @return Player[]
-	 */
 	private function getPlayerBroadcastSubscribers(string $channelId) : array{
-		/** @var Player[] $players */
 		$players = [];
 		foreach($this->broadcastSubscribers[$channelId] as $subscriber){
 			if($subscriber instanceof Player){
@@ -1389,9 +1259,6 @@ class Server{
 		return $players;
 	}
 
-	/**
-	 * @param Player[]|null $recipients
-	 */
 	public function broadcastTip(string $tip, ?array $recipients = null) : int{
 		$recipients = $recipients ?? $this->getPlayerBroadcastSubscribers(self::BROADCAST_CHANNEL_USERS);
 
@@ -1402,9 +1269,6 @@ class Server{
 		return count($recipients);
 	}
 
-	/**
-	 * @param Player[]|null $recipients
-	 */
 	public function broadcastPopup(string $popup, ?array $recipients = null) : int{
 		$recipients = $recipients ?? $this->getPlayerBroadcastSubscribers(self::BROADCAST_CHANNEL_USERS);
 
@@ -1415,12 +1279,6 @@ class Server{
 		return count($recipients);
 	}
 
-	/**
-	 * @param int           $fadeIn     Duration in ticks for fade-in. If -1 is given, client-sided defaults will be used.
-	 * @param int           $stay       Duration in ticks to stay on screen for
-	 * @param int           $fadeOut    Duration in ticks for fade-out.
-	 * @param Player[]|null $recipients
-	 */
 	public function broadcastTitle(string $title, string $subtitle = "", int $fadeIn = -1, int $stay = -1, int $fadeOut = -1, ?array $recipients = null) : int{
 		$recipients = $recipients ?? $this->getPlayerBroadcastSubscribers(self::BROADCAST_CHANNEL_USERS);
 
@@ -1431,19 +1289,6 @@ class Server{
 		return count($recipients);
 	}
 
-	/**
-	 * @internal
-	 * Promises to compress the given batch buffer using the selected compressor, optionally on a separate thread.
-	 *
-	 * If the buffer is smaller than the batch-threshold (usually 256), the buffer will be compressed at level 0 if supported
-	 * by the compressor. This means that the payload will be wrapped with the appropriate header and footer, but not
-	 * actually compressed.
-	 *
-	 * If the buffer is larger than the async-compression-threshold (usually 10,000), the buffer may be compressed in
-	 * a separate thread (if available).
-	 *
-	 * @param bool|null $sync Compression on the main thread (true) or workers (false). Default is automatic (null).
-	 */
 	public function prepareBatch(string $buffer, Compressor $compressor, ?bool $sync = null, ?TimingsHandler $timings = null) : CompressBatchPromise|string{
 		$timings ??= Timings::$playerNetworkSendCompress;
 		try{
@@ -1453,7 +1298,6 @@ class Server{
 			if($threshold === null || strlen($buffer) < $compressor->getCompressionThreshold()){
 				$compressionType = CompressionAlgorithm::NONE;
 				$compressed = $buffer;
-
 			}else{
 				$sync ??= !$this->networkCompressionAsync;
 
@@ -1491,9 +1335,6 @@ class Server{
 		return $allSuccess;
 	}
 
-	/**
-	 * Executes a command from a CommandSender
-	 */
 	public function dispatchCommand(CommandSender $sender, string $commandLine, bool $internal = false) : bool{
 		if(!$internal){
 			$ev = new CommandEvent($sender, $commandLine);
@@ -1512,9 +1353,6 @@ class Server{
 		return $this->commandMap->dispatch($sender, $commandLine);
 	}
 
-	/**
-	 * Shuts the server down correctly
-	 */
 	public function shutdown() : void{
 		if($this->isRunning){
 			$this->isRunning = false;
@@ -1606,17 +1444,12 @@ class Server{
 			$this->logger->emergency("Crashed while crashing, killing process");
 			@Process::kill(Process::pid());
 		}
-
 	}
 
 	public function getQueryInformation() : QueryInfo{
 		return $this->queryInfo;
 	}
 
-	/**
-	 * @param mixed[][]|null $trace
-	 * @phpstan-param list<array<string, mixed>>|null $trace
-	 */
 	public function exceptionHandler(\Throwable $e, ?array $trace = null) : void{
 		while(@ob_end_flush()){}
 		global $lastError;
@@ -1625,9 +1458,6 @@ class Server{
 			$trace = $e->getTrace();
 		}
 
-		 
-		 
-		 
 		$this->logger->logException($e, $trace);
 
 		if($e instanceof ThreadCrashException){
@@ -1694,7 +1524,7 @@ class Server{
 		$this->hasStopped = false;
 
 		ini_set("error_reporting", '0');
-		ini_set("memory_limit", '-1');  
+		ini_set("memory_limit", '-1');
 		try{
 			$this->logger->emergency($this->language->translate(KnownTranslationFactory::pocketmine_crash_create()));
 			$dump = new CrashDump($this, $this->pluginManager ?? null);
@@ -1707,12 +1537,12 @@ class Server{
 				$report = true;
 
 				$stamp = Path::join($this->dataPath, "crashdumps", ".last_crash");
-				$crashInterval = 120;  
+				$crashInterval = 120;
 				if(($lastReportTime = @filemtime($stamp)) !== false && $lastReportTime + $crashInterval >= time()){
 					$report = false;
 					$this->logger->debug("Not sending crashdump due to last crash less than $crashInterval seconds ago");
 				}
-				@touch($stamp);  
+				@touch($stamp);
 
 				if($dump->getData()->error["type"] === \ParseError::class){
 					$report = false;
@@ -1720,7 +1550,7 @@ class Server{
 
 				if(strrpos(VersionInfo::GIT_HASH(), "-dirty") !== false || VersionInfo::GIT_HASH() === str_repeat("00", 20)){
 					$this->logger->debug("Not sending crashdump due to locally modified");
-					$report = false;  
+					$report = false;
 				}
 
 				if($report){
@@ -1758,7 +1588,6 @@ class Server{
 		$this->forceShutdown();
 		$this->isRunning = false;
 
-		 
 		$uptime = time() - ((int) $this->startTime);
 		$minUptime = 120;
 		$spacing = $minUptime - $uptime;
@@ -1770,9 +1599,6 @@ class Server{
 		exit(1);
 	}
 
-	/**
-	 * @return mixed[]
-	 */
 	public function __debugInfo() : array{
 		return [];
 	}
@@ -1787,7 +1613,6 @@ class Server{
 		while($this->isRunning){
 			$this->tick();
 
-			 
 			$this->tickSleeper->sleepUntil($this->nextTick);
 		}
 	}
@@ -1851,9 +1676,6 @@ class Server{
 		return $this->forceLanguage;
 	}
 
-	/**
-	 * @internal
-	 */
 	public function getAuthKeyProvider() : AuthKeyProvider{
 		return $this->authKeyProvider;
 	}
@@ -1889,12 +1711,9 @@ class Server{
 		Timings::$titleTick->stopTiming();
 	}
 
-	/**
-	 * Tries to execute a server tick
-	 */
 	private function tick() : void{
 		$tickTime = microtime(true);
-		if(($tickTime - $this->nextTick) < -0.025){  
+		if(($tickTime - $this->nextTick) < -0.025){
 			return;
 		}
 

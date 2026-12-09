@@ -45,7 +45,6 @@ use const JSON_THROW_ON_ERROR;
 use const PHP_VERSION;
 
 class SendUsageTask extends AsyncTask{
-
 	public const TYPE_OPEN = 1;
 	public const TYPE_STATUS = 2;
 	public const TYPE_CLOSE = 3;
@@ -53,10 +52,6 @@ class SendUsageTask extends AsyncTask{
 	public string $endpoint;
 	public string $data;
 
-	/**
-	 * @param string[] $playerList
-	 * @phpstan-param array<string, string> $playerList
-	 */
 	public function __construct(Server $server, int $type, array $playerList = []){
 		$endpoint = "http://" . $server->getConfigGroup()->getPropertyString(YmlServerProperties::ANONYMOUS_STATISTICS_HOST, "stats.pocketmine.net") . "/";
 
@@ -120,7 +115,6 @@ class SendUsageTask extends AsyncTask{
 					"ticks" => $server->getTick()
 				];
 
-				 
 				$playerList = array_map('md5', $playerList);
 
 				$players = array_map(function(Player $p) : string{ return md5($p->getUniqueId()->getBytes()); }, $server->getOnlinePlayers());

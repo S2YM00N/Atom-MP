@@ -26,11 +26,6 @@ namespace pocketmine\item\enchantment;
 use pocketmine\utils\SingletonTrait;
 use pocketmine\utils\StringToTParser;
 
-/**
- * Handles parsing enchantments from strings. This is used to interpret names in the /enchant command.
- *
- * @phpstan-extends StringToTParser<Enchantment>
- */
 final class StringToEnchantmentParser extends StringToTParser{
 	use SingletonTrait;
 

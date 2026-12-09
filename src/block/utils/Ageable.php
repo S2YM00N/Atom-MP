@@ -24,14 +24,9 @@ declare(strict_types=1);
 namespace pocketmine\block\utils;
 
 interface Ageable{
-
 	public function getAge() : int;
 
 	public function getMaxAge() : int;
 
-	/**
-	 * Must be in range 0 - getMaxAge()
-	 * @return $this
-	 */
 	public function setAge(int $age) : self;
 }

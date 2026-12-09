@@ -60,7 +60,6 @@ use function strlen;
 use const FILTER_VALIDATE_IP;
 
 final class NetherNetInterface implements AdvancedNetworkInterface{
-
 	private const CONSUMPTION_REPORT_INTERVAL = 1024;
 
 	private NetherNetThread $thread;
@@ -71,32 +70,24 @@ final class NetherNetInterface implements AdvancedNetworkInterface{
 
 	private int $sleeperNotifierId;
 
-	/** @var array<int, NetworkSession> */
 	private array $sessions = [];
 
-	/** @phpstan-var array<int, int> session IDs by spl_object_id() of their NetworkSession */
 	private array $sessionIds = [];
 
-	/** @phpstan-var (\Closure(NetworkSession, string) : void)|null */
 	private ?\Closure $unreliablePacketHandler = null;
 
-	/** @phpstan-var array<int, NetherNetNegotiation> */
 	private array $pendingOffers = [];
 
 	private int $nextOfferId = 0;
 
 	private string $name = "";
 
-	/** Random for each run of the host, as a dedicated server's is */
 	private string $nonce;
 
 	private bool $shutDown = false;
 
 	private Network $network;
 
-	/**
-	 * @phpstan-param ThreadSafeArray<int, NetherNetSignalingFactory> $signalingFactories
-	 */
 	public function __construct(
 		private Server $server,
 		string $identityPem,
@@ -127,9 +118,7 @@ final class NetherNetInterface implements AdvancedNetworkInterface{
 		});
 		$this->sleeperNotifierId = $sleeperEntry->getNotifierId();
 
-		/** @phpstan-var ThreadSafeArray<int, string> $mainToThread */
 		$mainToThread = new ThreadSafeArray();
-		/** @phpstan-var ThreadSafeArray<int, string> $threadToMain */
 		$threadToMain = new ThreadSafeArray();
 
 		$this->toThread = new NetherNetChannel($mainToThread);
@@ -150,18 +139,12 @@ final class NetherNetInterface implements AdvancedNetworkInterface{
 		);
 	}
 
-	/**
-	 * @internal
-	 */
 	public function start() : void{
 		$this->server->getLogger()->debug("Waiting for NetherNet to start...");
 		$this->thread->startAndWait();
 		$this->server->getLogger()->debug("NetherNet booted successfully");
 	}
 
-	/**
-	 * @throws \InvalidArgumentException
-	 */
 	public function acceptOffer(string $networkId, string $offerSdp, ?string $clientAddress = null) : NetherNetNegotiation{
 		if($networkId === "" || strlen($networkId) > HttpSignaling::MAX_NETWORK_ID_LENGTH){
 			throw new \InvalidArgumentException("Network ID must be between 1 and " . HttpSignaling::MAX_NETWORK_ID_LENGTH . " bytes long");
@@ -233,7 +216,7 @@ final class NetherNetInterface implements AdvancedNetworkInterface{
 		$reader = new ByteBufferReader($message);
 		$type = ord($reader->readByteArray(1));
 
-		if($type === NetherNetIpc::T2M_BANDWIDTH_STATS){  
+		if($type === NetherNetIpc::T2M_BANDWIDTH_STATS){
 			$bytesSentDiff = VarInt::readUnsignedLong($reader);
 			$bytesReceivedDiff = VarInt::readUnsignedLong($reader);
 			$this->network->getBandwidthTracker()->add($bytesSentDiff, $bytesReceivedDiff);
@@ -362,20 +345,12 @@ final class NetherNetInterface implements AdvancedNetworkInterface{
 		}
 	}
 
-	/**
-	 * @internal
-	 */
 	public function putPacket(int $sessionId, string $payload, ?int $receiptId = null) : void{
 		if(isset($this->sessions[$sessionId])){
 			$this->toThread->write(NetherNetIpc::send($sessionId, $payload, $receiptId, Reliability::RELIABLE));
 		}
 	}
 
-	/**
-	 * Sends a payload to the session's client on the unreliable channel, as it is given: it is not batched,
-	 * compressed or encrypted, it may arrive out of order or not at all, and one too large for a single
-	 * message is dropped. Does nothing if the session is not connected through this interface.
-	 */
 	public function sendUnreliablePacket(NetworkSession $session, string $payload) : void{
 		$sessionId = $this->sessionIds[spl_object_id($session)] ?? null;
 		if($sessionId !== null){
@@ -383,19 +358,10 @@ final class NetherNetInterface implements AdvancedNetworkInterface{
 		}
 	}
 
-	/**
-	 * Sets what receives the payloads clients send on the unreliable channel. They arrive in no particular order,
-	 * so they are kept out of the session's packet stream, which depends on it; without a handler they are dropped.
-	 *
-	 * @phpstan-param (\Closure(NetworkSession $session, string $payload) : void)|null $handler
-	 */
 	public function setUnreliablePacketHandler(?\Closure $handler) : void{
 		$this->unreliablePacketHandler = $handler;
 	}
 
-	/**
-	 * @internal
-	 */
 	public function close(int $sessionId) : void{
 		if(isset($this->sessions[$sessionId])){
 			unset($this->sessionIds[spl_object_id($this->sessions[$sessionId])], $this->sessions[$sessionId]);

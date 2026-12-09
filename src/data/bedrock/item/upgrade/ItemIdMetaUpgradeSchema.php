@@ -26,13 +26,6 @@ namespace pocketmine\data\bedrock\item\upgrade;
 use function mb_strtolower;
 
 final class ItemIdMetaUpgradeSchema{
-
-	/**
-	 * @param string[]   $renamedIds
-	 * @param string[][] $remappedMetas
-	 * @phpstan-param array<string, string> $renamedIds
-	 * @phpstan-param array<string, array<int, string>> $remappedMetas
-	 */
 	public function __construct(
 		private array $renamedIds,
 		private array $remappedMetas,
@@ -41,16 +34,8 @@ final class ItemIdMetaUpgradeSchema{
 
 	public function getSchemaId() : int{ return $this->schemaId; }
 
-	/**
-	 * @return string[]
-	 * @phpstan-return array<string, string>
-	 */
 	public function getRenamedIds() : array{ return $this->renamedIds; }
 
-	/**
-	 * @return string[][]
-	 * @phpstan-return array<string, array<int, string>>
-	 */
 	public function getRemappedMetas() : array{ return $this->remappedMetas; }
 
 	public function renameId(string $id) : ?string{

@@ -52,7 +52,6 @@ use const CURLOPT_POST;
 use const CURLOPT_POSTFIELDS;
 
 class TimingsCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"timings",
@@ -118,10 +117,6 @@ class TimingsCommand extends VanillaCommand{
 		return true;
 	}
 
-	/**
-	 * @param string[] $lines
-	 * @phpstan-param list<string> $lines
-	 */
 	private function uploadReport(array $lines, CommandSender $sender) : void{
 		$data = [
 			"browser" => $agent = $sender->getServer()->getName() . " " . $sender->getServer()->getPocketMineVersion(),
@@ -148,8 +143,7 @@ class TimingsCommand extends VanillaCommand{
 				]
 			)],
 			function(array $results) use ($sender, $host) : void{
-				/** @phpstan-var array<InternetRequestResult|InternetException> $results */
-				if($sender instanceof Player && !$sender->isOnline()){  
+				if($sender instanceof Player && !$sender->isOnline()){
 					return;
 				}
 				$result = $results[0];

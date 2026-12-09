@@ -50,7 +50,6 @@ abstract class BaseWorldProvider implements WorldProvider{
 			throw new WorldException("World does not exist");
 		}
 
-		 
 		$this->blockStateDeserializer = GlobalBlockStateHandlers::getDeserializer();
 		$this->blockDataUpgrader = GlobalBlockStateHandlers::getUpgrader();
 		$this->blockStateSerializer = GlobalBlockStateHandlers::getSerializer();
@@ -58,21 +57,14 @@ abstract class BaseWorldProvider implements WorldProvider{
 		$this->worldData = $this->loadLevelData();
 	}
 
-	/**
-	 * @throws CorruptedWorldException
-	 * @throws UnsupportedWorldFormatException
-	 */
 	abstract protected function loadLevelData() : WorldData;
 
 	private function translatePalette(PalettedBlockArray $blockArray, \Logger $logger) : PalettedBlockArray{
-		 
-		/** @phpstan-var list<int> $palette */
 		$palette = $blockArray->getPalette();
 
 		$newPalette = [];
 		$blockDecodeErrors = [];
 		foreach($palette as $k => $legacyIdMeta){
-			 
 			$id = $legacyIdMeta >> 4;
 			$meta = $legacyIdMeta & 0xf;
 			try{
@@ -85,7 +77,6 @@ abstract class BaseWorldProvider implements WorldProvider{
 			try{
 				$newPalette[] = $this->blockStateDeserializer->deserialize($newStateData);
 			}catch(BlockStateDeserializeException $e){
-				 
 				$blockDecodeErrors[] = "Palette offset $k / Failed to deserialize upgraded state $id:$meta: " . $e->getMessage();
 				$newPalette[] = $this->blockStateDeserializer->deserialize(GlobalBlockStateHandlers::getUnknownBlockStateData());
 			}
@@ -95,7 +86,6 @@ abstract class BaseWorldProvider implements WorldProvider{
 			$logger->error("Errors decoding/upgrading blocks:\n - " . implode("\n - ", $blockDecodeErrors));
 		}
 
-		 
 		return PalettedBlockArray::fromData(
 			$blockArray->getBitsPerBlock(),
 			$blockArray->getWordArray(),

@@ -25,29 +25,11 @@ namespace pocketmine\data\bedrock\block\convert\property;
 
 use function spl_object_id;
 
-/**
- * @phpstan-template TEnum of \UnitEnum
- * @phpstan-template TRaw of int|string
- * @phpstan-implements StateMap<TEnum, TRaw>
- */
 class EnumFromRawStateMap implements StateMap{
-	/**
-	 * @var int[]
-	 * @phpstan-var array<int, TRaw>
-	 */
 	private array $enumToValue = [];
 
-	/**
-	 * @var \UnitEnum[]
-	 * @phpstan-var array<TRaw, TEnum>
-	 */
 	private array $valueToEnum = [];
 
-	/**
-	 * @phpstan-param class-string<TEnum> $class
-	 * @phpstan-param \Closure(TEnum) : TRaw $mapper
-	 * @phpstan-param ?\Closure(TEnum) : list<TRaw> $aliasMapper
-	 */
 	public function __construct(
 		string $class,
 		\Closure $mapper,
@@ -67,28 +49,8 @@ class EnumFromRawStateMap implements StateMap{
 		}
 	}
 
-	/**
-	 * Workaround PHPStan too-specific literal type inference - if it ever gets fixed we can get rid of these functions
-	 *
-	 * @phpstan-template TEnum_ of \UnitEnum
-	 * @phpstan-param class-string<TEnum_> $class
-	 * @param \Closure(TEnum_) : string        $mapper
-	 * @param ?\Closure(TEnum_) : list<string> $aliasMapper
-	 *
-	 * @phpstan-return EnumFromRawStateMap<TEnum_, string>
-	 */
 	public static function string(string $class, \Closure $mapper, ?\Closure $aliasMapper = null) : self{ return new self($class, $mapper, $aliasMapper); }
 
-	/**
-	 * Workaround PHPStan too-specific literal type inference - if it ever gets fixed we can get rid of these functions
-	 *
-	 * @phpstan-template TEnum_ of \UnitEnum
-	 * @phpstan-param class-string<TEnum_> $class
-	 * @param \Closure(TEnum_) : int        $mapper
-	 * @param ?\Closure(TEnum_) : list<int> $aliasMapper
-	 *
-	 * @phpstan-return EnumFromRawStateMap<TEnum_, int>
-	 */
 	public static function int(string $class, \Closure $mapper, ?\Closure $aliasMapper = null) : self{ return new self($class, $mapper, $aliasMapper); }
 
 	public function getRawToValueMap() : array{

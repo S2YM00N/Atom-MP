@@ -52,8 +52,6 @@ class Trident extends Tool implements Releasable{
 			$item->applyDamage(self::DAMAGE_ON_THROW);
 		}
 		if($item->isNull()){
-			 
-			 
 			return ItemUseResult::FAIL;
 		}
 		$entity = new TridentEntity(Location::fromObject(

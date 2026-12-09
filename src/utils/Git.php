@@ -28,19 +28,12 @@ use function strlen;
 use function trim;
 
 final class Git{
-
 	private function __construct(){
-		 
 	}
 
-	/**
-	 * Returns the git hash of the currently checked out head of the given repository, or null on failure.
-	 *
-	 * @param bool $dirty reference parameter, set to whether the repo has local changes
-	 */
 	public static function getRepositoryState(string $dir, bool &$dirty) : ?string{
 		if(Process::execute("git -C \"$dir\" rev-parse HEAD", $out) === 0 && strlen($out = trim($out)) === 40){
-			if(Process::execute("git -C \"$dir\" diff --quiet") === 1 || Process::execute("git -C \"$dir\" diff --cached --quiet") === 1){  
+			if(Process::execute("git -C \"$dir\" diff --quiet") === 1 || Process::execute("git -C \"$dir\" diff --cached --quiet") === 1){
 				$dirty = true;
 			}
 			return $out;
@@ -48,10 +41,6 @@ final class Git{
 		return null;
 	}
 
-	/**
-	 * Infallible, returns a string representing git state, or a string of zeros on failure.
-	 * If the repo is dirty, a "-dirty" suffix is added.
-	 */
 	public static function getRepositoryStatePretty(string $dir) : string{
 		$dirty = false;
 		$detectedHash = self::getRepositoryState($dir, $dirty);

@@ -30,9 +30,6 @@ use pocketmine\world\sound\AmethystBlockChimeSound;
 use pocketmine\world\sound\BlockPunchSound;
 
 trait AmethystTrait{
-	/**
-	 * @see Block::onProjectileHit()
-	 */
 	public function onProjectileHit(Projectile $projectile, RayTraceResult $hitResult) : void{
 		$this->position->getWorld()->addSound($this->position, new AmethystBlockChimeSound());
 		$this->position->getWorld()->addSound($this->position, new BlockPunchSound($this));

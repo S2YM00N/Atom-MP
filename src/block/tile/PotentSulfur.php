@@ -26,20 +26,13 @@ namespace pocketmine\block\tile;
 use pocketmine\block\CyclingPotentSulfur;
 use pocketmine\nbt\tag\CompoundTag;
 
-/**
- * Holds the phase-shift countdown at runtime only ({@see CyclingPotentSulfur});
- * unlike Java Edition, this is not persisted to disk on Bedrock.
- */
 final class PotentSulfur extends Tile{
-
 	private int $heartbeatsUntilPhaseShift = 0;
 
 	public function readSaveData(CompoundTag $nbt) : void{
-		 
 	}
 
 	protected function writeSaveData(CompoundTag $nbt) : void{
-		 
 	}
 
 	public function getHeartbeatsUntilPhaseShift() : int{ return $this->heartbeatsUntilPhaseShift; }

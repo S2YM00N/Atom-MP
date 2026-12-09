@@ -23,24 +23,9 @@ declare(strict_types=1);
 
 namespace pocketmine\utils;
 
-/**
- * @phpstan-template TPriority of numeric
- * @phpstan-template TValue
- * @phpstan-extends \SplPriorityQueue<TPriority, TValue>
- */
 class ReversePriorityQueue extends \SplPriorityQueue{
-
-	/**
-	 * @param mixed $priority1
-	 * @param mixed $priority2
-	 * @phpstan-param TPriority $priority1
-	 * @phpstan-param TPriority $priority2
-	 *
-	 * @return int
-	 */
 	#[\ReturnTypeWillChange]
 	public function compare($priority1, $priority2){
-		 
 		return (int) -($priority1 - $priority2);
 	}
 }

@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace pocketmine\item;
 
 class FishingRod extends Durable{
-
 	public function getMaxStackSize() : int{
 		return 1;
 	}
@@ -32,6 +31,4 @@ class FishingRod extends Durable{
 	public function getMaxDurability() : int{
 		return 384;
 	}
-
-	 
 }

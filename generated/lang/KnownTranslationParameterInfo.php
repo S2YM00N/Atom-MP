@@ -25,12 +25,6 @@ namespace pocketmine\lang;
 
 use pocketmine\lang\KnownTranslationKeys as Keys;
 
-/**
- * This class contains constants for all the translations known to PocketMine-MP as per the used version of pmmp/Language.
- * This class is generated automatically, do NOT modify it by hand.
- *
- * @internal
- */
 final class KnownTranslationParameterInfo{
 	public const TABLE = [
 		Keys::ACCEPT_LICENSE => [],

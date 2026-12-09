@@ -34,7 +34,6 @@ use pocketmine\world\sound\DripleafTiltDownSound;
 use pocketmine\world\sound\DripleafTiltUpSound;
 
 class BigDripleafHead extends BaseBigDripleaf{
-
 	protected DripleafState $leafState = DripleafState::STABLE;
 
 	protected function describeBlockOnlyState(RuntimeDataDescriber $w) : void{
@@ -50,7 +49,6 @@ class BigDripleafHead extends BaseBigDripleaf{
 		return $this->leafState;
 	}
 
-	/** @return $this */
 	public function setLeafState(DripleafState $leafState) : self{
 		$this->leafState = $leafState;
 		return $this;
@@ -78,7 +76,6 @@ class BigDripleafHead extends BaseBigDripleaf{
 
 	public function onEntityInside(Entity $entity) : bool{
 		if(!$entity instanceof Projectile && $this->leafState === DripleafState::STABLE){
-			 
 			$intersection = AxisAlignedBB::one()
 				->offset($this->position->x, $this->position->y, $this->position->z)
 				->trim(Facing::DOWN, 1 - $this->getLeafTopOffset());

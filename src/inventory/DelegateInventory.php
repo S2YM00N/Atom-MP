@@ -25,9 +25,6 @@ namespace pocketmine\inventory;
 
 use pocketmine\item\Item;
 
-/**
- * An inventory which is backed by another inventory, and acts as a proxy to that inventory.
- */
 class DelegateInventory extends BaseInventory{
 	private InventoryListener $inventoryListener;
 	private bool $backingInventoryChanging = false;

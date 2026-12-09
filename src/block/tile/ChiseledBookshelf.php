@@ -40,7 +40,7 @@ use function count;
 class ChiseledBookshelf extends Tile implements Container{
 	use ContainerTrait;
 
-	private const TAG_LAST_INTERACTED_SLOT = "LastInteractedSlot";  
+	private const TAG_LAST_INTERACTED_SLOT = "LastInteractedSlot";
 
 	private SimpleInventory $inventory;
 
@@ -89,13 +89,12 @@ class ChiseledBookshelf extends Tile implements Container{
 		try{
 			$inventoryTag = $tag->getListTag(Container::TAG_ITEMS, CompoundTag::class);
 		}catch(UnexpectedTagTypeException){
-			 
 			$inventoryTag = null;
 		}
 		if($inventoryTag !== null){
 			$inventory = $this->getRealInventory();
 			$listeners = $inventory->getListeners()->toArray();
-			$inventory->getListeners()->remove(...$listeners);  
+			$inventory->getListeners()->remove(...$listeners);
 
 			$newContents = [];
 			$errorLogContext = "ChiseledBookshelf ($this->position)";

@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace pocketmine\player;
 
 interface IPlayer{
-
 	public function getName() : string;
 
 	public function getFirstPlayed() : ?int;
@@ -32,5 +31,4 @@ interface IPlayer{
 	public function getLastPlayed() : ?int;
 
 	public function hasPlayedBefore() : bool;
-
 }

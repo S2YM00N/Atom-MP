@@ -28,17 +28,12 @@ final class PermissibleBase implements Permissible{
 
 	private PermissibleInternal $permissibleBase;
 
-	/**
-	 * @param bool[] $basePermissions
-	 * @phpstan-param array<string, bool> $basePermissions
-	 */
 	public function __construct(array $basePermissions){
 		$this->permissibleBase = new PermissibleInternal($basePermissions);
 		$this->perm = $this->permissibleBase;
 	}
 
 	public function __destruct(){
-		 
 		$this->permissibleBase->destroyCycles();
 	}
 }

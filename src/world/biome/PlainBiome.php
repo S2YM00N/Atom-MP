@@ -26,7 +26,6 @@ namespace pocketmine\world\biome;
 use pocketmine\world\generator\populator\TallGrass;
 
 class PlainBiome extends GrassyBiome{
-
 	public function __construct(){
 		parent::__construct();
 

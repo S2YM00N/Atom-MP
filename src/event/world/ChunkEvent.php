@@ -26,9 +26,6 @@ namespace pocketmine\event\world;
 use pocketmine\world\format\Chunk;
 use pocketmine\world\World;
 
-/**
- * Chunk-related events
- */
 abstract class ChunkEvent extends WorldEvent{
 	public function __construct(
 		World $world,

@@ -35,10 +35,6 @@ use pocketmine\nbt\NbtException;
 use function min;
 
 final class ItemDeserializer{
-	/**
-	 * @var \Closure[]
-	 * @phpstan-var array<string, \Closure(Data) : Item>
-	 */
 	private array $deserializers = [];
 
 	public function __construct(
@@ -47,36 +43,20 @@ final class ItemDeserializer{
 		new ItemSerializerDeserializerRegistrar($this, null);
 	}
 
-	/**
-	 * @phpstan-param \Closure(Data) : Item $deserializer
-	 */
 	public function map(string $id, \Closure $deserializer) : void{
 		$this->deserializers[$id] = $deserializer;
 	}
 
-	/**
-	 * Returns the existing data deserializer for the given ID, or null if none exists.
-	 * This may be useful if you need to override a deserializer, but still want to be able to fall back to the original.
-	 *
-	 * @phpstan-return ?\Closure(Data) : Item
-	 */
 	public function getDeserializerForId(string $id) : ?\Closure{
 		return $this->deserializers[$id] ?? null;
 	}
 
-	/**
-	 * @phpstan-param \Closure(Data) : Block $deserializer
-	 */
 	public function mapBlock(string $id, \Closure $deserializer) : void{
 		$this->map($id, fn(Data $data) => $deserializer($data)->asItem());
 	}
 
-	/**
-	 * @throws ItemTypeDeserializeException
-	 */
 	public function deserializeType(Data $data) : Item{
 		if(($blockData = $data->getBlock()) !== null){
-			 
 			try{
 				$block = $this->blockStateDeserializer->deserialize($blockData);
 			}catch(UnsupportedBlockStateException $e){
@@ -85,7 +65,6 @@ final class ItemDeserializer{
 				throw new ItemTypeDeserializeException("Failed to deserialize item data: " . $e->getMessage(), 0, $e);
 			}
 
-			 
 			return RuntimeBlockStateRegistry::getInstance()->fromStateId($block)->asItem();
 		}
 		$id = $data->getName();
@@ -96,9 +75,6 @@ final class ItemDeserializer{
 		return ($this->deserializers[$id])($data);
 	}
 
-	/**
-	 * @throws ItemTypeDeserializeException
-	 */
 	public function deserializeStack(SavedItemStackData $data) : Item{
 		$itemStack = $this->deserializeType($data->getTypeData());
 
@@ -111,12 +87,9 @@ final class ItemDeserializer{
 			}
 		}
 
-		 
 		if($itemStack instanceof Durable && $itemStack->getDamage() === 0 && ($damage = $data->getTypeData()->getMeta()) > 0){
 			$itemStack->setDamage(min($damage, $itemStack->getMaxDurability()));
 		}
-
-		 
 
 		return $itemStack;
 	}

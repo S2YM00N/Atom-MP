@@ -33,12 +33,6 @@ use function strlen;
 use function substr;
 use const DIRECTORY_SEPARATOR;
 
-/**
- * Provides resources from the given plugin directory on disk. The path may be prefixed with a specific access protocol
- * to enable special types of access.
- *
- * @deprecated
- */
 class DiskResourceProvider implements ResourceProvider{
 	private string $file;
 
@@ -46,12 +40,6 @@ class DiskResourceProvider implements ResourceProvider{
 		$this->file = rtrim(str_replace(DIRECTORY_SEPARATOR, "/", $path), "/") . "/";
 	}
 
-	/**
-	 * Gets an embedded resource on the plugin file.
-	 * WARNING: You must close the resource given using fclose()
-	 *
-	 * @return null|resource Resource data, or null
-	 */
 	public function getResource(string $filename){
 		$filename = rtrim(str_replace(DIRECTORY_SEPARATOR, "/", $filename), "/");
 		if(file_exists($this->file . $filename)){
@@ -63,15 +51,9 @@ class DiskResourceProvider implements ResourceProvider{
 		return null;
 	}
 
-	/**
-	 * Returns all the resources packaged with the plugin in the form ["path/in/resources" => SplFileInfo]
-	 *
-	 * @return \SplFileInfo[]
-	 */
 	public function getResources() : array{
 		$resources = [];
 		if(is_dir($this->file)){
-			/** @var \SplFileInfo $resource */
 			foreach(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->file)) as $resource){
 				if($resource->isFile()){
 					$path = str_replace(DIRECTORY_SEPARATOR, "/", substr((string) $resource, strlen($this->file)));

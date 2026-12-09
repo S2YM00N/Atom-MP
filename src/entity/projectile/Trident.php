@@ -42,9 +42,8 @@ use pocketmine\world\sound\TridentHitBlockSound;
 use pocketmine\world\sound\TridentHitEntitySound;
 
 class Trident extends Projectile{
-
-	public const TAG_ITEM = "Trident";  
-	protected const TAG_SPAWNED_IN_CREATIVE = "isCreative";  
+	public const TAG_ITEM = "Trident";
+	protected const TAG_SPAWNED_IN_CREATIVE = "isCreative";
 
 	public static function getNetworkTypeId() : string{ return EntityIds::THROWN_TRIDENT; }
 
@@ -99,7 +98,6 @@ class Trident extends Projectile{
 		if($this->closed){
 			return false;
 		}
-		 
 
 		return parent::entityBaseTick($tickDiff);
 	}
@@ -166,7 +164,6 @@ class Trident extends Projectile{
 		}
 
 		if($shouldDespawn){
-			 
 			NetworkBroadcastUtils::broadcastEntityEvent(
 				$this->getViewers(),
 				fn(EntityEventBroadcaster $broadcaster, array $recipients) => $broadcaster->onPickUpItem($recipients, $player, $this)

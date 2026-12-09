@@ -47,15 +47,8 @@ use const INI_SCANNER_RAW;
 use const SCANDIR_SORT_NONE;
 
 class Language{
-
 	public const FALLBACK_LANGUAGE = "eng";
 
-	/**
-	 * @return string[]
-	 * @phpstan-return array<string, string>
-	 *
-	 * @throws LanguageNotFoundException
-	 */
 	public static function getLanguageList(string $path = "") : array{
 		if($path === ""){
 			$path = \pocketmine\LOCALE_DATA_PATH;
@@ -79,7 +72,6 @@ class Language{
 							$result[$code] = $strings[KnownTranslationKeys::LANGUAGE_NAME];
 						}
 					}catch(LanguageNotFoundException $e){
-						 
 					}
 				}
 
@@ -91,20 +83,9 @@ class Language{
 	}
 
 	protected string $langName;
-	/**
-	 * @var string[]
-	 * @phpstan-var array<string, string>
-	 */
 	protected array $lang = [];
-	/**
-	 * @var string[]
-	 * @phpstan-var array<string, string>
-	 */
 	protected array $fallbackLang = [];
 
-	/**
-	 * @throws LanguageNotFoundException
-	 */
 	public function __construct(string $lang, ?string $path = null, string $fallback = self::FALLBACK_LANGUAGE){
 		$this->langName = strtolower($lang);
 
@@ -124,10 +105,6 @@ class Language{
 		return $this->langName;
 	}
 
-	/**
-	 * @return string[]
-	 * @phpstan-return array<string, string>
-	 */
 	protected static function loadLang(string $path, string $languageCode) : array{
 		$file = Path::join($path, $languageCode . ".ini");
 		if(file_exists($file)){
@@ -150,18 +127,15 @@ class Language{
 		return $highestIndex + 1;
 	}
 
-	/**
-	 * @param (float|int|string|Translatable)[] $params
-	 */
 	public function translateString(string $str, array $params = [], ?string $onlyPrefix = null, int &$untranslatedParameterCount = 0) : string{
 		$baseText = $this->internalGet($str);
 		$parameterCount = count($params);
 		if($baseText !== null){
-			if($onlyPrefix !== null && !str_starts_with($str, $onlyPrefix)){  
+			if($onlyPrefix !== null && !str_starts_with($str, $onlyPrefix)){
 				$untranslatedParameterCount = $this->getUsedParameterCount($baseText, $parameterCount);
 				return $str;
 			}
-		}else{  
+		}else{
 			$baseText = $this->parseTranslation($str, $onlyPrefix, $parameterCount);
 			$untranslatedParameterCount = $parameterCount;
 		}
@@ -176,7 +150,7 @@ class Language{
 
 	public function translate(Translatable $c) : string{
 		$baseText = $this->internalGet($c->getText());
-		if($baseText === null){  
+		if($baseText === null){
 			$baseText = $this->parseTranslation($c->getText());
 		}
 
@@ -196,17 +170,13 @@ class Language{
 		return $this->internalGet($id) ?? $id;
 	}
 
-	/**
-	 * @return string[]
-	 * @phpstan-return array<string, string>
-	 */
 	public function getAll() : array{
 		return $this->lang;
 	}
 
 	private function replaceTranslationKey(string $replaceString, ?string $onlyPrefix, int &$untranslatedParameterCount, int $givenParameterCount) : string{
 		if(($t = $this->internalGet(substr($replaceString, 1))) !== null){
-			if($onlyPrefix !== null && strpos($replaceString, $onlyPrefix) !== 1){  
+			if($onlyPrefix !== null && strpos($replaceString, $onlyPrefix) !== 1){
 				$newString = $replaceString;
 				$untranslatedParameterCount = max($untranslatedParameterCount, $this->getUsedParameterCount($t, $givenParameterCount));
 			}else{
@@ -219,19 +189,6 @@ class Language{
 		return $newString;
 	}
 
-	/**
-	 * Replaces translation keys embedded inside a string with their raw values.
-	 * Embedded translation keys must be prefixed by a "%" character.
-	 *
-	 * This is used to allow the "text" field of a Translatable to contain formatting (e.g. colour codes) and
-	 * multiple embedded translation keys.
-	 *
-	 * Normal translations whose "text" is just a single translation key don't need to use this method, and can be
-	 * processed via get() directly.
-	 *
-	 * @param string|null $onlyPrefix If non-null, only translation keys with this prefix will be replaced. This is
-	 *                                used to allow a client to do its own translating of vanilla strings.
-	 */
 	protected function parseTranslation(string $text, ?string $onlyPrefix = null, int &$parameterCount = 0) : string{
 		$givenParameterCount = $parameterCount;
 		$untranslatedParameterCount = 0;
@@ -245,9 +202,9 @@ class Language{
 			if($replaceString !== null){
 				$ord = ord($c);
 				if(
-					($ord >= 0x30 && $ord <= 0x39)  
-					|| ($ord >= 0x41 && $ord <= 0x5a)  
-					|| ($ord >= 0x61 && $ord <= 0x7a) ||  
+					($ord >= 0x30 && $ord <= 0x39)
+					|| ($ord >= 0x41 && $ord <= 0x5a)
+					|| ($ord >= 0x61 && $ord <= 0x7a) ||
 					$c === "." || $c === "-"
 				){
 					$replaceString .= $c;

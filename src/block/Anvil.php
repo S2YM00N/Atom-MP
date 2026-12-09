@@ -62,7 +62,6 @@ class Anvil extends Transparent implements Fallable, HorizontalFacing{
 
 	public function getDamage() : int{ return $this->damage; }
 
-	/** @return $this */
 	public function setDamage(int $damage) : self{
 		if($damage < self::UNDAMAGED || $damage > self::VERY_DAMAGED){
 			throw new \InvalidArgumentException("Damage must be in range " . self::UNDAMAGED . " ... " . self::VERY_DAMAGED);

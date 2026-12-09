@@ -21,10 +21,6 @@
 
 declare(strict_types=1);
 
-/**
- * Implementation of the UT3 Query Protocol (GameSpot)
- * Source: http://wiki.unrealadmin.org/UT3_query_protocol
- */
 namespace pocketmine\network\query;
 
 use pmmp\encoding\BE;
@@ -53,8 +49,6 @@ class QueryHandler implements RawPacketHandler{
 	){
 		$this->logger = new \PrefixedLogger($this->server->getLogger(), "Query Handler");
 
-		 
-
 		$this->token = $this->generateToken();
 		$this->lastToken = $this->token;
 	}
@@ -80,14 +74,14 @@ class QueryHandler implements RawPacketHandler{
 		try{
 			$stream = new ByteBufferReader($packet);
 			$header = $stream->readByteArray(2);
-			if($header !== "\xfe\xfd"){  
+			if($header !== "\xfe\xfd"){
 				return false;
 			}
 			$packetType = Byte::readUnsigned($stream);
 			$sessionID = BE::readUnsignedInt($stream);
 
 			switch($packetType){
-				case self::HANDSHAKE:  
+				case self::HANDSHAKE:
 					$writer = new ByteBufferWriter();
 					Byte::writeUnsigned($writer, self::HANDSHAKE);
 					BE::writeUnsignedInt($writer, $sessionID);
@@ -96,7 +90,7 @@ class QueryHandler implements RawPacketHandler{
 					$interface->sendRawPacket($address, $port, $writer->getData());
 
 					return true;
-				case self::STATISTICS:  
+				case self::STATISTICS:
 					$token = BE::readSignedInt($stream);
 					if($token !== ($t1 = self::getTokenString($this->token, $address)) && $token !== ($t2 = self::getTokenString($this->lastToken, $address))){
 						$this->logger->debug("Bad token $token from $address $port, expected $t1 or $t2");
@@ -108,7 +102,7 @@ class QueryHandler implements RawPacketHandler{
 					BE::writeUnsignedInt($writer, $sessionID);
 
 					$remaining = $stream->getUnreadLength();
-					if($remaining === 4){  
+					if($remaining === 4){
 						$writer->writeByteArray($this->server->getQueryInformation()->getLongQuery());
 					}else{
 						$writer->writeByteArray($this->server->getQueryInformation()->getShortQuery());

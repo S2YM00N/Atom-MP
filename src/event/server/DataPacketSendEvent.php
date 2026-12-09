@@ -29,38 +29,22 @@ use pocketmine\network\mcpe\NetworkSession;
 use pocketmine\network\mcpe\protocol\ClientboundPacket;
 use pocketmine\utils\Utils;
 
-/**
- * Called when packets are sent to network sessions.
- */
 class DataPacketSendEvent extends ServerEvent implements Cancellable{
 	use CancellableTrait;
 
-	/**
-	 * @param NetworkSession[]    $targets
-	 * @param ClientboundPacket[] $packets
-	 */
 	public function __construct(
 		private array $targets,
 		private array $packets
 	){}
 
-	/**
-	 * @return NetworkSession[]
-	 */
 	public function getTargets() : array{
 		return $this->targets;
 	}
 
-	/**
-	 * @return ClientboundPacket[]
-	 */
 	public function getPackets() : array{
 		return $this->packets;
 	}
 
-	/**
-	 * @param ClientboundPacket[] $packets
-	 */
 	public function setPackets(array $packets) : void{
 		Utils::validateArrayValueType($packets, function(ClientboundPacket $_) : void{});
 		$this->packets = $packets;

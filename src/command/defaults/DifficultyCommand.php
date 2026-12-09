@@ -33,7 +33,6 @@ use pocketmine\world\World;
 use function count;
 
 class DifficultyCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"difficulty",
@@ -57,7 +56,6 @@ class DifficultyCommand extends VanillaCommand{
 		if($difficulty !== -1){
 			$sender->getServer()->getConfigGroup()->setConfigInt(ServerProperties::DIFFICULTY, $difficulty);
 
-			 
 			foreach($sender->getServer()->getWorldManager()->getWorlds() as $world){
 				$world->setDifficulty($difficulty);
 			}

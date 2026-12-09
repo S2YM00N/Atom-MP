@@ -33,23 +33,9 @@ use function is_a;
 use function sort;
 use const SORT_STRING;
 
-/**
- * Uses reflection to find out what packets a PacketHandler class type will actually process, so that decoding can be
- * skipped for packets that are never handled.
- * The reflected information is cached for subsequent use.
- */
 final class PacketHandlerInspector{
-
-	/**
-	 * @var PacketHandlerAction[][]
-	 * @phpstan-var array<class-string<PacketHandler>, array<class-string<Packet>, PacketHandlerAction>>
-	 */
 	private static array $cache = [];
 
-	/**
-	 * @return PacketHandlerAction[]
-	 * @phpstan-return array<class-string<Packet>, PacketHandlerAction>
-	 */
 	public static function getHandlerActions(PacketHandler $handler) : array{
 		if(isset(self::$cache[$handler::class])){
 			return self::$cache[$handler::class];

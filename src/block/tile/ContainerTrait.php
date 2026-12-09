@@ -33,11 +33,7 @@ use pocketmine\nbt\tag\StringTag;
 use pocketmine\nbt\UnexpectedTagTypeException;
 use pocketmine\world\Position;
 
-/**
- * This trait implements most methods in the {@link Container} interface. It should only be used by Tiles.
- */
 trait ContainerTrait{
-	/** @var string|null */
 	private $lock = null;
 
 	abstract public function getRealInventory() : Inventory;
@@ -46,13 +42,12 @@ trait ContainerTrait{
 		try{
 			$inventoryTag = $tag->getListTag(Container::TAG_ITEMS, CompoundTag::class);
 		}catch(UnexpectedTagTypeException){
-			 
 			$inventoryTag = null;
 		}
 		if($inventoryTag !== null){
 			$inventory = $this->getRealInventory();
 			$listeners = $inventory->getListeners()->toArray();
-			$inventory->getListeners()->remove(...$listeners);  
+			$inventory->getListeners()->remove(...$listeners);
 
 			$newContents = [];
 			$errorLogContext = "Container (" . $this->getPosition() . ")";
@@ -83,21 +78,12 @@ trait ContainerTrait{
 		}
 	}
 
-	/**
-	 * @see Container::canOpenWith()
-	 */
 	public function canOpenWith(string $key) : bool{
 		return $this->lock === null || $this->lock === $key;
 	}
 
-	/**
-	 * @see Position::asPosition()
-	 */
 	abstract protected function getPosition() : Position;
 
-	/**
-	 * @see Tile::onBlockDestroyedHook()
-	 */
 	protected function onBlockDestroyedHook() : void{
 		$inv = $this->getRealInventory();
 		$pos = $this->getPosition();

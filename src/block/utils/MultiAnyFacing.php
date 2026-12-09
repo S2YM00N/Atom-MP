@@ -26,29 +26,11 @@ namespace pocketmine\block\utils;
 use pocketmine\math\Facing;
 
 interface MultiAnyFacing{
-
-	/**
-	 * @return int[]
-	 * @see Facing
-	 */
 	public function getFaces() : array;
 
 	public function hasFace(int $face) : bool;
 
-	/**
-	 * @return $this
-	 *
-	 * @see Facing
-	 */
 	public function setFace(int $face, bool $value) : self;
 
-	/**
-	 * @param int[] $faces
-	 *
-	 * @return $this
-	 *
-	 * @see Facing
-	 */
 	public function setFaces(array $faces) : self;
-
 }

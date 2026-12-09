@@ -33,7 +33,6 @@ use function count;
 use function implode;
 
 class MeCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"me",

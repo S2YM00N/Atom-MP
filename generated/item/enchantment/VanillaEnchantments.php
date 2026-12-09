@@ -28,13 +28,6 @@ use function count;
 use function implode;
 use function mb_strtoupper;
 
-/**
- * Allows getting any vanilla enchantment implemented by PocketMine-MP
- *
- * This class is generated automatically from source class {@link VanillaEnchantmentsInputs}. Do not modify it manually.
- * It must be regenerated whenever the source class is changed.
- * @see build/codegen/registry-interface.php
- */
 final class VanillaEnchantments{
 	private static Enchantment $_mAQUA_AFFINITY;
 	private static ProtectionEnchantment $_mBLAST_PROTECTION;
@@ -60,37 +53,17 @@ final class VanillaEnchantments{
 	private static Enchantment $_mUNBREAKING;
 	private static Enchantment $_mVANISHING;
 
-	/**
-	 * @var Enchantment[]
-	 * @phpstan-var array<string, Enchantment>
-	 */
 	private static array $members;
 
 	private static bool $initialized = false;
 
 	private function __construct(){
-		//NOOP
 	}
 
-	/**
-	 * Hack to allow ignoring PHPStan wrong type assignment error in one place instead of hundreds or thousands
-	 * Assumes that the input value already matches the expected type. If not, a TypeError will be thrown on assignment.
-	 *
-	 * @phpstan-param \Closure(never) : Enchantment $closure
-	 */
 	private static function unsafeAssign(\Closure $closure, Enchantment $memberValue) : void{
-		/**
-		 * This type is not correct either (the param is actually a subtype of Enchantment) but it's called
-		 * unsafeAssign for a reason :)
-		 * @phpstan-var \Closure(Enchantment) : Enchantment $closure
-		 */
 		$closure($memberValue);
 	}
 
-	/**
-	 * @return \Closure[]
-	 * @phpstan-return array<string, \Closure(never) : Enchantment>
-	 */
 	private static function getInitAssigners() : array{
 		return [
 			"AQUA_AFFINITY" => fn(Enchantment $v) => self::$_mAQUA_AFFINITY = $v,
@@ -120,8 +93,6 @@ final class VanillaEnchantments{
 	}
 
 	private static function init() : void{
-		//This nasty mess of closures allows us to suppress PHPStan type assignment errors in one place instead of
-		//on every single assignment. This will only run one time on first init, so it's fine for performance.
 		if(self::$initialized){
 			throw new \LogicException("Circular dependency detected - use RegistrySource->registerDelayed() if the circular dependency can't be avoided");
 		}
@@ -132,7 +103,6 @@ final class VanillaEnchantments{
 		foreach($source->getAllValues() as $name => $value){
 			$assigner = $assigners[$name] ?? throw new \LogicException("Unexpected source registry member \"$name\" (code probably needs regenerating)");
 			if(isset($assigned[$name])){
-				//this should be prevented by RegistrySource, but it doesn't hurt to have some redundancy
 				throw new \LogicException("Repeated registry source member \"$name\"");
 			}
 			self::$members[mb_strtoupper($name)] = $value;
@@ -145,10 +115,6 @@ final class VanillaEnchantments{
 		}
 	}
 
-	/**
-	 * @return Enchantment[]
-	 * @phpstan-return array<string, Enchantment>
-	 */
 	public static function getAll() : array{
 		if(!isset(self::$members)){ self::init(); }
 		return self::$members;

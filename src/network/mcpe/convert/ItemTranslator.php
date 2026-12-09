@@ -34,11 +34,8 @@ use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\network\mcpe\protocol\serializer\ItemTypeDictionary;
 use pocketmine\utils\AssumptionFailedError;
 
-/**
- * This class handles translation between network item ID+metadata to PocketMine-MP internal ID+metadata and vice versa.
- */
 final class ItemTranslator{
-	public const NO_BLOCK_RUNTIME_ID = 0;  
+	public const NO_BLOCK_RUNTIME_ID = 0;
 
 	public function __construct(
 		private ItemTypeDictionary $itemTypeDictionary,
@@ -48,10 +45,6 @@ final class ItemTranslator{
 		private BlockItemIdMap $blockItemIdMap
 	){}
 
-	/**
-	 * @return int[]|null
-	 * @phpstan-return array{int, int, ?int}|null
-	 */
 	public function toNetworkIdQuiet(Item $item) : ?array{
 		try{
 			return $this->toNetworkId($item);
@@ -60,15 +53,7 @@ final class ItemTranslator{
 		}
 	}
 
-	/**
-	 * @return int[]
-	 * @phpstan-return array{int, int, ?int}
-	 *
-	 * @throws ItemTypeSerializeException
-	 */
 	public function toNetworkId(Item $item) : array{
-		 
-
 		$itemData = $this->itemSerializer->serializeType($item);
 
 		$numericId = $this->itemTypeDictionary->fromStringId($itemData->getName());
@@ -86,24 +71,14 @@ final class ItemTranslator{
 		return [$numericId, $itemData->getMeta(), $blockRuntimeId];
 	}
 
-	/**
-	 * @throws ItemTypeSerializeException
-	 */
 	public function toNetworkNbt(Item $item) : CompoundTag{
-		 
-		 
-		 
 		return $this->itemSerializer->serializeStack($item)->toNbt();
 	}
 
-	/**
-	 * @throws TypeConversionException
-	 */
 	public function fromNetworkId(int $networkId, int $networkMeta, int $networkBlockRuntimeId) : Item{
 		try{
 			$stringId = $this->itemTypeDictionary->fromIntId($networkId);
 		}catch(\InvalidArgumentException $e){
-			 
 			throw TypeConversionException::wrap($e, "Invalid network itemstack ID $networkId");
 		}
 

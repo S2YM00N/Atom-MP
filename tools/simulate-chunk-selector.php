@@ -53,10 +53,6 @@ use const STR_PAD_LEFT;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-/**
- * @phpstan-param positive-int $scale
- * @phpstan-param positive-int $radius
- */
 function newImage(int $scale, int $radius) : \GdImage{
 	$image = Utils::assumeNotFalse(imagecreatetruecolor($scale * $radius * 2, $scale * $radius * 2));
 	imagesavealpha($image, true);
@@ -178,7 +174,7 @@ if(isset($opts["output"])){
 		exit(1);
 	}
 	$files = scandir($value, SCANDIR_SORT_NONE);
-	if($files !== false && count($files) > 2){ //always returns . and ..
+	if($files !== false && count($files) > 2){
 		fwrite(STDERR, "Output directory $value is not empty\n");
 		exit(1);
 	}

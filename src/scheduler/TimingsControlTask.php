@@ -26,7 +26,6 @@ namespace pocketmine\scheduler;
 use pocketmine\timings\TimingsHandler;
 
 final class TimingsControlTask extends AsyncTask{
-
 	private const ENABLE = 1;
 	private const DISABLE = 2;
 	private const RELOAD = 3;

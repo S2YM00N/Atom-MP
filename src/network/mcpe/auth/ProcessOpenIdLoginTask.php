@@ -33,24 +33,10 @@ class ProcessOpenIdLoginTask extends AsyncTask{
 
 	public const MOJANG_AUDIENCE = "api://auth-minecraft-services/multiplayer";
 
-	/**
-	 * Whether the keychain signatures were validated correctly. This will be set to an error message if any link in the
-	 * keychain is invalid for whatever reason (bad signature, not in nbf-exp window, etc). If this is non-null, the
-	 * keychain might have been tampered with. The player will always be disconnected if this is non-null.
-	 *
-	 * @phpstan-var NonThreadSafeValue<Translatable>|string|null
-	 */
 	private NonThreadSafeValue|string|null $error = "Unknown";
-	/**
-	 * Whether the player is logged into Xbox Live. This is true if any link in the keychain is signed with the Mojang
-	 * root public key.
-	 */
 	private bool $authenticated = false;
 	private ?string $clientPublicKeyDer = null;
 
-	/**
-	 * @phpstan-param \Closure(bool $isAuthenticated, bool $authRequired, Translatable|string|null $error, ?string $clientPublicKey) : void $onCompletion
-	 */
 	public function __construct(
 		private string $jwt,
 		private string $issuer,
@@ -74,24 +60,20 @@ class ProcessOpenIdLoginTask extends AsyncTask{
 
 	private function validateChain() : string{
 		$claims = AuthJwtHelper::validateOpenIdAuthToken($this->jwt, $this->mojangPublicKeyDer, issuer: $this->issuer, audience: self::MOJANG_AUDIENCE);
-		 
+
 		$this->authenticated = true;
 
 		$clientDerKey = base64_decode($claims->cpk, strict: true);
 		if($clientDerKey === false){
 			throw new VerifyLoginException("Invalid client public key: base64 error decoding");
 		}
-		 
+
 		AuthJwtHelper::validateSelfSignedToken($this->clientDataJwt, $clientDerKey);
 
 		return $clientDerKey;
 	}
 
 	public function onCompletion() : void{
-		/**
-		 * @var \Closure $callback
-		 * @phpstan-var \Closure(bool, bool, Translatable|string|null, ?string) : void $callback
-		 */
 		$callback = $this->fetchLocal(self::TLS_KEY_ON_COMPLETION);
 		$callback($this->authenticated, $this->authRequired, $this->error instanceof NonThreadSafeValue ? $this->error->deserialize() : $this->error, $this->clientPublicKeyDer);
 	}

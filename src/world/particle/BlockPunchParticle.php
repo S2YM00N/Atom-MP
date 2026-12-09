@@ -29,9 +29,6 @@ use pocketmine\network\mcpe\convert\TypeConverter;
 use pocketmine\network\mcpe\protocol\LevelEventPacket;
 use pocketmine\network\mcpe\protocol\types\LevelEvent;
 
-/**
- * This particle appears when a player is attacking a block face in survival mode attempting to break it.
- */
 class BlockPunchParticle implements Particle{
 	public function __construct(
 		private Block $block,

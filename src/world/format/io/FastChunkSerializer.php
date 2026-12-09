@@ -36,15 +36,10 @@ use function pack;
 use function strlen;
 use function unpack;
 
-/**
- * This class provides a serializer used for transmitting chunks between threads.
- * The serialization format **is not intended for permanent storage** and may change without warning.
- */
 final class FastChunkSerializer{
 	private const FLAG_POPULATED = 1 << 1;
 
 	private function __construct(){
-		 
 	}
 
 	private static function serializePalettedArray(ByteBufferWriter $stream, PalettedBlockArray $array) : void{
@@ -58,15 +53,10 @@ final class FastChunkSerializer{
 		$stream->writeByteArray($serialPalette);
 	}
 
-	/**
-	 * Fast-serializes the chunk for passing between threads
-	 * TODO: tiles and entities
-	 */
 	public static function serializeTerrain(Chunk $chunk) : string{
 		$stream = new ByteBufferWriter();
 		Byte::writeUnsigned($stream, ($chunk->isPopulated() ? self::FLAG_POPULATED : 0));
 
-		 
 		$subChunks = $chunk->getSubChunks();
 		$count = count($subChunks);
 		Byte::writeUnsigned($stream, $count);
@@ -81,7 +71,6 @@ final class FastChunkSerializer{
 				self::serializePalettedArray($stream, $blocks);
 			}
 			self::serializePalettedArray($stream, $subChunk->getBiomeArray());
-
 		}
 
 		return $stream->getData();
@@ -91,16 +80,12 @@ final class FastChunkSerializer{
 		$bitsPerBlock = Byte::readUnsigned($stream);
 		$words = $stream->readByteArray(PalettedBlockArray::getExpectedWordArraySize($bitsPerBlock));
 		$paletteSize = BE::readUnsignedInt($stream);
-		/** @var int[] $unpackedPalette */
-		$unpackedPalette = unpack("L*", $stream->readByteArray($paletteSize));  
+		$unpackedPalette = unpack("L*", $stream->readByteArray($paletteSize));
 		$palette = array_values($unpackedPalette);
 
 		return PalettedBlockArray::fromData($bitsPerBlock, $words, $palette);
 	}
 
-	/**
-	 * Deserializes a fast-serialized chunk
-	 */
 	public static function deserializeTerrain(string $data) : Chunk{
 		$stream = new ByteBufferReader($data);
 
@@ -112,7 +97,7 @@ final class FastChunkSerializer{
 		$count = Byte::readUnsigned($stream);
 		for($subCount = 0; $subCount < $count; ++$subCount){
 			$y = Byte::readSigned($stream);
-			 
+
 			$airBlockId = BE::readUnsignedInt($stream);
 
 			$layers = [];

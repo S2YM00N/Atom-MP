@@ -23,10 +23,5 @@ declare(strict_types=1);
 
 namespace pocketmine\network;
 
-/**
- * Thrown when the identity established by the transport layer cannot be verified against the client's login.
- * The message is shown in the server log as the disconnect reason.
- */
 final class TransportIdentityException extends \RuntimeException{
-
 }

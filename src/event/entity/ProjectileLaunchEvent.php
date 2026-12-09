@@ -27,9 +27,6 @@ use pocketmine\entity\projectile\Projectile;
 use pocketmine\event\Cancellable;
 use pocketmine\event\CancellableTrait;
 
-/**
- * @phpstan-extends EntityEvent<Projectile>
- */
 class ProjectileLaunchEvent extends EntityEvent implements Cancellable{
 	use CancellableTrait;
 
@@ -37,9 +34,6 @@ class ProjectileLaunchEvent extends EntityEvent implements Cancellable{
 		$this->entity = $entity;
 	}
 
-	/**
-	 * @return Projectile
-	 */
 	public function getEntity(){
 		return $this->entity;
 	}

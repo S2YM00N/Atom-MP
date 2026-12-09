@@ -38,10 +38,6 @@ use function mt_rand;
 class NetherFungus extends Flowable{
 	use StaticSupportTrait;
 
-	/**
-	 * @param int      $nyliumTypeId The type id of the nylium block this fungus can grow on.
-	 * @param TreeType $treeType     The TreeType that this fungus will grow into when bone-mealed.
-	 */
 	public function __construct(
 		BlockIdentifier $idInfo,
 		string $name,
@@ -53,7 +49,6 @@ class NetherFungus extends Flowable{
 	}
 
 	private function canBeSupportedAt(Block $block) : bool{
-		 
 		$supportBlock = $block->getSide(Facing::DOWN);
 		return
 			$supportBlock->hasTypeTag(BlockTypeTags::DIRT) ||

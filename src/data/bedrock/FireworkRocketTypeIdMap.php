@@ -28,7 +28,6 @@ use pocketmine\utils\SingletonTrait;
 
 final class FireworkRocketTypeIdMap{
 	use SingletonTrait;
-	/** @phpstan-use IntSaveIdMapTrait<FireworkRocketType> */
 	use IntSaveIdMapTrait;
 
 	private function __construct(){

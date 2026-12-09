@@ -33,7 +33,6 @@ use pocketmine\world\World;
 use function count;
 
 class TimeCommand extends VanillaCommand{
-
 	public function __construct(){
 		parent::__construct(
 			"time",

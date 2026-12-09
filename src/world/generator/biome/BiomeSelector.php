@@ -33,10 +33,6 @@ abstract class BiomeSelector{
 	private Simplex $temperature;
 	private Simplex $rainfall;
 
-	/**
-	 * @var Biome[]|\SplFixedArray
-	 * @phpstan-var \SplFixedArray<Biome>
-	 */
 	private \SplFixedArray $map;
 
 	public function __construct(Random $random){
@@ -44,11 +40,6 @@ abstract class BiomeSelector{
 		$this->rainfall = new Simplex($random, 2, 1 / 16, 1 / 512);
 	}
 
-	/**
-	 * Lookup function called by recalculate() to determine the biome to use for this temperature and rainfall.
-	 *
-	 * @return int biome ID 0-255
-	 */
 	abstract protected function lookup(float $temperature, float $rainfall) : int;
 
 	public function recalculate() : void{

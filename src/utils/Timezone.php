@@ -49,7 +49,6 @@ use function timezone_name_from_abbr;
 use function trim;
 
 abstract class Timezone{
-
 	public static function get() : string{
 		$tz = ini_get('date.timezone');
 		if($tz === false){
@@ -61,7 +60,6 @@ abstract class Timezone{
 	public static function init() : void{
 		$timezone = Utils::assumeNotFalse(ini_get("date.timezone"), "date.timezone should always be set in ini");
 		if($timezone !== ""){
-			 
 			if(!str_contains($timezone, "/")){
 				$default_timezone = timezone_name_from_abbr($timezone);
 				if($default_timezone !== false){
@@ -70,7 +68,6 @@ abstract class Timezone{
 					return;
 				}
 
-				 
 				\GlobalLogger::get()->warning("Timezone \"$timezone\" could not be parsed as a valid timezone from php.ini, falling back to auto-detection");
 			}else{
 				date_default_timezone_set($timezone);
@@ -79,20 +76,17 @@ abstract class Timezone{
 		}
 
 		if(($timezone = self::detectSystemTimezone()) !== false && date_default_timezone_set($timezone)){
-			 
-			 
 			ini_set("date.timezone", $timezone);
 			return;
 		}
 
-		if(($response = Internet::getURL("http://ip-api.com/json")) !== null  
+		if(($response = Internet::getURL("http://ip-api.com/json")) !== null
 			&& is_array($ip_geolocation_data = json_decode($response->getBody(), true))
 			&& isset($ip_geolocation_data['status'])
 			&& $ip_geolocation_data['status'] !== 'fail'
 			&& is_string($ip_geolocation_data['timezone'])
 			&& date_default_timezone_set($ip_geolocation_data['timezone'])
 		){
-			 
 			ini_set("date.timezone", $ip_geolocation_data['timezone']);
 			return;
 		}
@@ -107,7 +101,6 @@ abstract class Timezone{
 			case Utils::OS_WINDOWS:
 				$keyPath = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\TimeZoneInformation';
 
-				 
 				exec("reg query " . escapeshellarg($keyPath), $output);
 
 				foreach($output as $line){
@@ -118,7 +111,7 @@ abstract class Timezone{
 							return "UTC";
 						}
 
-						$sign = $offsetMinutes <= 0 ? '+' : '-';  
+						$sign = $offsetMinutes <= 0 ? '+' : '-';
 						$absMinutes = abs($offsetMinutes);
 						$hours = floor($absMinutes / 60);
 						$minutes = $absMinutes % 60;
@@ -135,19 +128,16 @@ abstract class Timezone{
 				}
 				return false;
 			case Utils::OS_LINUX:
-				 
+
 				$data = @file_get_contents('/etc/timezone');
 				if($data !== false){
 					return trim($data);
 				}
 
-				 
 				$data = @parse_ini_file('/etc/sysconfig/clock');
 				if($data !== false && isset($data['ZONE']) && is_string($data['ZONE'])){
 					return trim($data['ZONE']);
 				}
-
-				 
 
 				$offset = trim(exec('date +%:z'));
 
@@ -169,11 +159,7 @@ abstract class Timezone{
 		}
 	}
 
-	/**
-	 * @param string $offset In the format of +09:00, +02:00, -04:00 etc.
-	 */
 	private static function parseOffset(string $offset) : string|false{
-		 
 		if(str_starts_with($offset, '-')){
 			$negative_offset = true;
 			$offset = str_replace('-', '', $offset);
@@ -189,14 +175,10 @@ abstract class Timezone{
 		$parsed = date_parse($offset);
 		$offset = $parsed['hour'] * 3600 + $parsed['minute'] * 60 + $parsed['second'];
 
-		 
 		if($negative_offset){
 			$offset = -abs($offset);
 		}
 
-		 
-		 
-		 
 		foreach(timezone_abbreviations_list() as $zones){
 			foreach($zones as $timezone){
 				if($timezone['timezone_id'] !== null && $timezone['offset'] === $offset){

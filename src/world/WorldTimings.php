@@ -26,7 +26,6 @@ namespace pocketmine\world;
 use pocketmine\timings\TimingsHandler;
 
 class WorldTimings{
-
 	public TimingsHandler $setBlock;
 	public TimingsHandler $doBlockLightUpdates;
 	public TimingsHandler $doBlockSkyLightUpdates;
@@ -56,14 +55,10 @@ class WorldTimings{
 	public TimingsHandler $chunkPopulationOrder;
 	public TimingsHandler $chunkPopulationCompletion;
 
-	/**
-	 * @var TimingsHandler[]
-	 * @phpstan-var array<string, TimingsHandler>
-	 */
 	private static array $aggregators = [];
 
 	private static function newTimer(string $worldName, string $timerName) : TimingsHandler{
-		$aggregator = self::$aggregators[$timerName] ??= new TimingsHandler("Worlds - $timerName");  
+		$aggregator = self::$aggregators[$timerName] ??= new TimingsHandler("Worlds - $timerName");
 
 		return new TimingsHandler("$worldName - $timerName", $aggregator);
 	}

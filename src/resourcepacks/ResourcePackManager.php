@@ -48,27 +48,12 @@ class ResourcePackManager{
 	private string $path;
 	private bool $serverForceResources = false;
 
-	/**
-	 * @var ResourcePack[]
-	 * @phpstan-var list<ResourcePack>
-	 */
 	private array $resourcePacks = [];
 
-	/**
-	 * @var ResourcePack[]
-	 * @phpstan-var array<string, ResourcePack>
-	 */
 	private array $uuidList = [];
 
-	/**
-	 * @var string[]
-	 * @phpstan-var array<string, string>
-	 */
 	private array $encryptionKeys = [];
 
-	/**
-	 * @param string $path Path to resource-packs directory.
-	 */
 	public function __construct(string $path, \Logger $logger){
 		$this->path = $path;
 
@@ -106,8 +91,6 @@ class ResourcePackManager{
 
 				$index = strtolower($newPack->getPackId());
 				if(!Uuid::isValid($index)){
-					 
-					 
 					throw new ResourcePackException("Invalid UUID ($index)");
 				}
 				$this->uuidList[$index] = $newPack;
@@ -142,7 +125,6 @@ class ResourcePackManager{
 			throw new ResourcePackException("Directory resource packs are unsupported");
 		}
 
-		 
 		$info = new \SplFileInfo($packPath);
 		switch($info->getExtension()){
 			case "zip":
@@ -153,52 +135,28 @@ class ResourcePackManager{
 		throw new ResourcePackException("Format not recognized");
 	}
 
-	/**
-	 * Returns the directory which resource packs are loaded from.
-	 */
 	public function getPath() : string{
 		return $this->path . DIRECTORY_SEPARATOR;
 	}
 
-	/**
-	 * Returns whether players must accept resource packs in order to join.
-	 */
 	public function resourcePacksRequired() : bool{
 		return $this->serverForceResources;
 	}
 
-	/**
-	 * Sets whether players must accept resource packs in order to join.
-	 */
 	public function setResourcePacksRequired(bool $value) : void{
 		$this->serverForceResources = $value;
 	}
 
-	/**
-	 * Returns an array of resource packs in use, sorted in order of priority.
-	 * @return ResourcePack[]
-	 * @phpstan-return list<ResourcePack>
-	 */
 	public function getResourceStack() : array{
 		return $this->resourcePacks;
 	}
 
-	/**
-	 * Sets the resource packs to use. Packs earliest in the list will appear at the top of the stack (maximum
-	 * priority), and later ones will appear below (lower priority), in the same manner as the Bedrock resource packs
-	 * screen in-game.
-	 *
-	 * @param ResourcePack[] $resourceStack
-	 * @phpstan-param list<ResourcePack> $resourceStack
-	 */
 	public function setResourceStack(array $resourceStack) : void{
 		$uuidList = [];
 		$resourcePacks = [];
 		foreach($resourceStack as $pack){
 			$uuid = strtolower($pack->getPackId());
 			if(!Uuid::isValid($uuid)){
-				 
-				 
 				throw new \InvalidArgumentException("Invalid resource pack UUID ($uuid)");
 			}
 			if(isset($uuidList[$uuid])){
@@ -211,36 +169,21 @@ class ResourcePackManager{
 		$this->uuidList = $uuidList;
 	}
 
-	/**
-	 * Returns the resource pack matching the specified UUID string, or null if the ID was not recognized.
-	 */
 	public function getPackById(string $id) : ?ResourcePack{
 		return $this->uuidList[strtolower($id)] ?? null;
 	}
 
-	/**
-	 * Returns an array of pack IDs for packs currently in use.
-	 * @return string[]
-	 */
 	public function getPackIdList() : array{
 		return array_keys($this->uuidList);
 	}
 
-	/**
-	 * Returns the key with which the pack was encrypted, or null if the pack has no key.
-	 */
 	public function getPackEncryptionKey(string $id) : ?string{
 		return $this->encryptionKeys[strtolower($id)] ?? null;
 	}
 
-	/**
-	 * Sets the encryption key to use for decrypting the specified resource pack. The pack will **NOT** be decrypted by
-	 * PocketMine-MP; the key is simply passed to the client to allow it to decrypt the pack after downloading it.
-	 */
 	public function setPackEncryptionKey(string $id, ?string $key) : void{
 		$id = strtolower($id);
 		if($key === null){
-			 
 			unset($this->encryptionKeys[$id]);
 		}elseif(isset($this->uuidList[$id])){
 			if(strlen($key) !== 32){

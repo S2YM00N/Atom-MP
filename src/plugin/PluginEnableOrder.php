@@ -26,13 +26,6 @@ namespace pocketmine\plugin;
 use pocketmine\utils\LegacyEnumShimTrait;
 use function mb_strtolower;
 
-/**
- * TODO: These tags need to be removed once we get rid of LegacyEnumShimTrait (PM6)
- *  These are retained for backwards compatibility only.
- *
- * @method static PluginEnableOrder POSTWORLD()
- * @method static PluginEnableOrder STARTUP()
- */
 enum PluginEnableOrder{
 	use LegacyEnumShimTrait;
 
@@ -40,10 +33,6 @@ enum PluginEnableOrder{
 	case POSTWORLD;
 
 	public static function fromString(string $name) : ?self{
-		/**
-		 * @var self[]|null $aliasMap
-		 * @phpstan-var array<string, self>|null $aliasMap
-		 */
 		static $aliasMap = null;
 
 		if($aliasMap === null){
@@ -57,10 +46,6 @@ enum PluginEnableOrder{
 		return $aliasMap[mb_strtolower($name)] ?? null;
 	}
 
-	/**
-	 * @return string[]
-	 * @phpstan-return list<string>
-	 */
 	public function getAliases() : array{
 		return match($this){
 			self::STARTUP => ["startup"],

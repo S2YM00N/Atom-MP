@@ -26,7 +26,4 @@ namespace pocketmine\block;
 use pocketmine\block\utils\RedstoneSignalEmitter;
 
 class TrappedChest extends Chest implements RedstoneSignalEmitter{
-
-	 
-
 }

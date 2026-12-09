@@ -24,11 +24,6 @@ declare(strict_types=1);
 namespace pocketmine\crash;
 
 final class CrashDumpDataGeneral{
-
-	/**
-	 * @param string[] $composer_libraries
-	 * @phpstan-param array<string, string> $composer_libraries
-	 */
 	public function __construct(
 		public string $name,
 		public string $base_version,

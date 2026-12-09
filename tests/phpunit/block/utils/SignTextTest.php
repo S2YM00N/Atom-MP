@@ -26,7 +26,6 @@ namespace pocketmine\block\utils;
 use PHPUnit\Framework\TestCase;
 
 class SignTextTest extends TestCase{
-
 	public function testConstructorOmitLines() : void{
 		$text = new SignText([1 => "test"]);
 		self::assertSame("", $text->getLine(0));

@@ -26,7 +26,6 @@ namespace pocketmine\block;
 use pocketmine\item\Item;
 
 class GlassPane extends Thin{
-
 	public function getDropsForCompatibleTool(Item $item) : array{
 		return [];
 	}

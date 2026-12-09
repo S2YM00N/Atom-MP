@@ -25,10 +25,5 @@ namespace pmmp\ScriptTest;
 
 use pocketmine\plugin\PluginBase;
 
-/**
- * @main pmmp\ScriptTest\Main
- * @api 5.37.0
- */
 class Main extends PluginBase{
-
 }

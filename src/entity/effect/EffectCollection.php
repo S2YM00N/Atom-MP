@@ -31,31 +31,16 @@ use function count;
 use function spl_object_id;
 
 class EffectCollection{
-
-	/** @var EffectInstance[] */
 	protected array $effects = [];
 
-	/**
-	 * @var \Closure[]|ObjectSet
-	 * @phpstan-var ObjectSet<\Closure(EffectInstance, bool $replacesOldEffect) : void>
-	 */
 	protected ObjectSet $effectAddHooks;
 
-	/**
-	 * @var \Closure[]|ObjectSet
-	 * @phpstan-var ObjectSet<\Closure(EffectInstance) : void>
-	 */
 	protected ObjectSet $effectRemoveHooks;
 
 	protected Color $bubbleColor;
 
 	protected bool $onlyAmbientEffects = false;
 
-	/**
-	 * Validates whether an effect will be used for bubbles color calculation.
-	 *
-	 * @phpstan-var \Closure(EffectInstance) : bool
-	 */
 	protected \Closure $effectFilterForBubbles;
 
 	public function __construct(){
@@ -66,26 +51,16 @@ class EffectCollection{
 		$this->setEffectFilterForBubbles(static fn(EffectInstance $e) : bool => $e->isVisible() && $e->getType()->hasBubbles());
 	}
 
-	/**
-	 * Returns all the effects in the collection, indexed by spl_object_id of the effect type.
-	 * @return EffectInstance[]
-	 */
 	public function all() : array{
 		return $this->effects;
 	}
 
-	/**
-	 * Removes all effects.
-	 */
 	public function clear() : void{
 		foreach($this->effects as $effect){
 			$this->remove($effect->getType());
 		}
 	}
 
-	/**
-	 * Removes the effect with the specified ID.
-	 */
 	public function remove(Effect $effectType) : void{
 		$index = spl_object_id($effectType);
 		if(isset($this->effects[$index])){
@@ -100,26 +75,14 @@ class EffectCollection{
 		}
 	}
 
-	/**
-	 * Returns the effect instance active with the specified ID, or null if does not have the
-	 * effect.
-	 */
 	public function get(Effect $effect) : ?EffectInstance{
 		return $this->effects[spl_object_id($effect)] ?? null;
 	}
 
-	/**
-	 * Returns whether the specified effect is active.
-	 */
 	public function has(Effect $effect) : bool{
 		return isset($this->effects[spl_object_id($effect)]);
 	}
 
-	/**
-	 * In the following cases it will return true:
-	 * - if the effect type is not already applied
-	 * - if an existing effect of the same type can be replaced (due to shorter duration or lower level)
-	 */
 	public function canAdd(EffectInstance $effect) : bool{
 		$index = spl_object_id($effect->getType());
 		if(isset($this->effects[$index])){
@@ -134,12 +97,6 @@ class EffectCollection{
 		return true;
 	}
 
-	/**
-	 * Adds an effect to the collection.
-	 * Existing effects of the same type will be replaced if {@see self::canAdd()} returns true.
-	 *
-	 * @return bool whether the effect has been successfully applied.
-	 */
 	public function add(EffectInstance $effect) : bool{
 		if($this->canAdd($effect)){
 			$index = spl_object_id($effect->getType());
@@ -157,21 +114,12 @@ class EffectCollection{
 		return false;
 	}
 
-	/**
-	 * Sets the filter that determines which effects will be displayed in the bubbles.
-	 *
-	 * @phpstan-param \Closure(EffectInstance) : bool $filter
-	 */
 	public function setEffectFilterForBubbles(\Closure $filter) : void{
 		Utils::validateCallableSignature(fn(EffectInstance $e) : bool => false, $filter);
 		$this->effectFilterForBubbles = $filter;
 	}
 
-	/**
-	 * Recalculates the potion bubbles colour based on the active effects.
-	 */
 	protected function recalculateEffectColor() : void{
-		/** @var Color[] $colors */
 		$colors = [];
 		$ambient = true;
 		foreach($this->effects as $effect){
@@ -205,18 +153,10 @@ class EffectCollection{
 		return $this->onlyAmbientEffects;
 	}
 
-	/**
-	 * @return \Closure[]|ObjectSet
-	 * @phpstan-return ObjectSet<\Closure(EffectInstance, bool $replacesOldEffect) : void>
-	 */
 	public function getEffectAddHooks() : ObjectSet{
 		return $this->effectAddHooks;
 	}
 
-	/**
-	 * @return \Closure[]|ObjectSet
-	 * @phpstan-return ObjectSet<\Closure(EffectInstance) : void>
-	 */
 	public function getEffectRemoveHooks() : ObjectSet{
 		return $this->effectRemoveHooks;
 	}

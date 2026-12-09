@@ -26,16 +26,9 @@ namespace pocketmine\network\mcpe\handler;
 use pocketmine\network\mcpe\protocol\PacketHandlerDefaultImplTrait;
 use pocketmine\network\mcpe\protocol\PacketHandlerInterface;
 
-/**
- * Handlers are attached to sessions to handle packets received from their associated clients. A handler
- * is mutable and may be removed/replaced at any time.
- *
- * This class is an automatically generated stub. Do not edit it manually.
- */
 abstract class PacketHandler implements PacketHandlerInterface{
 	use PacketHandlerDefaultImplTrait;
 
 	public function setUp() : void{
-
 	}
 }

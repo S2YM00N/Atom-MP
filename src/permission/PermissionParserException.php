@@ -23,9 +23,5 @@ declare(strict_types=1);
 
 namespace pocketmine\permission;
 
-/**
- * Thrown by PermissionParser when it encounters data that it doesn't like.
- */
 final class PermissionParserException extends \RuntimeException{
-
 }

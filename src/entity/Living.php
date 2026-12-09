@@ -88,26 +88,18 @@ use const SORT_NUMERIC;
 abstract class Living extends Entity{
 	protected const DEFAULT_BREATH_TICKS = 300;
 
-	/**
-	 * The default knockback multiplier when an entity is hit by another entity.
-	 * Larger values knock the entity back with increased velocity.
-	 */
 	public const DEFAULT_KNOCKBACK_FORCE = 0.4;
-	/**
-	 * Limit of an entity's vertical knockback velocity when hit by another entity. Without this limit, the entity
-	 * may be knocked far up into the air with large knockback forces.
-	 */
 	public const DEFAULT_KNOCKBACK_VERTICAL_LIMIT = 0.4;
 
-	private const TAG_LEGACY_HEALTH = "HealF";  
-	private const TAG_HEALTH = "Health";  
-	private const TAG_BREATH_TICKS = "Air";  
-	private const TAG_ACTIVE_EFFECTS = "ActiveEffects";  
-	private const TAG_EFFECT_ID = "Id";  
-	private const TAG_EFFECT_DURATION = "Duration";  
-	private const TAG_EFFECT_AMPLIFIER = "Amplifier";  
-	private const TAG_EFFECT_SHOW_PARTICLES = "ShowParticles";  
-	private const TAG_EFFECT_AMBIENT = "Ambient";  
+	private const TAG_LEGACY_HEALTH = "HealF";
+	private const TAG_HEALTH = "Health";
+	private const TAG_BREATH_TICKS = "Air";
+	private const TAG_ACTIVE_EFFECTS = "ActiveEffects";
+	private const TAG_EFFECT_ID = "Id";
+	private const TAG_EFFECT_DURATION = "Duration";
+	private const TAG_EFFECT_AMPLIFIER = "Amplifier";
+	private const TAG_EFFECT_SHOW_PARTICLES = "ShowParticles";
+	private const TAG_EFFECT_AMBIENT = "Ambient";
 
 	protected int $attackTime = 0;
 
@@ -154,7 +146,7 @@ abstract class Living extends Entity{
 		$this->effectManager->getEffectRemoveHooks()->add(function() : void{ $this->networkPropertiesDirty = true; });
 
 		$this->armorInventory = new ArmorInventory($this);
-		 
+
 		$this->armorInventory->getListeners()->add(CallbackInventoryListener::onAnyChange(fn() => NetworkBroadcastUtils::broadcastEntityEvent(
 			$this->getViewers(),
 			fn(EntityEventBroadcaster $broadcaster, array $recipients) => $broadcaster->onMobArmorChange($recipients, $this)
@@ -173,7 +165,7 @@ abstract class Living extends Entity{
 		if(($healFTag = $nbt->getTag(self::TAG_LEGACY_HEALTH)) instanceof FloatTag){
 			$health = $healFTag->getValue();
 		}elseif(($healthTag = $nbt->getTag(self::TAG_HEALTH)) instanceof ShortTag){
-			$health = $healthTag->getValue();  
+			$health = $healthTag->getValue();
 		}elseif($healthTag instanceof FloatTag){
 			$health = $healthTag->getValue();
 		}
@@ -212,9 +204,6 @@ abstract class Living extends Entity{
 		$this->attributeMap->add($this->absorptionAttr = AttributeFactory::getInstance()->mustGet(Attribute::ABSORPTION));
 	}
 
-	/**
-	 * Returns the name used to describe this entity in chat and command outputs.
-	 */
 	public function getDisplayName() : string{
 		return $this->nameTag !== "" ? $this->nameTag : $this->getName();
 	}
@@ -268,7 +257,7 @@ abstract class Living extends Entity{
 			$this->networkPropertiesDirty = true;
 			$moveSpeed = $this->getMovementSpeed();
 			$this->setMovementSpeed($value ? ($moveSpeed * 1.3) : ($moveSpeed / 1.3));
-			$this->moveSpeedAttr->markSynchronized(false);  
+			$this->moveSpeedAttr->markSynchronized(false);
 		}
 	}
 
@@ -339,19 +328,11 @@ abstract class Living extends Entity{
 		return $this->effectManager;
 	}
 
-	/**
-	 * Causes the mob to consume the given Consumable object, applying applicable effects, health bonuses, food bonuses,
-	 * etc.
-	 */
 	public function consumeObject(Consumable $consumable) : bool{
 		$this->applyConsumptionResults($consumable);
 		return true;
 	}
 
-	/**
-	 * Applies effects from consuming the object. This shouldn't do any can-consume checks (those are expected to be
-	 * handled by the caller).
-	 */
 	protected function applyConsumptionResults(Consumable $consumable) : void{
 		foreach($consumable->getAdditionalEffects() as $effect){
 			$this->effectManager->add($effect);
@@ -363,19 +344,13 @@ abstract class Living extends Entity{
 		$consumable->onConsume($this);
 	}
 
-	/**
-	 * Returns the initial upwards velocity of a jumping entity in blocks/tick, including additional velocity due to effects.
-	 */
 	public function getJumpVelocity() : float{
 		return $this->jumpVelocity + ((($jumpBoost = $this->effectManager->get(VanillaEffects::JUMP_BOOST())) !== null ? $jumpBoost->getEffectLevel() : 0) / 10);
 	}
 
-	/**
-	 * Called when the entity jumps from the ground. This method adds upwards velocity to the entity.
-	 */
 	public function jump() : void{
 		if($this->onGround){
-			$this->motion = $this->motion->withComponents(null, $this->getJumpVelocity(), null);  
+			$this->motion = $this->motion->withComponents(null, $this->getJumpVelocity(), null);
 		}
 	}
 
@@ -407,11 +382,6 @@ abstract class Living extends Entity{
 		return $newVerticalVelocity;
 	}
 
-	/**
-	 * Returns how many armour points this mob has. Armour points provide a percentage reduction to damage.
-	 * For mobs which can wear armour, this should return the sum total of the armour points provided by their
-	 * equipment.
-	 */
 	public function getArmorPoints() : int{
 		$total = 0;
 		foreach($this->armorInventory->getContents() as $item){
@@ -421,9 +391,6 @@ abstract class Living extends Entity{
 		return $total;
 	}
 
-	/**
-	 * Returns the highest level of the specified enchantment on any armour piece that the entity is currently wearing.
-	 */
 	public function getHighestArmorEnchantmentLevel(Enchantment $enchantment) : int{
 		$result = 0;
 		foreach($this->armorInventory->getContents() as $item){
@@ -441,10 +408,6 @@ abstract class Living extends Entity{
 		parent::setOnFire($seconds - (int) min($seconds, $seconds * $this->getHighestArmorEnchantmentLevel(VanillaEnchantments::FIRE_PROTECTION()) * 0.15));
 	}
 
-	/**
-	 * Called prior to EntityDamageEvent execution to apply modifications to the event's damage, such as reduction due
-	 * to effects or armour.
-	 */
 	public function applyDamageModifiers(EntityDamageEvent $source) : void{
 		if($this->lastDamageCause !== null && $this->attackTime > 0){
 			if($this->lastDamageCause->getBaseDamage() >= $source->getBaseDamage()){
@@ -453,7 +416,6 @@ abstract class Living extends Entity{
 			$source->setModifier(-$this->lastDamageCause->getBaseDamage(), EntityDamageEvent::MODIFIER_PREVIOUS_DAMAGE_COOLDOWN);
 		}
 		if($source->canBeReducedByArmor()){
-			 
 			$source->setModifier(-$source->getFinalDamage() * $this->getArmorPoints() * 0.04, EntityDamageEvent::MODIFIER_ARMOR);
 		}
 
@@ -477,11 +439,6 @@ abstract class Living extends Entity{
 		}
 	}
 
-	/**
-	 * Called after EntityDamageEvent execution to apply post-hurt effects, such as reducing absorption or modifying
-	 * armour durability.
-	 * This will not be called by damage sources causing death.
-	 */
 	protected function applyPostDamageEffects(EntityDamageEvent $source) : void{
 		$this->setAbsorption(max(0, $this->getAbsorption() + $source->getModifier(EntityDamageEvent::MODIFIER_ABSORPTION)));
 		if($source->canBeReducedByArmor()){
@@ -496,7 +453,7 @@ abstract class Living extends Entity{
 						$this->damageItem($item, 3);
 						$damage += ($thornsLevel > 10 ? $thornsLevel - 10 : 1 + mt_rand(0, 3));
 					}else{
-						$this->damageItem($item, 1);  
+						$this->damageItem($item, 1);
 					}
 
 					$this->armorInventory->setItem($k, $item);
@@ -518,10 +475,6 @@ abstract class Living extends Entity{
 		}
 	}
 
-	/**
-	 * Damages the worn armour according to the amount of damage given. Each 4 points (rounded down) deals 1 damage
-	 * point to each armour piece, but never less than 1 total.
-	 */
 	public function damageArmor(float $damage) : void{
 		$durabilityRemoved = (int) max(floor($damage / 4), 1);
 
@@ -566,8 +519,6 @@ abstract class Living extends Entity{
 			$source->getCause() === EntityDamageEvent::CAUSE_BLOCK_EXPLOSION ||
 			$source->getCause() === EntityDamageEvent::CAUSE_ENTITY_EXPLOSION)
 		){
-			 
-			 
 			$base = $source->getKnockBack();
 			$source->setKnockBack($base - min($base, $base * $this->getHighestArmorEnchantmentLevel(VanillaEnchantments::BLAST_PROTECTION()) * 0.15));
 		}
@@ -579,8 +530,6 @@ abstract class Living extends Entity{
 		}
 
 		if($this->attackTime <= 0){
-			 
-
 			$this->attackTime = $source->getAttackCooldown();
 
 			if($source instanceof EntityDamageByChildEntityEvent){
@@ -643,7 +592,6 @@ abstract class Living extends Entity{
 			$this->getWorld()->dropItem($this->location, $item);
 		}
 
-		 
 		$this->getWorld()->dropExperience($this->location, $ev->getXpDropAmount());
 
 		$this->startDeathAnimation();
@@ -760,9 +708,6 @@ abstract class Living extends Entity{
 		return $this->frostWalkerLevel ??= $this->armorInventory->getBoots()->getEnchantmentLevel(VanillaEnchantments::FROST_WALKER());
 	}
 
-	/**
-	 * Ticks the entity's air supply, consuming it when underwater and regenerating it when out of water.
-	 */
 	protected function doAirSupplyTick(int $tickDiff) : bool{
 		$ticks = $this->getAirSupplyTicks();
 		$oldTicks = $ticks;
@@ -795,89 +740,50 @@ abstract class Living extends Entity{
 		return $ticks !== $oldTicks;
 	}
 
-	/**
-	 * Returns whether the entity can currently breathe.
-	 */
 	public function canBreathe() : bool{
 		return $this->effectManager->has(VanillaEffects::WATER_BREATHING()) || $this->effectManager->has(VanillaEffects::CONDUIT_POWER()) || !$this->isUnderwater();
 	}
 
-	/**
-	 * Returns whether the entity is currently breathing or not. If this is false, the entity's air supply will be used.
-	 */
 	public function isBreathing() : bool{
 		return $this->breathing;
 	}
 
-	/**
-	 * Sets whether the entity is currently breathing. If false, it will cause the entity's air supply to be used.
-	 * For players, this also shows the oxygen bar.
-	 */
 	public function setBreathing(bool $value = true) : void{
 		$this->breathing = $value;
 		$this->networkPropertiesDirty = true;
 	}
 
-	/**
-	 * Returns the number of ticks remaining in the entity's air supply. Note that the entity may survive longer than
-	 * this amount of time without damage due to enchantments such as Respiration.
-	 */
 	public function getAirSupplyTicks() : int{
 		return $this->breathTicks;
 	}
 
-	/**
-	 * Sets the number of air ticks left in the entity's air supply.
-	 */
 	public function setAirSupplyTicks(int $ticks) : void{
 		$this->breathTicks = $ticks;
 		$this->networkPropertiesDirty = true;
 	}
 
-	/**
-	 * Returns the maximum amount of air ticks the entity's air supply can contain.
-	 */
 	public function getMaxAirSupplyTicks() : int{
 		return $this->maxBreathTicks;
 	}
 
-	/**
-	 * Sets the maximum amount of air ticks the air supply can hold.
-	 */
 	public function setMaxAirSupplyTicks(int $ticks) : void{
 		$this->maxBreathTicks = $ticks;
 		$this->networkPropertiesDirty = true;
 	}
 
-	/**
-	 * Called when the entity's air supply ticks reaches -20 or lower. The entity will usually take damage at this point
-	 * and then the supply is reset to 0, so this method will be called roughly every second.
-	 */
 	public function onAirExpired() : void{
 		$ev = new EntityDamageEvent($this, EntityDamageEvent::CAUSE_DROWNING, 2);
 		$this->attack($ev);
 	}
 
-	/**
-	 * @return Item[]
-	 */
 	public function getDrops() : array{
 		return [];
 	}
 
-	/**
-	 * Returns the amount of XP this mob will drop on death.
-	 */
 	public function getXpDropAmount() : int{
 		return 0;
 	}
 
-	/**
-	 * @param true[] $transparent
-	 * @phpstan-param array<int, true> $transparent
-	 *
-	 * @return Block[]
-	 */
 	public function getLineOfSight(int $maxDistance, int $maxLength = 0, array $transparent = []) : array{
 		if($maxDistance > 120){
 			$maxDistance = 120;
@@ -915,10 +821,6 @@ abstract class Living extends Entity{
 		return $blocks;
 	}
 
-	/**
-	 * @param true[] $transparent
-	 * @phpstan-param array<int, true> $transparent
-	 */
 	public function getTargetBlock(int $maxDistance, array $transparent = []) : ?Block{
 		$line = $this->getLineOfSight($maxDistance, 1, $transparent);
 		if(count($line) > 0){
@@ -928,17 +830,13 @@ abstract class Living extends Entity{
 		return null;
 	}
 
-	/**
-	 * Changes the entity's yaw and pitch to make it look at the specified Vector3 position. For mobs, this will cause
-	 * their heads to turn.
-	 */
 	public function lookAt(Vector3 $target) : void{
 		$xDist = $target->x - $this->location->x;
 		$zDist = $target->z - $this->location->z;
 
 		$horizontal = sqrt($xDist ** 2 + $zDist ** 2);
 		$vertical = $target->y - ($this->location->y + $this->getEyeHeight());
-		$pitch = -atan2($vertical, $horizontal) / M_PI * 180;  
+		$pitch = -atan2($vertical, $horizontal) / M_PI * 180;
 
 		$yaw = atan2($zDist, $xDist) / M_PI * 180 - 90;
 		if($yaw < 0){
@@ -966,14 +864,13 @@ abstract class Living extends Entity{
 			$visibleEffects[EffectIdMap::getInstance()->toId($effect->getType())] = $effect->isAmbient();
 		}
 
-		 
 		ksort($visibleEffects, SORT_NUMERIC);
 
 		$effectsData = 0;
 		$packedEffectsCount = 0;
 		foreach ($visibleEffects as $effectId => $isAmbient) {
 			$effectsData = ($effectsData << 7) |
-				(($effectId & 0x3f) << 1) |  
+				(($effectId & 0x3f) << 1) |
 				($isAmbient ? 1 : 0);
 
 			if (++$packedEffectsCount >= 8) {

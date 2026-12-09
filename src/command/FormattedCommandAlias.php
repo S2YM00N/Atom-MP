@@ -37,23 +37,9 @@ use function strlen;
 use function strpos;
 use function substr;
 
-/**
- * @internal
- * Used to register commands defined in the `aliases` section of pocketmine.yml.
- * See the comments in resources/pocketmine.yml in the `aliases` section for configuration instructions and examples.
- */
 class FormattedCommandAlias extends Command{
-	/**
-	 * - matches a $
-	 * - captures an optional second $ to indicate required/optional
-	 * - captures a series of digits which don't start with a 0
-	 * - captures an optional - to indicate variadic
-	 */
 	private const FORMAT_STRING_REGEX = '/\G\$(\$)?((?!0)+\d+)(-)?/';
 
-	/**
-	 * @param string[] $formatStrings
-	 */
 	public function __construct(
 		string $alias,
 		private array $formatStrings
@@ -75,7 +61,6 @@ class FormattedCommandAlias extends Command{
 					if($processedArg === null){
 						$unresolved[] = $formatArg;
 					}elseif(count($unresolved) !== 0){
-						 
 						throw new \InvalidArgumentException("Unable to resolve format arguments (" . implode(", ", $unresolved) . ") in command string \"$formatString\" due to missing arguments");
 					}else{
 						$processedArgs[] = $processedArg;
@@ -90,11 +75,6 @@ class FormattedCommandAlias extends Command{
 
 		$commandMap = $sender->getServer()->getCommandMap();
 		foreach($commands as $commandArgs){
-			 
-			 
-			 
-			 
-			 
 			$commandLabel = array_shift($commandArgs);
 			if($commandLabel === null){
 				throw new AssumptionFailedError("This should have been checked before construction");
@@ -114,9 +94,6 @@ class FormattedCommandAlias extends Command{
 			}else{
 				$sender->sendMessage($sender->getLanguage()->translate(KnownTranslationFactory::pocketmine_command_notFound($commandLabel, "/help")->prefix(TextFormat::RED)));
 
-				 
-				 
-				 
 				$result = false;
 			}
 		}
@@ -124,17 +101,13 @@ class FormattedCommandAlias extends Command{
 		return $result;
 	}
 
-	/**
-	 * @param string[] $args
-	 * @phpstan-param list<string> $args
-	 */
 	private function buildCommand(string $formatString, array $args) : ?string{
 		$index = 0;
 		while(($index = strpos($formatString, '$', $index)) !== false){
 			$start = $index;
 			if($index > 0 && $formatString[$start - 1] === "\\"){
 				$formatString = substr($formatString, 0, $start - 1) . substr($formatString, $start);
-				 
+
 				continue;
 			}
 
@@ -143,7 +116,7 @@ class FormattedCommandAlias extends Command{
 				throw new \InvalidArgumentException("Invalid replacement token");
 			}
 			[$fullPlaceholder, $required, $position, $rest] = $info;
-			$position--;  
+			$position--;
 
 			if($required && $position >= count($args)){
 				throw new \InvalidArgumentException("Missing required argument " . ($position + 1));
@@ -163,10 +136,6 @@ class FormattedCommandAlias extends Command{
 		return $formatString;
 	}
 
-	/**
-	 * @param string[] $args
-	 * @phpstan-param list<string> $args
-	 */
 	private static function buildReplacement(array $args, int $position, bool $rest) : ?string{
 		if($rest && $position < count($args)){
 			$replacement = "";
@@ -186,9 +155,6 @@ class FormattedCommandAlias extends Command{
 		return null;
 	}
 
-	/**
-	 * @phpstan-return array{string, bool, int, bool}
-	 */
 	private static function extractPlaceholderInfo(string $commandString, int $offset) : ?array{
 		if(preg_match(self::FORMAT_STRING_REGEX, $commandString, $matches, 0, $offset) !== 1){
 			return null;

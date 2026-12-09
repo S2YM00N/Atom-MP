@@ -47,7 +47,6 @@ class Lever extends Flowable implements RedstoneSignalEmitter{
 
 	public function getFacing() : LeverFacing{ return $this->facing; }
 
-	/** @return $this */
 	public function setFacing(LeverFacing $facing) : self{
 		$this->facing = $facing;
 		return $this;
@@ -55,7 +54,6 @@ class Lever extends Flowable implements RedstoneSignalEmitter{
 
 	public function isActivated() : bool{ return $this->activated; }
 
-	/** @return $this */
 	public function setActivated(bool $activated) : self{
 		$this->activated = $activated;
 		return $this;
@@ -105,6 +103,4 @@ class Lever extends Flowable implements RedstoneSignalEmitter{
 	private function canBeSupportedAt(Block $block, int $face) : bool{
 		return $block->getAdjacentSupportType($face)->hasCenterSupport();
 	}
-
-	 
 }

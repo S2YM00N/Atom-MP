@@ -39,7 +39,6 @@ use function is_string;
 use function json_decode;
 
 final class ItemTypeDictionaryFromDataHelper{
-
 	public static function loadFromString(string $data) : ItemTypeDictionary{
 		$table = json_decode($data, true);
 		if(!is_array($table)){

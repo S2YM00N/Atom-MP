@@ -27,7 +27,6 @@ use pocketmine\block\VanillaBlocks;
 use pocketmine\world\generator\populator\TallGrass;
 
 class RiverBiome extends Biome{
-
 	public function __construct(){
 		$this->setGroundCover([
 			VanillaBlocks::DIRT(),

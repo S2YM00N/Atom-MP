@@ -43,10 +43,6 @@ trait CandleTrait{
 		return $this->lit ? 3 : 0;
 	}
 
-	/**
-	 * @param Item[] &$returnedItems
-	 * @see Block::onInteract()
-	 */
 	public function onInteract(Item $item, int $face, Vector3 $clickVector, ?Player $player = null, array &$returnedItems = []) : bool{
 		if($item->getTypeId() === ItemTypeIds::FIRE_CHARGE || $item->getTypeId() === ItemTypeIds::FLINT_AND_STEEL || $item->hasEnchantment(VanillaEnchantments::FIRE_ASPECT())){
 			if($this->lit){
@@ -56,7 +52,7 @@ trait CandleTrait{
 				$item->applyDamage(1);
 			}elseif($item->getTypeId() === ItemTypeIds::FIRE_CHARGE){
 				$item->pop();
-				 
+
 				$this->position->getWorld()->addSound($this->position, new BlazeShootSound());
 			}
 			$this->position->getWorld()->addSound($this->position, new FlintSteelSound());
@@ -64,7 +60,7 @@ trait CandleTrait{
 
 			return true;
 		}
-		if($item->isNull()){  
+		if($item->isNull()){
 			if(!$this->lit){
 				return true;
 			}
@@ -74,11 +70,9 @@ trait CandleTrait{
 			return true;
 		}
 
-		 
 		return false;
 	}
 
-	/** @see Block::onProjectileHit() */
 	public function onProjectileHit(Projectile $projectile, RayTraceResult $hitResult) : void{
 		if(!$this->lit && $projectile->isOnFire()){
 			$this->position->getWorld()->setBlock($this->position, $this->setLit(true));

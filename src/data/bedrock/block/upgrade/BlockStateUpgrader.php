@@ -39,18 +39,10 @@ use function sprintf;
 use const SORT_NUMERIC;
 
 final class BlockStateUpgrader{
-	/**
-	 * @var BlockStateUpgradeSchema[][] versionId => [schemaId => schema]
-	 * @phpstan-var array<int, array<int, BlockStateUpgradeSchema>>
-	 */
 	private array $upgradeSchemas = [];
 
 	private int $outputVersion = 0;
 
-	/**
-	 * @param BlockStateUpgradeSchema[] $upgradeSchemas
-	 * @phpstan-param array<int, BlockStateUpgradeSchema> $upgradeSchemas
-	 */
 	public function __construct(array $upgradeSchemas){
 		foreach($upgradeSchemas as $schema){
 			$this->addSchema($schema);
@@ -64,7 +56,6 @@ final class BlockStateUpgrader{
 			throw new \InvalidArgumentException("Cannot add two schemas with the same schema ID and version ID");
 		}
 
-		 
 		$this->upgradeSchemas[$versionId][$schemaId] = $schema;
 
 		ksort($this->upgradeSchemas, SORT_NUMERIC);
@@ -78,7 +69,6 @@ final class BlockStateUpgrader{
 		$name = $blockStateData->getName();
 		$states = $blockStateData->getStates();
 		foreach($this->upgradeSchemas as $resultVersion => $schemaList){
-			 
 			if($version > $resultVersion || (count($schemaList) === 1 && $version === $resultVersion)){
 				continue;
 			}
@@ -91,13 +81,6 @@ final class BlockStateUpgrader{
 		return new BlockStateData($name, $states, $this->outputVersion);
 	}
 
-	/**
-	 * @param Tag[] $states
-	 * @phpstan-param array<string, Tag> $states
-	 *
-	 * @return (string|Tag[])[]
-	 * @phpstan-return array{0: string, 1: array<string, Tag>}
-	 */
 	private function applySchema(BlockStateUpgradeSchema $schema, string $oldName, array $states) : array{
 		$remapped = $this->applyStateRemapped($schema, $oldName, $states);
 		if($remapped !== null){
@@ -105,7 +88,6 @@ final class BlockStateUpgrader{
 		}
 
 		if(isset($schema->renamedIds[$oldName]) && isset($schema->flattenedProperties[$oldName])){
-			 
 			throw new AssumptionFailedError("Both renamedIds and flattenedProperties are set for the same block ID \"$oldName\" - don't know what to do");
 		}
 		if(isset($schema->renamedIds[$oldName])){
@@ -124,30 +106,21 @@ final class BlockStateUpgrader{
 		return [$newName, $states];
 	}
 
-	/**
-	 * @param Tag[] $oldState
-	 * @phpstan-param array<string, Tag> $oldState
-	 *
-	 * @return (string|Tag[])[]|null
-	 * @phpstan-return array{0: string, 1: array<string, Tag>}|null
-	 */
 	private function applyStateRemapped(BlockStateUpgradeSchema $schema, string $oldName, array $oldState) : ?array{
 		if(isset($schema->remappedStates[$oldName])){
 			foreach($schema->remappedStates[$oldName] as $remap){
 				if(count($remap->oldState) > count($oldState)){
-					 
-					continue;  
+					continue;
 				}
 				foreach(Utils::stringifyKeys($remap->oldState) as $k => $v){
 					if(!isset($oldState[$k]) || !$oldState[$k]->equals($v)){
-						continue 2;  
+						continue 2;
 					}
 				}
 
 				if(is_string($remap->newName)){
 					$newName = $remap->newName;
 				}else{
-					 
 					[$newName, ] = $this->applyPropertyFlattened($remap->newName, $oldName, $oldState);
 				}
 
@@ -165,13 +138,6 @@ final class BlockStateUpgrader{
 		return null;
 	}
 
-	/**
-	 * @param Tag[] $states
-	 * @phpstan-param array<string, Tag> $states
-	 *
-	 * @return Tag[]
-	 * @phpstan-return array<string, Tag>
-	 */
 	private function applyPropertyAdded(BlockStateUpgradeSchema $schema, string $oldName, array $states) : array{
 		if(isset($schema->addedProperties[$oldName])){
 			foreach(Utils::stringifyKeys($schema->addedProperties[$oldName]) as $propertyName => $value){
@@ -184,13 +150,6 @@ final class BlockStateUpgrader{
 		return $states;
 	}
 
-	/**
-	 * @param Tag[] $states
-	 * @phpstan-param array<string, Tag> $states
-	 *
-	 * @return Tag[]
-	 * @phpstan-return array<string, Tag>
-	 */
 	private function applyPropertyRemoved(BlockStateUpgradeSchema $schema, string $oldName, array $states) : array{
 		if(isset($schema->removedProperties[$oldName])){
 			foreach($schema->removedProperties[$oldName] as $propertyName){
@@ -213,13 +172,6 @@ final class BlockStateUpgrader{
 		return $oldValue;
 	}
 
-	/**
-	 * @param Tag[] $states
-	 * @phpstan-param array<string, Tag> $states
-	 *
-	 * @return Tag[]
-	 * @phpstan-return array<string, Tag>
-	 */
 	private function applyPropertyRenamedOrValueChanged(BlockStateUpgradeSchema $schema, string $oldName, array $states) : array{
 		if(isset($schema->renamedProperties[$oldName])){
 			foreach(Utils::stringifyKeys($schema->renamedProperties[$oldName]) as $oldPropertyName => $newPropertyName){
@@ -227,9 +179,6 @@ final class BlockStateUpgrader{
 				if($oldValue !== null){
 					unset($states[$oldPropertyName]);
 
-					 
-					 
-					 
 					$states[$newPropertyName] = $this->locateNewPropertyValue($schema, $oldName, $oldPropertyName, $oldValue);
 				}
 			}
@@ -238,13 +187,6 @@ final class BlockStateUpgrader{
 		return $states;
 	}
 
-	/**
-	 * @param Tag[] $states
-	 * @phpstan-param array<string, Tag> $states
-	 *
-	 * @return Tag[]
-	 * @phpstan-return array<string, Tag>
-	 */
 	private function applyPropertyValueChanged(BlockStateUpgradeSchema $schema, string $oldName, array $states) : array{
 		if(isset($schema->remappedPropertyValues[$oldName])){
 			foreach(Utils::stringifyKeys($schema->remappedPropertyValues[$oldName]) as $oldPropertyName => $remappedValues){
@@ -259,29 +201,20 @@ final class BlockStateUpgrader{
 		return $states;
 	}
 
-	/**
-	 * @param Tag[] $states
-	 * @phpstan-param array<string, Tag> $states
-	 *
-	 * @return (string|Tag[])[]
-	 * @phpstan-return array{0: string, 1: array<string, Tag>}
-	 */
 	private function applyPropertyFlattened(BlockStateUpgradeSchemaFlattenInfo $flattenInfo, string $oldName, array $states) : array{
 		$flattenedValue = $states[$flattenInfo->flattenedProperty] ?? null;
 		$expectedType = $flattenInfo->flattenedPropertyType;
 		if($expectedType === null){
-			 
 			throw new AssumptionFailedError("We never give this null");
 		}
 		if(!$flattenedValue instanceof $expectedType){
-			 
 			return [$oldName, $states];
 		}
 		$embedKey = match(get_class($flattenedValue)){
 			StringTag::class => $flattenedValue->getValue(),
 			ByteTag::class => (string) $flattenedValue->getValue(),
 			IntTag::class => (string) $flattenedValue->getValue(),
-			 
+
 			default => throw new AssumptionFailedError("flattenedPropertyType should be one of these three types, but have " . get_class($flattenedValue)),
 		};
 		$embedValue = $flattenInfo->flattenedValueRemaps[$embedKey] ?? $embedKey;

@@ -32,7 +32,6 @@ use pocketmine\math\Vector3;
 use pocketmine\player\Player;
 
 class EnchantingTable extends Transparent{
-
 	protected function recalculateCollisionBoxes() : array{
 		return [AxisAlignedBB::one()->trim(Facing::UP, 0.25)];
 	}
@@ -43,8 +42,6 @@ class EnchantingTable extends Transparent{
 
 	public function onInteract(Item $item, int $face, Vector3 $clickVector, ?Player $player = null, array &$returnedItems = []) : bool{
 		if($player instanceof Player){
-			 
-
 			$player->setCurrentWindow(new EnchantInventory($this->position));
 		}
 

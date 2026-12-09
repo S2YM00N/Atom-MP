@@ -36,7 +36,6 @@ use function str_repeat;
 use const JSON_THROW_ON_ERROR;
 
 class LegacySkinAdapter implements SkinAdapter{
-
 	public function toSkinData(Skin $skin) : SkinData{
 		$capeData = $skin->getCapeData();
 		$capeImage = $capeData === "" ? new SkinImage(0, 0, "") : new SkinImage(32, 64, $capeData);
@@ -46,7 +45,6 @@ class LegacySkinAdapter implements SkinAdapter{
 		}
 		$geometryData = $skin->getGeometryData();
 		if($geometryData === ""){
-			 
 			$geometryData = SkinData::GEOMETRY_DATA_NONE;
 		}
 		return new SkinData(

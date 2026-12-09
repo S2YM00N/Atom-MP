@@ -29,7 +29,6 @@ use pocketmine\utils\SingletonTrait;
 
 final class EffectIdMap{
 	use SingletonTrait;
-	/** @phpstan-use IntSaveIdMapTrait<Effect> */
 	use IntSaveIdMapTrait;
 
 	private function __construct(){
@@ -59,9 +58,7 @@ final class EffectIdMap{
 		$this->register(EffectIds::LEVITATION, VanillaEffects::LEVITATION());
 		$this->register(EffectIds::FATAL_POISON, VanillaEffects::FATAL_POISON());
 		$this->register(EffectIds::CONDUIT_POWER, VanillaEffects::CONDUIT_POWER());
-		 
-		 
-		 
+
 		$this->register(EffectIds::DARKNESS, VanillaEffects::DARKNESS());
 	}
 }

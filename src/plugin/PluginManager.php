@@ -65,31 +65,15 @@ use function sprintf;
 use function str_contains;
 use function strtolower;
 
-/**
- * Manages all the plugins
- */
 class PluginManager{
-	/**
-	 * @var Plugin[]
-	 * @phpstan-var array<string, Plugin>
-	 */
 	protected array $plugins = [];
 
-	/**
-	 * @var Plugin[]
-	 * @phpstan-var array<string, Plugin>
-	 */
 	protected array $enabledPlugins = [];
 
-	/** @var array<string, array<string, true>> */
 	private array $pluginDependents = [];
 
 	private bool $loadPluginsGuard = false;
 
-	/**
-	 * @var PluginLoader[]
-	 * @phpstan-var array<class-string<PluginLoader>, PluginLoader>
-	 */
 	protected array $fileAssociations = [];
 
 	public function __construct(
@@ -118,10 +102,6 @@ class PluginManager{
 		$this->fileAssociations[get_class($loader)] = $loader;
 	}
 
-	/**
-	 * @return Plugin[]
-	 * @phpstan-return array<string, Plugin>
-	 */
 	public function getPlugins() : array{
 		return $this->plugins;
 	}
@@ -167,7 +147,7 @@ class PluginManager{
 			)));
 			return null;
 		}
-		$reflect = new \ReflectionClass($mainClass);  
+		$reflect = new \ReflectionClass($mainClass);
 		if(!$reflect->isInstantiable()){
 			$this->server->getLogger()->critical($language->translate(KnownTranslationFactory::pocketmine_plugin_loadError(
 				$description->getName(),
@@ -201,12 +181,7 @@ class PluginManager{
 						$opRoot->addChild($perm->getName(), true);
 						break;
 					case PermissionParser::DEFAULT_NOT_OP:
-						 
-						 
-						 
-						 
-						 
-						 
+
 						$everyoneRoot->addChild($perm->getName(), true);
 						$opRoot->addChild($perm->getName(), false);
 						break;
@@ -216,20 +191,12 @@ class PluginManager{
 			}
 		}
 
-		/**
-		 * @var Plugin $plugin
-		 * @see Plugin::__construct()
-		 */
 		$plugin = new $mainClass($loader, $this->server, $description, $dataFolder, $prefixed, new DiskResourceProvider($prefixed . "/resources/"));
 		$this->plugins[$plugin->getDescription()->getName()] = $plugin;
 
 		return $plugin;
 	}
 
-	/**
-	 * @param string[]|null $newLoaders
-	 * @phpstan-param list<class-string<PluginLoader>> $newLoaders
-	 */
 	private function triagePlugins(string $path, PluginLoadTriage $triage, int &$loadErrorCount, ?array $newLoaders = null) : void{
 		if(is_array($newLoaders)){
 			$loaders = [];
@@ -244,7 +211,7 @@ class PluginManager{
 
 		if(is_dir($path)){
 			$files = iterator_to_array(new \FilesystemIterator($path, \FilesystemIterator::CURRENT_AS_PATHNAME | \FilesystemIterator::SKIP_DOTS));
-			shuffle($files);  
+			shuffle($files);
 		}elseif(is_file($path)){
 			$realPath = Utils::assumeNotFalse(realpath($path), "realpath() should not return false on an accessible, existing file");
 			$files = [$realPath];
@@ -268,7 +235,7 @@ class PluginManager{
 					)));
 					$loadErrorCount++;
 					continue;
-				}catch(\RuntimeException $e){  
+				}catch(\RuntimeException $e){
 					$this->server->getLogger()->critical($this->server->getLanguage()->translate(KnownTranslationFactory::pocketmine_plugin_loadError($file, $e->getMessage())));
 					$this->server->getLogger()->logException($e);
 					$loadErrorCount++;
@@ -285,9 +252,7 @@ class PluginManager{
 						$name,
 						$this->graylist->isWhitelist() ? KnownTranslationFactory::pocketmine_plugin_disallowedByWhitelist() : KnownTranslationFactory::pocketmine_plugin_disallowedByBlacklist()
 					)));
-					 
-					 
-					 
+
 					continue;
 				}
 
@@ -323,13 +288,6 @@ class PluginManager{
 		}
 	}
 
-	/**
-	 * @param string[][] $dependencyLists
-	 * @param Plugin[]   $loadedPlugins
-	 *
-	 * @phpstan-param array<string, array<string>> $dependencyLists
-	 * @phpstan-param-out array<string, array<string>> $dependencyLists
-	 */
 	private function checkDepsForTriage(string $pluginName, string $dependencyType, array &$dependencyLists, array $loadedPlugins, PluginLoadTriage $triage) : void{
 		if(isset($dependencyLists[$pluginName])){
 			foreach(Utils::promoteKeys($dependencyLists[$pluginName]) as $key => $dependency){
@@ -347,9 +305,6 @@ class PluginManager{
 		}
 	}
 
-	/**
-	 * @return Plugin[]
-	 */
 	public function loadPlugins(string $path, int &$loadErrorCount = 0) : array{
 		if($this->loadPluginsGuard){
 			throw new \LogicException(__METHOD__ . "() cannot be called from within itself");
@@ -394,9 +349,6 @@ class PluginManager{
 			}
 
 			if($loadedThisLoop === 0){
-				 
-
-				 
 				foreach(Utils::stringifyKeys($triage->plugins) as $name => $file){
 					if(isset($triage->softDependencies[$name]) && !isset($triage->dependencies[$name])){
 						foreach(Utils::promoteKeys($triage->softDependencies[$name]) as $k => $dependency){
@@ -407,7 +359,7 @@ class PluginManager{
 						}
 						if(count($triage->softDependencies[$name]) === 0){
 							unset($triage->softDependencies[$name]);
-							continue 2;  
+							continue 2;
 						}
 					}
 				}
@@ -418,9 +370,6 @@ class PluginManager{
 
 						foreach($triage->dependencies[$name] as $dependency){
 							if($this->getPlugin($dependency) === null && !array_key_exists($dependency, $triage->plugins)){
-								 
-								 
-								 
 								$unknownDependencies[$dependency] = $dependency;
 							}
 						}
@@ -463,7 +412,7 @@ class PluginManager{
 				$this->disablePlugin($plugin);
 			}
 
-			if($plugin->isEnabled()){  
+			if($plugin->isEnabled()){
 				$this->enabledPlugins[$plugin->getDescription()->getName()] = $plugin;
 
 				foreach($plugin->getDescription()->getDepend() as $dependency){
@@ -490,14 +439,14 @@ class PluginManager{
 			}
 		}
 
-		return true;  
+		return true;
 	}
 
 	public function disablePlugins() : void{
 		while(count($this->enabledPlugins) > 0){
 			foreach($this->enabledPlugins as $plugin){
 				if(!$plugin->isEnabled()){
-					continue;  
+					continue;
 				}
 				$name = $plugin->getDescription()->getName();
 				if(isset($this->pluginDependents[$name]) && count($this->pluginDependents[$name]) > 0){
@@ -535,8 +484,6 @@ class PluginManager{
 	public function tickSchedulers(int $currentTick) : void{
 		foreach(Utils::promoteKeys($this->enabledPlugins) as $pluginName => $p){
 			if(isset($this->enabledPlugins[$pluginName])){
-				 
-				 
 				$p->getScheduler()->mainThreadHeartbeat($currentTick);
 			}
 		}
@@ -549,16 +496,6 @@ class PluginManager{
 		$this->fileAssociations = [];
 	}
 
-	/**
-	 * Returns whether the given ReflectionMethod could be used as an event handler. Used to filter methods on Listeners
-	 * when registering.
-	 *
-	 * Note: This DOES NOT validate the listener annotations; if this method returns false, the method will be ignored
-	 * completely. Invalid annotations on candidate listener methods should result in an error, so those aren't checked
-	 * here.
-	 *
-	 * @phpstan-return class-string<Event>|null
-	 */
 	private function getEventsHandledBy(\ReflectionMethod $method) : ?string{
 		if($method->isStatic() || !$method->getDeclaringClass()->implementsInterface(Listener::class)){
 			return null;
@@ -574,27 +511,20 @@ class PluginManager{
 		}
 
 		$paramType = $parameters[0]->getType();
-		 
+
 		if(!$paramType instanceof \ReflectionNamedType || $paramType->isBuiltin()){
 			return null;
 		}
 
-		/** @phpstan-var class-string $paramClass */
 		$paramClass = $paramType->getName();
 		$eventClass = new \ReflectionClass($paramClass);
 		if(!$eventClass->isSubclassOf(Event::class)){
 			return null;
 		}
 
-		/** @var \ReflectionClass<Event> $eventClass */
 		return $eventClass->getName();
 	}
 
-	/**
-	 * Registers all the events in the given Listener class
-	 *
-	 * @throws PluginException
-	 */
 	public function registerEvents(Listener $listener, Plugin $plugin) : void{
 		if(!$plugin->isEnabled()){
 			throw new PluginException("Plugin attempted to register " . get_class($listener) . " while not enabled");
@@ -641,16 +571,6 @@ class PluginManager{
 		}
 	}
 
-	/**
-	 * @param string $event Class name that extends Event
-	 *
-	 * @phpstan-template TEvent of Event
-	 * @phpstan-param class-string<TEvent> $event
-	 * @phpstan-param \Closure(TEvent) : void $handler
-	 * @phpstan-return RegisteredListener<TEvent>
-	 *
-	 * @throws \ReflectionException
-	 */
 	public function registerEvent(string $event, \Closure $handler, int $priority, Plugin $plugin, bool $handleCancelled = false) : RegisteredListener{
 		if(!is_subclass_of($event, Event::class)){
 			throw new PluginException($event . " is not an Event");

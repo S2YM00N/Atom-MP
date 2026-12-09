@@ -26,19 +26,12 @@ namespace pocketmine\world\format\io;
 use pocketmine\math\Vector3;
 
 interface WorldData{
-
-	/**
-	 * Saves information about the world state, such as weather, time, etc.
-	 */
 	public function save() : void;
 
 	public function getName() : string;
 
 	public function setName(string $value) : void;
 
-	/**
-	 * Returns the generator name
-	 */
 	public function getGenerator() : string;
 
 	public function getGeneratorOptions() : string;
@@ -53,53 +46,23 @@ interface WorldData{
 
 	public function setSpawn(Vector3 $pos) : void;
 
-	/**
-	 * Returns the world difficulty. This will be one of the World constants.
-	 */
 	public function getDifficulty() : int;
 
-	/**
-	 * Sets the world difficulty.
-	 */
 	public function setDifficulty(int $difficulty) : void;
 
-	/**
-	 * Returns the time in ticks to the next rain level change.
-	 */
 	public function getRainTime() : int;
 
-	/**
-	 * Sets the time in ticks to the next rain level change.
-	 */
 	public function setRainTime(int $ticks) : void;
 
-	/**
-	 * @return float 0.0 - 1.0
-	 */
 	public function getRainLevel() : float;
 
-	/**
-	 * @param float $level 0.0 - 1.0
-	 */
 	public function setRainLevel(float $level) : void;
 
-	/**
-	 * Returns the time in ticks to the next lightning level change.
-	 */
 	public function getLightningTime() : int;
 
-	/**
-	 * Sets the time in ticks to the next lightning level change.
-	 */
 	public function setLightningTime(int $ticks) : void;
 
-	/**
-	 * @return float 0.0 - 1.0
-	 */
 	public function getLightningLevel() : float;
 
-	/**
-	 * @param float $level 0.0 - 1.0
-	 */
 	public function setLightningLevel(float $level) : void;
 }

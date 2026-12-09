@@ -26,11 +26,6 @@ namespace pocketmine\thread\log;
 use pmmp\thread\ThreadSafeArray;
 
 abstract class AttachableThreadSafeLogger extends ThreadSafeLogger{
-
-	/**
-	 * @var ThreadSafeArray|ThreadSafeLoggerAttachment[]
-	 * @phpstan-var ThreadSafeArray<int, ThreadSafeLoggerAttachment>
-	 */
 	protected ThreadSafeArray $attachments;
 
 	public function __construct(){
@@ -55,9 +50,6 @@ abstract class AttachableThreadSafeLogger extends ThreadSafeLogger{
 		}
 	}
 
-	/**
-	 * @return ThreadSafeLoggerAttachment[]
-	 */
 	public function getAttachments() : array{
 		return (array) $this->attachments;
 	}

@@ -27,17 +27,8 @@ use function array_fill;
 use function count;
 
 final class HeightArray{
-
-	/**
-	 * @var \SplFixedArray|int[]
-	 * @phpstan-var \SplFixedArray<int>
-	 */
 	private \SplFixedArray $array;
 
-	/**
-	 * @param int[] $values ZZZZXXXX key bit order
-	 * @phpstan-param non-empty-list<int> $values
-	 */
 	public function __construct(array $values){
 		if(count($values) !== 256){
 			throw new \InvalidArgumentException("Expected exactly 256 values");
@@ -64,10 +55,6 @@ final class HeightArray{
 		$this->array[self::idx($x, $z)] = $height;
 	}
 
-	/**
-	 * @return int[] ZZZZXXXX key bit order
-	 * @phpstan-return non-empty-list<int>
-	 */
 	public function getValues() : array{
 		return $this->array->toArray();
 	}

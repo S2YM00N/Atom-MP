@@ -28,24 +28,12 @@ use pocketmine\item\ToolTier;
 use function get_class;
 
 class BlockBreakInfo{
-	/**
-	 * If the tool is the correct type and high enough harvest level (tool tier), base break time is hardness multiplied
-	 * by this value.
-	 */
 	public const COMPATIBLE_TOOL_MULTIPLIER = 1.5;
-	/**
-	 * If the tool is an incorrect type or too low harvest level (tool tier), base break time is hardness multiplied by
-	 * this value.
-	 */
 	public const INCOMPATIBLE_TOOL_MULTIPLIER = 5.0;
 
 	private float $blastResistance;
 	private bool $explosionHarvestable;
 
-	/**
-	 * @param float|null $blastResistance      default 5x hardness
-	 * @param bool|null  $explosionHarvestable Whether explosions are considered a compatible "tool" to harvest. Defaults to true if a pickaxe is compatible
-	 */
 	public function __construct(
 		private float $hardness,
 		private int $toolType = BlockToolType::NONE,
@@ -81,30 +69,18 @@ class BlockBreakInfo{
 		return new self(-1.0, BlockToolType::NONE, 0, $blastResistance);
 	}
 
-	/**
-	 * Returns a base value used to compute block break times.
-	 */
 	public function getHardness() : float{
 		return $this->hardness;
 	}
 
-	/**
-	 * Returns whether the block can be broken at all.
-	 */
 	public function isBreakable() : bool{
 		return $this->hardness >= 0;
 	}
 
-	/**
-	 * Returns whether this block can be instantly broken.
-	 */
 	public function breaksInstantly() : bool{
 		return $this->hardness === 0.0;
 	}
 
-	/**
-	 * Returns the block's resistance to explosions. Usually 5x hardness.
-	 */
 	public function getBlastResistance() : float{
 		return $this->blastResistance;
 	}
@@ -113,27 +89,10 @@ class BlockBreakInfo{
 		return $this->toolType;
 	}
 
-	/**
-	 * Returns the level of tool required to harvest the block (for normal blocks). When the tool type matches the
-	 * block's required tool type, the tool must have a harvest level greater than or equal to this value to be able to
-	 * successfully harvest the block.
-	 *
-	 * If the block requires a specific minimum tier of tiered tool, the minimum tier required should be returned.
-	 * Otherwise, 1 should be returned if a tool is required, 0 if not.
-	 *
-	 * @see Item::getBlockToolHarvestLevel()
-	 */
 	public function getToolHarvestLevel() : int{
 		return $this->toolHarvestLevel;
 	}
 
-	/**
-	 * Returns whether the specified item is the proper tool to use for breaking this block. This checks tool type and
-	 * harvest level requirement.
-	 *
-	 * In most cases this is also used to determine whether block drops should be created or not, except in some
-	 * special cases such as vines.
-	 */
 	public function isToolCompatible(Item $tool) : bool{
 		if($this->hardness < 0){
 			return false;
@@ -143,11 +102,6 @@ class BlockBreakInfo{
 				($this->toolType & $tool->getBlockToolType()) !== 0 && $tool->getBlockToolHarvestLevel() >= $this->toolHarvestLevel);
 	}
 
-	/**
-	 * Returns the seconds that this block takes to be broken using an specific Item
-	 *
-	 * @throws \InvalidArgumentException if the item efficiency is not a positive number
-	 */
 	public function getBreakTime(Item $item) : float{
 		$base = $this->hardness;
 		if($this->isToolCompatible($item)){
@@ -166,12 +120,5 @@ class BlockBreakInfo{
 		return $base;
 	}
 
-	/**
-	 * Returns whether an explosion can harvest resources from the block, as if a compatible tool was used.
-	 * If this returns true, required harvest level and tool type will be ignored when calculating drops for explosions.
-	 * Otherwise, the block will behave as if it was broken with an empty hand.
-	 *
-	 * Note: If the required harvest level is 0, this has no effect.
-	 */
 	public function isExplosionHarvestable() : bool{ return $this->explosionHarvestable; }
 }

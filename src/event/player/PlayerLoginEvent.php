@@ -28,11 +28,6 @@ use pocketmine\event\CancellableTrait;
 use pocketmine\lang\Translatable;
 use pocketmine\player\Player;
 
-/**
- * Called after the player has successfully authenticated, before it spawns. The player is on the loading screen when
- * this is called.
- * Cancelling this event will cause the player to be disconnected with the kick message set.
- */
 class PlayerLoginEvent extends PlayerEvent implements Cancellable{
 	use CancellableTrait;
 

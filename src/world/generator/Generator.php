@@ -21,9 +21,6 @@
 
 declare(strict_types=1);
 
-/**
- * Noise classes used in world generation
- */
 namespace pocketmine\world\generator;
 
 use pocketmine\utils\Random;
@@ -32,14 +29,10 @@ use pocketmine\world\ChunkManager;
 use function preg_match;
 
 abstract class Generator{
-
-	/**
-	 * Converts a string world seed into an integer for use by the generator.
-	 */
 	public static function convertSeed(string $seed) : ?int{
-		if($seed === ""){  
+		if($seed === ""){
 			$convertedSeed = null;
-		}elseif(preg_match('/^-?\d+$/', $seed) === 1){  
+		}elseif(preg_match('/^-?\d+$/', $seed) === 1){
 			$convertedSeed = (int) $seed;
 		}else{
 			$convertedSeed = Utils::javaStringHash($seed);

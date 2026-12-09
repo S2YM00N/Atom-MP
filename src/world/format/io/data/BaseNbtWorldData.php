@@ -43,10 +43,6 @@ abstract class BaseNbtWorldData implements WorldData{
 
 	protected CompoundTag $compoundTag;
 
-	/**
-	 * @throws CorruptedWorldException
-	 * @throws UnsupportedWorldFormatException
-	 */
 	public function __construct(
 		protected string $dataPath
 	){
@@ -62,43 +58,14 @@ abstract class BaseNbtWorldData implements WorldData{
 		$this->fix();
 	}
 
-	/**
-	 * @throws CorruptedWorldException
-	 * @throws UnsupportedWorldFormatException
-	 */
 	abstract protected function load() : CompoundTag;
 
-	/**
-	 * @throws CorruptedWorldException
-	 * @throws UnsupportedWorldFormatException
-	 */
 	abstract protected function fix() : void;
 
-	/**
-	 * Hack to fix worlds broken previously by older versions of PocketMine-MP which incorrectly saved classpaths of
-	 * generators into level.dat on imported (not generated) worlds.
-	 *
-	 * This should only have affected leveldb worlds as far as I know, because PC format worlds include the
-	 * generatorName tag by default. However, MCPE leveldb ones didn't, and so they would get filled in with something
-	 * broken.
-	 *
-	 * This bug took a long time to get found because previously the generator manager would just return the default
-	 * generator silently on failure to identify the correct generator, which caused lots of unexpected bugs.
-	 *
-	 * Only classnames which were written into the level.dat from "fixing" the level data are included here. These are
-	 * hardcoded to avoid problems fixing broken worlds in the future if these classes get moved, renamed or removed.
-	 *
-	 * @param string $className Classname saved in level.dat
-	 *
-	 * @return null|string Name of the correct generator to replace the broken value
-	 */
 	protected static function hackyFixForGeneratorClasspathInLevelDat(string $className) : ?string{
-		 
 		switch($className){
-			/** @noinspection ClassConstantCanBeUsedInspection */
 			case 'pocketmine\level\generator\normal\Normal':
 				return "normal";
-			/** @noinspection ClassConstantCanBeUsedInspection */
 			case 'pocketmine\level\generator\Flat':
 				return "flat";
 		}
@@ -109,8 +76,6 @@ abstract class BaseNbtWorldData implements WorldData{
 	public function getCompoundTag() : CompoundTag{
 		return $this->compoundTag;
 	}
-
-	 
 
 	public function getName() : string{
 		return $this->compoundTag->getString(self::TAG_LEVEL_NAME);
@@ -133,7 +98,7 @@ abstract class BaseNbtWorldData implements WorldData{
 	}
 
 	public function getTime() : int{
-		if(($timeTag = $this->compoundTag->getTag(self::TAG_TIME)) instanceof IntTag){  
+		if(($timeTag = $this->compoundTag->getTag(self::TAG_TIME)) instanceof IntTag){
 			return $timeTag->getValue();
 		}
 		return $this->compoundTag->getLong(self::TAG_TIME, 0);
@@ -152,5 +117,4 @@ abstract class BaseNbtWorldData implements WorldData{
 		$this->compoundTag->setInt(self::TAG_SPAWN_Y, $pos->getFloorY());
 		$this->compoundTag->setInt(self::TAG_SPAWN_Z, $pos->getFloorZ());
 	}
-
 }

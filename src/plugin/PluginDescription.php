@@ -64,63 +64,28 @@ class PluginDescription{
 	private const KEY_COMMAND_ALIASES = "aliases";
 	private const KEY_COMMAND_PERMISSION_MESSAGE = "permission-message";
 
-	/**
-	 * @var mixed[]
-	 * @phpstan-var array<string, mixed>
-	 */
 	private array $map;
 
 	private string $name;
 	private string $main;
 	private string $srcNamespacePrefix = "";
-	/** @var string[] */
 	private array $api;
-	/** @var int[] */
 	private array $compatibleMcpeProtocols = [];
-	/** @var string[] */
 	private array $compatibleOperatingSystems = [];
-	/**
-	 * @var string[][]
-	 * @phpstan-var array<string, list<string>>
-	 */
 	private array $extensions = [];
-	/**
-	 * @var string[]
-	 * @phpstan-var list<string>
-	 */
 	private array $depend = [];
-	/**
-	 * @var string[]
-	 * @phpstan-var list<string>
-	 */
 	private array $softDepend = [];
-	/**
-	 * @var string[]
-	 * @phpstan-var list<string>
-	 */
 	private array $loadBefore = [];
 	private string $version;
-	/**
-	 * @var PluginDescriptionCommandEntry[]
-	 * @phpstan-var array<string, PluginDescriptionCommandEntry>
-	 */
 	private array $commands = [];
 	private string $description = "";
-	/** @var string[] */
 	private array $authors = [];
 	private string $website = "";
 	private string $prefix = "";
 	private PluginEnableOrder $order;
 
-	/**
-	 * @var Permission[][]
-	 * @phpstan-var array<string, list<Permission>>
-	 */
 	private array $permissions = [];
 
-	/**
-	 * @param string|mixed[] $yamlString
-	 */
 	public function __construct(array|string $yamlString){
 		if(is_string($yamlString)){
 			$map = yaml_parse($yamlString);
@@ -136,10 +101,6 @@ class PluginDescription{
 		$this->loadMap($map);
 	}
 
-	/**
-	 * @param mixed[] $plugin
-	 * @throws PluginDescriptionParseException
-	 */
 	private function loadMap(array $plugin) : void{
 		$this->map = $plugin;
 
@@ -243,30 +204,18 @@ class PluginDescription{
 		return $this->name . " v" . $this->version;
 	}
 
-	/**
-	 * @return string[]
-	 */
 	public function getCompatibleApis() : array{
 		return $this->api;
 	}
 
-	/**
-	 * @return int[]
-	 */
 	public function getCompatibleMcpeProtocols() : array{
 		return $this->compatibleMcpeProtocols;
 	}
 
-	/**
-	 * @return string[]
-	 */
 	public function getCompatibleOperatingSystems() : array{
 		return $this->compatibleOperatingSystems;
 	}
 
-	/**
-	 * @return string[]
-	 */
 	public function getAuthors() : array{
 		return $this->authors;
 	}
@@ -275,26 +224,14 @@ class PluginDescription{
 		return $this->prefix;
 	}
 
-	/**
-	 * @return PluginDescriptionCommandEntry[]
-	 * @phpstan-return array<string, PluginDescriptionCommandEntry>
-	 */
 	public function getCommands() : array{
 		return $this->commands;
 	}
 
-	/**
-	 * @return string[][]
-	 * @phpstan-return array<string, list<string>>
-	 */
 	public function getRequiredExtensions() : array{
 		return $this->extensions;
 	}
 
-	/**
-	 * @return string[]
-	 * @phpstan-return list<string>
-	 */
 	public function getDepend() : array{
 		return $this->depend;
 	}
@@ -303,10 +240,6 @@ class PluginDescription{
 		return $this->description;
 	}
 
-	/**
-	 * @return string[]
-	 * @phpstan-return list<string>
-	 */
 	public function getLoadBefore() : array{
 		return $this->loadBefore;
 	}
@@ -325,18 +258,10 @@ class PluginDescription{
 		return $this->order;
 	}
 
-	/**
-	 * @return Permission[][]
-	 * @phpstan-return array<string, list<Permission>>
-	 */
 	public function getPermissions() : array{
 		return $this->permissions;
 	}
 
-	/**
-	 * @return string[]
-	 * @phpstan-return list<string>
-	 */
 	public function getSoftDepend() : array{
 		return $this->softDepend;
 	}
@@ -349,10 +274,6 @@ class PluginDescription{
 		return $this->website;
 	}
 
-	/**
-	 * @return mixed[]
-	 * @phpstan-return array<string, mixed>
-	 */
 	public function getMap() : array{
 		return $this->map;
 	}

@@ -26,7 +26,6 @@ namespace pocketmine\command\utils;
 use PHPUnit\Framework\TestCase;
 
 class CommandStringHelperTest extends TestCase{
-
 	public static function parseQuoteAwareProvider() : \Generator{
 		yield [
 			'give "steve jobs" apple',
@@ -46,10 +45,6 @@ class CommandStringHelperTest extends TestCase{
 		];
 	}
 
-	/**
-	 * @dataProvider parseQuoteAwareProvider
-	 * @param string[] $expected
-	 */
 	public function testParseQuoteAware(string $commandLine, array $expected) : void{
 		$actual = CommandStringHelper::parseQuoteAware($commandLine);
 

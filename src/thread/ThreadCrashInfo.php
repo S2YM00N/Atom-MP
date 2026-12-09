@@ -32,13 +32,8 @@ use function get_class;
 use function sprintf;
 
 final class ThreadCrashInfo extends ThreadSafe{
-
-	/** @phpstan-var ThreadSafeArray<int, ThreadCrashInfoFrame> */
 	private ThreadSafeArray $trace;
 
-	/**
-	 * @param ThreadCrashInfoFrame[] $trace
-	 */
 	public function __construct(
 		private string $type,
 		private string $message,
@@ -54,9 +49,6 @@ final class ThreadCrashInfo extends ThreadSafe{
 		return new self(get_class($e), $e->getMessage(), $e->getFile(), $e->getLine(), Utils::printableTraceWithMetadata($e->getTrace()), $threadName);
 	}
 
-	/**
-	 * @phpstan-param array{type: int, message: string, file: string, line: int} $info
-	 */
 	public static function fromLastErrorInfo(array $info, string $threadName) : self{
 		try{
 			$class = ErrorTypeToStringMap::get($info["type"]);
@@ -74,9 +66,6 @@ final class ThreadCrashInfo extends ThreadSafe{
 
 	public function getLine() : int{ return $this->line; }
 
-	/**
-	 * @return ThreadCrashInfoFrame[]
-	 */
 	public function getTrace() : array{
 		return (array) $this->trace;
 	}

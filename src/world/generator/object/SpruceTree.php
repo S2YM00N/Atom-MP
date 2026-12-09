@@ -30,7 +30,6 @@ use pocketmine\world\ChunkManager;
 use function abs;
 
 class SpruceTree extends Tree{
-
 	public function __construct(){
 		parent::__construct(VanillaBlocks::SPRUCE_LOG(), VanillaBlocks::SPRUCE_LEAVES(), 10);
 	}
