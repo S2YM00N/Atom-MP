@@ -96,16 +96,26 @@ final class NetherNetTransport implements Transport{
 	}
 
 	private function getUnavailableReason() : ?string{
-		if(!extension_loaded("webrtc")){
-			$dir = (string) ini_get("extension_dir");
-			$so = $dir . "/webrtc.so";
-			return "the axolotl-pm/ext-webrtc extension is not loaded [php: " . PHP_BINARY . " | php.ini: " . (php_ini_loaded_file() ?: "BRAK") . " | extension_dir: " . $dir . " | webrtc.so: " . (is_file($so) ? "JEST" : "BRAK") . "]";
+		if(extension_loaded("webrtc")){
+			$version = phpversion("webrtc");
+			if($version !== false && (version_compare($version, self::MIN_WEBRTC_VERSION, "<") || version_compare($version, self::MAX_WEBRTC_VERSION, ">="))){
+				//wrong ext-webrtc version, but the experimental ext-datachannel path can still serve NetherNet
+				return extension_loaded("datachannel") ? null : "ext-webrtc ^" . self::MIN_WEBRTC_VERSION . " is required (found $version)";
+			}
+			return null;
 		}
-		$version = phpversion("webrtc");
-		if($version !== false && (version_compare($version, self::MIN_WEBRTC_VERSION, "<") || version_compare($version, self::MAX_WEBRTC_VERSION, ">="))){
-			return "ext-webrtc ^" . self::MIN_WEBRTC_VERSION . " is required (found $version)";
+		if(extension_loaded("datachannel")){
+			//experimental: Atom-MP's own ext-datachannel transport (for PHP binaries that ship ext-datachannel but not ext-webrtc)
+			return null;
 		}
-		return null;
+		$dir = (string) ini_get("extension_dir");
+		$so = $dir . "/webrtc.so";
+		$dc = $dir . "/datachannel.so";
+		return "neither ext-webrtc nor ext-datachannel is loaded [php: " . PHP_BINARY . " | php.ini: " . (php_ini_loaded_file() ?: "BRAK") . " | extension_dir: " . $dir . " | webrtc.so: " . (is_file($so) ? "JEST" : "BRAK") . " | datachannel.so: " . (is_file($dc) ? "JEST" : "BRAK") . "]";
+	}
+
+	public static function usesDataChannel() : bool{
+		return !extension_loaded("webrtc") && extension_loaded("datachannel");
 	}
 
 	public function createInterfaces(
@@ -117,6 +127,9 @@ final class NetherNetTransport implements Transport{
 		if($unavailableReason !== null){
 			$this->server->getLogger()->warning($this->server->getLanguage()->translate(KnownTranslationFactory::pocketmine_server_transport_unavailable(self::NAME, $unavailableReason)));
 			return [];
+		}
+		if(self::usesDataChannel()){
+			$this->server->getLogger()->notice("NetherNet is using the experimental ext-datachannel transport (BETA). Report issues at https://github.com/S2YM00N/Atom-MP/issues");
 		}
 		$configGroup = $this->server->getConfigGroup();
 

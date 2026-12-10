@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.1.1-BETA
+
+> ⚠️ Wersja testowa (pre-release). Nie instaluj jej na serwerze produkcyjnym — autoupdater jej nie pobiera. / Test build (pre-release). Do not install it on a production server — the auto-updater does not download it.
+
+### 🇵🇱 Dodano
+- Eksperymentalne wsparcie dla NetherNet przez rozszerzenie `ext-datachannel`, jako alternatywa dla `ext-webrtc`. Jeśli hosting nie ma `ext-webrtc`, ale ma `ext-datachannel` (np. standardowe PocketMine), serwer uruchomi NetherNet na tym rozszerzeniu zamiast całkiem go pomijać. Gdy brakuje obu rozszerzeń, w logu pojawia się czytelny komunikat, które pliki (`webrtc.so` / `datachannel.so`) są widoczne, a serwer startuje dalej (bez NetherNet). Transport `ext-webrtc` ma pierwszeństwo, gdy jest dostępny.
+
+### 🇬🇧 Added
+- Experimental NetherNet support via the `ext-datachannel` extension, as an alternative to `ext-webrtc`. If the host has no `ext-webrtc` but does have `ext-datachannel` (e.g. stock PocketMine), the server runs NetherNet on that extension instead of skipping it entirely. When both extensions are missing, the log shows a clear message listing which files (`webrtc.so` / `datachannel.so`) are visible, and the server still starts (without NetherNet). The `ext-webrtc` transport takes priority when available.
+
 ## v1.1.1
 
 ### 🇵🇱 Dodano

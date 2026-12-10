@@ -41,6 +41,7 @@ use pocketmine\nethernet\server\ServerState;
 use pocketmine\nethernet\signaling\lan\packet\DiscoveryException;
 use pocketmine\nethernet\transport\webrtc\SctpConfiguration;
 use pocketmine\nethernet\transport\webrtc\WebRtcTransportFactory;
+use pocketmine\network\mcpe\nethernet\datachannel\DataChannelTransportFactory;
 use pocketmine\network\NetworkInterfaceStartException;
 use pocketmine\snooze\SleeperHandlerEntry;
 use pocketmine\thread\log\ThreadSafeLogger;
@@ -176,13 +177,19 @@ final class NetherNetThread extends Thread{
 			identityProvider: new SelfSignedIdentityProvider(ServerIdentity::fromPrivateKeyPem($this->identityPem), $this->identityDomain),
 			logger: $this->logger,
 			identityVerifier: new AssertionIdentityVerifier(allowAnonymous: $this->allowAnonymous),
-			transportFactory: new WebRtcTransportFactory(
+			transportFactory: extension_loaded("webrtc") ? new WebRtcTransportFactory(
 				iceServers: $iceServers,
 				bindAddress: $this->iceConfig->getBindAddress(),
 				portRangeBegin: $this->iceConfig->getPortRangeBegin(),
 				portRangeEnd: $this->iceConfig->getPortRangeEnd(),
 				iceUdpMuxEnabled: $this->iceConfig->isUdpMux(),
 				mtu: $this->mtu
+			) : new DataChannelTransportFactory(
+				logger: $this->logger,
+				bindAddress: $this->iceConfig->getBindAddress(),
+				portRangeBegin: $this->iceConfig->getPortRangeBegin(),
+				portRangeEnd: $this->iceConfig->getPortRangeEnd(),
+				iceUdpMuxEnabled: $this->iceConfig->isUdpMux()
 			),
 			advertisedAddresses: $this->iceConfig->getAdvertisedAddresses()
 		);
