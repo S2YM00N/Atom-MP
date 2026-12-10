@@ -19,6 +19,8 @@ messages:
   antibot-attack: "§cTrwa atak botow na serwer.\n§7Sprobuj ponownie za chwile."
   antibot-ip: "§cZa duzo polaczen z twojego adresu IP."
   antibot-rate: "§cLaczysz sie zbyt czesto. Odczekaj chwile."
+  antibot-reconnect: "§eOchrona przed botami jest wlaczona.\n§fPolacz sie ponownie za kilka sekund, aby wejsc."
+  antibot-score: "§cTwoje polaczenie zostalo uznane za bota.\n§7Sprobuj ponownie pozniej."
   antibot-alert-start: "%prefix%§cWykryto atak botow! §7Wlaczono tryb ochrony."
   antibot-alert-end: "%prefix%§aAtak botow zakonczony. §7Zablokowano §f{blocked} §7polaczen."
   plugin-error: "%prefix%§cPlugin §f{plugin} §cwyrzuca blad: §f{error} §cspowodowany §f{cause}"
@@ -416,6 +418,23 @@ motd:
   line-1: "§3§lAtom-MP§r §7Server"
   line-2: "§bAtom-MP §7{online}/{max}"
 
+# Wlasne informacje o serwerze w query (listy serwerow, strony statusu). Puste = prawdziwa wartosc
+query-spoof:
+  enabled: false
+  server-name: ""
+  software: ""
+  version: ""
+  map: ""
+  game-type: ""
+  # Ukryj liste pluginow
+  hide-plugins: true
+  # Ukryj nicki graczy
+  hide-players: false
+  # Dodaj tylu graczy do liczby online
+  extra-players: 0
+  # Pokazywana maksymalna liczba graczy (0 = prawdziwa)
+  max-players: 0
+
 world-errors-once: true
 
 # Podstawowy antybot (ataki botow / flood polaczen)
@@ -428,12 +447,47 @@ antibot:
   ip-window: 10
   # Blokada IP w sekundach
   block-seconds: 60
-  # Ile polaczen na sekunde wlacza tryb ochrony
-  attack-threshold: 12
+  # Ile nowych (niezweryfikowanych) polaczen na sekunde wlacza tryb ochrony
+  attack-threshold: 5
+  # Ile nowych (niezweryfikowanych) polaczen w ciagu 10 sekund wlacza tryb ochrony
+  attack-threshold-10s: 10
   # Czas trwania trybu ochrony (sekundy)
   attack-duration: 60
   # W trybie ochrony wpuszczaj IP, ktore juz wczesniej gralo na serwerze
   attack-allow-verified: true
+  # Po ilu sekundach gry IP staje sie zweryfikowane
+  verify-after: 60
+  # Po wykryciu ataku wyrzuc niezweryfikowanych graczy, ktorzy weszli w ciagu recent-seconds (boty, ktore weszly przed wykryciem)
+  kick-recent-on-attack: true
+  recent-seconds: 20
+  # W trybie ochrony nowe IP musi polaczyc sie ponownie po min-seconds..max-seconds (boty rzadko wracaja)
+  reconnect-check:
+    enabled: true
+    min-seconds: 2
+    max-seconds: 60
+  # Maks. nowych polaczen z jednej podsieci /24 w oknie ip-window (0 = wylaczone)
+  subnet-limit: 4
+  # Analiza nickow
+  names:
+    enabled: true
+    max-digits: 6
+    max-underscores: 2
+    # Maks. powtorzen tego samego znaku pod rzad
+    max-repeated: 4
+    # Tyle podobnych nickow (np. Bot12, Bot47, Bot99) w ciagu 30 sekund wlacza tryb ochrony (0 = wylaczone)
+    similar: 3
+    patterns:
+      - "^[a-z]{3,6}[0-9]{4,}$"
+      - "^[a-z0-9]{1,5}[0-9]{5,}$"
+    # Nicki zawierajace te slowa sa odrzucane (znane programy do botow)
+    blacklist:
+      - "mcspam"
+      - "mcstorm"
+      - "mcdrop"
+  # Oznacz to samo ID urzadzenia uzyte z roznymi nickami
+  device-check: true
+  # Wynik ryzyka, ktory odrzuca polaczenie (wymaga co najmniej 2 sygnalow)
+  kick-score: 60
 
 # Wsparcie WaterdogPE / proxy
 proxy:

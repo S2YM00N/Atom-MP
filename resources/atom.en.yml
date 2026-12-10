@@ -19,6 +19,8 @@ messages:
   antibot-attack: "§cThe server is under a bot attack.\n§7Please try again in a moment."
   antibot-ip: "§cToo many connections from your IP address."
   antibot-rate: "§cYou are connecting too often. Please wait a moment."
+  antibot-reconnect: "§eBot protection is active.\n§fReconnect in a few seconds to join."
+  antibot-score: "§cYour connection was flagged as a bot.\n§7Please try again later."
   antibot-alert-start: "%prefix%§cBot attack detected! §7Protection mode enabled."
   antibot-alert-end: "%prefix%§aBot attack ended. §7Blocked §f{blocked} §7connections."
   plugin-error: "%prefix%§cPlugin §f{plugin} §cthrew an error: §f{error} §ccaused by §f{cause}"
@@ -416,6 +418,23 @@ motd:
   line-1: "§3§lAtom-MP§r §7Server"
   line-2: "§bAtom-MP §7{online}/{max}"
 
+# Custom server info shown in query (server lists, status sites). Empty = real value
+query-spoof:
+  enabled: false
+  server-name: ""
+  software: ""
+  version: ""
+  map: ""
+  game-type: ""
+  # Hide the plugin list
+  hide-plugins: true
+  # Hide player nicknames
+  hide-players: false
+  # Add this many players to the online count
+  extra-players: 0
+  # Max players shown (0 = real)
+  max-players: 0
+
 world-errors-once: true
 
 # Basic anti-bot (bot attacks / connection flood)
@@ -428,12 +447,47 @@ antibot:
   ip-window: 10
   # IP block in seconds
   block-seconds: 60
-  # Connections per second that enable protection mode
-  attack-threshold: 12
+  # New (unverified) connections per second that enable protection mode
+  attack-threshold: 5
+  # New (unverified) connections within 10 seconds that enable protection mode
+  attack-threshold-10s: 10
   # Protection mode duration (seconds)
   attack-duration: 60
   # During protection mode, let in IPs that have played on the server before
   attack-allow-verified: true
+  # An IP counts as verified after this many seconds of play
+  verify-after: 60
+  # When an attack starts, kick unverified players who joined within recent-seconds (bots that got in before detection)
+  kick-recent-on-attack: true
+  recent-seconds: 20
+  # During protection mode a new IP must reconnect after min-seconds..max-seconds (bots rarely come back)
+  reconnect-check:
+    enabled: true
+    min-seconds: 2
+    max-seconds: 60
+  # Max new connections from one /24 subnet within ip-window (0 = off)
+  subnet-limit: 4
+  # Nickname analysis
+  names:
+    enabled: true
+    max-digits: 6
+    max-underscores: 2
+    # Max repeats of the same character in a row
+    max-repeated: 4
+    # This many similar nicknames (e.g. Bot12, Bot47, Bot99) within 30 seconds start protection mode (0 = off)
+    similar: 3
+    patterns:
+      - "^[a-z]{3,6}[0-9]{4,}$"
+      - "^[a-z0-9]{1,5}[0-9]{5,}$"
+    # Nicknames containing these words are rejected (known bot tools)
+    blacklist:
+      - "mcspam"
+      - "mcstorm"
+      - "mcdrop"
+  # Flag the same device ID used with different nicknames
+  device-check: true
+  # Risk score that rejects a connection (needs at least 2 signals)
+  kick-score: 60
 
 # WaterdogPE / proxy support
 proxy:

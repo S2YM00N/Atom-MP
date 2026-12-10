@@ -33,10 +33,6 @@ use function yaml_parse;
 final class ConfigUpdater{
 
 	public static function updateOnce(string $file, string $template, string $marker, \Logger $logger) : void{
-		$current = @file_get_contents($marker);
-		if($current !== false && trim($current) === AtomGuard::VERSION){
-			return;
-		}
 		$added = self::update($file, $template, $logger);
 		if($added > 0){
 			$name = basename($file);

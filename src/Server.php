@@ -1772,6 +1772,7 @@ class Server{
 			$queryRegenerateEvent = new QueryRegenerateEvent(new QueryInfo($this));
 			$queryRegenerateEvent->call();
 			$this->queryInfo = $queryRegenerateEvent->getQueryInfo();
+			\pocketmine\atom\AtomGuard::getInstance()?->spoofQuery($this->queryInfo);
 
 			$this->network->updateName();
 			$this->network->getBandwidthTracker()->rotateAverageHistory();

@@ -191,6 +191,9 @@ jobs:
           grep -q "Updated atom.yml: added" server.log
           grep -q "Updated atom-config.yml: added 1 new options" server.log
           grep -q "^proxy:" atom.yml
+          grep -q "^query-spoof:" atom.yml
+          grep -q "reconnect-check:" atom.yml
+          grep -q "subnet-limit:" atom.yml
           grep -q "spread-autosave" atom-config.yml
           test -f atom.yml.bak
           grep -q "Proxy (WaterdogPE): DISABLED" server.log

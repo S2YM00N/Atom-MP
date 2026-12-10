@@ -205,6 +205,33 @@ final class QueryInfo{
 		return $this->longQueryCache = $query;
 	}
 
+	public function getVersion() : string{
+		return $this->version;
+	}
+
+	public function setVersion(string $version) : void{
+		$this->version = $version;
+		$this->destroyCache();
+	}
+
+	public function getServerEngine() : string{
+		return $this->server_engine;
+	}
+
+	public function setServerEngine(string $engine) : void{
+		$this->server_engine = $engine;
+		$this->destroyCache();
+	}
+
+	public function getGameType() : string{
+		return $this->gametype;
+	}
+
+	public function setGameType(string $type) : void{
+		$this->gametype = $type;
+		$this->destroyCache();
+	}
+
 	public function getShortQuery() : string{
 		return $this->shortQueryCache ?? ($this->shortQueryCache = $this->serverName . "\x00" . $this->gametype . "\x00" . $this->map . "\x00" . $this->numPlayers . "\x00" . $this->maxPlayers . "\x00" . LE::packUnsignedShort($this->port) . $this->ip . "\x00");
 	}

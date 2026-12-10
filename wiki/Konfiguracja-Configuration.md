@@ -31,7 +31,8 @@ Najważniejsze sekcje `atom.yml`:
 | `vpn-blacklist` | Dozwolone kraje, blokada proxy/VPN, wyjątki dla graczy |
 | `motd` | Własne MOTD z `{online}` i `{max}` |
 | `world-errors-once` | Powtarzające się błędy świata logowane tylko raz |
-| `antibot` | Limity połączeń na IP i tryb ochrony przy ataku |
+| `antibot` | Anty-bot: limity IP/podsieć, analiza nicków, wykrywanie fali, tryb ochrony |
+| `query-spoof` | Podmiana informacji o serwerze w query (nazwa, software, wersja, liczba graczy) |
 
 ## 🇬🇧 English
 
@@ -64,4 +65,5 @@ Main `atom.yml` sections:
 | `vpn-blacklist` | Allowed countries, proxy/VPN blocking, player exceptions |
 | `motd` | Custom MOTD with `{online}` and `{max}` |
 | `world-errors-once` | Repeated world errors are logged only once |
-| `antibot` | Per-IP connection limits and protection mode during attacks |
+| `antibot` | Anti-bot: IP/subnet limits, nickname analysis, wave detection, protection mode |
+| `query-spoof` | Query info spoofing (name, software, version, player count) |

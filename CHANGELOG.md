@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.1.1
+
+### 🇵🇱 Dodano
+- Mocniejszy anty-bot. Oprócz limitów na IP wykrywa falę połączeń (na sekundę i w 10s), liczy połączenia z jednej podsieci /24, analizuje nicki (za dużo cyfr, powtórzenia znaków, wzorce, czarna lista słów, seryjne podobne nicki jak Bot12/Bot47/Bot99), sprawdza to samo ID urządzenia z różnymi nickami i sumuje to w wynik ryzyka. W trybie ochrony nowe IP musi połączyć się ponownie po kilku sekundach (boty prawie nigdy nie wracają), a gracze, którzy już grali, wchodzą bez przeszkód. Boty, które weszły tuż przed wykryciem ataku, są wyrzucane. Wszystko konfigurowalne w sekcji `antibot` w `atom.yml`.
+- Podmiana informacji w query (`query-spoof` w `atom.yml`): własna nazwa serwera, software, wersja, mapa, typ gry, ukrycie listy pluginów i nicków, doliczanie graczy i własny limit miejsc widoczny na listach serwerów i stronach statusu.
+- `atom.yml` i `atom-config.yml` są uzupełniane o nowe opcje przy każdym starcie serwera, więc po wgraniu nowej wersji nie trzeba konfigurować pluginu od nowa. Twoje ustawienia i komentarze zostają, stary plik jest zapisywany jako `.bak`.
+
+### 🇬🇧 Added
+- Stronger anti-bot. On top of per-IP limits it detects a connection wave (per second and over 10s), counts connections from one /24 subnet, analyses nicknames (too many digits, repeated characters, patterns, a word blacklist, serial lookalike names like Bot12/Bot47/Bot99), checks the same device ID used with different nicknames and sums it into a risk score. In protection mode a new IP must reconnect after a few seconds (bots almost never come back), while players who have already played get in untouched. Bots that got in just before the attack was detected are kicked. Everything is configurable in the `antibot` section of `atom.yml`.
+- Query info spoofing (`query-spoof` in `atom.yml`): a custom server name, software, version, map, game type, hiding the plugin list and nicknames, adding to the player count and a custom slot limit shown on server lists and status sites.
+- `atom.yml` and `atom-config.yml` get new options added on every server start, so after installing a new version you don't have to configure the plugin from scratch. Your settings and comments are kept, and the old file is saved as `.bak`.
+
 ## v1.1.0
 
 ### 🇵🇱 Naprawiono
