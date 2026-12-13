@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.1.2
+
+### 🇵🇱 Dodano
+- Kolorowanie licznikow w statystykach (`/atom stats` i pasek): CPS/s oraz PING/s zmieniaja kolor wraz z obciazeniem (bialy ponizej 4k, zolty 4-8k, czerwony 8-12k, ciemnoczerwony 12k+), zeby od razu bylo widac skale ataku. Liczniki nie maja gornego limitu.
+- Wsparcie NetherNet przez rozszerzenie `ext-datachannel` jako alternatywa dla `ext-webrtc` (wczesniej jako wersja testowa). Jesli hosting nie ma `ext-webrtc`, ale ma `ext-datachannel`, serwer uruchomi NetherNet na nim zamiast go pomijac. Gdy brakuje obu, w logu jest czytelny komunikat, a serwer startuje dalej. `ext-webrtc` ma pierwszenstwo.
+
+### 🇬🇧 Added
+- Colored stat counters (`/atom stats` and bar): CPS/s and PING/s change color with load (white below 4k, yellow 4-8k, red 8-12k, dark red 12k+) so the scale of an attack is visible at a glance. Counters have no upper cap.
+- NetherNet support via the `ext-datachannel` extension as an alternative to `ext-webrtc` (previously a test build). If the host has no `ext-webrtc` but does have `ext-datachannel`, the server runs NetherNet on it instead of skipping it. When both are missing, the log shows a clear message and the server still starts. `ext-webrtc` takes priority.
+
 ## v1.1.1-BETA
 
 > ⚠️ Wersja testowa (pre-release). Nie instaluj jej na serwerze produkcyjnym — autoupdater jej nie pobiera. / Test build (pre-release). Do not install it on a production server — the auto-updater does not download it.
