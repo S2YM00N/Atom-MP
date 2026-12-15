@@ -357,7 +357,7 @@ checks:
       min-vl: 1
       punish-commands: []
       options:
-        max-radius: 64
+        max-radius: 128
     b:
       # ClientCacheBlobStatusPacket
       enabled: true
