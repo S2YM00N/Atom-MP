@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.1.4-BETA
+
+> ⚠️ Wersja testowa (pre-release), autoupdater jej nie pobiera. / Test build (pre-release), the auto-updater does not download it.
+
+### 🇵🇱 Zmieniono
+- Kanał beta: podbicie wersji do v1.1.4-BETA bez zmian w kodzie względem v1.1.3.
+
+### 🇬🇧 Changed
+- Beta channel: version bumped to v1.1.4-BETA with no code changes since v1.1.3.
+
 ## v1.1.3
 
 ### 🇵🇱 Naprawiono
