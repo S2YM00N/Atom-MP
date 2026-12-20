@@ -408,6 +408,7 @@ command-aliases:
   atom: [anticrash]
   gamemode: [gm]
   fly: []
+  help: ["?"]
 
 vpn-blacklist:
   enabled: false

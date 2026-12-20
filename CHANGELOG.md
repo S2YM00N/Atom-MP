@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.1.6
+
+### 🇵🇱 Zmieniono
+- Komenda `/help` w stylu Atom-MP: stylizowana lista komend ze stronami oraz szczegoly komendy (`/help <komenda>`).
+
+### 🇬🇧 Changed
+- `/help` command restyled in Atom-MP style: a paginated, styled command list plus per-command details (`/help <command>`).
+
 ## v1.1.5
 
 ### 🇵🇱 Dodano

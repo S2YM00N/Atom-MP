@@ -944,6 +944,11 @@ class Server{
 			}
 			$this->commandMap->register("atom", new \pocketmine\atom\GamemodeCommand());
 			$this->commandMap->register("atom", new \pocketmine\atom\FlyCommand());
+			$existingHelp = $this->commandMap->getCommand("help");
+			if($existingHelp !== null){
+				$this->commandMap->unregister($existingHelp);
+			}
+			$this->commandMap->register("atom", new \pocketmine\atom\HelpCommand());
 			if(\pocketmine\atom\AtomLang::isPending()){
 				$this->commandMap->register("atom", new \pocketmine\atom\AtomLangCommand());
 			}
