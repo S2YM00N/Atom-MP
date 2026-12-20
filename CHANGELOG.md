@@ -1,14 +1,18 @@
 # Changelog
 
-## v1.1.4-BETA
+## v1.1.4
 
-> ⚠️ Wersja testowa (pre-release), autoupdater jej nie pobiera. / Test build (pre-release), the auto-updater does not download it.
+### 🇵🇱 Dodano
+- Query-spoof: mnożnik slotów `slot-multiplier` (0.1–5.0) oraz `dynamic-slots` (max = pokazana liczba graczy + 1).
 
-### 🇵🇱 Zmieniono
-- Kanał beta: podbicie wersji do v1.1.4-BETA bez zmian w kodzie względem v1.1.3.
+### 🇵🇱 Naprawiono
+- Wyciek pamięci: cache geolokalizacji rósł bez limitu przy wielu unikalnych adresach IP; teraz ograniczony do 10000 wpisów, co zapobiega narastaniu zużycia RAM i CPU w czasie.
 
-### 🇬🇧 Changed
-- Beta channel: version bumped to v1.1.4-BETA with no code changes since v1.1.3.
+### 🇬🇧 Added
+- Query-spoof: `slot-multiplier` (0.1–5.0) and `dynamic-slots` (max = shown player count + 1).
+
+### 🇬🇧 Fixed
+- Memory leak: the geo-lookup cache grew without bound across many unique IPs; it is now capped at 10000 entries, preventing RAM/CPU creep over time.
 
 ## v1.1.3
 
