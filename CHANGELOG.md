@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.1.5
+
+### 🇵🇱 Dodano
+- Komendy `/gamemode` (alias `/gm`) oraz `/fly` (wlacz/wylacz latanie), z opcjonalnym celem (uprawnienia `.others`).
+- `/atom worldtp <swiat> [gracz]`: teleport na bezpieczny spawn swiata, z automatycznym zaladowaniem swiata, jesli nie jest wczytany.
+- Konfigurowalne aliasy komend w sekcji `command-aliases` w atom.yml.
+
+### 🇵🇱 Zmieniono
+- Dopracowany, spojny wyglad komunikatow komend i panelu `/atom`.
+- Numer wersji pokazywany w panelu `/atom`.
+
+### 🇬🇧 Added
+- `/gamemode` (alias `/gm`) and `/fly` commands, with an optional target player (`.others` permissions).
+- `/atom worldtp <world> [player]`: teleport to a world's safe spawn, auto-loading the world if it is not loaded.
+- Configurable command aliases under `command-aliases` in atom.yml.
+
+### 🇬🇧 Changed
+- Polished, consistent styling of command messages and the `/atom` panel.
+- Version number now shown in the `/atom` panel.
+
 ## v1.1.4
 
 ### 🇵🇱 Dodano

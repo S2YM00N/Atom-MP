@@ -402,6 +402,13 @@ commands:
     - plugins
     - version
 
+# Wlasne aliasy komend. Kazdy wpis zastepuje domyslne aliasy danej komendy.
+# Pusta lista = domyslne. Przyklad: gamemode: [gm, gmode]
+command-aliases:
+  atom: [anticrash]
+  gamemode: [gm]
+  fly: []
+
 vpn-blacklist:
   enabled: false
   # Blokuj polaczenia z 127.0.0.1 / ::1 (boty uruchomione na maszynie serwera). Nie dotyczy proxy.trusted-ips

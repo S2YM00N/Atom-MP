@@ -938,6 +938,12 @@ class Server{
 			$this->commandMap->register("atom", new \pocketmine\atom\AtomCommand());
 			$this->commandMap->register("atom", new \pocketmine\atom\TpsCommand());
 			$this->commandMap->register("atom", new \pocketmine\atom\BugReportCommand());
+			$existingGamemode = $this->commandMap->getCommand("gamemode");
+			if($existingGamemode !== null){
+				$this->commandMap->unregister($existingGamemode);
+			}
+			$this->commandMap->register("atom", new \pocketmine\atom\GamemodeCommand());
+			$this->commandMap->register("atom", new \pocketmine\atom\FlyCommand());
 			if(\pocketmine\atom\AtomLang::isPending()){
 				$this->commandMap->register("atom", new \pocketmine\atom\AtomLangCommand());
 			}
