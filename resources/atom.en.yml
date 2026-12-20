@@ -434,6 +434,10 @@ query-spoof:
   extra-players: 0
   # Max players shown (0 = real)
   max-players: 0
+  # Multiplier for the online player count (0.1 - 5.0; 1.0 = unchanged)
+  slot-multiplier: 1.0
+  # Dynamic slots: shown max = online + 1 (always looks like there is room)
+  dynamic-slots: false
 
 world-errors-once: true
 
