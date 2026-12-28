@@ -449,6 +449,15 @@ query-spoof:
 
 world-errors-once: true
 
+# Diagnostyka wydajnosci
+performance:
+  # Profiler lagow: korzysta z systemu Timings, pokazuje ktore pluginy / taski / tiki swiatow powoduja lag.
+  # Komenda: /atom lag (oraz /atom lag reset, zeby wyczyscic). Trzyma Timings wlaczone - maly, staly narzut.
+  profiler:
+    enabled: true
+    # Ile najciezszych wpisow pokazac
+    entries: 8
+
 # Podstawowy antybot (ataki botow / flood polaczen)
 antibot:
   enabled: true

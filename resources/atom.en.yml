@@ -449,6 +449,15 @@ query-spoof:
 
 world-errors-once: true
 
+# Performance diagnostics
+performance:
+  # Lag profiler: uses the Timings system to show which plugins / tasks / world ticks cause lag.
+  # Command: /atom lag (and /atom lag reset to clear). Keeps Timings on, which has a small, constant overhead.
+  profiler:
+    enabled: true
+    # How many of the heaviest entries to show
+    entries: 8
+
 # Basic anti-bot (bot attacks / connection flood)
 antibot:
   enabled: true

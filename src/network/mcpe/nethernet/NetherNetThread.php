@@ -161,10 +161,14 @@ final class NetherNetThread extends Thread{
 
 	private function createServer(NetherNetSessionListener $listener, NetherNetChannel $out, MutableServerInfoProvider $serverInfo) : array{
 		$iceServers = [];
+		$dataChannelIceServers = [];
 		foreach($this->iceConfig->getServers() as $iceServer){
 			$iceServers[] = $iceServer->isTurn()
 				? IceServer::turn($iceServer->getHost(), $iceServer->getPort(), $iceServer->getUsername(), $iceServer->getPassword())
 				: IceServer::stun($iceServer->getHost(), $iceServer->getPort());
+			$dataChannelIceServers[] = $iceServer->isTurn()
+				? "turn:" . $iceServer->getUsername() . ":" . $iceServer->getPassword() . "@" . $iceServer->getHost() . ":" . $iceServer->getPort()
+				: "stun:" . $iceServer->getHost() . ":" . $iceServer->getPort();
 		}
 
 		(new SctpConfiguration(
@@ -189,7 +193,8 @@ final class NetherNetThread extends Thread{
 				bindAddress: $this->iceConfig->getBindAddress(),
 				portRangeBegin: $this->iceConfig->getPortRangeBegin(),
 				portRangeEnd: $this->iceConfig->getPortRangeEnd(),
-				iceUdpMuxEnabled: $this->iceConfig->isUdpMux()
+				iceUdpMuxEnabled: $this->iceConfig->isUdpMux(),
+				iceServers: $dataChannelIceServers
 			),
 			advertisedAddresses: $this->iceConfig->getAdvertisedAddresses()
 		);

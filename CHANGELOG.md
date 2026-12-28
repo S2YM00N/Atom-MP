@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.1.7
+
+### 🇵🇱 Dodano
+- Profiler lagow (`/atom lag`): pokazuje ktore pluginy / taski / tiki swiatow powoduja lag (peak i srednia na tik), z `/atom lag reset`. Nowa sekcja `performance.profiler` w atom.yml.
+
+### 🇵🇱 Naprawiono
+- NetherNet (`ext-datachannel`): serwery ICE (STUN/TURN) z `ice-servers` sa teraz przekazywane do transportu datachannel, a przy braku konfiguracji uzywany jest publiczny STUN - naprawia polaczenia z innej sieci (blad "door"/InitialConnection). Bledna lista ICE nie wywala juz polaczen (bezpieczny fallback).
+
+### 🇬🇧 Added
+- Lag profiler (`/atom lag`): shows which plugins / tasks / world ticks cause lag (peak and average per tick), with `/atom lag reset`. New `performance.profiler` section in atom.yml.
+
+### 🇬🇧 Fixed
+- NetherNet (`ext-datachannel`): ICE servers (STUN/TURN) from `ice-servers` are now forwarded to the datachannel transport, and a public STUN server is used when none is configured - fixes cross-network connections (the "door"/InitialConnection error). A bad ICE list no longer breaks connections (safe fallback).
+
 ## v1.1.6
 
 ### 🇵🇱 Zmieniono
